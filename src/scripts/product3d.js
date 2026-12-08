@@ -67,7 +67,7 @@ function build(node, target, out, seams) {
 
     const g = new THREE.BufferGeometry(); g.setAttribute('position', m.geometry.attributes.position); if (m.geometry.index) g.setIndex(m.geometry.index);
     const eg = new THREE.EdgesGeometry(mergeVertices(g, 1e-4), 32);
-    const edges = fat(/^t_hatch$|bolt/.test(m.name) ? [] : eg.attributes.position.array, INK, 0.85); mesh.add(edges);
+    const edges = fat(/^t_hatch$|bolt/.test(m.name) ? [] : eg.attributes.position.array, INK, 1.0); mesh.add(edges);
     new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld).decompose(mesh.position, mesh.quaternion, mesh.scale);
     edges.material.clipping = true;
     /* drawn panel seams, as in the Loop: the lines that make it read as a drawing */
@@ -157,8 +157,8 @@ function model(kind, gl, scene, fig, seams) {
       mat.roughness = q.dark ? 0.38 : lerp(0.62, 0.34, m); mat.envMapIntensity = 0.9 * m; mat.metalness = q.dark ? 0.35 * m : 0.25 * m; mat.clearcoat = 0.3 * m;
       q.mesh.castShadow = q.shadow && m > 0.3;
       q.edges.material.color.copy(INK).lerp(GREY, done ? m : 0);
-      q.edges.material.opacity = done ? (0.62 * k + 0.1 * m) * (q.dark ? 0.55 : 1) : 0.62 * lineA;
-      if (q.seam) { q.seam.material.color.copy(INK).lerp(GREY, m); q.seam.material.opacity = (0.32 * k + 0.08 * m) * clamp01(w * 1.2); }
+      q.edges.material.opacity = done ? (0.95 * k + 0.1 * m) * (q.dark ? 0.7 : 1) : 0.9 * lineA;
+      if (q.seam) { q.seam.material.color.copy(INK).lerp(GREY, m); q.seam.material.opacity = (0.8 * k + 0.08 * m) * clamp01(w * 1.2); }
     });
     scan.position.y = c; scan.material.opacity = done || v < 0.01 ? 0 : 0.85 * Math.min(1, (1 - w) * 6, w * 12);
     const base = ease(clamp01(v / 0.5));
@@ -216,7 +216,7 @@ function stage(fig, gl, seams) {
     R.setPixelRatio(dp); R.setSize(w, h, false); composer.setPixelRatio(dp); composer.setSize(w, h); FATS.forEach((m) => m.resolution.set(w, h));
     const W2 = Math.round(w * dp), H2 = Math.round(h * dp); nRT.depthTexture.dispose(); nRT.dispose();
     nRT = new THREE.WebGLRenderTarget(W2, H2, { depthTexture: new THREE.DepthTexture(W2, H2) });
-    sil.uniforms.tN.value = nRT.texture; sil.uniforms.tD.value = nRT.depthTexture; sil.uniforms.res.value.set(W2, H2); sil.uniforms.uPx.value = 1.1 * dp;
+    sil.uniforms.tN.value = nRT.texture; sil.uniforms.tD.value = nRT.depthTexture; sil.uniforms.res.value.set(W2, H2); sil.uniforms.uPx.value = 1.0 * dp;
     cam.aspect = w / h; cam.updateProjectionMatrix();
     half = Math.min(THREE.MathUtils.degToRad(cam.fov / 2), Math.atan(Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.aspect));
   };
@@ -247,7 +247,7 @@ function stage(fig, gl, seams) {
     const r = lerp(M[0].radius, M[1].radius, tr);
     key.position.set(-r * 2.2 + st.px * r, r * 4, r * 1.8);
     /* normals and depth for the silhouette, without the plate, lines and shadow */
-    sil.uniforms.near.value = cam.near; sil.uniforms.far.value = cam.far; sil.uniforms.uStr.value = 0.9 - 0.7 * sm;
+    sil.uniforms.near.value = cam.near; sil.uniforms.far.value = cam.far; sil.uniforms.uStr.value = 1.0 - 0.8 * sm;
     const vis = M[0].spin.visible ? M[0] : M[1];
     nMat.clippingPlanes = [vis.cut];
     const hidden = [];

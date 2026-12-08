@@ -13,7 +13,7 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 
 const $=s=>document.querySelector(s);
 /* ================= renderer: engineering drawing ================= */
-const LINE=new THREE.Color(0x9DB0C3),FILL=new THREE.Color(0x0d1013),ACCENT=new THREE.Color(0xE5602A);
+const LINE=new THREE.Color(0xF2F2EE),FILL=new THREE.Color(0x000000),ACCENT=new THREE.Color(0xE5602A);
 const cv=$('#l3d'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.setClearColor(0x000000,1);R.localClippingEnabled=true;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(16,1,.05,4000);
 scene.add(new THREE.HemisphereLight(0x8899aa,0x050608,.55));const key=new THREE.DirectionalLight(0xffffff,.9);key.position.set(-3,5,4);scene.add(key);
@@ -21,7 +21,7 @@ scene.add(new THREE.HemisphereLight(0x8899aa,0x050608,.55));const key=new THREE.
 let nRT=new THREE.WebGLRenderTarget(4,4,{depthTexture:new THREE.DepthTexture(4,4)});
 const NVS='varying vec3 vN;\n#include <clipping_planes_pars_vertex>\nvoid main(){vN=normalize(normalMatrix*normal);vec4 mvPosition=modelViewMatrix*vec4(position,1.);\n#include <clipping_planes_vertex>\ngl_Position=projectionMatrix*mvPosition;}';
 const NFS='varying vec3 vN;\n#include <clipping_planes_pars_fragment>\nvoid main(){\n#include <clipping_planes_fragment>\ngl_FragColor=vec4(normalize(vN)*.5+.5,1.);}';
-const OUT={uniforms:{tDiffuse:{value:null},tN:{value:null},tD:{value:null},res:{value:new THREE.Vector2(1,1)},near:{value:.05},far:{value:4000},uCol:{value:LINE},uStr:{value:.85}},
+const OUT={uniforms:{tDiffuse:{value:null},tN:{value:null},tD:{value:null},res:{value:new THREE.Vector2(1,1)},near:{value:.05},far:{value:4000},uCol:{value:LINE},uStr:{value:.95}},
  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:`uniform sampler2D tDiffuse,tN,tD;uniform vec2 res;uniform float near,far,uStr;uniform vec3 uCol;varying vec2 vUv;
  float lin(float d){float z=d*2.-1.;return (2.*near*far)/(far+near-z*(far-near));}
@@ -41,13 +41,14 @@ function renderNormals(){R.setRenderTarget(nRT);R.setClearColor(0,0);R.clear();c
 
 /* ================= drawing a part ================= */
 const FATS=[];/* every fat-line material, so resize can update their resolution */
-const EDGE=()=>{const m=new LineMaterial({color:LINE,transparent:true,opacity:.82,linewidth:1.15,worldUnits:false,depthWrite:false});m.resolution.set(innerWidth,innerHeight);FATS.push(m);return m};
+const EDGE=()=>{const m=new LineMaterial({color:LINE,transparent:true,opacity:.92,linewidth:1.0,worldUnits:false,depthWrite:false});m.resolution.set(innerWidth,innerHeight);FATS.push(m);return m};
 /* edges from a welded copy: UV and normal splits no longer leave loose stubs */
 const weldEdges=(geo,thresh)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',geo.attributes.position);if(geo.index)g.setIndex(geo.index);return new THREE.EdgesGeometry(mergeVertices(g,1e-4),thresh)};
 const HID=()=>new THREE.LineDashedMaterial({color:LINE,transparent:true,opacity:.16,dashSize:.016,gapSize:.012,depthWrite:false,depthFunc:THREE.GreaterDepth});
-const SEAM=f=>new THREE.LineBasicMaterial({color:LINE,transparent:true,opacity:f?.07:.34,depthWrite:false});
+const SEAM=f=>new THREE.LineBasicMaterial({color:LINE,transparent:true,opacity:f?.16:.55,depthWrite:false});
 function part(geo,{fill=FILL,thresh=32,seam=null,fine=0,clip=null,side=THREE.FrontSide}={}){
-  const mat=new THREE.MeshStandardMaterial({color:fill,roughness:.9,metalness:.1,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:3,clippingPlanes:clip,side});
+  /* flat black faces, as in a hidden-line drawing: only the lines carry the form */
+  const mat=new THREE.MeshBasicMaterial({color:fill.getHex()===FILL.getHex()?0x000000:fill,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:3,clippingPlanes:clip,side});
   const m=new THREE.Mesh(geo,mat);const eg=thresh>=180?new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute([],3)):weldEdges(geo,thresh);
   const e=new LineSegments2(new LineSegmentsGeometry().fromEdgesGeometry(eg),EDGE());e.material.clippingPlanes=clip;e.material.clipping=true;m.add(e);/* hidden dashed lines removed: they read as broken edges */
   if(seam){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(seam,3));const s=new THREE.LineSegments(g,SEAM(fine));s.material.clippingPlanes=clip;m.add(s)}
