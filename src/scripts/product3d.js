@@ -18,7 +18,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HOVER = matchMedia('(hover: hover)').matches;
 const LEN = 1.67, HINGE = new THREE.Vector3(0.5 * LEN, 0.119, 0);
-const PAPER = new THREE.Color(0xf1f1ec), CLAY = new THREE.Color(0xe2e1dc), DARK = new THREE.Color(0x2a2e33), INK = new THREE.Color(0x0b0d0c), GREY = new THREE.Color(0x8d939a);
+const PAPER = new THREE.Color(0xf1f1ec), CLAY = new THREE.Color(0x9fa3a8), DARK = new THREE.Color(0x2a2e33), INK = new THREE.Color(0x0b0d0c), GREY = new THREE.Color(0x8d939a);
 const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -55,26 +55,34 @@ const fat = (pos, color, width) => {
   return new LineSegments2(new LineSegmentsGeometry().setPositions(pos), m);
 };
 
-function build(node, target, out) {
+function build(node, target, out, seams) {
   node.updateMatrixWorld(true);
   const inv = node.matrixWorld.clone().invert();
   node.traverse((m) => {
     if (!m.isMesh) return;
     const dark = /^panel/.test(m.name), thin = /hatch/.test(m.name);
     const mat = new THREE.MeshPhysicalMaterial({ color: dark ? DARK : CLAY, roughness: dark ? 0.38 : 0.62, metalness: dark ? 0.35 : 0, clearcoat: dark ? 0.6 : 0.12, clearcoatRoughness: 0.5,
-      side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2, clipShadows: true });
+      side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 3, clipShadows: true });
     const mesh = new THREE.Mesh(m.geometry, mat); mesh.castShadow = !thin; mesh.receiveShadow = !thin;
 
     const g = new THREE.BufferGeometry(); g.setAttribute('position', m.geometry.attributes.position); if (m.geometry.index) g.setIndex(m.geometry.index);
-    const eg = new THREE.EdgesGeometry(mergeVertices(g, 1e-4), 30);
+    const eg = new THREE.EdgesGeometry(mergeVertices(g, 1e-4), 32);
     const edges = fat(/^t_hatch$|bolt/.test(m.name) ? [] : eg.attributes.position.array, INK, 0.85); mesh.add(edges);
     new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld).decompose(mesh.position, mesh.quaternion, mesh.scale);
-    target.add(mesh); out.push({ mesh, edges, dark, name: m.name, shadow: !thin });
+    edges.material.clipping = true;
+    /* drawn panel seams, as in the Loop: the lines that make it read as a drawing */
+    let seam = null;
+    const sid = m.userData.sid;
+    if (seams && sid !== undefined && seams[sid] && !thin) {
+      const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(seams[sid], 3));
+      seam = new THREE.LineSegments(sg, new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: 0, depthWrite: false })); mesh.add(seam);
+    }
+    target.add(mesh); out.push({ mesh, edges, seam, dark, name: m.name, shadow: !thin });
   });
 }
 
 /* one vehicle on its plate */
-function model(kind, gl, scene, fig) {
+function model(kind, gl, scene, fig, seams) {
   const S = SPEC[kind];
   const spin = new THREE.Group(); scene.add(spin);
   const root = new THREE.Group(); spin.add(root);
@@ -83,11 +91,11 @@ function model(kind, gl, scene, fig) {
     const node = gl.scene.getObjectByName(n); if (!node) return;
     if (kind === 'thor') {
       const g = new THREE.Group(); root.add(g); if (n === 'T_HATCH') g.position.copy(HINGE);
-      const list = []; build(node, g, list); all.push(...list);
+      const list = []; build(node, g, list, seams); all.push(...list);
       pieces.push({ g, base: g.position.clone(), dir: new THREE.Vector3(...S.dir[n]) });
     } else {
       const holder = new THREE.Group(); root.add(holder);
-      const list = []; build(node, holder, list); all.push(...list);
+      const list = []; build(node, holder, list, seams); all.push(...list);
       list.forEach((q) => { const g = new THREE.Group(); holder.add(g); g.add(q.mesh); pieces.push({ g, base: new THREE.Vector3(), dir: null, q }); });
     }
   });
@@ -125,7 +133,7 @@ function model(kind, gl, scene, fig) {
   /* the wipe: a plane sweeps along the vehicle; behind it the solid, ahead of it the line work */
   const y0 = -radius * 0.02, y1 = radius * 0.06 + size.y + radius * 0.04, band = size.y * 0.06;
   const cutS = new THREE.Plane(), cutL = new THREE.Plane();
-  all.forEach((q) => { q.mesh.material.clippingPlanes = [cutS]; q.edges.material.clippingPlanes = [cutL]; });
+  all.forEach((q) => { q.mesh.material.clippingPlanes = [cutS]; q.edges.material.clippingPlanes = [cutL]; if (q.seam) q.seam.material.clippingPlanes = [cutS]; });
   const scan = fat(rect(x0 - o * 0.5, x1 + o * 0.5, z0 - o * 0.5, z1 + o * 0.5).map((v, i) => (i % 3 === 1 ? 0 : v)), new THREE.Color(0xe5602a), 1.1); spin.add(scan);   /* a scan plane that rises through the vehicle */
   const set = (v, ex, yaw, m = 0) => {
     spin.visible = v > 0.002;
@@ -141,10 +149,11 @@ function model(kind, gl, scene, fig) {
     all.forEach((q) => {
       const mat = q.mesh.material;
       mat.color.copy(PAPER).lerp(q.dark ? DARK : CLAY, m); mat.emissive.copy(PAPER).multiplyScalar(0.92 * k);
-      mat.roughness = q.dark ? 0.38 : 0.62; mat.envMapIntensity = m; mat.metalness = q.dark ? 0.35 * m : 0;
+      mat.roughness = q.dark ? 0.38 : lerp(0.62, 0.34, m); mat.envMapIntensity = 0.9 * m; mat.metalness = q.dark ? 0.35 * m : 0.25 * m; mat.clearcoat = 0.3 * m;
       q.mesh.castShadow = q.shadow && m > 0.3;
       q.edges.material.color.copy(INK).lerp(GREY, done ? m : 0);
       q.edges.material.opacity = done ? (0.62 * k + 0.1 * m) * (q.dark ? 0.55 : 1) : 0.62 * lineA;
+      if (q.seam) { q.seam.material.color.copy(INK).lerp(GREY, m); q.seam.material.opacity = (0.32 * k + 0.08 * m) * clamp01(w * 1.2); }
     });
     scan.position.y = c; scan.material.opacity = done || v < 0.01 ? 0 : 0.85 * Math.min(1, (1 - w) * 6, w * 12);
     const base = ease(clamp01(v / 0.5));
@@ -159,17 +168,17 @@ function model(kind, gl, scene, fig) {
   return { S, set, place, radius, size, pw, pd, cut: cutS, spin, hide: [catcher, outline, inner, dims, dots, scan] };
 }
 
-function stage(fig, gl) {
+function stage(fig, gl, seams) {
   const canvas = document.createElement('canvas'); canvas.className = 'pscv'; canvas.setAttribute('aria-hidden', 'true'); fig.prepend(canvas);
   const R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   R.setClearColor(0, 0); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 0.96;
   R.shadowMap.enabled = true; R.shadowMap.type = THREE.VSMShadowMap; R.localClippingEnabled = true;
   const scene = new THREE.Scene();
-  scene.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.6;
+  scene.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.35;
   const cam = new THREE.PerspectiveCamera(24, 1, 0.05, 200);
-  const key = new THREE.DirectionalLight(0xffffff, 2.6); key.castShadow = true; scene.add(key, key.target);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xc9c5bc, 0.35));
-  const M = [model('thor', gl, scene, fig), model('tessera', gl, scene, fig)];
+  const key = new THREE.DirectionalLight(0xffffff, 1.5); key.castShadow = true; scene.add(key, key.target);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8f8a80, 0.45));
+  const M = [model('thor', gl, scene, fig, seams), model('tessera', gl, scene, fig, seams)];
   const big = Math.max(...M.map((m) => m.radius));
   key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 14; key.shadow.blurSamples = 20; key.shadow.bias = -0.0004;
   const sc = key.shadow.camera; sc.left = sc.bottom = -big * 1.4; sc.right = sc.top = big * 1.4; sc.near = 0.01; sc.far = big * 8; sc.updateProjectionMatrix();
@@ -249,8 +258,8 @@ function stage(fig, gl) {
 }
 
 const loader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('/draco/'));
-loader.loadAsync('/models/loop.glb').then((gl) => {
-  const views = [...document.querySelectorAll('[data-duo]')].map((f) => stage(f, gl));
+Promise.all([loader.loadAsync('/models/loop.glb'), fetch('/models/loop-seams.json').then((r) => r.json())]).then(([gl, seams]) => {
+  const views = [...document.querySelectorAll('[data-duo]')].map((f) => stage(f, gl, seams));
   const loop = (t) => { views.forEach((v) => v.st.vis && v.frame(t)); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 }).catch((e) => console.error(e));
