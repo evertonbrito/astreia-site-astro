@@ -355,7 +355,8 @@ gsap.from('.mr',{y:50,opacity:0,duration:1.2,stagger:.1,ease:'expo.out',scrollTr
 let curSec=-1;const activeSec=()=>{const c=H()/2;let k=0;secs.forEach((sec,i)=>{const r=sec.getBoundingClientRect();if(r.top<=c&&r.bottom>c)k=i});if(k!==curSec){curSec=k;railA.forEach((a,i)=>a.classList.toggle('on',i===k));$('#hudSec').textContent=secs[k].dataset.sec}};
 gsap.ticker.add(activeSec);
 /* triggers that depend on pinned sections are created last, so their positions include the pin spacing */
-$$('[data-theme]').forEach(sec=>{ScrollTrigger.create({trigger:sec,start:'top 38px',end:'bottom 38px',onToggle:s=>{if(!s.isActive)return;const light=sec.dataset.theme==='light';nav.classList.toggle('light',light);nav.classList.toggle('dark',!light)}});});
+/* menu colour follows whatever section is under it; read from the page, so pinned sections can't throw it off */
+{let n=0,last='';gsap.ticker.add(()=>{if(++n%4)return;const el=document.elementsFromPoint(innerWidth/2,38).find(e=>!nav.contains(e)&&e.closest('[data-theme]'));const sec=el&&el.closest('[data-theme]');const t=sec?sec.dataset.theme:'dark';if(t===last)return;last=t;nav.classList.toggle('light',t==='light');nav.classList.toggle('dark',t!=='light')})}
 ScrollTrigger.sort();
 addEventListener('load',()=>{ScrollTrigger.sort();ScrollTrigger.refresh()});
 })();
