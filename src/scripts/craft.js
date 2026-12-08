@@ -118,9 +118,9 @@ $$('.acard.v2').forEach((card) => {
 
 /* ---------- 8 · products: drawing tables load as they approach ---------- */
 {
-  const first = $('[data-table]');
+  const first = $('[data-show]');
   if (first) {
-    const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); import('./table3d.js'); } }, { rootMargin: '120% 0px' });
+    const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); import('./product3d.js'); } }, { rootMargin: '120% 0px' });
     io.observe(first);
   }
 }

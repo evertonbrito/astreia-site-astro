@@ -1,31 +1,16 @@
 ---
-import DrawTable from './DrawTable.astro';
-/* Products · two drawing tables, one per vehicle. Thor only for Thor, Tessera only for Tessera. */
+import ProductShow from './ProductShow.astro';
+/* Products · one clean showcase per vehicle, each leading to its own page. */
 const html = '<div class="hpvd">\n      <div class="hpvt"><div><span class="ri">03 · Mission data</span><h3>Your experiment, live.</h3></div><p>Data from orbit reaches your team in real time, so you can adjust the protocol and fly again. Illustrative interface.</p></div>\n      <div class="hpvs md"><div class="ui">\n          <div class="uh"><span>Tessera-1 · Cell 04</span><b><i></i>Streaming</b></div>\n          <div class="ubig"><div><span>Crystal growth</span><b id="uiG">—</b></div><div><span>Bioreactor</span><b id="tlmT">—</b></div><div><span>Next downlink</span><b id="uiN">—</b></div></div>\n          <div class="uc"><svg viewBox="0 0 400 120" preserveAspectRatio="none"><path id="tlmA" fill="none" stroke="#0B0D0C" stroke-width="1.4" vector-effect="non-scaling-stroke"/><path id="tlmB" fill="none" stroke="#E5602A" stroke-width="1.4" vector-effect="non-scaling-stroke" transform="translate(0 40)"/></svg></div>\n          <div class="ufr"><img src="/assets/micro-564.webp" alt="Latest frame from the crystallisation cell"><div><span>Latest frame</span><b>Protocol step 3 of 7 · Robotic arm sampling</b></div></div>\n        </div></div>\n    </div>';
 ---
-<DrawTable id="products" model="thor" index="01" sub="The ride home" title="Thor" partNo="AST-TH-01"
-  lead="The return vehicle. Flies samples up, docks to Tessera, and brings results back through re-entry to your lab."
-  overview={{ desc: 'Five parts that take a sample to orbit and bring the result home. Pick one on the drawing.', fig: '50 kg', cap: 'Back to your lab, every loop' }}
-  parts={[
-    { name: 'Nose', desc: 'Takes the peak heat on re-entry and carries the docking probe.', fig: 'Dock', cap: 'Probe meets Tessera\'s port' },
-    { name: 'Payload bay', desc: 'Holds samples on the way up and results on the way home.', fig: '50 kg', cap: 'Payload home' },
-    { name: 'Bay hatch', desc: 'Opens once docked, so the station\'s robotic arm can swap samples.', fig: 'Robotic', cap: 'Sample transfer, no crew' },
-    { name: 'Parachute canister', desc: 'Deploys after re-entry for a soft ocean landing.', fig: 'Hours', cap: 'From splashdown to recovery' },
-    { name: 'RCS propellant', desc: 'Feeds the thrusters that steer Thor to the station and line up re-entry.', fig: 'RCS', cap: 'Attitude and docking' },
-  ]}
-  specs={[['Role', 'Return vehicle'], ['Payload home', '50 kg'], ['Recovery', 'Re-entry · ocean'], ['Reuse', 'Designed to fly again']]} />
 
-<DrawTable id="tessera" model="tessera" index="02" sub="The lab" title="Tessera-1" partNo="AST-TS-01"
+<ProductShow id="products" model="thor" index="01" sub="The ride home" title="Thor" code="AST-TH-01" href="/thor"
+  lead="The return vehicle. Flies samples up, docks to Tessera, and brings results back through re-entry to your lab."
+  data={[['Payload home', '50 kg'], ['Recovery', 'Re-entry · ocean'], ['Reuse', 'Designed to fly again']]} />
+
+<ProductShow id="tessera" model="tessera" index="02" sub="The lab" title="Tessera-1" code="AST-TS-01" href="/tessera" flip
   lead="The autonomous lab station. Robotics and AI run your protocol around the clock, with no crew to schedule."
-  overview={{ desc: 'A lab in orbit that runs your protocol by itself. Pick a part on the drawing.', fig: '24/7', cap: 'Lab time, no crew to schedule' }}
-  parts={[
-    { name: 'Universal docking port', desc: 'Where Thor docks to deliver samples and take results home.', fig: 'Universal', cap: 'Dock for Thor and partners' },
-    { name: 'Solar arrays', desc: 'Power the lab through every orbit.', fig: '24/7', cap: 'Operations' },
-    { name: 'Bioreactor', desc: 'Grows cell cultures and crystals in microgravity.', fig: 'µg', cap: 'Cultures and crystallisation' },
-    { name: 'Robotic arm', desc: 'Runs your protocol: loads, mixes, samples and images.', fig: 'No crew', cap: 'Autonomous handling' },
-    { name: 'Pressure hull', desc: 'Keeps the experiments in a controlled environment.', fig: 'Sealed', cap: 'Controlled environment' },
-  ]}
-  specs={[['Role', 'Autonomous lab station'], ['Crew', 'None'], ['Payload', 'Bioreactor · Crystallisation'], ['Interface', 'Universal dock']]} />
+  data={[['Crew', 'None'], ['Payload', 'Bioreactor · Crystallisation'], ['Interface', 'Universal dock']]} />
 
 <section class="sec light dmission hpv" aria-label="Mission data">
   <div class="wrap"><Fragment set:html={html} /></div>
