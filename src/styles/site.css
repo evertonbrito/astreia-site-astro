@@ -1009,3 +1009,42 @@ main .sec .head .t-lead,.sci .head .b{max-width:46ch;font-size:var(--t-lead)}
 /* access table: text face for its labels too */
 .haxr .k,.haxr.h span{font:400 12px/1.3 var(--f-text)!important;letter-spacing:.12em!important}
 .cta .t-label{color:rgba(11,13,12,.55)!important}
+
+/* =====================================================================
+   v2 · sentence case for headings, drawing → 3D product views
+   ===================================================================== */
+.t-h1,.t-h2,.hpvb h3,.hpvt h3,.acard.v2 .dn,.cth,.dn{text-transform:none!important}
+.t-h1{letter-spacing:-.02em!important;line-height:1.08!important}
+.hpvc figure{position:relative}
+.hpvc .p3d{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hpvc.has3d figure img{opacity:0}
+.hpvc .p3h{position:absolute;left:16px;bottom:14px;z-index:2;font:400 11px/1 var(--f-text);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);transition:opacity .4s}
+.hpvc:not(.has3d) .p3h{opacity:0}
+.hpvc.has3d:hover .p3h{opacity:0}
+@media(hover:none){.hpvc .p3h{font-size:0}.hpvc .p3h::after{content:"Drawing · tap for 3D";font-size:11px}}
+
+/* ---- variation · Access: one centred statement (colare), the comparison below ---- */
+.hax .head{text-align:center;justify-items:center}
+.hax .head>.eb{grid-column:1/-1!important}
+main .sec.hax .head>.ah{grid-column:2/span 10!important}
+.hax .head .t-h1{font-size:clamp(28px,3.4vw,52px)!important;line-height:1.08!important;max-width:22ch;margin-inline:auto}
+.hax .head .t-lead{margin-inline:auto}
+@media(max-width:900px){main .sec.hax .head>.ah{grid-column:1/-1!important}}
+
+/* ---- variation · Company: credentials as three columns (eplane), not stacked rows ---- */
+.ms .mrows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--gut);row-gap:var(--s8)}
+.ms .mr{display:flex!important;flex-direction:column;align-items:flex-start;gap:var(--s4);padding:var(--s5) 0 0!important;border-top:1px solid rgba(241,241,236,.18)!important;border-bottom:0!important}
+.ms .mr .ml,.ms .mr .mv{display:contents}
+.ms .mr .ri{order:1}
+.ms .mr .mv b{order:2;font-size:clamp(24px,2.2vw,34px)!important;line-height:1.08!important;text-align:left}
+.ms .mr .mv span{order:3;margin:0!important;text-align:left}
+.ms .mr .ml p{order:4;margin:var(--s2) 0 0!important;max-width:34ch}
+@media(max-width:900px){.ms .mrows{grid-template-columns:1fr}}
+
+/* ---- hero · drawn Tessera that turns solid on scroll, giant wordmark behind (axialdrone) ---- */
+.hero .hvis.has3d img{visibility:hidden;animation:none}
+.hero .hvis .p3d{position:absolute;inset:-12% -6%;width:112%;height:124%;display:block;animation:hfloat 11s ease-in-out infinite;transform-origin:50% 60%}
+.hero .hword{position:absolute;left:50%;bottom:21%;transform:translateX(-50%);z-index:0;pointer-events:none;white-space:nowrap;
+  font:200 27vw/.8 var(--f-disp);font-stretch:125%;letter-spacing:-.05em;color:rgba(241,241,236,.07);filter:blur(2px)}
+.hero #heroSky{z-index:1}
+.hero .body{position:relative;z-index:2}
