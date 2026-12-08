@@ -153,7 +153,7 @@ function renderLoop(p){
   {const ls=$$('.lsteps b');ls.forEach((x,i)=>x.style.transform=`scaleX(${seg(p,SB[i],SB[i+1]).toFixed(3)})`)}
   aUp.setAttribute('d',arcD(2,2+116*seg(p,.12,.33)));aRun.setAttribute('d',arcD(122,122+116*seg(p,.35,.65)));aDn.setAttribute('d',arcD(242,242+116*seg(p,.67,.97)));
   let ph=0;while(ph<6&&p>=SB[ph+1])ph++;const mph=ph<4?0:ph<5?1:2;
-  if(ph!==lastPh){const prev=lastPh;lastPh=ph;setT('#dialN','0'+(ph+1));
+  if(ph!==lastPh){const prev=lastPh;lastPh=ph;setT('#dialN','0'+(ph+1));if(prev!=null&&prev>=0&&!RM){const d=ph>prev?1:-1;gsap.fromTo('#dialN',{attr:{y:76+18*d},opacity:0},{attr:{y:76},opacity:1,duration:.55,ease:'expo.out',overwrite:true})}
     phEls.forEach((e,i)=>{const els=$$('.t-label,.t-h2,.t-body',e);if(i===ph){gsap.set(e,{autoAlpha:1});gsap.fromTo(els,{y:22,opacity:0},{y:0,opacity:1,duration:.7,stagger:.07,ease:'expo.out',overwrite:true})}else if(i===prev){gsap.to(els,{y:-14,opacity:0,duration:.3,overwrite:true,onComplete:()=>{if(lastPh!==i)gsap.set(e,{autoAlpha:0})}})}else gsap.set(e,{autoAlpha:0})});
     $$('.lsteps div').forEach((d,i)=>{d.classList.toggle('cur',i===ph);d.classList.toggle('done',i<ph)})}
   setT('#tPh',['Ascent','On station','Re-entry'][mph]);setT('#tVe',mph===1?'Tessera':'Thor');
@@ -313,10 +313,10 @@ ScrollTrigger.create({trigger:'#hero',start:'top top',end:()=>'+='+H(),pin:true,
 /* platform holds at its end; the loop opens through it as a circular portal into space */
 ScrollTrigger.create({trigger:'#access',start:'bottom bottom',end:()=>'+='+H(),pin:true,pinSpacing:false});
 gsap.matchMedia().add('(min-width:821px)',()=>{gsap.to('#access .wrap',{scale:.94,opacity:.35,ease:'none',scrollTrigger:{trigger:'#access',start:'bottom bottom',end:()=>'+='+H(),scrub:true}});});
-gsap.fromTo('#loop',{clipPath:()=>`inset(0px ${Math.round(W()*.05)}px 0px round 36px)`},{clipPath:'inset(0px 0px 0px round 0px)',ease:'power2.out',scrollTrigger:{trigger:'#loop',start:'top bottom',end:'top top',scrub:true,invalidateOnRefresh:true}});
+/* loop entry: pixel staircase in craft.js */
 gsap.fromTo('#lsvg',{scale:1.35},{scale:1,ease:'none',scrollTrigger:{trigger:'#loop',start:'top bottom',end:'top top',scrub:true}});
 /* the drawing sheet rises over the loop, from card to full bleed */
-gsap.fromTo('#products',{clipPath:()=>`inset(${Math.round(H()*.1)}px ${Math.round(W()*.07)}px 0px round 32px)`},{clipPath:'inset(0px 0px 0px round 0px)',ease:'none',scrollTrigger:{trigger:'#products',start:'top bottom',end:'top top',scrub:true,invalidateOnRefresh:true}});
+/* products entry: background shift in craft.js */
 /* CTA: an orange portal opens from the orbiting dot */
 gsap.fromTo('#contact',{clipPath:'circle(3% at 82% 45%)'},{clipPath:'circle(150% at 82% 45%)',ease:'power2.in',scrollTrigger:{trigger:'#contact',start:'top 95%',end:'top 10%',scrub:true}});
 /* kinetic band */

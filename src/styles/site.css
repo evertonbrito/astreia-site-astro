@@ -1048,3 +1048,52 @@ main .sec.hax .head>.ah{grid-column:2/span 10!important}
   font:200 27vw/.8 var(--f-disp);font-stretch:125%;letter-spacing:-.05em;color:rgba(241,241,236,.07);filter:blur(2px)}
 .hero #heroSky{z-index:1}
 .hero .body{position:relative;z-index:2}
+
+/* =====================================================================
+   v3 · craft layer (references: endurosat, zrk, venturi, vensaone, axialdrone, astrobase, colare)
+   ===================================================================== */
+/* phase bar · bottom centre, reads on light and dark */
+.phbar{position:fixed;left:50%;bottom:18px;z-index:80;display:flex;gap:3px;transform:translate(-50%,24px);opacity:0;pointer-events:none;
+  transition:opacity .5s var(--ease),transform .6s var(--ease);mix-blend-mode:difference;color:#fff}
+.phbar.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.phbar a{display:flex;flex-direction:column;gap:6px;width:clamp(64px,6.4vw,104px);text-decoration:none;color:inherit}
+.phbar span{font:400 10px/1 var(--f-text);letter-spacing:.12em;text-transform:uppercase;opacity:.45;transition:opacity .3s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phbar a.on span,.phbar a:hover span{opacity:1}
+.phbar i{display:block;height:2px;background:rgba(255,255,255,.22);overflow:hidden}
+.phbar b{display:block;height:100%;background:#fff;transform-origin:left;transform:scaleX(0)}
+@media(max-width:820px){.phbar span{display:none}.phbar a{width:9vw}}
+/* UTC clock in the nav */
+.nav .utc{margin-left:auto;margin-right:18px;font:400 11px/1 var(--f-mono);letter-spacing:.08em;opacity:.55;font-variant-numeric:tabular-nums}
+@media(max-width:900px){.nav .utc{display:none}}
+/* hero data tag on the render */
+.hero .htag{position:absolute;right:6%;top:4%;z-index:2;display:flex;align-items:flex-start;gap:10px;pointer-events:none}
+.hero .htag i{width:46px;height:1px;background:rgba(241,241,236,.5);margin-top:6px;position:relative}
+.hero .htag i::after{content:"";position:absolute;left:-3px;top:-2.5px;width:6px;height:6px;border-radius:50%;background:var(--orange)}
+.hero .htag span{display:flex;flex-direction:column;gap:5px;font:400 11px/1.2 var(--f-text);letter-spacing:.12em;text-transform:uppercase;color:rgba(241,241,236,.55)}
+.hero .htag b{font-weight:400;color:#F1F1EC}
+@media(max-width:820px){.hero .htag{display:none}}
+/* application rows: rule draws in */
+.acard.v2 .arow{border-top:0!important;position:relative}
+.acard.v2 .arow::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:currentColor;opacity:.16;transform:scaleX(var(--ln,1));transform-origin:left}
+/* access: strike the old way */
+.haxr .a{position:relative;display:inline-block;justify-self:start}
+.haxr .a::after{content:"";position:absolute;left:0;right:0;top:52%;height:1px;background:currentColor;transform:scaleX(var(--st,0));transform-origin:left}
+.haxr{--st:0}
+.haxr .a::after{transform:scaleX(var(--st))}
+/* loop: pixel staircase cover */
+/* product callouts */
+.hpvc .p3c{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
+.hpvc .p3c path{fill:none;stroke:currentColor;stroke-width:1;opacity:.55}
+.hpvc .p3c circle{fill:var(--orange)}
+.hpvc .p3l{position:absolute;left:0;top:0;z-index:3;display:flex;gap:6px;pointer-events:none;white-space:nowrap;
+  font:400 10.5px/1 var(--f-text);letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.hpvc .p3l b{font-weight:400;color:var(--orange)}
+/* texture: fine grain everywhere, technical grid on dark sections */
+body>div.grain{display:block!important;opacity:.07!important;mix-blend-mode:overlay!important;animation:grainShift 1.2s steps(6) infinite}
+@keyframes grainShift{0%{transform:translate(0,0)}20%{transform:translate(-2%,1%)}40%{transform:translate(1%,-2%)}60%{transform:translate(-1%,2%)}80%{transform:translate(2%,1%)}100%{transform:translate(0,0)}}
+@media(prefers-reduced-motion:reduce){body>div.grain{animation:none}}
+.sci,.ms{background-image:linear-gradient(rgba(241,241,236,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(241,241,236,.035) 1px,transparent 1px);
+  background-size:120px 120px;background-position:center top}
+@media(max-width:700px){.hpvc .p3c,.hpvc .p3l{display:none}}
+@media(max-width:820px){.phbar{display:none}}
+.phbar.inloop{opacity:0!important;pointer-events:none!important}

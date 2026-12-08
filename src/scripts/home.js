@@ -2,6 +2,7 @@
 import './globals.js';
 import './main.js';
 import './motion.js';
+import './craft.js';
 
 /* The 3D loop (three.js + model) loads only as the Loop section approaches. */
 const loop = document.getElementById('loop');

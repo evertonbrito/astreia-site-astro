@@ -61,6 +61,58 @@ function viewer(host, build, fit = 0.6) {
   const box = new THREE.Box3().setFromObject(pivot), size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
   pivot.children.forEach((c) => c.position.sub(ctr));
   const radius = size.length() / 2;
+  /* callouts (astrobase / axialdrone): leader lines from named parts to small labels */
+  const CALL = { tessera: [[/^petal/, 'Universal docking port'], [/^panel/, 'Solar arrays', 'far'], [/^bioreactor/, 'Bioreactor'], [/^robot_rail/, 'Robotic arm']],
+                 thor: [[/^t_nose$/, 'Nose'], [/^bay_floor/, 'Payload bay · 50 kg'], [/^chute_can/, 'Parachute canister'], [/^rcs$|^rcs\.00[0-5]/, 'RCS thrusters']] }[host.dataset.model] || [];
+  pivot.updateMatrixWorld(true);
+  const anchors = CALL.map(([re, label, far]) => {
+    const all = parts.filter((q) => re.test(q.name)), c = new THREE.Vector3();
+    const hit = far ? all.sort((a, b) => new THREE.Box3().setFromObject(b.mesh).getCenter(c).length() - new THREE.Box3().setFromObject(a.mesh).getCenter(c).length())[0] : all[0];
+    const b = new THREE.Box3(); if (hit) b.expandByObject(hit.mesh);
+    if (b.isEmpty()) return null;
+    return { p: pivot.worldToLocal(b.getCenter(new THREE.Vector3())), label };
+  }).filter(Boolean);
+  let svg = null, calls = [];
+  if (anchors.length && host.closest('.hpvc')) {
+    svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'p3c'); svg.setAttribute('aria-hidden', 'true');
+    host.appendChild(svg);
+    calls = anchors.map((a, i) => {
+      const path = document.createElementNS(svg.namespaceURI, 'path'), dot = document.createElementNS(svg.namespaceURI, 'circle');
+      dot.setAttribute('r', '2.5');
+      const lab = document.createElement('span'); lab.className = 'p3l'; lab.innerHTML = `<b>${String(i + 1).padStart(2, '0')}</b>${a.label}`;
+      svg.append(path, dot); host.appendChild(lab);
+      return { ...a, path, dot, lab, up: i % 2 === 0, len: 0 };
+    });
+  }
+  const tmp = new THREE.Vector3();
+  function callouts() {
+    if (!calls.length) return;
+    const w = host.clientWidth, h = host.clientHeight;
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    const draw = Math.max(0, Math.min(1, (st.draw - 0.35) / 0.65));
+    const lastRight = { up: -1e9, down: -1e9 };
+    calls.map((c) => { tmp.copy(c.p).applyMatrix4(pivot.matrixWorld).project(cam); c.sx = tmp.x; c.sy = tmp.y; return c; })
+      .sort((a, b) => a.sx - b.sx)
+      .forEach((c) => {
+        const ox = canvas.offsetLeft || 0, x = ox + (c.sx * 0.5 + 0.5) * canvas.clientWidth;
+        const row = c.up ? 'up' : 'down', lw = c.lab.offsetWidth || 120;
+        c.lx = Math.min(w - lw - 16, Math.max(16, x - 8, lastRight[row] + 14));
+        lastRight[row] = c.lx + lw;
+      });
+    calls.forEach((c, i) => {
+      tmp.set(c.sx, c.sy, 0);
+      const ox = (canvas.offsetLeft || 0), oy = (canvas.offsetTop || 0);
+      const x = ox + (tmp.x * 0.5 + 0.5) * canvas.clientWidth, y = oy + (-tmp.y * 0.5 + 0.5) * canvas.clientHeight;
+      const ly = c.up ? h * 0.1 : h * 0.86, lx = c.lx;
+      const ey = c.up ? ly + 22 : ly - 8, d = `M${x.toFixed(1)} ${y.toFixed(1)} L${x.toFixed(1)} ${ey.toFixed(1)} L${(lx + 4).toFixed(1)} ${ey.toFixed(1)}`;
+      c.path.setAttribute('d', d);
+      const L = Math.abs(ey - y) + Math.abs(lx + 4 - x) + 1;
+      c.path.style.strokeDasharray = L; c.path.style.strokeDashoffset = (L * (1 - Math.min(1, draw * 1.6 - i * 0.15))).toFixed(1);
+      c.dot.setAttribute('cx', x.toFixed(1)); c.dot.setAttribute('cy', y.toFixed(1));
+      c.lab.style.transform = `translate(${lx.toFixed(1)}px, ${(c.up ? ly : ly).toFixed(1)}px)`;
+      c.lab.style.opacity = Math.max(0, Math.min(1, draw * 1.6 - i * 0.15 - 0.2)).toFixed(2);
+    });
+  }
 
   let nRT = new THREE.WebGLRenderTarget(4, 4, { depthTexture: new THREE.DepthTexture(4, 4) });
   const composer = new EffectComposer(R);
@@ -119,7 +171,7 @@ function viewer(host, build, fit = 0.6) {
     st.px += (st.tx - st.px) * 0.06; st.py += (st.ty - st.py) * 0.06;
     if (!RM) st.yaw = Math.sin(t / 5200) * 0.22;
     pivot.rotation.set(0.08 + st.py * 0.12, -0.55 + st.yaw + st.px * 0.35, 0);
-    apply(); renderNormals(); composer.render();
+    apply(); renderNormals(); composer.render(); callouts();
   }
   host.addEventListener('pointermove', (e) => {
     const r = host.getBoundingClientRect();
@@ -165,7 +217,7 @@ function adopt(node, target, seams, out, T) {
     const p = drawPart(m.geometry, m.userData.sid !== undefined ? seams[m.userData.sid] : null, T);
     if (curved) p.edges.geometry = new THREE.BufferGeometry();
     new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld).decompose(p.mesh.position, p.mesh.quaternion, p.mesh.scale);
-    target.add(p.mesh); out.push(p);
+    p.name = m.name; target.add(p.mesh); out.push(p);
   });
 }
 
