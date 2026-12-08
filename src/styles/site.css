@@ -1296,3 +1296,27 @@ body>div.grain{display:block!important;opacity:.07!important;mix-blend-mode:over
 .psopen:focus-visible,.pslink:focus-visible{outline:2px solid var(--orange);outline-offset:4px}
 #tessera.pdsp{padding-top:0!important}
 @media(max-width:900px){.pst,.psv,.pdsp.flip .pst,.pdsp.flip .psv{grid-column:1/-1;grid-row:auto}.psv{margin-top:var(--s6);aspect-ratio:1/1}.pdsp.flip .psv{order:2}}
+
+/* ---- Products · one stage (Thor hands over to Tessera-1) ---- */
+#products.pduo{padding:0!important}
+.pdhold{min-height:100svh;display:flex;align-items:center;padding:clamp(64px,9vh,110px) 0}
+.pdhold>.wrap{width:100%}
+.pdg{align-items:center}
+.pdtext{grid-column:1/span 4;position:relative;z-index:2;display:flex;flex-direction:column;justify-content:center}
+.pduo .psv{grid-column:5/-1;aspect-ratio:auto;height:min(72vh,680px)}
+.pdtabs{display:grid;grid-template-columns:1fr 1fr;gap:var(--gut);margin-bottom:clamp(32px,6vh,64px)}
+.pdtab{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:10px}
+.pdtab span{display:flex;gap:10px;align-items:baseline;font:400 13px/1 var(--f-text);color:var(--faint);transition:color .3s}
+.pdtab span b{font:400 9.5px/1 var(--f-mono)}
+.pdtab.on span,.pdtab:hover span{color:var(--fg)}
+.pdtab.on span b{color:var(--orange)}
+.pdtab i{position:relative;height:1px;background:var(--line);display:block}
+.pdtab em{position:absolute;inset:-1px 0;background:var(--fg);transform-origin:left;transform:scaleX(0)}
+.pdtab:focus-visible{outline:2px solid var(--orange);outline-offset:6px}
+.pdstack{display:grid}
+.pdi{grid-area:1/1;visibility:hidden}
+.pdi.on{visibility:visible}
+.pdi .psn{margin-top:var(--s5)}
+.pdanchor{position:absolute;left:0;top:0}.pdanchor.b{top:auto;bottom:30%}
+@media(max-width:900px){.pdtext,.pduo .psv{grid-column:1/-1}.pduo .psv{height:46svh;margin-top:var(--s4);order:-1}.pdhold{padding:56px 0 24px}
+  .pdi .psd,.pdi .t-lead{display:none}.pdtabs{margin-bottom:var(--s5)}.pdi .psn{font-size:40px;margin-top:var(--s3)}}

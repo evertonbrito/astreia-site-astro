@@ -7,7 +7,7 @@ const BONE = '#F1F1EC', BLACK = '#000000';
 
 /* ---------- 1 · mission phase bar (endurosat) + UTC clock (zrk) ---------- */
 {
-  const PH = [['why', 'Gravity'], ['science', 'Science'], ['applications', 'Applications'], ['access', 'Access'], ['loop', 'The Loop'], ['products', 'Thor'], ['tessera', 'Tessera'], ['company', 'Company']]
+  const PH = [['why', 'Gravity'], ['science', 'Science'], ['applications', 'Applications'], ['access', 'Access'], ['loop', 'The Loop'], ['products', 'Products'], ['company', 'Company']]
     .filter(([id]) => document.getElementById(id));
   const bar = document.createElement('nav');
   bar.className = 'phbar'; bar.setAttribute('aria-label', 'Sections');
@@ -26,7 +26,7 @@ const BONE = '#F1F1EC', BLACK = '#000000';
     onToggle: (s) => bar.classList.toggle('show', s.isActive) });
   /* the instrument sections carry their own rulers: step aside while they run */
   const busy = new Set();
-  ['#access', '#loop'].forEach((sel) => $(sel) && ScrollTrigger.create({ trigger: sel, start: 'top 40%', end: 'bottom 60%',
+  ['#access', '#loop', '#products'].forEach((sel) => $(sel) && ScrollTrigger.create({ trigger: sel, start: 'top 40%', end: 'bottom 60%',
     onToggle: (s) => { s.isActive ? busy.add(sel) : busy.delete(sel); bar.classList.toggle('inloop', busy.size > 0); } }));
   bar.addEventListener('click', (e) => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); const t = $(a.getAttribute('href')); window.__lenis ? window.__lenis.scrollTo(t) : t.scrollIntoView({ behavior: 'smooth' }); });
 
@@ -116,12 +116,38 @@ $$('.acard.v2').forEach((card) => {
     scrollTrigger: { trigger: el, start: 'top 92%', end: 'top 30%', scrub: true } });
 });
 
-/* ---------- 8 · products: drawing tables load as they approach ---------- */
+/* ---------- 8 · products: one stage, Thor hands over to Tessera-1 while the section holds ---------- */
 {
-  const first = $('[data-show]');
-  if (first) {
+  const sec = $('#products.pduo');
+  if (sec) {
     const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); import('./product3d.js'); } }, { rootMargin: '120% 0px' });
-    io.observe(first);
+    io.observe(sec);
+    const items = $$('.pdi', sec), tabs = $$('.pdtab', sec), code = $('.pdcode', sec), num = $('.pdnum', sec);
+    const codes = ['AST-TH-01', 'AST-TS-01'];
+    let cur = 0;
+    const swap = (i) => {
+      if (i === cur) return; const prev = items[cur]; cur = i;
+      items.forEach((it, k) => { it.classList.toggle('on', k === i); it.setAttribute('aria-hidden', k !== i); });
+      tabs.forEach((t, k) => { t.classList.toggle('on', k === i); t.setAttribute('aria-selected', k === i); });
+      code.textContent = codes[i]; num.textContent = '0' + (i + 1);
+      if (RM) return;
+      gsap.to(prev.children, { opacity: 0, filter: 'blur(10px)', y: -10, duration: 0.35, stagger: 0.03, ease: 'power2.in', overwrite: true });
+      gsap.fromTo(items[i].children, { opacity: 0, filter: 'blur(12px)', y: 14 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.9, stagger: 0.06, delay: 0.2, ease: 'expo.out', overwrite: true });
+    };
+    window.__pduo = 0;
+    const trig = ScrollTrigger.create({
+      trigger: sec, start: 'top top', end: () => '+=' + innerHeight * 1.8, pin: '.pdhold', pinSpacing: true, anticipatePin: 1,
+      onUpdate: (st) => {
+        window.__pduo = st.progress;
+        swap(st.progress < 0.5 ? 0 : 1);
+        $('em', tabs[0]).style.transform = `scaleX(${Math.min(1, st.progress / 0.5).toFixed(3)})`;
+        $('em', tabs[1]).style.transform = `scaleX(${Math.max(0, (st.progress - 0.5) / 0.5).toFixed(3)})`;
+      },
+    });
+    tabs.forEach((t, k) => t.addEventListener('click', () => {
+      const y = trig.start + (trig.end - trig.start) * (k ? 0.9 : 0.05);
+      window.__lenis ? window.__lenis.scrollTo(y, { duration: 1.4 }) : scrollTo({ top: y, behavior: 'smooth' });
+    }));
   }
 }
 
