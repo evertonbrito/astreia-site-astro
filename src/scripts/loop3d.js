@@ -287,6 +287,7 @@ function frame(t){
   tessCut.normal.set(1,0,0);tessCut.constant=cutX-tess.position.x;   // keep x >= tx: the near half is cut away
   if(READY){alpha(ship,shipA);alpha(tess,tessA);alpha(grip,gripA)}
   P.INNER.visible=t<.95||(t>1.0&&t<2.0);
+  dimA=0;callA=0;secA=0;sec2A=0;   /* no dimension lines, callouts or section tags in any scene */
   dimG.visible=dimA>.01;dimG.traverse(o=>{if(o.material)o.material.opacity=(o.isSprite?.7:.45)*dimA});
   callouts.visible=callA>.01;callouts.traverse(o=>{if(o.material)o.material.opacity=(o.isSprite?.75:.4)*callA});
   centre.material.opacity=.3*Math.max(dimA,sg(t,.0,.06)*(1-sg(t,1.0,1.1)));centre.scale.x=Math.max(.001,E(sg(t,0,.1)));
