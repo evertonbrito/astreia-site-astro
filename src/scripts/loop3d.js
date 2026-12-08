@@ -76,6 +76,41 @@ const hatchPivot=new THREE.Group();thorG.add(hatchPivot);
 const cas=new THREE.Group();thorG.add(cas);
 const grip=new THREE.Group();scene.add(grip);
 const ship=new THREE.Group();scene.add(ship);const door=new THREE.Group();ship.add(door);
+/* Super Heavy under the Ship, as the real vehicle flies: 33 Raptors, grid fins, a vented hot-staging ring,
+   and the tower it launches from. Drawn here in the same line language as the rest of the Loop. */
+const BH=12.3,BR=.62,HSRH=.5;
+const ringSeam=(r,ys,n=48)=>{const a=[];ys.forEach(y=>{for(let i=0;i<n;i++){const t0=i/n*Math.PI*2,t1=(i+1)/n*Math.PI*2;a.push(Math.cos(t0)*r,y,Math.sin(t0)*r,Math.cos(t1)*r,y,Math.sin(t1)*r)}});return a};
+const booster=new THREE.Group();scene.add(booster);
+{const ys=[];for(let y=.6;y<BH-.2;y+=.6)ys.push(y-BH/2);
+ const body=part(new THREE.CylinderGeometry(BR,BR,BH,64,1,true),{seam:ringSeam(BR*1.002,ys),side:THREE.DoubleSide});body.position.y=BH/2;booster.add(body);
+ // hot-staging ring: an open lattice of vents between booster and ship
+ const vents=[];for(let i=0;i<24;i++){const a=i/24*Math.PI*2,c=Math.cos(a)*BR*1.003,s2=Math.sin(a)*BR*1.003;vents.push(c,.08,s2,c,HSRH-.08,s2)}
+ const hsr=part(new THREE.CylinderGeometry(BR,BR,HSRH,64,1,true),{seam:vents,side:THREE.DoubleSide});hsr.position.y=BH+HSRH/2;hsr.geometry.translate(0,0,0);booster.add(hsr);
+ hsr.children.forEach(c=>{if(c.isLineSegments)c.position.y=-HSRH/2});
+ // four grid fins near the top
+ for(let k=0;k<4;k++){const a=k/4*Math.PI*2+Math.PI/4;const f=part(new THREE.BoxGeometry(.46,.035,.34));f.position.set(Math.cos(a)*(BR+.23),BH-.75,Math.sin(a)*(BR+.23));f.rotation.y=-a;booster.add(f)}
+ // 33 engines: 3 centre, 10 inner ring, 20 outer ring
+ const bell=new THREE.ConeGeometry(.085,.32,14,1,true);const put=(x,z)=>{const e=part(bell,{thresh:40,side:THREE.DoubleSide});e.position.set(x,-.16,z);booster.add(e)};
+ [[3,.14],[10,.34],[20,.53]].forEach(([n,r])=>{for(let i=0;i<n;i++){const a=i/n*Math.PI*2+(n===3?.3:0);put(Math.cos(a)*r,Math.sin(a)*r)}});
+ const plate=part(new THREE.CircleGeometry(BR,64));plate.rotation.x=Math.PI/2;plate.position.y=.001;booster.add(plate)}
+const boosterExhaust=new THREE.Group();scene.add(boosterExhaust);
+for(let i=0;i<26;i++){const a=i/26*Math.PI*2,r=.5;const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(Math.cos(a)*r*.7,-.35,Math.sin(a)*r*.7),V(Math.cos(a)*r*2.4,-8,Math.sin(a)*r*2.4)]),new THREE.LineDashedMaterial({color:ACCENT,transparent:true,opacity:0,dashSize:.4,gapSize:.25,depthWrite:false}));l.computeLineDistances();boosterExhaust.add(l)}
+// hot staging: the Ship lights its engines while still sitting on the booster; the flash vents out of the ring
+const stageFlash=new THREE.Group();scene.add(stageFlash);
+for(let i=0;i<24;i++){const a=i/24*Math.PI*2;const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(Math.cos(a)*BR,0,Math.sin(a)*BR),V(Math.cos(a)*(BR+1.6),-.4,Math.sin(a)*(BR+1.6))]),new THREE.LineDashedMaterial({color:ACCENT,transparent:true,opacity:0,dashSize:.12,gapSize:.08,depthWrite:false}));l.computeLineDistances();stageFlash.add(l)}
+// the launch tower beside the stack, with its chopstick arms
+const tower=new THREE.Group();scene.add(tower);
+{const TH=27,W=1.1,pts=[];const sq=[[-W/2,-W/2],[W/2,-W/2],[W/2,W/2],[-W/2,W/2]];
+ sq.forEach(([x,z])=>pts.push(V(x,0,z),V(x,TH,z)));
+ for(let y=0;y<TH;y+=1.5){for(let k=0;k<4;k++){const [x0,z0]=sq[k],[x1,z1]=sq[(k+1)%4];pts.push(V(x0,y,z0),V(x1,y,z1),V(x0,y,z0),V(x1,y+1.5,z1))}}
+ // chopsticks, reaching toward the vehicle
+ [[TH-6,.3],[TH-6,-.3]].forEach(([y,z])=>pts.push(V(-W/2,y,z),V(-W/2-2.2,y,z*2.6),V(-W/2,y+.25,z),V(-W/2-2.2,y+.25,z*2.6)));
+ // quick-disconnect arm to the ship
+ pts.push(V(-W/2,TH-9.5,0),V(-W/2-1.1,TH-9.5,0));
+ // the pad
+ pts.push(V(-6,0,0),V(6,0,0));
+ const g=new THREE.BufferGeometry().setFromPoints(pts);tower.add(new THREE.LineSegments(g,lineMat(.42)))}
+
 const tess=new THREE.Group();scene.add(tess);const robot=new THREE.Group();tess.add(robot);const latches=[];
 const chute=new THREE.Group(),drogue=new THREE.Group();scene.add(chute,drogue);
 // cut planes (world space)
@@ -166,6 +201,14 @@ function frame(t){
   // P3: Thor stands up inside the Starship bay; the ship is drawn around it and climbs
   const sp=V(0,-9*.58,0),climb=Math.pow(sg(t,2.45,3.0),2)*14;
   ship.position.copy(sp).add(V(0,climb,0));ship.rotation.set(0,0,0);
+  /* the stack: booster under the ship until hot staging at 2.78, then it flips and falls back */
+  const SEP=2.78,ground=sp.y-HSRH-BH;
+  const climbAt=tt=>Math.pow(sg(tt,2.45,3.0),2)*14;
+  booster.rotation.set(0,0,0);
+  if(t<SEP){booster.position.set(0,sp.y+climbAt(t)-HSRH-BH,0)}
+  else{const dt=t-SEP,y0=sp.y+climbAt(SEP)-HSRH-BH;const fl=E(sg(t,SEP+.02,SEP+.2));
+    booster.position.set(-dt*5,y0+dt*6-dt*dt*70,0);booster.rotation.z=fl*Math.PI*.92;booster.position.y+=Math.sin(fl*Math.PI)*BH*.0}
+  tower.position.set(1.95,ground,0);
   if(t>=2.0&&t<3.15){const k=E(sg(t,2.0,2.3));tp=lv(V(),BAYW(),k);tq=qSide.clone().slerp(Q(0,0,-Math.PI/2),k)}
   // P4: door opens, Thor slides out (+z), the ship drifts away, Thor turns toward Tessera and docks
   const dOpen=E(sg(t,3.0,3.15));door.rotation.y=-dOpen*1.9;
@@ -204,7 +247,12 @@ function frame(t){
   /* ---------- P3 ship ---------- */
   shipA=sg(t,2.05,2.35)*(1-sg(t,3.55,3.8));cutS=L(10,0,E(sg(t,2.1,2.35)))+L(0,10,E(sg(t,2.9,3.0)));
   sec2A=sg(t,2.25,2.4)*(1-sg(t,2.75,2.85));
-  exhaust.position.copy(ship.position);const burn=sg(t,2.4,2.5)*(1-sg(t,3.0,3.1));exhaust.children.forEach((l,i)=>{l.material.opacity=burn*.55;l.material.dashOffset=-t*40-i})
+  const boosterA=sg(t,2.05,2.35)*(1-sg(t,2.95,3.08)),towerA=sg(t,2.25,2.42)*(1-sg(t,2.72,2.85));
+  if(READY)alpha(booster,boosterA);tower.visible=towerA>.01;tower.children.forEach(l=>l.material.opacity=.42*towerA);
+  boosterExhaust.position.copy(booster.position);boosterExhaust.rotation.copy(booster.rotation);
+  const bburn=sg(t,2.42,2.5)*(1-sg(t,2.77,2.8));boosterExhaust.children.forEach((l,i)=>{l.material.opacity=bburn*.6;l.material.dashOffset=-t*48-i});
+  stageFlash.position.set(ship.position.x,ship.position.y-HSRH*.5,ship.position.z);const fl2=sg(t,2.75,2.78)*(1-sg(t,2.8,2.86));stageFlash.children.forEach((l,i)=>{l.material.opacity=fl2*.75;l.material.dashOffset=-t*30-i});
+  exhaust.position.copy(ship.position);const burn=sg(t,2.76,2.79)*(1-sg(t,3.0,3.1));exhaust.children.forEach((l,i)=>{l.material.opacity=burn*.55;l.material.dashOffset=-t*40-i})
   clamps.children.forEach(c=>c.position.z=.32+.0*0);
   /* ---------- P4/P5 Tessera ---------- */
   tessA=sg(t,3.25,3.45);
@@ -246,11 +294,11 @@ function frame(t){
   earth.visible=earthA>.01;earth.children.forEach((l,i)=>l.material.opacity=earthA*(i===0?.55:i===1?.18:.07));
   water.visible=waterA>.01;
   /* ---------- camera ---------- */
-  const T=thorPivot.position;
+  const T=thorPivot.position;const STK=ship.position.clone().add(V(0,-3.2,0)),HSR=ship.position.clone().add(V(0,-1.2,0));
   const K=[ // [t, target, offset, fov]
    [0,T,V(2.2,1.45,6.8),16],[.9,T,V(1.6,1.1,5.6),16],
    [1.15,T,V(0,.3,6.4),12],[1.95,T,V(0,.3,6.4),12],
-   [2.3,T,V(1.4,.6,12),16],[2.6,T,V(2.5,-1.5,26),18],[2.95,T,V(2.5,-.5,22),18],
+   [2.3,T,V(1.4,.6,12),16],[2.45,STK,V(9,1.5,64),22],[2.7,STK,V(9,1.5,64),22],[2.84,HSR,V(5,1,30),18],[2.97,T,V(2.5,-.5,22),18],
    [3.15,T,V(-9,1.6,1.8),16],[3.45,T,V(-8.5,1.8,2.4),16],
    [3.75,lv(T,tessPos,.45),V(-7.5,2.4,2.5),16],[4.05,lv(T,tessPos,.45),V(-7.5,2.2,3.0),15],
    [4.3,tessPos,V(-7.6,2.2,1.0),15],[4.95,tessPos,V(-7.6,2.2,1.0),15],
