@@ -705,7 +705,7 @@ footer .base{border-top:0!important}
 
 /* ---- applications: full-height field sheets ---- */
 .acard.v2{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr);column-gap:var(--gut);row-gap:clamp(24px,3.4vh,40px);
-  --tab:calc(clamp(28px,3.2vw,48px) + clamp(56px,6.4vw,104px)*.8 + 22px);height:calc(100svh - 128px);top:calc(96px + var(--i)*var(--tab));padding:clamp(28px,3.2vw,48px);border:0!important;border-radius:24px;box-shadow:0 -30px 60px -40px rgba(11,13,12,.35);margin-bottom:calc((2 - var(--i)) * var(--tab))!important}
+  --tab:calc(clamp(28px,3.2vw,48px) + clamp(56px,6.4vw,104px)*.8 + 22px);height:calc(100svh - 96px - 2*var(--tab) - 24px);top:calc(96px + var(--i)*var(--tab));padding:clamp(28px,3.2vw,48px);border:0!important;border-radius:24px;box-shadow:0 -30px 60px -40px rgba(11,13,12,.35);margin-bottom:calc((2 - var(--i)) * var(--tab))!important}
 .acard.v2+.acard.v2{margin-top:28vh}
 @media(max-width:900px){.acard.v2+.acard.v2{margin-top:0}.acard.v2{margin-bottom:var(--gut)!important}}
 .acard.v2.t0{background:#FBFBF8;color:#0B0D0C}
@@ -730,6 +730,8 @@ footer .base{border-top:0!important}
 .acard.v2 .arow:hover .ri{opacity:1;color:var(--orange)}.acard.v2.t2 .arow:hover .ri{color:#0B0D0C}
 .acard.v2 .arow:hover p{transform:translateX(6px)}
 @media(max-height:820px){.acard.v2 .arow{padding:10px 0}.acard.v2 .arow p{font-size:14px}}
+.acard.v2 .arow{padding:clamp(8px,1.3vh,14px) 0}.acard.v2 .arow p{margin-top:4px;font-size:clamp(14px,1.1vw,17px)}
+@media(max-height:820px){.acard.v2 .arow{padding:7px 0}.acard.v2 .arow p{font-size:13px}}
 @media(max-width:900px){.acard.v2{height:auto;position:relative;top:auto;margin-bottom:var(--gut);grid-template-rows:auto;row-gap:var(--s6);padding:24px}
   .acard.v2 .atop{grid-template-columns:auto 1fr;gap:6px 16px}.acard.v2 .aix{grid-column:1;font-size:48px}.acard.v2 .dn{grid-column:1/-1;font-size:clamp(24px,6.8vw,48px)!important;grid-row:2;white-space:normal}.acard.v2 .cnt{grid-column:2;grid-row:1}
   .acard.v2 .avis,.acard.v2 .ar{grid-column:1/-1}.acard.v2 .avis{height:auto;aspect-ratio:16/10}}
