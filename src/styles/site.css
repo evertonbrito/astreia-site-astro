@@ -964,3 +964,48 @@ footer .col a:hover{color:var(--fg)}
 footer .clk{grid-column:11/-1;text-align:right}
 footer .base{grid-column:1/-1;display:flex;justify-content:space-between;gap:var(--s5);flex-wrap:wrap;border-top:1px solid var(--line);padding-top:var(--s5)}
 @media(max-width:820px){footer .brand{grid-column:1/-1}footer .col{grid-column:span 4}footer .clk{grid-column:1/-1;text-align:left}}
+
+/* =====================================================================
+   CLEAN v1 · after colare.com
+   One grid, two type voices (display + text), quiet labels, fewer
+   on-screen widgets, consistent space between a heading and its content.
+   ===================================================================== */
+:root{--head-gap:clamp(48px,5.2vw,80px)}
+
+/* fewer widgets: no HUD, no cursor follower, no floating CTA, no grain, no marquee, no tilted tag wall */
+.hud,.cursr,.fcta,.grain,.band,#uwall{display:none!important}
+
+/* section headers: label, then title, then lead, all from the first column */
+main .sec .head{margin-bottom:var(--head-gap)!important;row-gap:var(--s4)!important;align-items:start}
+main .sec .head>.eb,main .sec .head>.t-label{grid-column:1/-1!important;padding-top:0!important;margin:0!important}
+main .sec .head>h2,main .sec .head>.ah,.sci .head .a{grid-column:1/span 8!important}
+.sci .head .b{grid-column:1/span 5!important;align-self:start;margin:0}
+.sci .head .t-h1,.apps .head .t-lead,.hax .head .t-lead{margin-top:var(--s4)!important}
+main .sec .head .t-lead,.sci .head .b{max-width:46ch;font-size:var(--t-lead)}
+@media(max-width:900px){main .sec .head>h2,main .sec .head>.ah,.sci .head .a,.sci .head .b{grid-column:1/-1!important}}
+
+/* labels: one quiet style (text face, small, tracked, faint) instead of mono + scramble */
+.t-label,.eb{font:400 12px/1.3 var(--f-text)!important;letter-spacing:.12em!important;text-transform:uppercase;color:var(--faint)!important}
+.t-label span{color:var(--faint)!important;opacity:.7}
+.ri{font:400 12px/1.3 var(--f-text)!important;letter-spacing:.1em!important;opacity:1!important;color:var(--faint)!important}
+.mr .ml .ri{color:var(--orange)!important}
+
+/* calmer scale for the oversized statements */
+.why .big{font-size:clamp(24px,2.7vw,40px)!important;line-height:1.16!important}
+.mr .mv b{font-size:clamp(28px,3.2vw,48px)!important;line-height:1!important}
+.mr{padding:clamp(24px,3vw,40px) 0!important}
+.mr .mv span{font:400 12px/1.3 var(--f-text)!important;letter-spacing:.1em}
+.cta h2,.cth{font-size:clamp(36px,5vw,80px)!important;line-height:1!important}
+
+/* surfaces: no outlines, softer corners */
+.hpvc,.hpvd{border:0!important;border-radius:16px!important}
+.hpvc figure,.hpvs{border-radius:0}
+.cmp{border:0!important;border-radius:12px!important}
+.cmp .tg{font-size:10px;letter-spacing:.12em;padding:6px 10px}
+.pair .cap{border-top:0!important;margin-top:var(--s4)!important;padding-top:0!important}
+/* contact headline: both lines from the left edge, like every other heading */
+.cth span:last-child{text-align:left!important}
+.cth{max-width:14ch}
+/* access table: text face for its labels too */
+.haxr .k,.haxr.h span{font:400 12px/1.3 var(--f-text)!important;letter-spacing:.12em!important}
+.cta .t-label{color:rgba(11,13,12,.55)!important}

@@ -223,7 +223,7 @@ $$('.hm[data-fig]').forEach(m=>{const k=secs.indexOf(m.closest('section'));m.inn
 /* ---------- scramble: technical labels decode as they arrive ---------- */
 const GL='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/·—';
 const scramble=el=>{const t=el.dataset.txt||(el.dataset.txt=el.textContent);let f=0;const n=t.length;const id=setInterval(()=>{f++;el.textContent=[...t].map((c,i)=>c===' '||i<f*n/14?c:GL[Math.random()*GL.length|0]).join('');if(f>=14){clearInterval(id);el.textContent=t}},38)};
-if(!RM)$$('.sh .nm,.sh .mt,.t-mono:not(.hm):not(.mcard .t-mono)').forEach(el=>{if(el.children.length)return;ScrollTrigger.create({trigger:el,start:'top 92%',once:true,onEnter:()=>scramble(el)})});
+if(false)$$('.sh .nm,.sh .mt,.t-mono:not(.hm):not(.mcard .t-mono)').forEach(el=>{if(el.children.length)return;ScrollTrigger.create({trigger:el,start:'top 92%',once:true,onEnter:()=>scramble(el)})});
 
 /* ---------- fixed CTA (Endurosat): visible between hero and contact ---------- */
 ScrollTrigger.create({trigger:'#why',start:'top 60%',endTrigger:'#contact',end:'top 80%',onToggle:s=>$('#fcta').classList.toggle('on',s.isActive)});

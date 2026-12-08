@@ -19,7 +19,7 @@ $$('.sec .t-lead,.sci .head .b,.fr .fb p,.adv p,.mr .ml p,.cta .r .t-lead,.acard
   SplitText.create(el,{type:'lines',mask:'lines',autoSplit:true,linesClass:'ln7',onSplit:self=>gsap.from(self.lines,{yPercent:110,duration:1.25,stagger:.07,ease:'ast',scrollTrigger:{trigger:el,start:'top 90%',once:true}})})});
 
 /* 2 · labels decode */
-$$('.eb,.ri,.t-label:not(.hero .t-label)').forEach(el=>{if(el.children.length)return;const t=el.textContent;ScrollTrigger.create({trigger:el,start:'top 92%',once:true,onEnter:()=>gsap.to(el,{duration:1.1,scrambleText:{text:t,chars:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/·',speed:.5,revealDelay:.15}})})});
+/* label scramble off (clean v1) */false&&$$('.eb,.ri,.t-label:not(.hero .t-label)').forEach(el=>{if(el.children.length)return;const t=el.textContent;ScrollTrigger.create({trigger:el,start:'top 92%',once:true,onEnter:()=>gsap.to(el,{duration:1.1,scrambleText:{text:t,chars:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/·',speed:.5,revealDelay:.15}})})});
 
 /* 3 · big type: chars stand up from the baseline */
 const standUp=(sel,trig,opt={})=>$$(sel).forEach(el=>{SplitText.create(el,{type:'chars,words',mask:'words',autoSplit:true,onSplit:self=>gsap.from(self.chars,{yPercent:115,rotate:6,duration:1.3,stagger:.018,ease:'ast',scrollTrigger:{trigger:trig?trig(el):el,start:'top 82%',once:true},...opt})})});
