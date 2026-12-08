@@ -26,7 +26,7 @@ const BONE = '#F1F1EC', BLACK = '#000000';
     onToggle: (s) => bar.classList.toggle('show', s.isActive) });
   /* the instrument sections carry their own rulers: step aside while they run */
   const busy = new Set();
-  ['#access', '#loop'].forEach((sel) => $(sel) && ScrollTrigger.create({ trigger: sel, start: 'top 40%', end: 'bottom 60%',
+  ['#loop'].forEach((sel) => $(sel) && ScrollTrigger.create({ trigger: sel, start: 'top 40%', end: 'bottom 60%',
     onToggle: (s) => { s.isActive ? busy.add(sel) : busy.delete(sel); bar.classList.toggle('inloop', busy.size > 0); } }));
   bar.addEventListener('click', (e) => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); const t = $(a.getAttribute('href')); window.__lenis ? window.__lenis.scrollTo(t) : t.scrollIntoView({ behavior: 'smooth' }); });
 
@@ -36,52 +36,8 @@ const BONE = '#F1F1EC', BLACK = '#000000';
 
 /* ---------- 2 · (hero title decode removed at the client's request) ---------- */
 
-/* ---------- 3 · science images come into focus (axialdrone "focus lock") ---------- */
-$$('#science .cmp').forEach((c) => {
-  gsap.fromTo(c, { filter: 'blur(14px) brightness(.7)' }, { filter: 'blur(0px) brightness(1)', ease: 'none',
-    scrollTrigger: { trigger: c, start: 'top 95%', end: 'top 45%', scrub: true } });
-});
-
-/* ---------- 4 · application lists draw their rules one by one (astrobase) ---------- */
-$$('.acard.v2').forEach((card) => {
-  const rows = $$('.arow', card);
-  if (!rows.length) return;
-  gsap.fromTo(rows, { '--ln': 0 }, { '--ln': 1, duration: 1.1, stagger: 0.12, ease: 'expo.out',
-    scrollTrigger: { trigger: card, start: 'top 70%', toggleActions: 'play none none reverse' } });
-});
-
-/* ---------- 5 · access as an instrument (zrk): holds, and each point turns over ---------- */
-{
-  const sec = $('#access.inst');
-  const data = $$('#access .sr-only li').map((li) => ({ k: li.dataset.k, a: li.dataset.a, b: li.dataset.b }));
-  if (sec && data.length) {
-    const N = data.length, iN = $('#iN'), iK = $('#iK'), iA = $('#iA'), iB = $('#iB'), ia = $('#access .ia'), ib = $('#access .ib');
-    const segs = $$('#access .iseg');
-    const CH = 'abcdefghijklmnopqrstuvwxyz';
-    let cur = 0;
-    const show = (i, dir) => {
-      const d = data[i];
-      gsap.fromTo(iN, { yPercent: 60 * dir, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, ease: 'expo.out', overwrite: true, onStart: () => { iN.textContent = String(i + 1).padStart(2, '0'); } });
-      gsap.fromTo([iK, iA], { y: 12 * dir, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'expo.out', stagger: 0.05, overwrite: true,
-        onStart: () => { iK.textContent = d.k; iA.textContent = d.a; } });
-      /* blur reveal, word by word */
-      iB.innerHTML = d.b.split(' ').map((w) => `<span class="bw">${w}</span>`).join(' ');
-      if (!RM) gsap.fromTo($$('.bw', iB), { opacity: 0, filter: 'blur(14px)', y: 10 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.9, stagger: 0.045, ease: 'expo.out', overwrite: true });
-    };
-    ScrollTrigger.create({
-      trigger: sec, start: 'top top', end: () => '+=' + innerHeight * (N - 0.2), pin: true, pinSpacing: true, anticipatePin: 1,
-      onUpdate: (st) => {
-        const p = st.progress * N, i = Math.min(N - 1, Math.floor(p)), local = Math.min(1, p - i);
-        if (i !== cur) { const dir = i > cur ? 1 : -1; cur = i; show(i, dir); }
-        const strike = gsap.utils.clamp(0, 1, (local - 0.12) / 0.38), light = gsap.utils.clamp(0, 1, (local - 0.25) / 0.35);
-        ia.style.setProperty('--st', strike.toFixed(3));
-        ia.style.opacity = (1 - 0.55 * strike).toFixed(3);
-        ib.style.opacity = (0.22 + 0.78 * light).toFixed(3);
-        segs.forEach((sg, k) => { $('b', sg).style.transform = `scaleX(${gsap.utils.clamp(0, 1, p - k).toFixed(3)})`; sg.classList.toggle('on', k === i); });
-      },
-    });
-  }
-}
+/* ---------- 3–5 · content sections are feature blocks now (feature.js) ---------- */
+import('./feature.js');
 
 /* ---------- 6 · loop: enters as a pixel staircase (vensaone) ---------- */
 {

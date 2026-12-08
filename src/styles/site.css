@@ -1175,3 +1175,100 @@ body>div.grain{display:block!important;opacity:.07!important;mix-blend-mode:over
 /* blur reveals (in place of scrambled letters) */
 #heroTitle .ln>span{filter:blur(0px)}
 .inst .ibt .bw{display:inline-block;filter:blur(0px)}
+
+/* =================== CLEAN · one voice (colare), deck details =================== */
+:root{
+  --f-disp:'Söhne','Inter Tight',ui-sans-serif,sans-serif;
+  --t-hero:clamp(38px,4.4vw,62px);--t-h1:clamp(26px,2.4vw,34px);--t-h2:clamp(20px,1.7vw,24px);--t-num:clamp(32px,3.2vw,46px);
+  --t-h3:15px;--t-lead:clamp(15px,1.1vw,17px);--t-body:15px;--t-small:13px;--t-label:13px;
+  --sec-t:clamp(72px,7vw,120px);--sec-b:clamp(80px,8vw,136px);
+}
+.light{--mute:rgba(11,13,12,.52);--faint:rgba(11,13,12,.36);--line:rgba(11,13,12,.1)}
+.dark{--mute:rgba(241,241,236,.56);--faint:rgba(241,241,236,.36);--line:rgba(241,241,236,.11)}
+body{line-height:1.5}
+/* no shouting: sentence case everywhere except the small technical mono */
+body *:not(.t-mono):not(.t-mono *):not(.dsheet):not(.dhint):not(.dspecs dt){text-transform:none!important}
+.t-hero{font-family:'Söhne Breit',var(--f-text);font-stretch:125%;font-size:var(--t-hero)!important;line-height:1}
+.t-h1{font:400 var(--t-h1)/1.08 var(--f-text)!important;letter-spacing:-.022em!important}
+.t-h2{font:400 var(--t-h2)/1.12 var(--f-text)!important;letter-spacing:-.018em!important}
+.t-lead{font:400 var(--t-lead)/1.45 var(--f-text)!important;color:var(--mute)}
+.t-label{font:400 var(--t-label)/1.3 var(--f-text)!important;letter-spacing:-.005em!important;color:var(--fg)}
+.t-label span{color:var(--faint)}
+.t-label span::before{margin:0 .45em}
+.t-mono{font-size:10.5px!important;letter-spacing:.06em!important}
+/* display sizes brought into the same scale */
+.why .big{font-size:clamp(24px,2.5vw,36px)!important;line-height:1.15!important;letter-spacing:-.02em!important;font-family:var(--f-text)!important}
+.cth{font-size:clamp(40px,5.6vw,84px)!important;letter-spacing:-.03em!important}
+.mr .mv b{font-size:clamp(26px,2.4vw,36px)!important;letter-spacing:-.02em!important}
+.hpvb h3,.hpvt h3{font-size:clamp(22px,2vw,30px)!important}
+.dparts li span{font-size:15px}
+.ms .head{margin-bottom:var(--s7)!important}
+
+/* deck details: one card language (radius 12, hairline, no shadow) */
+.hpvc,.hpvd,.mr,.ix,.fbv img,.fbv .cmp{border-radius:12px}
+
+/* ---- feature block ---- */
+.fb .wrap.g{row-gap:var(--s7);align-items:start}
+.fbl{grid-column:1/span 5;display:flex;flex-direction:column;min-height:100%}
+.fbl .t-h1{margin-top:var(--s4);max-width:20ch}
+.fbl .t-lead{margin-top:var(--s3);max-width:38ch}
+.ka{list-style:none;margin:clamp(48px,7vw,112px) 0 0;padding:0;max-width:44ch}
+.ka li{position:relative;padding:14px 0 14px 18px;border-top:1px solid var(--line)}
+.ka li:last-child{border-bottom:1px solid var(--line)}
+.ka button{all:unset;cursor:pointer;display:block;width:100%;font:400 15px/1.3 var(--f-text);color:var(--faint);transition:color .35s var(--ease)}
+.ka button:focus-visible{outline:2px solid var(--orange);outline-offset:4px}
+.ka li.on button,.ka button:hover{color:var(--fg)}
+.ka button i{position:absolute;left:0;top:14px;bottom:14px;width:2px;background:var(--line);border-radius:2px;overflow:hidden}
+.ka button i b{position:absolute;inset:0;background:var(--fg);transform-origin:top;transform:scaleY(0)}
+.ka p{overflow:hidden;font-size:15px;line-height:1.45;color:var(--mute);padding-top:4px}
+.ka li:not(.on) p{height:0;opacity:0}
+.fblink{margin-top:var(--s6);align-self:flex-start;font-size:14px;color:var(--mute);text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--line);transition:color .3s,text-decoration-color .3s}
+.fblink:hover{color:var(--fg);text-decoration-color:var(--fg)}
+.fbr{grid-column:7/-1;display:grid;grid-template-columns:200px 1fr;grid-template-rows:auto auto;gap:var(--s5)}
+/* index panel (colare) */
+.ix{grid-column:1;align-self:start;border:1px solid var(--line);background:var(--card);overflow:hidden;font:400 11px/1 var(--f-text)}
+.dark .ix{background:rgba(255,255,255,.03)}
+.ixh{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);color:var(--faint)}
+.ixh span{padding:9px 10px}.ixh b{font-weight:400;padding:9px 10px;border-left:1px solid var(--line)}
+.ixg{display:none}.ixg.on{display:block}
+.ixr{all:unset;box-sizing:border-box;display:flex;width:100%;border-bottom:1px solid var(--line);color:var(--fg)}
+.ixr:last-child{border-bottom:0}
+button.ixr{cursor:pointer}
+.ixr span{flex:0 0 28px;padding:8px 0;text-align:center;border-right:1px solid var(--line);color:var(--faint)}
+.ixr em{font-style:normal;padding:8px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ixr.on{background:rgba(127,127,127,.09)}
+button.ixr:hover em{color:var(--fg)}
+.ixg .ixr{color:var(--fg)}
+/* visuals */
+.fbv{grid-column:1/-1;position:relative;aspect-ratio:16/10}
+.fbf{position:absolute;inset:0;margin:0}
+.fbf:not(.on){pointer-events:none;opacity:0}
+.fbf>img,.fbf>.cmp{width:100%;height:100%;object-fit:cover;display:block}
+.fbf>.cmp{position:absolute;inset:0;aspect-ratio:auto!important;max-height:none!important}
+.fbf figcaption{position:absolute;left:0;top:calc(100% + 10px);font:400 12px/1.3 var(--f-text);color:var(--faint)}
+.fbfoot{grid-column:1/-1;margin-top:var(--s5)!important;color:var(--faint)}
+/* drawings */
+.dwg{width:100%;height:100%;overflow:visible}
+.dwg .ln{fill:none;stroke:var(--fg);stroke-width:1}
+.dwg .pt rect,.dwg .ac{fill:var(--orange)}
+.dwg .pt rect{fill:var(--fg)}
+.dwg .dim path{fill:none;stroke:var(--fg);stroke-width:.75;opacity:.6}
+.dwg text{font:400 9px var(--f-text);fill:var(--mute)}
+.dwg.sq rect.on{fill:var(--fg)}
+.dwg.sq rect.off{fill:var(--fg);opacity:.1}
+.dwg.sq rect.ac{fill:var(--orange)}
+.dwg.sq .lb{font-size:10px;fill:var(--fg)}
+.dwg.sq .vl{font-size:10px;fill:var(--mute)}
+.dwg.sq .hr{stroke:var(--line);stroke-width:1}
+.dwg.sq .ft{font:400 7.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;fill:var(--faint)}
+.dwg.sq .ft.k{fill:var(--fg)}
+.dwg.sq .dot{stroke:var(--fg);stroke-width:1;stroke-dasharray:1.5 3;opacity:.6}
+.fbf>.dwg{padding:clamp(16px,3vw,40px);border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.dark .fbf>.dwg{background:rgba(255,255,255,.02)}
+@media(max-width:900px){
+  .fbl,.fbr{grid-column:1/-1}
+  .ka{margin-top:var(--s7)}
+  .fbr{grid-template-columns:1fr}
+  .ix{max-width:260px}.ix:not(:has(.ixg[data-i])){display:none}
+  .fbv{margin-bottom:var(--s5)}
+}

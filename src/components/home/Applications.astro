@@ -1,11 +1,13 @@
 ---
+import Feature from './Feature.astro';
+const fibre = `<svg class="dwg" viewBox="0 0 340 210" aria-label="Fibre preform, cross-section">${[66, 52, 40, 27, 13].map((r, i) => `<circle cx="120" cy="105" r="${r}" class="ln" style="opacity:${0.3 + i * 0.15}"/>`).join('')}<circle cx="120" cy="105" r="4" class="ac"/><g class="dim"><path d="M54 186 H186 M54 180 V192 M186 180 V192"/><text x="120" y="204" text-anchor="middle">Ø 125 µm</text><path d="M214 105 H318 M214 85 H318 M214 125 H318" style="opacity:.5"/><text x="214" y="72">Drawn fibre</text></g></svg>`;
+const img = (s: string, a: string) => `<img src="${s}" alt="${a}">`;
 ---
-<section class="sec light apps" id="applications" data-sec="Applications" data-theme="light">
-  <div class="wrap">
-    <div class="g head"><div class="t-label eb">Applications</div><div class="ah"><h2 class="t-h1" data-split>What gets made in orbit.</h2><p class="t-lead">Three fields where removing gravity changes the product, not just the experiment.</p></div></div>
-  </div>
-  <div class="uwall" id="uwall" aria-label="Use cases"><div class="uwi"></div></div>
-  <div class="wrap">
-    <div class="stack" id="astack"></div>
-  </div>
-</section>
+<Feature id="applications" theme="light" label="Applications" sub="Three fields" title="What gets made in orbit."
+  lead="Fields where removing gravity changes the product, not just the experiment."
+  panel="Areas"
+  items={[
+    { t: 'Pharmaceuticals', d: 'Better-ordered crystals for drug design, and uniform suspensions for high-concentration doses.', rows: ['Protein crystals', 'Antibody formulations', 'Small-molecule APIs', 'Drug particles & microcapsules'], vis: img('/assets/micro-564.webp', 'Protein crystals grown in microgravity'), note: 'Protein crystals in microgravity · Paulson et al., 2025' },
+    { t: 'Biotechnology', d: 'Organoids and tissues that grow in three dimensions, in cultures that never settle.', rows: ['3D organoids', 'Tissue scaffolds & cartilage', 'Bioinks & cell cultures'], vis: img('/assets/micro-562.webp', '3D cell spheroid in suspension'), note: '3D cell spheroid · Mozneb et al., 2024' },
+    { t: 'Advanced materials', d: 'Glass, crystals and optics grown with fewer defects than gravity allows.', rows: ['ZBLAN optical fibre', 'Semiconductor crystals', 'Photonics & laser media'], vis: fibre, note: 'Fibre preform, cross-section · schematic' },
+  ]} />

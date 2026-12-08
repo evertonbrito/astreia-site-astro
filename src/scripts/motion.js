@@ -41,9 +41,9 @@ $$('.mr .mv b').forEach(b=>{const sp=SplitText.create(b,{type:'chars'});gsap.fro
 /* 7 · images open like a shutter, and drift inside their frames */
 const shutter=(frame,img,r)=>{gsap.fromTo(frame,{clipPath:`inset(100% 0% 0% 0% round ${r}px)`},{clipPath:`inset(0% 0% 0% 0% round ${r}px)`,duration:1.6,ease:'expo.inOut',scrollTrigger:{trigger:frame,start:'top 86%',once:true}});
   if(img)gsap.fromTo(img,{scale:1.4},{scale:1.08,duration:2,ease:'ast',scrollTrigger:{trigger:frame,start:'top 86%',once:true}})};
-$$('.cmp').forEach(c=>shutter(c,null,20));
+
 $$('.acard.v2 .avis').forEach(f=>shutter(f,$('img',f),16));
-$$('.cmp img,.acard.v2 .avis img').forEach(im=>gsap.fromTo(im,{yPercent:-5},{yPercent:5,ease:'none',scrollTrigger:{trigger:im.parentNode,start:'top bottom',end:'bottom top',scrub:true}}));
+$$('.acard.v2 .avis img').forEach(im=>gsap.fromTo(im,{yPercent:-5},{yPercent:5,ease:'none',scrollTrigger:{trigger:im.parentNode,start:'top bottom',end:'bottom top',scrub:true}}));
 
 /* 8 · the band: an endless marquee driven by scroll velocity */
 {const rows=$$('.bt');const st={v:0,dir:1};const pos=rows.map(()=>0);const skew=gsap.quickTo('.band .bt','skewX',{duration:.5,ease:'power3'});
@@ -102,10 +102,10 @@ if(HOVER)$$('.btn,.mc .cap a,.nav .btn').forEach(b=>{const qx=gsap.quickTo(b,'x'
 /* 16 · use-case wall (from the deck): tilted rows sliding against each other */
 {const U=['Glass fibers','Biochemistry','Electronics','Ritonavir crystals','Semiconductors','Polymorphs','Film electrodes','ZBLAN fibers','Protein crystals','Detectors','Drug microcapsules','Antibody crystals','3D organoids','Photonic filters','Cultures','Pharma','Retinal films','IR laser media','X-ray detectors','Drug suspensions','Bioinks','Liver organoids','Cardiac tissue','Scintillators','Zinc telluride','Tissue scaffolds','Microbeads','Optical gratings','Printed cartilage','Drug particles','IR lenses','Lysozyme crystals','IFN crystals','Laser windows','Light guides','Assay tissues','ZnSeTe crystals','Thin films','Crystal growth','Alloy foams','Quantum dots','Graphene','Vaccine crystals','Stem cells','Insulin crystals','Zinc selenide','Gallium arsenide','Laser crystals','Optical preforms','Magnetic alloys','Ceramic coatings','Layered films','Fluoride glass','Alloy castings'];
  const IC=['<circle cx="8" cy="8" r="5.5"/>','<path d="M8 2.5l5.5 10h-11z"/>','<rect x="3" y="3" width="10" height="10" rx="1.5"/>','<path d="M8 2l5.2 3v6L8 14l-5.2-3V5z"/>','<path d="M2 8h12M8 2v12"/>','<path d="M3 11c2-6 4 2 5-3s3-3 5-2"/>','<circle cx="5" cy="6" r="2.2"/><circle cx="11" cy="6" r="2.2"/><circle cx="8" cy="11" r="2.2"/>','<path d="M5 2v4l-3 7h12l-3-7V2M4.5 2h7"/>'];
- const box=$('#uwall .uwi');const ROWS=6,per=9;let n=0;
+ const box=$('#uwall .uwi');if(box){const ROWS=6,per=9;let n=0;
  box.innerHTML=Array.from({length:ROWS},(_,r)=>`<div class="ur" data-d="${r%2?1:-1}">`+Array.from({length:per*2},(_,i)=>{const t=U[(r*per+i)%U.length];return `<span class="uc"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3">${IC[(r*3+i)%IC.length]}</svg>${t}</span>`}).join('')+'</div>').join('');
  $$('#uwall .ur').forEach((r,i)=>{const d=+r.dataset.d;gsap.fromTo(r,{xPercent:d>0?-22:-4},{xPercent:d>0?-4:-22,ease:'none',scrollTrigger:{trigger:'#uwall',start:'top bottom',end:'bottom top',scrub:.8}})});
- gsap.from('#uwall .uc',{opacity:0,y:30,stagger:{each:.006,from:'random'},duration:.9,ease:'ast',scrollTrigger:{trigger:'#uwall',start:'top 80%',once:true}})}
+ gsap.from('#uwall .uc',{opacity:0,y:30,stagger:{each:.006,from:'random'},duration:.9,ease:'ast',scrollTrigger:{trigger:'#uwall',start:'top 80%',once:true}})}}
 
 ScrollTrigger.refresh();
 });
