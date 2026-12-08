@@ -198,7 +198,7 @@ $$('.cmp').forEach((c,i)=>gsap.fromTo(c,{clipPath:'inset(0% 100% 0% 0% round 20p
 gsap.fromTo('#wm img',{yPercent:60},{yPercent:0,ease:'none',scrollTrigger:{trigger:'#wm',start:'top bottom',end:'bottom bottom',scrub:true}});
 /* ---------- hero ---------- */
 const intro=gsap.timeline({paused:true,defaults:{ease:'expo.out'}});
-intro.from('#heroTitle .ln>span',{yPercent:112,duration:1.7,stagger:.12})
+intro.from('#heroTitle .ln>span',{yPercent:112,filter:'blur(16px)',opacity:0,duration:1.7,stagger:.12})
  .from('#heroSub',{y:22,opacity:0,duration:1.2,stagger:.08},'-=1.3').from('#hvis',{x:60,opacity:0,duration:2,ease:'expo.out'},'-=1.6')
  .from('#backers .bkrow',{y:16,opacity:0,duration:1},'-=1')
  .from('#hCam,#globe',{opacity:0,duration:2.4},0)

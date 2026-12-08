@@ -1172,3 +1172,6 @@ body>div.grain{display:block!important;opacity:.07!important;mix-blend-mode:over
 @media(max-width:1100px){.hgr .htele{display:none}.hgr .hbot{grid-template-columns:auto minmax(0,1fr)}}
 @media(max-width:900px){.hgr .hbot{grid-template-columns:1fr}.hgr .dial{display:none}.hgr .hphs{width:100%;min-height:190px}.hgr .hsteps span{display:none}}
 @media(max-width:700px){.hgr .hcall,.hgr .hlabs{display:none}}
+/* blur reveals (in place of scrambled letters) */
+#heroTitle .ln>span{filter:blur(0px)}
+.inst .ibt .bw{display:inline-block;filter:blur(0px)}

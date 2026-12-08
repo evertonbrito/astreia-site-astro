@@ -34,16 +34,7 @@ const BONE = '#F1F1EC', BLACK = '#000000';
   if (utc) { const tick = () => { const d = new Date(); utc.textContent = 'UTC ' + d.toISOString().slice(11, 19); }; tick(); setInterval(tick, 1000); }
 }
 
-/* ---------- 2 · hero title decodes (venturi) ---------- */
-if (!RM && window.ScrambleTextPlugin) {
-  const lines = $$('#heroTitle .ln>span');
-  lines.forEach((s) => { s.dataset.txt = s.textContent; });
-  const go = () => lines.forEach((s, i) => gsap.to(s, { duration: 1.5, delay: 0.15 + i * 0.14, ease: 'none',
-    scrambleText: { text: s.dataset.txt, chars: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*<>/', revealDelay: 0.35, speed: 0.55 } }));
-  /* start with the intro: when the first line begins to rise */
-  const wait = () => { const r = lines[0] && gsap.getProperty(lines[0], 'yPercent'); if (r !== undefined && r < 100) go(); else requestAnimationFrame(wait); };
-  requestAnimationFrame(wait);
-}
+/* ---------- 2 · (hero title decode removed at the client's request) ---------- */
 
 /* ---------- 3 · science images come into focus (axialdrone "focus lock") ---------- */
 $$('#science .cmp').forEach((c) => {
@@ -73,8 +64,9 @@ $$('.acard.v2').forEach((card) => {
       gsap.fromTo(iN, { yPercent: 60 * dir, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, ease: 'expo.out', overwrite: true, onStart: () => { iN.textContent = String(i + 1).padStart(2, '0'); } });
       gsap.fromTo([iK, iA], { y: 12 * dir, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'expo.out', stagger: 0.05, overwrite: true,
         onStart: () => { iK.textContent = d.k; iA.textContent = d.a; } });
-      if (RM || !window.ScrambleTextPlugin) iB.textContent = d.b;
-      else gsap.to(iB, { duration: 1.1, ease: 'none', overwrite: true, scrambleText: { text: d.b, chars: CH, revealDelay: 0.15, speed: 0.7 } });
+      /* blur reveal, word by word */
+      iB.innerHTML = d.b.split(' ').map((w) => `<span class="bw">${w}</span>`).join(' ');
+      if (!RM) gsap.fromTo($$('.bw', iB), { opacity: 0, filter: 'blur(14px)', y: 10 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.9, stagger: 0.045, ease: 'expo.out', overwrite: true });
     };
     ScrollTrigger.create({
       trigger: sec, start: 'top top', end: () => '+=' + innerHeight * (N - 0.2), pin: true, pinSpacing: true, anticipatePin: 1,
