@@ -1,0 +1,60 @@
+---
+---
+<section class="loop dark" id="loop" data-sec="The Loop" data-theme="dark">
+  <svg class="sc" id="lsvg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="lUpG" gradientUnits="userSpaceOnUse" x1="300" y1="800" x2="800" y2="280"><stop offset="0" stop-color="#F1F1EC" stop-opacity="0"/><stop offset="1" stop-color="#F1F1EC"/></linearGradient>
+      <linearGradient id="lDnG" gradientUnits="userSpaceOnUse" x1="800" y1="280" x2="1300" y2="760"><stop offset="0" stop-color="#E5602A" stop-opacity=".1"/><stop offset="1" stop-color="#FF8A4C"/></linearGradient>
+      <radialGradient id="lHalo"><stop offset="0" stop-color="#F1F1EC" stop-opacity=".16"/><stop offset="1" stop-color="#F1F1EC" stop-opacity="0"/></radialGradient>
+      <radialGradient id="lPlasma"><stop offset="0" stop-color="#FFE2C4"/><stop offset=".3" stop-color="#FF8A4C" stop-opacity=".9"/><stop offset="1" stop-color="#E5602A" stop-opacity="0"/></radialGradient>
+      <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+    </defs>
+    <g id="cam">
+      <g id="earth"><image id="lEarth" href="/assets/earth-limb.webp" preserveAspectRatio="none"/>
+        <g id="sites"><g id="siteL"><circle r="5" fill="#F1F1EC"/><circle r="14" fill="none" stroke="#F1F1EC" stroke-opacity=".35"/></g><g id="siteR"><circle r="5" fill="#E5602A"/><circle id="siteRing" r="14" fill="none" stroke="#E5602A" stroke-opacity=".6"/></g></g>
+      </g>
+      <circle cx="800" cy="262" r="210" fill="url(#lHalo)"/>
+      <g id="scanR" fill="none" stroke="#F1F1EC"></g>
+      <path id="trkUp" fill="none" stroke="#F1F1EC" stroke-opacity=".1" stroke-width="1.2" stroke-dasharray="2 6"/>
+      <path id="trkDn" fill="none" stroke="#F1F1EC" stroke-opacity=".1" stroke-width="1.2" stroke-dasharray="2 6"/>
+      <path id="trUpGlow" fill="none" stroke="url(#lUpG)" stroke-width="7" opacity=".35" filter="url(#soft)"/>
+      <path id="trUp" fill="none" stroke="url(#lUpG)" stroke-width="2"/>
+      <path id="trDnGlow" fill="none" stroke="url(#lDnG)" stroke-width="10" opacity=".55" filter="url(#soft)"/>
+      <path id="trDn" fill="none" stroke="url(#lDnG)" stroke-width="2.2"/>
+      <path id="dlink" fill="none" stroke="#F1F1EC" stroke-opacity="0" stroke-width="1" stroke-dasharray="1 7"/>
+      <g id="pkts" fill="#F1F1EC"></g>
+      <image id="lTes" href="/assets/tessera-small.webp" x="630" y="182" width="340" height="161"/>
+      <circle id="dockFlash" cx="790" cy="293" r="8" fill="none" stroke="#E5602A" stroke-width="2" opacity="0"/>
+      <g id="parts"></g>
+      <g id="vThor" opacity="0">
+        <ellipse id="plasma" cx="0" cy="0" rx="120" ry="34" fill="url(#lPlasma)" opacity="0"/>
+        <image id="thorA" href="/assets/thor.webp" x="-60" y="-23" width="120" height="46"/>
+        <image id="thorB" href="/assets/thor-reentry.webp" x="-60" y="-22" width="190" height="55" opacity="0"/>
+      </g>
+    </g>
+  </svg>
+  <canvas id="l3d" aria-hidden="true"></canvas>
+  <div class="heatwash" id="heatwash"></div>
+  <img class="clouds" id="lClouds" src="/assets/clouds2.webp" alt="" aria-hidden="true">
+  <div class="ui"><div class="wrap" style="height:100%;display:flex;flex-direction:column;justify-content:space-between">
+    <div class="top">
+      <div><div class="t-label">Solution<span>The loop</span></div><h2 class="t-h1" data-split>Up. Run. Home.</h2></div>
+    </div>
+    <div class="lbot">
+      <svg class="dial" viewBox="0 0 132 132" aria-hidden="true">
+        <circle class="bg" cx="66" cy="66" r="60"/>
+        <path class="arc" id="aUp" stroke="#F1F1EC"/><path class="arc" id="aRun" stroke="#F1F1EC"/><path class="arc" id="aDn" stroke="#E5602A"/>
+        <text x="66" y="76" text-anchor="middle" font-size="30" id="dialN">01</text>
+      </svg>
+      <div class="phs" id="phs"><div class="ph"><div class="t-label">01<span>Line</span></div><h3 class="t-h2">Thor on the assembly line.</h3><p class="t-body">A reusable return vehicle, built and qualified on the line.</p></div><div class="ph"><div class="t-label">02<span>Load</span></div><h3 class="t-h2">Payload loading.</h3><p class="t-body">Your sealed cassettes are integrated into Thor’s payload bay.</p></div><div class="ph"><div class="t-label">03<span>Launch</span></div><h3 class="t-h2">Launch on Starship.</h3><p class="t-body">Thor rides to orbit in the payload bay of a Starship.</p></div><div class="ph"><div class="t-label">04<span>Dock</span></div><h3 class="t-h2">Deploy and dock.</h3><p class="t-body">The bay opens, Thor phases its orbit and docks to Tessera’s universal port.</p></div><div class="ph"><div class="t-label">05<span>Run</span></div><h3 class="t-h2">Inside Tessera.</h3><p class="t-body">AI-driven robotics, crystallization cell and bioreactor run your protocol without crew.</p></div><div class="ph"><div class="t-label">06<span>Return</span></div><h3 class="t-h2">Undock and reentry.</h3><p class="t-body">Thor releases with the product sealed inside and turns toward Earth.</p></div><div class="ph"><div class="t-label">07<span>Recover</span></div><h3 class="t-h2">Splashdown.</h3><p class="t-body">Ocean recovery within hours. 50 kg back to your lab.</p></div></div>
+      <div class="tele" aria-hidden="true">
+        <div><span>Phase</span><b id="tPh">Ascent</b></div>
+        <div><span>Vehicle</span><b id="tVe">Thor</b></div>
+        <div><span>Payload</span><b id="tPa">Loaded</b></div>
+        <div><span>Crew</span><b>None</b></div>
+        <div><span>Data link</span><b id="tDa">Standby</b></div>
+      </div>
+    </div>
+    <div class="lsteps" aria-hidden="true"><div><b></b><span>01 · Line</span></div><div><b></b><span>02 · Load</span></div><div><b></b><span>03 · Launch</span></div><div><b></b><span>04 · Dock</span></div><div><b></b><span>05 · Run</span></div><div><b></b><span>06 · Return</span></div><div><b></b><span>07 · Recover</span></div></div>
+  </div></div>
+</section>
