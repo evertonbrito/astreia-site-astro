@@ -194,7 +194,7 @@ $$('[data-fill]').forEach(h=>{const ws=$$('.fw',h);ScrollTrigger.create({trigger
 $$('.hm').forEach(m=>gsap.from(m,{opacity:0,y:12,duration:1,ease:'expo.out',scrollTrigger:{trigger:m,start:'top 85%'}}));
 /* media reveal: wipe up + settle */
 $$('.prod').forEach((c,i)=>{gsap.fromTo(c,{clipPath:'inset(100% 0% 0% 0% round 20px)'},{clipPath:'inset(0% 0% 0% 0% round 20px)',duration:1.5,delay:i*.12,ease:'expo.inOut',scrollTrigger:{trigger:c,start:'top 85%'}});$('img',c)&&gsap.from($('img',c),{scale:1.25,duration:2,delay:i*.12,ease:'expo.out',scrollTrigger:{trigger:c,start:'top 85%'}})});
-$$('.cmp').forEach((c,i)=>gsap.fromTo(c,{clipPath:'inset(0% 100% 0% 0% round 20px)'},{clipPath:'inset(0% 0% 0% 0% round 20px)',duration:1.4,delay:i*.12,ease:'expo.inOut',scrollTrigger:{trigger:c,start:'top 85%'}}));
+
 gsap.fromTo('#wm img',{yPercent:60},{yPercent:0,ease:'none',scrollTrigger:{trigger:'#wm',start:'top bottom',end:'bottom bottom',scrub:true}});
 /* ---------- hero ---------- */
 const intro=gsap.timeline({paused:true,defaults:{ease:'expo.out'}});
@@ -329,7 +329,7 @@ const loopST=ScrollTrigger.create({trigger:'#loop',start:'top top',end:()=>'+='+
 
 /* ---------- science ---------- */
 $$('[data-cmp]').forEach((c,i)=>ScrollTrigger.create({trigger:c,start:'top 72%',once:true,onEnter:()=>{const o={v:90};gsap.to(o,{v:50,duration:1.8,delay:i*.15,ease:'expo.out',onUpdate:()=>c._set(o.v.toFixed(1))})}}));
-gsap.from('.pair',{y:70,opacity:0,stagger:.12,duration:1.3,ease:'expo.out',scrollTrigger:{trigger:'.sci .g:last-of-type',start:'top 85%'}});
+
 
 /* ---------- applications: rows draw in, left index follows ---------- */
 gsap.matchMedia().add('(min-width:901px)',()=>{const cs=$$('.acard');cs.forEach((c,i)=>{if(i===cs.length-1)return;gsap.fromTo(c,{scale:1,filter:'brightness(1)'},{scale:.93-.02*(cs.length-2-i),filter:'brightness(.8)',ease:'none',scrollTrigger:{trigger:cs[i+1],start:'top bottom',end:()=>'top '+(96+(i+1)*16)+'px',scrub:true}})});

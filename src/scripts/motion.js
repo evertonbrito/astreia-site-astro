@@ -41,7 +41,7 @@ $$('.mr .mv b').forEach(b=>{const sp=SplitText.create(b,{type:'chars'});gsap.fro
 /* 7 · images open like a shutter, and drift inside their frames */
 const shutter=(frame,img,r)=>{gsap.fromTo(frame,{clipPath:`inset(100% 0% 0% 0% round ${r}px)`},{clipPath:`inset(0% 0% 0% 0% round ${r}px)`,duration:1.6,ease:'expo.inOut',scrollTrigger:{trigger:frame,start:'top 86%',once:true}});
   if(img)gsap.fromTo(img,{scale:1.4},{scale:1.08,duration:2,ease:'ast',scrollTrigger:{trigger:frame,start:'top 86%',once:true}})};
-$$('.cmp').forEach(c=>shutter(c,null,20));
+
 $$('.acard.v2 .avis').forEach(f=>shutter(f,$('img',f),16));
 $$('.cmp img,.acard.v2 .avis img').forEach(im=>gsap.fromTo(im,{yPercent:-5},{yPercent:5,ease:'none',scrollTrigger:{trigger:im.parentNode,start:'top bottom',end:'bottom top',scrub:true}}));
 

@@ -1,58 +1,34 @@
 ---
-/* Access · before and after. The section holds while four points turn over; each shows
-   today against the loop, side by side, with the evidence drawn in squares (from the deck). */
-const sq = (on: number[], hot: number[], n = 52, cols = 26) => {
-  let s = '';
-  for (let i = 0; i < n; i++) { const c = i % cols, r = Math.floor(i / cols); s += `<rect x="${c * 12}" y="${r * 12}" width="9" height="9" rx="1.4" class="${hot.includes(i) ? 'h' : on.includes(i) ? 'o' : 'f'}"/>`; }
-  return s;
-};
-const R = (a: number, b: number, step = 1) => Array.from({ length: Math.floor((b - a) / step) + 1 }, (_, i) => a + i * step);
-const line = (len: number) => `<rect x="0" y="0" width="7" height="7" class="o"/><path d="M11 3.5H${len - 4}" class="dash"/><rect x="${len}" y="0" width="7" height="7" class="h"/>`;
+/* Access · four numbers, one at a time (after the Falcon 9 page): today on the left, struck
+   through; with the loop on the right. The section holds while they turn over (craft.js). */
 const rows = [
-  { k: 'Flights', a: 'A handful of experiments a year.', b: 'A lab that runs around the clock.',
-    va: sq([4, 21, 40], []), vb: sq(R(0, 50), [51]), fa: '3 runs a year', fb: 'Every week', u: 'One square, one week' },
-  { k: 'Lead time', a: 'Years of waiting per flight.', b: 'Programs planned with your team.',
-    va: line(300), vb: line(44), fa: 'Years', fb: 'Months', u: 'First call to first data' },
-  { k: 'Return', a: 'Whenever a capsule comes back.', b: 'A ride home for every result.',
-    va: sq([9, 36], []), vb: sq([], R(3, 51, 4)), fa: 'Unscheduled', fb: 'Within hours', u: 'Results home, across a year' },
-  { k: 'Production', a: 'No capacity reserved.', b: 'Lines added as demand grows.',
-    va: sq([], []), vb: sq(R(0, 38), []), fa: 'None', fb: 'Grows with demand', u: 'Reserved capacity' },
+  { k: 'Flights', a: '3', b: '52', u: 'Runs a year', s: 'A lab that runs around the clock, with no crew to schedule.' },
+  { k: 'Lead time', a: 'Years', b: 'Months', u: 'From first call to first data', s: 'Programs planned with your team, from first payload to recurring runs.' },
+  { k: 'Return', a: 'Rare', b: 'Every run', u: 'A ride home for results', s: 'Every result comes home, with ocean recovery within hours.' },
+  { k: 'Production', a: 'None', b: 'On demand', u: 'Reserved capacity', s: 'Research and production lines, added as demand grows.' },
 ];
 ---
-<section class="sec light acx" id="access" data-sec="Access" data-theme="light">
-  <div class="ahold">
-    <div class="wrap">
-      <header class="ahd">
-        <div class="ahl">
-          <div class="t-label">Access<span>Today and with the loop</span></div>
-          <h2 class="t-h1">Proven for decades. Reached by almost no one.</h2>
+<section class="sec light acn" id="access" data-sec="Access" data-theme="light">
+  <div class="anhold">
+    <header class="anhd wrap">
+      <div class="t-label">Access<span>Today and with the loop</span></div>
+      <h2 class="anh">Proven for decades. Reached by almost no one.</h2>
+    </header>
+
+    <div class="anstage">
+      {rows.map((r, i) => (
+        <div class:list={['anr', { on: i === 0, long: Math.max(r.a.length, r.b.length) > 4, xlong: Math.max(r.a.length, r.b.length) > 7 }]} data-i={i} aria-hidden={i === 0 ? 'false' : 'true'}>
+          <div class="anv a"><span class="ant">Today</span><b><s>{r.a}</s></b></div>
+          <div class="anx" aria-hidden="true"><i></i></div>
+          <div class="anv b"><span class="ant">With the loop</span><b>{r.b}</b></div>
+          <p class="anu">{r.u}</p>
+          <p class="ans">{r.s}</p>
         </div>
-        <p class="t-lead ahp">Microgravity research has flown since the 1980s. The science is not the question. Getting there, and getting results back, is.</p>
-      </header>
-
-      <nav class="aru" aria-label="Access points">
-        {rows.map((r, i) => <button type="button" class:list={['ars', { on: i === 0 }]} data-i={i}><span><b>{String(i + 1).padStart(2, '0')}</b>{r.k}</span><i><em></em></i></button>)}
-      </nav>
-
-      <div class="apanes">
-        {rows.map((r, i) => (
-          <div class:list={['apane', { on: i === 0 }]} data-i={i}>
-            <div class="acol a">
-              <div class="acap"><i></i>Today</div>
-              <p class="asen"><span>{r.a}</span></p>
-              <svg class="aviz" viewBox="0 0 312 24" preserveAspectRatio="xMinYMid meet" set:html={r.va}></svg>
-              <div class="afoot"><span>{r.u}</span><b>{r.fa}</b></div>
-            </div>
-            <div class="adiv" aria-hidden="true"><i></i><svg viewBox="0 0 16 16"><path d="M2 8h12M9 3l5 5-5 5"/></svg><i></i></div>
-            <div class="acol b">
-              <div class="acap"><i></i>With the loop</div>
-              <p class="asen">{r.b}</p>
-              <svg class="aviz" viewBox="0 0 312 24" preserveAspectRatio="xMinYMid meet" set:html={r.vb}></svg>
-              <div class="afoot"><span>{r.u}</span><b>{r.fb}</b></div>
-            </div>
-          </div>
-        ))}
-      </div>
+      ))}
     </div>
+
+    <nav class="anav wrap" aria-label="Access points">
+      {rows.map((r, i) => <button type="button" class:list={['anb', { on: i === 0 }]} data-i={i}><b>{String(i + 1).padStart(2, '0')}</b>{r.k}<i><em></em></i></button>)}
+    </nav>
   </div>
 </section>
