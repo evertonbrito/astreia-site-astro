@@ -107,7 +107,12 @@ function model(kind, gl, scene, fig, seams) {
     pieces.forEach((p) => {
       const n = p.q.name, c = new THREE.Box3().setFromObject(p.g).getCenter(new THREE.Vector3()).sub(C);
       const along = c.dot(axis), radial = c.clone().sub(axis.clone().multiplyScalar(along)), r = radial.lengthSq() > 1e-6 ? radial.normalize() : new THREE.Vector3();
-      p.dir = /^tess_plate/.test(n) ? r.multiplyScalar(radius * 0.26) : /^panel|^spar|^yoke/.test(n) ? r.multiplyScalar(radius * 0.12) : /^petal|^aft_port|^tunnel|^aft_cap/.test(n) ? axis.clone().multiplyScalar(Math.sign(along || 1) * radius * 0.28) : new THREE.Vector3();
+      /* as in the deck's drawing: the upper hull lifts off like a lid, the end rings slide out along the axis, the rest stays */
+      if (/^tess_plate/.test(n)) p.dir = r.y > 0.35 ? new THREE.Vector3(0, radius * 0.34, 0).addScaledVector(r, radius * 0.04) : new THREE.Vector3();
+      else if (/^petal/.test(n)) p.dir = axis.clone().multiplyScalar(Math.sign(along || 1) * radius * 0.5);
+      else if (/^aft_port|^aft_cap/.test(n)) p.dir = axis.clone().multiplyScalar(Math.sign(along || 1) * radius * 0.5);
+      else if (/^tunnel/.test(n)) p.dir = axis.clone().multiplyScalar(Math.sign(along || 1) * radius * 0.3);
+      else p.dir = new THREE.Vector3();
     });
   }
   root.position.set(-C.x, -box.min.y + radius * 0.06, -C.z);
