@@ -129,49 +129,12 @@ $$('.acard.v2').forEach((card) => {
     scrollTrigger: { trigger: el, start: 'top 92%', end: 'top 30%', scrub: true } });
 });
 
-/* ---------- 8 · products: one stage, Thor hands over to Tessera-1 while the section holds ---------- */
+/* ---------- 8 · products: drawing tables load as they approach ---------- */
 {
-  const sec = $('#products.pduo');
-  if (sec) {
-    const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); import('./product3d.js'); } }, { rootMargin: '120% 0px' });
-    io.observe(sec);
-    const items = $$('.pdi', sec), tabs = $$('.pdtab', sec), code = $('.pdcode', sec), num = $('.pdnum', sec);
-    const codes = ['AST-TH-01', 'AST-TS-01'];
-    let cur = 0;
-    const swap = (i) => {
-      if (i === cur) return; const prev = items[cur]; cur = i;
-      items.forEach((it, k) => { it.classList.toggle('on', k === i); it.setAttribute('aria-hidden', k !== i); });
-      tabs.forEach((t, k) => { t.classList.toggle('on', k === i); t.setAttribute('aria-selected', k === i); });
-      
-      if (RM) return;
-      gsap.to(prev.children, { opacity: 0, filter: 'blur(10px)', y: -10, duration: 0.35, stagger: 0.03, ease: 'power2.in', overwrite: true });
-      gsap.fromTo(items[i].children, { opacity: 0, filter: 'blur(12px)', y: 14 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.9, stagger: 0.06, delay: 0.2, ease: 'expo.out', overwrite: true });
-    };
-    /* from the Loop into Products: the bone page opens over the splashdown like a hatch,
-       a circular aperture with an orange rim that grows until it fills the screen */
-    const rim = document.createElement('i'); rim.className = 'pdrim'; sec.prepend(rim);
-    const R0 = () => Math.hypot(innerWidth, innerHeight) / 2 + 40;
-    gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top bottom', end: 'top top', scrub: true } })
-      .fromTo(sec, { '--ap': 0 }, { '--ap': 1, ease: 'power2.in', onUpdate: () => {
-        const r = gsap.getProperty(sec, '--ap') * R0();
-        sec.style.clipPath = r >= R0() - 1 ? 'none' : `circle(${r.toFixed(1)}px at 50% calc(${innerHeight}px - ${(innerHeight / 2).toFixed(0)}px))`;
-        rim.style.width = rim.style.height = (r * 2).toFixed(1) + 'px'; rim.style.opacity = r > 2 && r < R0() - 1 ? 1 : 0;
-      } }, 0);
-    gsap.fromTo($$('.pdtext > *, .psv', sec), { opacity: 0, filter: 'blur(14px)', y: 30 }, { opacity: 1, filter: 'blur(0px)', y: 0, stagger: 0.06, ease: 'none', scrollTrigger: { trigger: sec, start: 'top 40%', end: 'top -20%', scrub: true } });
-    window.__pduo = 0;
-    const trig = ScrollTrigger.create({
-      trigger: sec, start: 'top top', end: () => '+=' + innerHeight * 1.8, pin: '.pdhold', pinSpacing: true, anticipatePin: 1,
-      onUpdate: (st) => {
-        window.__pduo = st.progress;
-        swap(st.progress < 0.5 ? 0 : 1);
-        $('em', tabs[0]).style.transform = `scaleX(${Math.min(1, st.progress / 0.5).toFixed(3)})`;
-        $('em', tabs[1]).style.transform = `scaleX(${Math.max(0, (st.progress - 0.5) / 0.5).toFixed(3)})`;
-      },
-    });
-    tabs.forEach((t, k) => t.addEventListener('click', () => {
-      const y = trig.start + (trig.end - trig.start) * (k ? 0.9 : 0.05);
-      window.__lenis ? window.__lenis.scrollTo(y, { duration: 1.4 }) : scrollTo({ top: y, behavior: 'smooth' });
-    }));
+  const first = $('[data-table]');
+  if (first) {
+    const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); import('./table3d.js'); } }, { rootMargin: '120% 0px' });
+    io.observe(first);
   }
 }
 

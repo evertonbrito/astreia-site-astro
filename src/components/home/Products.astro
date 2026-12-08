@@ -1,10 +1,17 @@
 ---
-import ProductDuo from './ProductDuo.astro';
-/* Products · one clean showcase per vehicle, each leading to its own page. */
+import DrawTable from './DrawTable.astro';
+/* Products · two drawing tables, one per vehicle. Thor only for Thor, Tessera only for Tessera. */
 const html = '<div class="hpvd">\n      <div class="hpvt"><div><span class="ri">03 · Mission data</span><h3>Your experiment, live.</h3></div><p>Data from orbit reaches your team in real time, so you can adjust the protocol and fly again. Illustrative interface.</p></div>\n      <div class="hpvs md"><div class="ui">\n          <div class="uh"><span>Tessera-1 · Cell 04</span><b><i></i>Streaming</b></div>\n          <div class="ubig"><div><span>Crystal growth</span><b id="uiG">—</b></div><div><span>Bioreactor</span><b id="tlmT">—</b></div><div><span>Next downlink</span><b id="uiN">—</b></div></div>\n          <div class="uc"><svg viewBox="0 0 400 120" preserveAspectRatio="none"><path id="tlmA" fill="none" stroke="#0B0D0C" stroke-width="1.4" vector-effect="non-scaling-stroke"/><path id="tlmB" fill="none" stroke="#E5602A" stroke-width="1.4" vector-effect="non-scaling-stroke" transform="translate(0 40)"/></svg></div>\n          <div class="ufr"><img src="/assets/micro-564.webp" alt="Latest frame from the crystallisation cell"><div><span>Latest frame</span><b>Protocol step 3 of 7 · Robotic arm sampling</b></div></div>\n        </div></div>\n    </div>';
 ---
+<DrawTable id="products" model="thor" index="01" sub="The ride home" title="Thor"
+  lead="The return vehicle. Flies samples up, docks to Tessera, and brings results back through re-entry to your lab."
+  parts={['Nose', 'Payload bay · 50 kg', 'Bay hatch', 'Parachute canister', 'RCS propellant']}
+  specs={[['Role', 'Return vehicle'], ['Payload home', '50 kg'], ['Recovery', 'Re-entry · ocean'], ['Reuse', 'Designed to fly again']]} />
 
-<ProductDuo />
+<DrawTable id="tessera" model="tessera" index="02" sub="The lab" title="Tessera-1"
+  lead="The autonomous lab station. Robotics and AI run your protocol around the clock, with no crew to schedule."
+  parts={['Universal docking port', 'Solar arrays', 'Bioreactor', 'Robotic arm', 'Pressure hull']}
+  specs={[['Role', 'Autonomous lab station'], ['Crew', 'None'], ['Payload', 'Bioreactor · Crystallisation'], ['Interface', 'Universal dock']]} />
 
 <section class="sec light dmission hpv" aria-label="Mission data">
   <div class="wrap"><Fragment set:html={html} /></div>
