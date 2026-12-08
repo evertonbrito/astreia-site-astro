@@ -42,7 +42,7 @@ function build(node, target, out) {
     if (!m.isMesh) return;
     const dark = /^panel/.test(m.name), thin = /hatch/.test(m.name);
     const mat = new THREE.MeshPhysicalMaterial({ color: dark ? DARK : CLAY, roughness: dark ? 0.38 : 0.62, metalness: dark ? 0.35 : 0, clearcoat: dark ? 0.6 : 0.12, clearcoatRoughness: 0.5,
-      transparent: true, opacity: 0, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
+      side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2, clipShadows: true });
     const mesh = new THREE.Mesh(m.geometry, mat); mesh.castShadow = !thin; mesh.receiveShadow = !thin;
     const g = new THREE.BufferGeometry(); g.setAttribute('position', m.geometry.attributes.position); if (m.geometry.index) g.setIndex(m.geometry.index);
     const eg = new THREE.EdgesGeometry(mergeVertices(g, 1e-4), 30);
@@ -101,24 +101,34 @@ function model(kind, gl, scene, fig) {
   const tags = S.dims.map((txt, i) => { const el = document.createElement('span'); el.className = 'psdim'; el.textContent = txt; fig.appendChild(el); return { el, p: i ? new THREE.Vector3(x1 + o + t * 2.5, fy, 0) : new THREE.Vector3(0, fy, z1 + o + t * 2.5) }; });
 
   /* v: how present the vehicle is, 0 → 1 (lines first, then the solid); ex: how far it is opened */
+  /* the wipe: a plane sweeps along the vehicle; behind it the solid, ahead of it the line work */
+  const half = size.x / 2 + size.x * 0.12, band = size.x * 0.05;
+  const cutS = new THREE.Plane(), cutL = new THREE.Plane(), nx = new THREE.Vector3(), pt = new THREE.Vector3();
+  all.forEach((q) => { q.mesh.material.clippingPlanes = [cutS]; q.edges.material.clippingPlanes = [cutL]; });
+  const scan = fat([0, 0.002, z0, 0, 0.002, z1], new THREE.Color(0xe5602a), 1.2); spin.add(scan);
   const set = (v, ex, yaw) => {
     spin.visible = v > 0.002;
     if (!spin.visible) return;
-    spin.rotation.y = yaw;
-    const line = ease(clamp01(v / 0.45)), solid = ease(clamp01((v - 0.35) / 0.65)), base = ease(clamp01((v - 0.15) / 0.6));
+    spin.rotation.y = yaw; spin.updateMatrixWorld(true);
+    const w = ease(clamp01(v)), c = -half + 2 * half * w, done = v >= 0.999;
+    nx.set(1, 0, 0).transformDirection(spin.matrixWorld);
+    pt.set(c, 0, 0).applyMatrix4(spin.matrixWorld); cutS.setFromNormalAndCoplanarPoint(nx.clone().negate(), pt);
+    pt.set(done ? -half * 4 : c - band, 0, 0).applyMatrix4(spin.matrixWorld); cutL.setFromNormalAndCoplanarPoint(nx, pt);
     const e = ease(clamp01(ex));
     pieces.forEach((p) => p.g.position.copy(p.base).addScaledVector(p.dir, e));
+    const lineA = clamp01(v / 0.08);
     all.forEach((q) => {
-      q.mesh.material.opacity = solid; q.mesh.material.depthWrite = solid > 0.98; q.mesh.material.transparent = solid < 0.999;
-      q.mesh.castShadow = q.shadow && solid > 0.6;
-      q.edges.material.color.copy(INK).lerp(GREY, solid); q.edges.material.opacity = line * (0.62 - 0.34 * solid) * (q.dark ? 0.5 : 1);
+      q.edges.material.color.copy(done ? GREY : INK);
+      q.edges.material.opacity = (done ? 0.28 : 0.6 * lineA) * (q.dark ? 0.5 : 1);
     });
-    plate.material.opacity = base; catcher.material.opacity = 0.2 * solid;
+    scan.position.x = c; scan.material.opacity = done || v < 0.01 ? 0 : 0.9;
+    const base = ease(clamp01(v / 0.5));
+    plate.material.opacity = base; catcher.material.opacity = 0.2 * w;
     outline.material.opacity = 0.55 * base; inner.material.opacity = 0.3 * base; dims.material.opacity = 0.5 * base; dots.material.opacity = 0.7 * base;
   };
   const tmp = new THREE.Vector3();
   const place = (cam, W, H, v) => {
-    const b = spin.visible ? ease(clamp01((v - 0.15) / 0.6)) : 0;
+    const b = spin.visible ? ease(clamp01(v / 0.5)) : 0;
     tags.forEach((tg) => { tmp.copy(tg.p); spin.localToWorld(tmp); tmp.project(cam); tg.el.style.transform = `translate(${((tmp.x * 0.5 + 0.5) * W).toFixed(1)}px,${((-tmp.y * 0.5 + 0.5) * H).toFixed(1)}px) translate(-50%,-50%)`; tg.el.style.opacity = b; });
   };
   return { S, set, place, radius, size, pw, pd };
@@ -128,7 +138,7 @@ function stage(fig, gl) {
   const canvas = document.createElement('canvas'); canvas.className = 'pscv'; canvas.setAttribute('aria-hidden', 'true'); fig.prepend(canvas);
   const R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   R.setClearColor(0, 0); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 0.96;
-  R.shadowMap.enabled = true; R.shadowMap.type = THREE.VSMShadowMap;
+  R.shadowMap.enabled = true; R.shadowMap.type = THREE.VSMShadowMap; R.localClippingEnabled = true;
   const scene = new THREE.Scene();
   scene.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.6;
   const cam = new THREE.PerspectiveCamera(24, 1, 0.05, 200);
@@ -170,18 +180,18 @@ function stage(fig, gl) {
     if (!st.t0) st.t0 = t;
     const intro = RM ? 1 : clamp01((t - st.t0) / 2200);
     const p = clamp01(window.__pduo ?? 0);                     /* 0 = Thor, 1 = Tessera */
-    const tr = ease(clamp01((p - 0.3) / 0.4));                 /* the hand-over happens mid-way */
-    const bump = Math.sin(tr * Math.PI);                       /* both open up while they swap */
+    const vOut = 1 - clamp01((p - 0.22) / 0.26), vIn = clamp01((p - 0.52) / 0.26);   /* Thor leaves, then Tessera arrives */
+    const tr = ease(clamp01((p - 0.22) / 0.56));
     st.px += (st.tx - st.px) * 0.05; st.py += (st.ty - st.py) * 0.05;
     if (!st.drag) { st.vy *= 0.94; st.yaw += st.vy; if (!RM && Math.abs(st.vy) < 0.0005) st.yaw += 0.0014; }
-    const cur = tr < 0.5 ? 0 : 1;
+    const cur = p < 0.5 ? 0 : 1;
     for (let i = 0; i < 2; i++) {
       const target = st.open[i] ? 1 : st.hov && HOVER && cur === i ? 0.38 : 0;
       st.ex[i] += (target - st.ex[i]) * 0.06;
     }
     /* Thor turns away as it dissolves; Tessera arrives turning in from the other side */
-    M[0].set((1 - tr) * intro, st.ex[0] + bump * 0.32, M[0].S.yaw + st.yaw + st.px * 0.18 + tr * 0.8);
-    M[1].set(tr, st.ex[1] + bump * 0.32, M[1].S.yaw + st.yaw + st.px * 0.18 - (1 - tr) * 0.8);
+    M[0].set(vOut * intro, st.ex[0], M[0].S.yaw + st.yaw + st.px * 0.18 + tr * 0.5);
+    M[1].set(vIn, st.ex[1], M[1].S.yaw + st.yaw + st.px * 0.18 - (1 - tr) * 0.5);
     const dist = lerp(distOf(M[0]), distOf(M[1]), tr), el = lerp(M[0].S.el, M[1].S.el, tr) - st.py * 0.06;
     const ly = lerp(M[0].size.y, M[1].size.y, tr) * 0.45;
     cam.position.set(0, Math.sin(el) * dist, Math.cos(el) * dist); cam.lookAt(0, ly, 0);
@@ -189,7 +199,7 @@ function stage(fig, gl) {
     const r = lerp(M[0].radius, M[1].radius, tr);
     key.position.set(-r * 2.2 + st.px * r, r * 4, r * 1.8);
     R.render(scene, cam);
-    M[0].place(cam, W, H, (1 - tr) * intro); M[1].place(cam, W, H, tr);
+    M[0].place(cam, W, H, vOut * intro); M[1].place(cam, W, H, vIn);
   }
   new IntersectionObserver((es) => (st.vis = es[0].isIntersecting), { threshold: 0.05 }).observe(fig);
   return { frame, st };
