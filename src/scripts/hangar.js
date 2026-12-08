@@ -10,10 +10,14 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const THEMES = {
   light: { ink: new THREE.Color(0x0b0d0c), paper: new THREE.Color(0xf6f5f1), metal: new THREE.Color(0xa9a7a0), glow: 0.92 },
-  dark:  { ink: new THREE.Color(0xe9e8e2), paper: new THREE.Color(0x07090a), metal: new THREE.Color(0x9c9a94), glow: 0.0 },
+  dark:  { ink: new THREE.Color(0x9db0c3), paper: new THREE.Color(0x0d1013), metal: new THREE.Color(0x9c9a94), glow: 0.0 },
 };
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HOVER = matchMedia('(hover: hover)').matches;
@@ -29,26 +33,29 @@ const OUTLINE = {
   vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: `uniform sampler2D tDiffuse,tN,tD;uniform vec2 res;uniform float near,far,uStr;uniform vec3 uCol;varying vec2 vUv;
   float lin(float d){float z=d*2.-1.;return (2.*near*far)/(far+near-z*(far-near));}
-  void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=1./res;float d0r=texture2D(tD,vUv).x,d0=lin(d0r),b0=step(.99999,d0r);vec3 n0=texture2D(tN,vUv).xyz*2.-1.;float e=0.;
+  void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=1.25/res;float d0r=texture2D(tD,vUv).x,d0=lin(d0r),b0=step(.99999,d0r);vec3 n0=texture2D(tN,vUv).xyz*2.-1.;float e=0.;
    for(int i=0;i<4;i++){vec2 o=i==0?vec2(px.x,0.):i==1?vec2(-px.x,0.):i==2?vec2(0.,px.y):vec2(0.,-px.y);float dr=texture2D(tD,vUv+o).x,d=lin(dr),b=step(.99999,dr);vec3 n=texture2D(tN,vUv+o).xyz*2.-1.;
     e=max(e,abs(b-b0));if(b<.5&&b0<.5){e=max(e,smoothstep(.02,.05,abs(d-d0)/min(d,d0))*.7);e=max(e,smoothstep(.25,.45,1.-dot(n,n0))*.35);}}
    float a=max(c.a,clamp(e,0.,1.)*uStr);gl_FragColor=vec4(mix(c.rgb,uCol,clamp(e,0.,1.)*uStr),a);}`,
 };
 
 /* build helpers */
+const FATS = [];
 function drawPart(geo, seam, T) {
   const mat = new THREE.MeshStandardMaterial({ color: T.paper, emissive: T.paper, roughness: 0.9, metalness: 0,
-    polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, side: THREE.DoubleSide });
+    polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 3, side: THREE.DoubleSide });
   const mesh = new THREE.Mesh(geo, mat);
-  const eg = new THREE.EdgesGeometry(geo, 32);
-  const edges = new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color: T.ink, transparent: true, opacity: 0.78 }));
-  const hidden = new THREE.LineSegments(eg, new THREE.LineDashedMaterial({ color: T.ink, transparent: true, opacity: 0.16, dashSize: 0.016, gapSize: 0.012, depthWrite: false, depthFunc: THREE.GreaterDepth }));
-  hidden.computeLineDistances();
-  mesh.add(edges, hidden);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', geo.attributes.position); if (geo.index) g.setIndex(geo.index);
+  const eg = new THREE.EdgesGeometry(mergeVertices(g, 1e-4), 32);
+  const lm = new LineMaterial({ color: T.ink, transparent: true, opacity: 0.82, linewidth: 1.15, worldUnits: false, depthWrite: false });
+  lm.resolution.set(innerWidth, innerHeight); FATS.push(lm);
+  const edges = new LineSegments2(new LineSegmentsGeometry().fromEdgesGeometry(eg), lm);
+  const hidden = { material: { opacity: 0 } };
+  mesh.add(edges);
   let s = null;
   if (seam) {
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(seam, 3));
-    s = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: T.ink, transparent: true, opacity: 0.3, depthWrite: false }));
+    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(seam, 3));
+    s = new THREE.LineSegments(sg, new THREE.LineBasicMaterial({ color: T.ink, transparent: true, opacity: 0.3, depthWrite: false }));
     mesh.add(s);
   }
   return { mesh, edges, hidden, seam: s };
@@ -134,7 +141,7 @@ Promise.all([loader.loadAsync('/models/loop.glb'), fetch('/models/loop-seams.jso
 
   /* --- outline pass --- */
   let nRT = new THREE.WebGLRenderTarget(4, 4, { depthTexture: new THREE.DepthTexture(4, 4) });
-  const composer = new EffectComposer(R); composer.addPass(new RenderPass(scene, cam));
+  const composer = new EffectComposer(R, new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType })); composer.addPass(new RenderPass(scene, cam));
   const outline = new ShaderPass(OUTLINE); outline.uniforms.uCol.value = T.ink.clone(); composer.addPass(outline); composer.addPass(new OutputPass());
   const nMat = new THREE.ShaderMaterial({ vertexShader: NVS, fragmentShader: NFS });
   let W = 0, H = 0;
@@ -144,7 +151,7 @@ Promise.all([loader.loadAsync('/models/loop.glb'), fetch('/models/loop-seams.jso
     const W2 = Math.round(w * dp), H2 = Math.round(h * dp); nRT.depthTexture.dispose(); nRT.dispose();
     nRT = new THREE.WebGLRenderTarget(W2, H2, { depthTexture: new THREE.DepthTexture(W2, H2) });
     outline.uniforms.tN.value = nRT.texture; outline.uniforms.tD.value = nRT.depthTexture; outline.uniforms.res.value.set(W2, H2);
-    cam.aspect = w / h; cam.updateProjectionMatrix(); svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    FATS.forEach((m) => m.resolution.set(w, h)); cam.aspect = w / h; if (w > 900) cam.setViewOffset(w, h, -w * 0.16, 0, w, h); else cam.clearViewOffset(); cam.updateProjectionMatrix(); svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
   };
 
   /* --- per-object drawing state --- */
@@ -153,7 +160,7 @@ Promise.all([loader.loadAsync('/models/loop.glb'), fetch('/models/loop-seams.jso
     for (const q of list) {
       const mat = q.mesh.material; mat.color.copy(T.paper).lerp(T.metal, m); mat.emissive.copy(T.paper).multiplyScalar(kk * T.glow);
       mat.metalness = 0.8 * m; mat.roughness = 0.9 - 0.58 * m; mat.envMapIntensity = m;
-      q.edges.material.opacity = (0.75 * kk + 0.07) * draw; q.hidden.material.opacity = 0.16 * kk * draw;
+      q.edges.material.opacity = (0.82 * kk + 0.08) * draw;
       if (q.seam) q.seam.material.opacity = (0.3 * kk + 0.03) * draw;
       q.mesh.visible = draw > 0.002;
     }
@@ -204,7 +211,7 @@ Promise.all([loader.loadAsync('/models/loop.glb'), fetch('/models/loop-seams.jso
     outline.uniforms.uStr.value = 0.85 * (1 - 0.8 * Math.max(mThor * (1 - a1), mTess)) + 0.1;
     /* render */
     R.setRenderTarget(nRT); R.setClearColor(0, 0); R.clear();
-    const lines = []; scene.traverse((o) => { if (o.isLine && o.visible) { o.visible = false; lines.push(o); } });
+    const lines = []; scene.traverse((o) => { if ((o.isLine || o.isLineSegments2) && o.visible) { o.visible = false; lines.push(o); } });
     scene.overrideMaterial = nMat; R.render(scene, cam); scene.overrideMaterial = null; lines.forEach((o) => (o.visible = true));
     R.setRenderTarget(null); R.setClearColor(0x000000, 0);
     composer.render();
@@ -232,8 +239,6 @@ Promise.all([loader.loadAsync('/models/loop.glb'), fetch('/models/loop-seams.jso
       c.lab.style.transform = `translate(${c.lx.toFixed(1)}px, ${ly.toFixed(1)}px)`; c.lab.style.opacity = Math.max(0, c.v * 1.4 - 0.4).toFixed(2);
     });
     /* which sheet is on: thor until the docking, tessera after */
-    const kNow = p < 0.62 ? 0 : 1;
-    if (kNow !== lastK) { lastK = kNow; window.dispatchEvent(new CustomEvent('hangar:sheet', { detail: kNow })); }
   }
   let vis = false; new IntersectionObserver((es) => (vis = es[0].isIntersecting)).observe(STAGE);
   const loop = (t) => { if (vis) frame(t); requestAnimationFrame(loop); };

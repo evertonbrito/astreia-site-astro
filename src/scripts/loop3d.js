@@ -2,6 +2,10 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
+import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
+import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
+import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
+import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
@@ -17,37 +21,40 @@ scene.add(new THREE.HemisphereLight(0x8899aa,0x050608,.55));const key=new THREE.
 let nRT=new THREE.WebGLRenderTarget(4,4,{depthTexture:new THREE.DepthTexture(4,4)});
 const NVS='varying vec3 vN;\n#include <clipping_planes_pars_vertex>\nvoid main(){vN=normalize(normalMatrix*normal);vec4 mvPosition=modelViewMatrix*vec4(position,1.);\n#include <clipping_planes_vertex>\ngl_Position=projectionMatrix*mvPosition;}';
 const NFS='varying vec3 vN;\n#include <clipping_planes_pars_fragment>\nvoid main(){\n#include <clipping_planes_fragment>\ngl_FragColor=vec4(normalize(vN)*.5+.5,1.);}';
-const OUT={uniforms:{tDiffuse:{value:null},tN:{value:null},tD:{value:null},res:{value:new THREE.Vector2(1,1)},near:{value:.05},far:{value:4000},uCol:{value:LINE},uStr:{value:.7}},
+const OUT={uniforms:{tDiffuse:{value:null},tN:{value:null},tD:{value:null},res:{value:new THREE.Vector2(1,1)},near:{value:.05},far:{value:4000},uCol:{value:LINE},uStr:{value:.85}},
  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:`uniform sampler2D tDiffuse,tN,tD;uniform vec2 res;uniform float near,far,uStr;uniform vec3 uCol;varying vec2 vUv;
  float lin(float d){float z=d*2.-1.;return (2.*near*far)/(far+near-z*(far-near));}
- void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=1./res;float d0r=texture2D(tD,vUv).x,d0=lin(d0r),b0=step(.99999,d0r);vec3 n0=texture2D(tN,vUv).xyz*2.-1.;float e=0.;
+ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=1.25/res;float d0r=texture2D(tD,vUv).x,d0=lin(d0r),b0=step(.99999,d0r);vec3 n0=texture2D(tN,vUv).xyz*2.-1.;float e=0.;
   for(int i=0;i<4;i++){vec2 o=i==0?vec2(px.x,0.):i==1?vec2(-px.x,0.):i==2?vec2(0.,px.y):vec2(0.,-px.y);float dr=texture2D(tD,vUv+o).x,d=lin(dr),b=step(.99999,dr);vec3 n=texture2D(tN,vUv+o).xyz*2.-1.;
    e=max(e,abs(b-b0)*.85);if(b<.5&&b0<.5){e=max(e,smoothstep(.02,.05,abs(d-d0)/min(d,d0))*.65);e=max(e,smoothstep(.25,.45,1.-dot(n,n0))*.35);}}
   gl_FragColor=vec4(mix(c.rgb,uCol,clamp(e,0.,1.)*uStr),1.);}`};
-const composer=new EffectComposer(R);composer.addPass(new RenderPass(scene,cam));const outline=new ShaderPass(OUT);composer.addPass(outline);composer.addPass(new OutputPass());
+const composer=new EffectComposer(R,new THREE.WebGLRenderTarget(1,1,{samples:4,type:THREE.HalfFloatType}));composer.addPass(new RenderPass(scene,cam));const outline=new ShaderPass(OUT);composer.addPass(outline);composer.addPass(new OutputPass());
 let W=0,H=0;function resize(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||(w===W&&h===H))return;W=w;H=h;const dp=Math.min(2,devicePixelRatio);R.setPixelRatio(dp);R.setSize(w,h,false);composer.setPixelRatio(dp);composer.setSize(w,h);
   const W2=Math.round(w*dp),H2=Math.round(h*dp);nRT.depthTexture.dispose();nRT.dispose();nRT=new THREE.WebGLRenderTarget(W2,H2,{depthTexture:new THREE.DepthTexture(W2,H2)});
-  outline.uniforms.tN.value=nRT.texture;outline.uniforms.tD.value=nRT.depthTexture;outline.uniforms.res.value.set(W2,H2);cam.aspect=w/h;if(w>900)cam.setViewOffset(w,h,-w*.14,0,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix()}
+  FATS.forEach(m=>m.resolution.set(w,h));outline.uniforms.tN.value=nRT.texture;outline.uniforms.tD.value=nRT.depthTexture;outline.uniforms.res.value.set(W2,H2);cam.aspect=w/h;if(w>900)cam.setViewOffset(w,h,-w*.14,0,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix()}
 const meshes=[];
 function renderNormals(){R.setRenderTarget(nRT);R.setClearColor(0,0);R.clear();const saved=[];
   const ghost=[];for(const m of meshes){if(!m.userData.nm)continue;if(m.material.opacity<.05&&m.visible){m.visible=false;ghost.push(m);continue}saved.push([m,m.material]);m.material=m.userData.nm;m.userData.nm.clippingPlanes=saved[saved.length-1][1].clippingPlanes;m.userData.nm.side=saved[saved.length-1][1].side}
-  const hid=[];scene.traverse(o=>{if((o.isLine||o.isPoints||o.isSprite)&&o.visible){o.visible=false;hid.push(o)}});
+  const hid=[];scene.traverse(o=>{if((o.isLine||o.isLineSegments2||o.isPoints||o.isSprite)&&o.visible){o.visible=false;hid.push(o)}});
   R.render(scene,cam);for(const [m,mat] of saved)m.material=mat;for(const m of ghost)m.visible=true;for(const o of hid)o.visible=true;R.setRenderTarget(null);R.setClearColor(0,1)}
 
 /* ================= drawing a part ================= */
-const EDGE=()=>new THREE.LineBasicMaterial({color:LINE,transparent:true,opacity:.7});
+const FATS=[];/* every fat-line material, so resize can update their resolution */
+const EDGE=()=>{const m=new LineMaterial({color:LINE,transparent:true,opacity:.82,linewidth:1.15,worldUnits:false,depthWrite:false});m.resolution.set(innerWidth,innerHeight);FATS.push(m);return m};
+/* edges from a welded copy: UV and normal splits no longer leave loose stubs */
+const weldEdges=(geo,thresh)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',geo.attributes.position);if(geo.index)g.setIndex(geo.index);return new THREE.EdgesGeometry(mergeVertices(g,1e-4),thresh)};
 const HID=()=>new THREE.LineDashedMaterial({color:LINE,transparent:true,opacity:.16,dashSize:.016,gapSize:.012,depthWrite:false,depthFunc:THREE.GreaterDepth});
 const SEAM=f=>new THREE.LineBasicMaterial({color:LINE,transparent:true,opacity:f?.07:.34,depthWrite:false});
 function part(geo,{fill=FILL,thresh=32,seam=null,fine=0,clip=null,side=THREE.FrontSide}={}){
-  const mat=new THREE.MeshStandardMaterial({color:fill,roughness:.9,metalness:.1,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,clippingPlanes:clip,side});
-  const m=new THREE.Mesh(geo,mat);const eg=thresh>=180?new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute([],3)):new THREE.EdgesGeometry(geo,thresh);
-  const e=new THREE.LineSegments(eg,EDGE());e.material.clippingPlanes=clip;const h=new THREE.LineSegments(eg,HID());h.material.clippingPlanes=clip;h.computeLineDistances();m.add(e,h);
+  const mat=new THREE.MeshStandardMaterial({color:fill,roughness:.9,metalness:.1,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:3,clippingPlanes:clip,side});
+  const m=new THREE.Mesh(geo,mat);const eg=thresh>=180?new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute([],3)):weldEdges(geo,thresh);
+  const e=new LineSegments2(new LineSegmentsGeometry().fromEdgesGeometry(eg),EDGE());e.material.clippingPlanes=clip;e.material.clipping=true;m.add(e);/* hidden dashed lines removed: they read as broken edges */
   if(seam){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(seam,3));const s=new THREE.LineSegments(g,SEAM(fine));s.material.clippingPlanes=clip;m.add(s)}
   m.userData.nm=new THREE.ShaderMaterial({vertexShader:NVS,fragmentShader:NFS,clipping:true});meshes.push(m);return m}
 // opacity of a whole assembly (fade in/out of drawings)
 function alpha(g,a){g.visible=a>.01;g.traverse(o=>{if(!o.material)return;const mm=o.material;if(mm.userData.a0===undefined)mm.userData.a0=mm.opacity;mm.transparent=true;
-  if(o.isMesh&&!o.isLine){mm.opacity=a;mm.depthWrite=a>.6}else mm.opacity=mm.userData.a0*a})}
+  if(o.isMesh&&!o.isLine&&!o.isLineSegments2){mm.opacity=a;mm.depthWrite=a>.6}else mm.opacity=mm.userData.a0*a})}
 // one line material for helper drawings (centrelines, dimensions, horizon...)
 const lineMat=(op=.5,dashed=false)=>dashed?new THREE.LineDashedMaterial({color:LINE,transparent:true,opacity:op,dashSize:.06,gapSize:.03,depthWrite:false}):new THREE.LineBasicMaterial({color:LINE,transparent:true,opacity:op,depthWrite:false});
 function polyline(pts,op,dashed){const g=new THREE.BufferGeometry().setFromPoints(pts);const l=new THREE.Line(g,lineMat(op,dashed));if(dashed)l.computeLineDistances();return l}

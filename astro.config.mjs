@@ -11,6 +11,8 @@ const deps = [
   'three/addons/environments/RoomEnvironment.js',
   'three/addons/postprocessing/EffectComposer.js', 'three/addons/postprocessing/RenderPass.js',
   'three/addons/postprocessing/ShaderPass.js', 'three/addons/postprocessing/OutputPass.js',
+  'three/addons/lines/LineSegments2.js', 'three/addons/lines/LineSegmentsGeometry.js', 'three/addons/lines/LineMaterial.js',
+  'three/addons/utils/BufferGeometryUtils.js',
 ];
 
 export default defineConfig({

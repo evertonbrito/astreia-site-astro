@@ -1,48 +1,45 @@
 ---
-/* Products · "the hangar": one stage held by the scroll (3D in hangar.js).
-   Thor explodes into its parts, closes in metal, flies to Tessera and docks. */
-const sheets = [
-  { k: 'Thor', sub: 'The ride home', desc: 'The return vehicle. Flies samples up, docks to Tessera, and brings results back through re-entry to your lab.',
-    rows: [['Role', 'Return vehicle'], ['Payload home', '50 kg'], ['Recovery', 'Re-entry · ocean'], ['Reuse', 'Designed to fly again']] },
-  { k: 'Tessera-1', sub: 'The lab', desc: 'The autonomous lab station. Robotics and AI run your protocol around the clock, with no crew to schedule.',
-    rows: [['Role', 'Autonomous lab station'], ['Crew', 'None'], ['Payload', 'Bioreactor · Crystallisation'], ['Interface', 'Universal dock']] },
+/* Products · the hangar, told in the Loop's own language (3D in hangar.js):
+   Thor is drawn, opens up, closes, flies to Tessera and docks. */
+const phases = [
+  ['Thor', 'Thor, the ride home.', 'A reusable return vehicle that flies your samples up and brings them back.'],
+  ['Opened up', 'Built to come back.', 'Nose, payload bay, hatch and parachute canister, laid out part by part.'],
+  ['Sealed', 'Closed for re-entry.', 'The bay closes around up to 50 kg of your work.'],
+  ['Dock', 'Docks to Tessera.', 'Thor phases its orbit and docks to the universal port.'],
+  ['Tessera', 'Tessera-1, the lab.', 'Robotics and AI run your protocol around the clock, with no crew to schedule.'],
+];
+const specs = [
+  [['Vehicle', 'Thor'], ['Role', 'Return vehicle'], ['Payload home', '50 kg'], ['Recovery', 'Re-entry · ocean']],
+  [['Station', 'Tessera-1'], ['Crew', 'None'], ['Payload', 'Bioreactor · Crystallisation'], ['Interface', 'Universal dock']],
 ];
 ---
 <section class="hgr dark" id="products" data-sec="Products" data-theme="dark">
   <div class="hstage" id="hstage">
     <svg class="hcall" id="hcall" aria-hidden="true"></svg>
     <div class="hlabs" id="hlabs" aria-hidden="true"></div>
-
-    <div class="hframe" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-
-    <div class="wrap htop">
-      <div class="t-label eb">Products</div>
-      <div class="htabs" role="tablist" aria-label="Products">
-        {sheets.map((s, i) => <span role="tab" class:list={['htab', { on: i === 0 }]} data-hk={i}>{s.k}</span>)}
-      </div>
-    </div>
-
-    <div class="wrap hcopy">
-      {sheets.map((s, i) => (
-        <div class:list={['hc', { on: i === 0 }]} data-hk={i}>
-          <span class="ri">{String(i + 1).padStart(2, '0')} · {s.sub}</span>
-          <h2 class="t-h1">{s.k}</h2>
-          <p class="t-body">{s.desc}</p>
+    <div class="hui"><div class="wrap">
+      <div class="top"><div><div class="t-label">Products<span>The vehicles</span></div><h2 class="t-h1">Two vehicles. One loop.</h2></div></div>
+      <div class="hbot">
+        <svg class="dial" viewBox="0 0 132 132" aria-hidden="true">
+          <circle class="bg" cx="66" cy="66" r="60"/>
+          <path class="arc" id="hArc" stroke="#F1F1EC"/>
+          <text x="66" y="76" text-anchor="middle" font-size="30" id="hDialN">01</text>
+        </svg>
+        <div class="hphs">
+          {phases.map(([k, h, b], i) => (
+            <div class:list={['hph', { on: i === 0 }]}><div class="t-label">{String(i + 1).padStart(2, '0')}<span>{k}</span></div><h3 class="t-h2">{h}</h3><p class="t-body">{b}</p></div>
+          ))}
         </div>
-      ))}
-    </div>
-
-    <div class="htb" aria-label="Specifications">
-      {sheets.map((s, i) => (
-        <dl class:list={['hs', { on: i === 0 }]} data-hk={i}>
-          <div class="hsh"><dt>Sheet</dt><dd>{i + 1} / 2</dd><dt>Scale</dt><dd>NTS</dd></div>
-          <div class="hsn"><dt>Model</dt><dd>{s.k}</dd></div>
-          {s.rows.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}
-        </dl>
-      ))}
-    </div>
-
-    <div class="hhint" aria-hidden="true">Scroll · <span id="hph">Drawing</span></div>
+        <div class="htele">
+          {specs.map((rows, i) => (
+            <dl class:list={['hs', { on: i === 0 }]} data-hk={i}>{rows.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+          ))}
+        </div>
+      </div>
+      <div class="hsteps" aria-hidden="true">
+        {phases.map(([k], i) => <div><b></b><span>{String(i + 1).padStart(2, '0')} · {k}</span></div>)}
+      </div>
+    </div></div>
   </div>
 
   <div class="wrap hdata">
