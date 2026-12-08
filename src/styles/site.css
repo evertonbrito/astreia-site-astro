@@ -1368,3 +1368,4 @@ body>div.grain{display:block!important;opacity:.07!important;mix-blend-mode:over
 .anr.long .anv b{font-size:clamp(56px,7.4vw,124px)}
 .anr.xlong .anv b{font-size:clamp(48px,6vw,100px)}
 .anv.a s{background:none!important}
+#loop .dial{display:none!important}
