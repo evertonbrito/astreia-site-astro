@@ -10,6 +10,10 @@ import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HOVER = matchMedia('(hover: hover)').matches;
@@ -28,8 +32,23 @@ const SPEC = {
   tessera: { nodes: ['TESS'], yaw: -0.72, el: 0.36, fit: 0.7, dims: ['Length', 'Array span'] },
 };
 
+/* fine silhouette, as in the Loop: a screen-space pass on normals and depth */
+/* silhouette pass: depth + normal edges, so curved hulls get an outline */
+const NVS = 'varying vec3 vN;void main(){vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+const NFS = 'varying vec3 vN;void main(){gl_FragColor=vec4(normalize(vN)*.5+.5,1.);}';
+const OUTLINE = {
+  uniforms: { tDiffuse: { value: null }, tN: { value: null }, tD: { value: null }, res: { value: new THREE.Vector2(1, 1) },
+    near: { value: 0.05 }, far: { value: 200 }, uCol: { value: new THREE.Color() }, uStr: { value: 0.85 }, uPx: { value: 2.0 } },
+  vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: `uniform sampler2D tDiffuse,tN,tD;uniform vec2 res;uniform float near,far,uStr,uPx;uniform vec3 uCol;varying vec2 vUv;
+  float lin(float d){float z=d*2.-1.;return (2.*near*far)/(far+near-z*(far-near));}
+  void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=uPx/res;float d0r=texture2D(tD,vUv).x,d0=lin(d0r),b0=step(.99999,d0r);vec3 n0=texture2D(tN,vUv).xyz*2.-1.;float e=0.;
+   for(int i=0;i<4;i++){vec2 o=i==0?vec2(px.x,0.):i==1?vec2(-px.x,0.):i==2?vec2(0.,px.y):vec2(0.,-px.y);float dr=texture2D(tD,vUv+o).x,d=lin(dr),b=step(.99999,dr);vec3 n=texture2D(tN,vUv+o).xyz*2.-1.;
+    e=max(e,abs(b-b0));if(b<.5&&b0<.5){e=max(e,smoothstep(.02,.05,abs(d-d0)/min(d,d0))*.7);e=max(e,smoothstep(.25,.45,1.-dot(n,n0))*.35);}}
+   float a=max(c.a,clamp(e,0.,1.)*uStr);gl_FragColor=vec4(mix(c.rgb,uCol,clamp(e,0.,1.)*uStr),a);}`,
+};
+
 const FATS = [];
-const SHELL = { value: 0.004 };
 const fat = (pos, color, width) => {
   const m = new LineMaterial({ color, transparent: true, opacity: 0, linewidth: width, worldUnits: false, depthWrite: false });
   m.resolution.set(innerWidth, innerHeight); FATS.push(m);
@@ -45,15 +64,12 @@ function build(node, target, out) {
     const mat = new THREE.MeshPhysicalMaterial({ color: dark ? DARK : CLAY, roughness: dark ? 0.38 : 0.62, metalness: dark ? 0.35 : 0, clearcoat: dark ? 0.6 : 0.12, clearcoatRoughness: 0.5,
       side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2, clipShadows: true });
     const mesh = new THREE.Mesh(m.geometry, mat); mesh.castShadow = !thin; mesh.receiveShadow = !thin;
-    /* outline: the back faces pushed out along their normals, in ink; gives curved hulls a silhouette */
-    const sm = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide, transparent: true, opacity: 1, depthWrite: true });
-    sm.onBeforeCompile = (sh) => { sh.uniforms.uT = SHELL; sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normal * uT;'); };
-    const shell = new THREE.Mesh(m.geometry, sm); shell.visible = !thin && !!m.geometry.attributes.normal; mesh.add(shell);
+
     const g = new THREE.BufferGeometry(); g.setAttribute('position', m.geometry.attributes.position); if (m.geometry.index) g.setIndex(m.geometry.index);
     const eg = new THREE.EdgesGeometry(mergeVertices(g, 1e-4), 30);
-    const edges = fat(/^t_hatch$|bolt/.test(m.name) ? [] : eg.attributes.position.array, INK, 1); mesh.add(edges);
+    const edges = fat(/^t_hatch$|bolt/.test(m.name) ? [] : eg.attributes.position.array, INK, 0.85); mesh.add(edges);
     new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld).decompose(mesh.position, mesh.quaternion, mesh.scale);
-    target.add(mesh); out.push({ mesh, edges, shell, dark, name: m.name, shadow: !thin });
+    target.add(mesh); out.push({ mesh, edges, dark, name: m.name, shadow: !thin });
   });
 }
 
@@ -99,17 +115,17 @@ function model(kind, gl, scene, fig) {
   const dimL = [x0, fy, z1 + o, x1, fy, z1 + o, x0, fy, z1 + o - t, x0, fy, z1 + o + t, x1, fy, z1 + o - t, x1, fy, z1 + o + t, x0, fy, z1, x0, fy, z1 + o + t, x1, fy, z1, x1, fy, z1 + o + t];
   const dimD = [x1 + o, fy, z0, x1 + o, fy, z1, x1 + o - t, fy, z0, x1 + o + t, fy, z0, x1 + o - t, fy, z1, x1 + o + t, fy, z1, x1, fy, z0, x1 + o + t, fy, z0, x1, fy, z1, x1 + o + t, fy, z1];
   const outline = fat(rect(x0, x1, z0, z1), GREY, 1), inner = fat(rect(ix0, ix1, iz0, iz1), GREY, 0.8), dims = fat([...dimL, ...dimD], GREY, 0.9);
-  spin.add(outline, inner, dims);
+  outline.visible = inner.visible = dims.visible = false; spin.add(outline, inner, dims);   /* no base: the vehicle stands on its own */
   const dots = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([ix0 + inset, y, iz0 + inset, ix1 - inset, y, iz0 + inset, ix1 - inset, y, iz1 - inset, ix0 + inset, y, iz1 - inset], 3)),
     new THREE.PointsMaterial({ color: 0x0b0d0c, size: 4, sizeAttenuation: false, transparent: true, opacity: 0 }));
   dots.visible = false; spin.add(dots);
-  const tags = S.dims.map((txt, i) => { const el = document.createElement('span'); el.className = 'psdim'; el.textContent = txt; fig.appendChild(el); return { el, p: i ? new THREE.Vector3(x1 + o + t * 2.5, fy, 0) : new THREE.Vector3(0, fy, z1 + o + t * 2.5) }; });
+  const tags = [].map((txt, i) => { const el = document.createElement('span'); el.className = 'psdim'; el.textContent = txt; fig.appendChild(el); return { el, p: i ? new THREE.Vector3(x1 + o + t * 2.5, fy, 0) : new THREE.Vector3(0, fy, z1 + o + t * 2.5) }; });
 
   /* v: how present the vehicle is, 0 → 1 (lines first, then the solid); ex: how far it is opened */
   /* the wipe: a plane sweeps along the vehicle; behind it the solid, ahead of it the line work */
   const y0 = -radius * 0.02, y1 = radius * 0.06 + size.y + radius * 0.04, band = size.y * 0.06;
   const cutS = new THREE.Plane(), cutL = new THREE.Plane();
-  all.forEach((q) => { q.mesh.material.clippingPlanes = [cutS]; q.shell.material.clippingPlanes = [cutS]; q.edges.material.clippingPlanes = [cutL]; });
+  all.forEach((q) => { q.mesh.material.clippingPlanes = [cutS]; q.edges.material.clippingPlanes = [cutL]; });
   const scan = fat(rect(x0 - o * 0.5, x1 + o * 0.5, z0 - o * 0.5, z1 + o * 0.5).map((v, i) => (i % 3 === 1 ? 0 : v)), new THREE.Color(0xe5602a), 1.1); spin.add(scan);   /* a scan plane that rises through the vehicle */
   const set = (v, ex, yaw, m = 0) => {
     spin.visible = v > 0.002;
@@ -126,10 +142,9 @@ function model(kind, gl, scene, fig) {
       const mat = q.mesh.material;
       mat.color.copy(PAPER).lerp(q.dark ? DARK : CLAY, m); mat.emissive.copy(PAPER).multiplyScalar(0.92 * k);
       mat.roughness = q.dark ? 0.38 : 0.62; mat.envMapIntensity = m; mat.metalness = q.dark ? 0.35 * m : 0;
-      q.shell.material.opacity = k; q.shell.visible = k > 0.02 && q.shadow;
       q.mesh.castShadow = q.shadow && m > 0.3;
       q.edges.material.color.copy(INK).lerp(GREY, done ? m : 0);
-      q.edges.material.opacity = done ? (0.7 * k + 0.12 * m) * (q.dark ? 0.6 : 1) : 0.7 * lineA;
+      q.edges.material.opacity = done ? (0.62 * k + 0.1 * m) * (q.dark ? 0.55 : 1) : 0.62 * lineA;
     });
     scan.position.y = c; scan.material.opacity = done || v < 0.01 ? 0 : 0.85 * Math.min(1, (1 - w) * 6, w * 12);
     const base = ease(clamp01(v / 0.5));
@@ -141,7 +156,7 @@ function model(kind, gl, scene, fig) {
     const b = spin.visible ? ease(clamp01(v / 0.5)) : 0;
     tags.forEach((tg) => { tmp.copy(tg.p); spin.localToWorld(tmp); tmp.project(cam); tg.el.style.transform = `translate(${((tmp.x * 0.5 + 0.5) * W).toFixed(1)}px,${((-tmp.y * 0.5 + 0.5) * H).toFixed(1)}px) translate(-50%,-50%)`; tg.el.style.opacity = b; });
   };
-  return { S, set, place, radius, size, pw, pd };
+  return { S, set, place, radius, size, pw, pd, cut: cutS, spin, hide: [catcher, outline, inner, dims, dots, scan] };
 }
 
 function stage(fig, gl) {
@@ -175,10 +190,19 @@ function stage(fig, gl) {
   const up = () => { st.drag = false; fig.classList.remove('grab'); };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 
+  let nRT = new THREE.WebGLRenderTarget(4, 4, { depthTexture: new THREE.DepthTexture(4, 4) });
+  const composer = new EffectComposer(R, new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType }));
+  composer.addPass(new RenderPass(scene, cam));
+  const sil = new ShaderPass(OUTLINE); sil.uniforms.uCol.value = INK.clone(); composer.addPass(sil); composer.addPass(new OutputPass());
+  const nMat = new THREE.ShaderMaterial({ vertexShader: NVS, fragmentShader: NFS, side: THREE.DoubleSide });
   let W = 0, H = 0, half = 0.2;
   const resize = () => {
     const w = fig.clientWidth, h = fig.clientHeight; if (!w || !h || (w === W && h === H)) return; W = w; H = h;
-    R.setPixelRatio(Math.min(2, devicePixelRatio)); R.setSize(w, h, false); FATS.forEach((m) => m.resolution.set(w, h));
+    const dp = Math.min(2, devicePixelRatio);
+    R.setPixelRatio(dp); R.setSize(w, h, false); composer.setPixelRatio(dp); composer.setSize(w, h); FATS.forEach((m) => m.resolution.set(w, h));
+    const W2 = Math.round(w * dp), H2 = Math.round(h * dp); nRT.depthTexture.dispose(); nRT.dispose();
+    nRT = new THREE.WebGLRenderTarget(W2, H2, { depthTexture: new THREE.DepthTexture(W2, H2) });
+    sil.uniforms.tN.value = nRT.texture; sil.uniforms.tD.value = nRT.depthTexture; sil.uniforms.res.value.set(W2, H2); sil.uniforms.uPx.value = 1.1 * dp;
     cam.aspect = w / h; cam.updateProjectionMatrix();
     half = Math.min(THREE.MathUtils.degToRad(cam.fov / 2), Math.atan(Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.aspect));
   };
@@ -202,14 +226,22 @@ function stage(fig, gl) {
     st.m += (st.mT - st.m) * 0.07; const sm = ease(st.m);
     M[0].set(vOut * intro, st.ex[0], M[0].S.yaw + st.yaw + st.px * 0.18, sm);
     M[1].set(vIn, st.ex[1], M[1].S.yaw + st.yaw + st.px * 0.18, sm);
-    SHELL.value = lerp(M[0].radius, M[1].radius, tr) * 0.0045;
     const dist = lerp(distOf(M[0]), distOf(M[1]), tr), el = lerp(M[0].S.el, M[1].S.el, tr) - st.py * 0.06;
     const ly = lerp(M[0].size.y, M[1].size.y, tr) * 0.45;
     cam.position.set(0, Math.sin(el) * dist, Math.cos(el) * dist); cam.lookAt(0, ly, 0);
     cam.near = dist / 40; cam.far = dist * 6; cam.updateProjectionMatrix();
     const r = lerp(M[0].radius, M[1].radius, tr);
     key.position.set(-r * 2.2 + st.px * r, r * 4, r * 1.8);
-    R.render(scene, cam);
+    /* normals and depth for the silhouette, without the plate, lines and shadow */
+    sil.uniforms.near.value = cam.near; sil.uniforms.far.value = cam.far; sil.uniforms.uStr.value = 0.9 - 0.7 * sm;
+    const vis = M[0].spin.visible ? M[0] : M[1];
+    nMat.clippingPlanes = [vis.cut];
+    const hidden = [];
+    scene.traverse((o) => { if ((o.isLineSegments2 || o.isPoints || o.isLine) && o.visible) { o.visible = false; hidden.push(o); } });
+    M.forEach((mm) => mm.hide.forEach((o) => { if (o.visible) { o.visible = false; hidden.push(o); } }));
+    R.setRenderTarget(nRT); R.setClearColor(0, 0); R.clear(); scene.overrideMaterial = nMat; R.render(scene, cam); scene.overrideMaterial = null;
+    hidden.forEach((o) => (o.visible = true)); R.setRenderTarget(null); R.setClearColor(0, 0);
+    composer.render();
     M[0].place(cam, W, H, vOut * intro); M[1].place(cam, W, H, vIn);
   }
   new IntersectionObserver((es) => (st.vis = es[0].isIntersecting), { threshold: 0.05 }).observe(fig);
