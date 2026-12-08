@@ -311,8 +311,6 @@ ScrollTrigger.create({trigger:'#hero',start:'top top',end:()=>'+='+H(),pin:true,
   onUpdate:s=>{const p=s.progress;gsap.set('#hero',{scale:1-.38*p,borderRadius:Math.min(1,p*3)*36/(1-.38*p),autoAlpha:1-Math.pow(Math.min(1,p/.8),1.6)})},
   onLeave:()=>gsap.set('#hero',{autoAlpha:0}),onEnterBack:()=>gsap.set('#hero',{autoAlpha:1})});
 /* platform holds at its end; the loop opens through it as a circular portal into space */
-ScrollTrigger.create({trigger:'#access',start:'bottom bottom',end:()=>'+='+H(),pin:true,pinSpacing:false});
-gsap.matchMedia().add('(min-width:821px)',()=>{gsap.to('#access .wrap',{scale:.94,opacity:.35,ease:'none',scrollTrigger:{trigger:'#access',start:'bottom bottom',end:()=>'+='+H(),scrub:true}});});
 /* loop entry: pixel staircase in craft.js */
 gsap.fromTo('#lsvg',{scale:1.35},{scale:1,ease:'none',scrollTrigger:{trigger:'#loop',start:'top bottom',end:'top top',scrub:true}});
 /* the drawing sheet rises over the loop, from card to full bleed */
@@ -322,7 +320,7 @@ gsap.fromTo('#contact',{clipPath:'circle(3% at 82% 45%)'},{clipPath:'circle(150%
 /* kinetic band */
 
 /* media lean with scroll velocity */
-{const els=$$('.prod,.cmp,.pc');const setS=gsap.quickSetter(els,'skewY','deg');const cl=gsap.utils.clamp(-5,5);const px={v:0};gsap.set(els,{transformOrigin:'50% 50%',force3D:true});
+{const els=$$('.prod,.pc');const setS=gsap.quickSetter(els,'skewY','deg');const cl=gsap.utils.clamp(-5,5);const px={v:0};gsap.set(els,{transformOrigin:'50% 50%',force3D:true});
  ScrollTrigger.create({onUpdate:self=>{if(RM)return;const v=cl(self.getVelocity()/-400);if(Math.abs(v)>Math.abs(px.v)){px.v=v;gsap.to(px,{v:0,duration:.9,ease:'power3',overwrite:true,onUpdate:()=>setS(px.v)})}}})}
 /* ---------- loop (pinned) ---------- */
 const LOOPLEN=9,COVER=1;

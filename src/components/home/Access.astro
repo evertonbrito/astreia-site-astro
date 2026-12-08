@@ -1,14 +1,37 @@
 ---
+/* Access · "the instrument" (after zrk): the section holds, and each of the four
+   points turns over in the centre, from how it is today to how it is with the loop. */
+const rows = [
+  { k: 'Flights', a: 'A handful of experiments a year.', b: 'A lab that runs around the clock, with no crew to schedule.' },
+  { k: 'Lead time', a: 'Years of waiting per flight.', b: 'Programs planned with your team, from first payload to recurring runs.' },
+  { k: 'Return', a: 'Whenever a capsule happens to come back.', b: 'A ride home for every result. Ocean recovery within hours.' },
+  { k: 'Production', a: 'No capacity reserved. Nothing on a schedule.', b: 'Research and production lines, added as demand grows.' },
+];
 ---
-<section class="sec light hax" id="access" data-sec="Access" data-theme="light">
-  <div class="wrap">
-    <div class="g head"><div class="t-label eb">Access</div><div class="ah"><h2 class="t-h1" data-fill>Proven for decades. Reached by almost no one.</h2><p class="t-lead">Microgravity research has flown since the 1980s. The science is not the question. Getting there, and getting results back, is.</p></div></div>
-    <div class="haxt" role="table" aria-label="Orbital research today and with the loop">
-      <div class="haxr h" role="row"><span role="columnheader"></span><span role="columnheader">Today</span><span role="columnheader">With the loop</span></div>
-      <div class="haxr" role="row"><span class="k" role="rowheader">Flights</span><span class="a" role="cell">A handful of experiments a year.</span><span class="b" role="cell">A lab that runs around the clock, with no crew to schedule.</span></div>
-      <div class="haxr" role="row"><span class="k" role="rowheader">Lead time</span><span class="a" role="cell">Years of waiting per flight.</span><span class="b" role="cell">Programs planned with your team, from first payload to recurring runs.</span></div>
-      <div class="haxr" role="row"><span class="k" role="rowheader">Return</span><span class="a" role="cell">Whenever a capsule happens to come back.</span><span class="b" role="cell">A ride home for every result. Ocean recovery within hours.</span></div>
-      <div class="haxr" role="row"><span class="k" role="rowheader">Production</span><span class="a" role="cell">No capacity reserved. Nothing on a schedule.</span><span class="b" role="cell">Research and production lines, added as demand grows.</span></div>
+<section class="sec light hax inst" id="access" data-sec="Access" data-theme="light">
+  <div class="ihold">
+    <div class="wrap ig">
+      <header class="ihead">
+        <div class="t-label eb">Access</div>
+        <h2 class="t-h2">Proven for decades. Reached by almost no one.</h2>
+        <p class="t-body">Microgravity research has flown since the 1980s. The science is not the question. Getting there, and getting results back, is.</p>
+      </header>
+
+      <div class="icount" aria-hidden="true"><b id="iN">01</b><span>/ 04</span></div>
+
+      <div class="istage" aria-hidden="true">
+        <div class="ik"><i></i><span id="iK">{rows[0].k}</span></div>
+        <p class="ia"><span class="it">Today</span><span class="iat" id="iA">{rows[0].a}</span></p>
+        <p class="ib"><span class="it">With the loop</span><span class="ibt" id="iB">{rows[0].b}</span></p>
+      </div>
+
+      <div class="iruler" aria-hidden="true">
+        {rows.map((r, i) => <div class="iseg" data-i={i}><span>{r.k}</span><i><b></b></i></div>)}
+      </div>
     </div>
   </div>
+
+  <ol class="sr-only">
+    {rows.map((r) => <li data-k={r.k} data-a={r.a} data-b={r.b}>{r.k}. Today: {r.a} With the loop: {r.b}</li>)}
+  </ol>
 </section>

@@ -16,5 +16,3 @@ if (loop) {
   io.observe(loop);
 }
 
-/* Drawn 3D: Tessera and Thor as engineering drawings that turn solid (hero on scroll, products on hover). */
-import('./drawn3d.js');
