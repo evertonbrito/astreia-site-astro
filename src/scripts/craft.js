@@ -7,7 +7,7 @@ const BONE = '#F1F1EC', BLACK = '#000000';
 
 /* ---------- 1 · mission phase bar (endurosat) + UTC clock (zrk) ---------- */
 {
-  const PH = [['why', 'Gravity'], ['science', 'Science'], ['applications', 'Applications'], ['access', 'Access'], ['loop', 'The Loop'], ['products', 'Products'], ['company', 'Company']]
+  const PH = [['why', 'Gravity'], ['science', 'Science'], ['applications', 'Applications'], ['access', 'Access'], ['loop', 'The Loop'], ['products', 'Thor'], ['tessera', 'Tessera'], ['company', 'Company']]
     .filter(([id]) => document.getElementById(id));
   const bar = document.createElement('nav');
   bar.className = 'phbar'; bar.setAttribute('aria-label', 'Sections');
@@ -26,7 +26,7 @@ const BONE = '#F1F1EC', BLACK = '#000000';
     onToggle: (s) => bar.classList.toggle('show', s.isActive) });
   /* the instrument sections carry their own rulers: step aside while they run */
   const busy = new Set();
-  ['#access', '#loop', '#products'].forEach((sel) => $(sel) && ScrollTrigger.create({ trigger: sel, start: 'top 40%', end: 'bottom 60%',
+  ['#access', '#loop'].forEach((sel) => $(sel) && ScrollTrigger.create({ trigger: sel, start: 'top 40%', end: 'bottom 60%',
     onToggle: (s) => { s.isActive ? busy.add(sel) : busy.delete(sel); bar.classList.toggle('inloop', busy.size > 0); } }));
   bar.addEventListener('click', (e) => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); const t = $(a.getAttribute('href')); window.__lenis ? window.__lenis.scrollTo(t) : t.scrollIntoView({ behavior: 'smooth' }); });
 
@@ -116,40 +116,12 @@ $$('.acard.v2').forEach((card) => {
     scrollTrigger: { trigger: el, start: 'top 92%', end: 'top 30%', scrub: true } });
 });
 
-/* ---------- 8 · the hangar, in the Loop's language: dial, phase copy, step bar ---------- */
+/* ---------- 8 · products: drawing tables load as they approach ---------- */
 {
-  const stage = $('#hstage');
-  if (stage) {
-    const st = { p: 0 }, B = [0, 0.1, 0.36, 0.52, 0.74, 1.0001];
-    const phs = $$('#products .hph'), steps = $$('#products .hsteps div'), specs = $$('#products .hs'), dialN = $('#hDialN'), arc = $('#hArc');
-    const arcD = (t) => { const a = -Math.PI / 2, e = a + Math.PI * 2 * Math.min(0.9999, t), r = 60;
-      return `M${66 + r * Math.cos(a)} ${66 + r * Math.sin(a)} A${r} ${r} 0 ${e - a > Math.PI ? 1 : 0} 1 ${(66 + r * Math.cos(e)).toFixed(2)} ${(66 + r * Math.sin(e)).toFixed(2)}`; };
-    let cur = 0;
-    const go = (i, prev) => {
-      const dir = i > prev ? 1 : -1;
-      dialN.textContent = String(i + 1).padStart(2, '0');
-      if (!RM) gsap.fromTo(dialN, { attr: { y: 76 + 18 * dir }, opacity: 0 }, { attr: { y: 76 }, opacity: 1, duration: 0.55, ease: 'expo.out', overwrite: true });
-      phs.forEach((e, k) => {
-        const els = $$('.t-label,.t-h2,.t-body', e);
-        if (k === i) { gsap.set(e, { autoAlpha: 1 }); gsap.fromTo(els, { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.07, ease: 'expo.out', overwrite: true }); }
-        else if (k === prev) gsap.to(els, { y: -14, opacity: 0, duration: 0.3, overwrite: true, onComplete: () => { if (cur !== k) gsap.set(e, { autoAlpha: 0 }); } });
-        else gsap.set(e, { autoAlpha: 0 });
-      });
-      steps.forEach((d, k) => { d.classList.toggle('cur', k === i); d.classList.toggle('done', k < i); });
-      specs.forEach((d) => d.classList.toggle('on', +d.dataset.hk === (i >= 4 ? 1 : 0)));
-    };
-    phs.forEach((e, k) => gsap.set(e, { autoAlpha: k === 0 ? 1 : 0 }));
-    ScrollTrigger.create({ trigger: stage, start: 'top top', end: () => '+=' + innerHeight * 5, pin: true, pinSpacing: true, anticipatePin: 1,
-      onUpdate: (s) => {
-        const p = s.progress; st.p = p; if (window.__hangar) window.__hangar.p = p;
-        let i = 0; while (i < 4 && p >= B[i + 1]) i++;
-        if (i !== cur) { const prev = cur; cur = i; go(i, prev); }
-        arc.setAttribute('d', arcD(p));
-        steps.forEach((d, k) => { $('b', d).style.transform = `scaleX(${gsap.utils.clamp(0, 1, (p - B[k]) / (B[k + 1] - B[k])).toFixed(3)})`; });
-      } });
-    arc.setAttribute('d', arcD(0.001));
-    const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); import('./hangar.js').then(() => { if (window.__hangar) window.__hangar.p = st.p; }); } }, { rootMargin: '150% 0px' });
-    io.observe(stage);
+  const first = $('[data-table]');
+  if (first) {
+    const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); import('./table3d.js'); } }, { rootMargin: '120% 0px' });
+    io.observe(first);
   }
 }
 

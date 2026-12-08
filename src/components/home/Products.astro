@@ -1,56 +1,18 @@
 ---
-/* Products · the hangar, told in the Loop's own language (3D in hangar.js):
-   Thor is drawn, opens up, closes, flies to Tessera and docks. */
-const phases = [
-  ['Thor', 'Thor, the ride home.', 'A reusable return vehicle that flies your samples up and brings them back.'],
-  ['Opened up', 'Built to come back.', 'Nose, payload bay, hatch and parachute canister, laid out part by part.'],
-  ['Sealed', 'Closed for re-entry.', 'The bay closes around up to 50 kg of your work.'],
-  ['Dock', 'Docks to Tessera.', 'Thor phases its orbit and docks to the universal port.'],
-  ['Tessera', 'Tessera-1, the lab.', 'Robotics and AI run your protocol around the clock, with no crew to schedule.'],
-];
-const specs = [
-  [['Vehicle', 'Thor'], ['Role', 'Return vehicle'], ['Payload home', '50 kg'], ['Recovery', 'Re-entry · ocean']],
-  [['Station', 'Tessera-1'], ['Crew', 'None'], ['Payload', 'Bioreactor · Crystallisation'], ['Interface', 'Universal dock']],
-];
+import DrawTable from './DrawTable.astro';
+/* Products · two drawing tables, one per vehicle. Thor only for Thor, Tessera only for Tessera. */
+const html = '<div class="hpvd">\n      <div class="hpvt"><div><span class="ri">03 · Mission data</span><h3>Your experiment, live.</h3></div><p>Data from orbit reaches your team in real time, so you can adjust the protocol and fly again. Illustrative interface.</p></div>\n      <div class="hpvs md"><div class="ui">\n          <div class="uh"><span>Tessera-1 · Cell 04</span><b><i></i>Streaming</b></div>\n          <div class="ubig"><div><span>Crystal growth</span><b id="uiG">—</b></div><div><span>Bioreactor</span><b id="tlmT">—</b></div><div><span>Next downlink</span><b id="uiN">—</b></div></div>\n          <div class="uc"><svg viewBox="0 0 400 120" preserveAspectRatio="none"><path id="tlmA" fill="none" stroke="#0B0D0C" stroke-width="1.4" vector-effect="non-scaling-stroke"/><path id="tlmB" fill="none" stroke="#E5602A" stroke-width="1.4" vector-effect="non-scaling-stroke" transform="translate(0 40)"/></svg></div>\n          <div class="ufr"><img src="/assets/micro-564.webp" alt="Latest frame from the crystallisation cell"><div><span>Latest frame</span><b>Protocol step 3 of 7 · Robotic arm sampling</b></div></div>\n        </div></div>\n    </div>';
 ---
-<section class="hgr dark" id="products" data-sec="Products" data-theme="dark">
-  <div class="hstage" id="hstage">
-    <svg class="hcall" id="hcall" aria-hidden="true"></svg>
-    <div class="hlabs" id="hlabs" aria-hidden="true"></div>
-    <div class="hui"><div class="wrap">
-      <div class="top"><div><div class="t-label">Products<span>The vehicles</span></div><h2 class="t-h1">Two vehicles. One loop.</h2></div></div>
-      <div class="hbot">
-        <svg class="dial" viewBox="0 0 132 132" aria-hidden="true">
-          <circle class="bg" cx="66" cy="66" r="60"/>
-          <path class="arc" id="hArc" stroke="#F1F1EC"/>
-          <text x="66" y="76" text-anchor="middle" font-size="30" id="hDialN">01</text>
-        </svg>
-        <div class="hphs">
-          {phases.map(([k, h, b], i) => (
-            <div class:list={['hph', { on: i === 0 }]}><div class="t-label">{String(i + 1).padStart(2, '0')}<span>{k}</span></div><h3 class="t-h2">{h}</h3><p class="t-body">{b}</p></div>
-          ))}
-        </div>
-        <div class="htele">
-          {specs.map((rows, i) => (
-            <dl class:list={['hs', { on: i === 0 }]} data-hk={i}>{rows.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
-          ))}
-        </div>
-      </div>
-      <div class="hsteps" aria-hidden="true">
-        {phases.map(([k], i) => <div><b></b><span>{String(i + 1).padStart(2, '0')} · {k}</span></div>)}
-      </div>
-    </div></div>
-  </div>
+<DrawTable id="products" model="thor" index="01" sub="The ride home" title="Thor"
+  lead="The return vehicle. Flies samples up, docks to Tessera, and brings results back through re-entry to your lab."
+  parts={['Nose', 'Payload bay · 50 kg', 'Bay hatch', 'Parachute canister', 'RCS propellant']}
+  specs={[['Role', 'Return vehicle'], ['Payload home', '50 kg'], ['Recovery', 'Re-entry · ocean'], ['Reuse', 'Designed to fly again']]} />
 
-  <div class="wrap hdata">
-    <div class="hpvd">
-      <div class="hpvt"><div><span class="ri">03 · Mission data</span><h3>Your experiment, live.</h3></div><p>Data from orbit reaches your team in real time, so you can adjust the protocol and fly again. Illustrative interface.</p></div>
-      <div class="hpvs md"><div class="ui">
-          <div class="uh"><span>Tessera-1 · Cell 04</span><b><i></i>Streaming</b></div>
-          <div class="ubig"><div><span>Crystal growth</span><b id="uiG">—</b></div><div><span>Bioreactor</span><b id="tlmT">—</b></div><div><span>Next downlink</span><b id="uiN">—</b></div></div>
-          <div class="uc"><svg viewBox="0 0 400 120" preserveAspectRatio="none"><path id="tlmA" fill="none" stroke="#0B0D0C" stroke-width="1.4" vector-effect="non-scaling-stroke"/><path id="tlmB" fill="none" stroke="#E5602A" stroke-width="1.4" vector-effect="non-scaling-stroke" transform="translate(0 40)"/></svg></div>
-          <div class="ufr"><img src="/assets/micro-564.webp" alt="Latest frame from the crystallisation cell"><div><span>Latest frame</span><b>Protocol step 3 of 7 · Robotic arm sampling</b></div></div>
-        </div></div>
-    </div>
-  </div>
+<DrawTable id="tessera" model="tessera" index="02" sub="The lab" title="Tessera-1"
+  lead="The autonomous lab station. Robotics and AI run your protocol around the clock, with no crew to schedule."
+  parts={['Universal docking port', 'Solar arrays', 'Bioreactor', 'Robotic arm', 'Pressure hull']}
+  specs={[['Role', 'Autonomous lab station'], ['Crew', 'None'], ['Payload', 'Bioreactor · Crystallisation'], ['Interface', 'Universal dock']]} />
+
+<section class="sec light dmission hpv" aria-label="Mission data">
+  <div class="wrap"><Fragment set:html={html} /></div>
 </section>
