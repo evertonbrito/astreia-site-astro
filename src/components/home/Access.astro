@@ -1,25 +1,37 @@
 ---
-import Feature from './Feature.astro';
-/* square grids from the deck: lit squares against the ones that never happen */
-const grid = (n: number, lit: number, cols: number, x: number, y: number, hot = -1) => {
-  let s = '';
-  for (let i = 0; i < n; i++) { const c = i % cols, r = Math.floor(i / cols); s += `<rect x="${x + c * 13}" y="${y + r * 13}" width="10" height="10" rx="1.6" class="${i === hot ? 'ac' : i < lit ? 'on' : 'off'}"/>`; }
-  return s;
-};
-const row = (y: number, lab: string, val: string, body: string) => `<text x="0" y="${y - 8}" class="lb">${lab}</text><text x="340" y="${y - 8}" text-anchor="end" class="vl">${val}</text>${body}`;
-const vis = (a: [string, string, string], b: [string, string, string], foot: [string, string]) =>
-  `<svg class="dwg sq" viewBox="0 0 340 210">${row(22, a[0], a[1], a[2])}${row(118, b[0], b[1], b[2])}<path d="M0 186 H340" class="hr"/><text x="0" y="204" class="ft">${foot[0]}</text><text x="340" y="204" text-anchor="end" class="ft k">${foot[1]}</text></svg>`;
-const pick = (on: number[], hot: number[]) => { let s = ''; for (let i = 0; i < 52; i++) { const c = i % 26, r = Math.floor(i / 26); s += `<rect x="${c * 13}" y="${r * 13}" width="10" height="10" rx="1.6" class="${hot.includes(i) ? 'ac' : on.includes(i) ? 'on' : 'off'}"/>`; } return s; };
-const year = (lit: number, hot = -1) => grid(52, lit, 26, 0, 0, hot);
-const T = (y: number, s: string) => `<g transform="translate(0 ${y})">${s}</g>`;
-const line = (len: number, y: number) => `<g transform="translate(0 ${y})"><rect x="0" y="0" width="5" height="5" class="on"/><path d="M8 2.5 H${len - 3}" class="dot"/><rect x="${len}" y="0" width="5" height="5" class="ac"/></g>`;
+/* Access · "the instrument" (after zrk): the section holds, and each of the four
+   points turns over in the centre, from how it is today to how it is with the loop. */
+const rows = [
+  { k: 'Flights', a: 'A handful of experiments a year.', b: 'A lab that runs around the clock, with no crew to schedule.' },
+  { k: 'Lead time', a: 'Years of waiting per flight.', b: 'Programs planned with your team, from first payload to recurring runs.' },
+  { k: 'Return', a: 'Whenever a capsule happens to come back.', b: 'A ride home for every result. Ocean recovery within hours.' },
+  { k: 'Production', a: 'No capacity reserved. Nothing on a schedule.', b: 'Research and production lines, added as demand grows.' },
+];
 ---
-<Feature id="access" theme="light" label="Access" sub="Today and with the loop" title="Proven for decades. Reached by almost no one."
-  lead="Microgravity research has flown since the 1980s. Getting there, and getting results back, is the problem."
-  panel="With the loop"
-  items={[
-    { t: 'Flights', d: 'A lab that runs around the clock, with no crew to schedule.', vis: vis(['Today', 'A few runs a year', T(22, year(3))], ['With the loop', 'Every week', T(118, year(52, 51))], ['Runs per year, one square a week', 'Every week']) },
-    { t: 'Lead time', d: 'Programs planned with your team, from first payload to recurring runs.', vis: vis(['Today', 'Years per flight', line(338, 30)], ['With the loop', 'Months', line(60, 126)], ['From first call to data', 'Months, not years']) },
-    { t: 'Return', d: 'A ride home for every result, with ocean recovery within hours.', vis: vis(['Today', 'When a capsule comes back', T(22, pick([6, 19, 33, 47], []))], ['With the loop', 'On a schedule', T(118, pick([], [3, 7, 11, 15, 19, 23, 27, 31, 35, 39, 43, 47, 51]))], ['Results home, across one year', 'Within hours']) },
-    { t: 'Production', d: 'Research and production lines, added as demand grows.', vis: vis(['Today', 'No capacity reserved', T(22, grid(52, 0, 26, 0, 0))], ['With the loop', 'Lines added with demand', T(118, grid(52, 39, 26, 0, 0))], ['Reserved capacity', 'Grows with demand']) },
-  ]} />
+<section class="sec light hax inst" id="access" data-sec="Access" data-theme="light">
+  <div class="ihold">
+    <div class="wrap ig">
+      <header class="ihead">
+        <div class="t-label eb">Access</div>
+        <h2 class="t-h2">Proven for decades. Reached by almost no one.</h2>
+        <p class="t-body">Microgravity research has flown since the 1980s. The science is not the question. Getting there, and getting results back, is.</p>
+      </header>
+
+      <div class="icount" aria-hidden="true"><b id="iN">01</b><span>/ 04</span></div>
+
+      <div class="istage" aria-hidden="true">
+        <div class="ik"><i></i><span id="iK">{rows[0].k}</span></div>
+        <p class="ia"><span class="it">Today</span><span class="iat" id="iA">{rows[0].a}</span></p>
+        <p class="ib"><span class="it">With the loop</span><span class="ibt" id="iB">{rows[0].b}</span></p>
+      </div>
+
+      <div class="iruler" aria-hidden="true">
+        {rows.map((r, i) => <div class="iseg" data-i={i}><span>{r.k}</span><i><b></b></i></div>)}
+      </div>
+    </div>
+  </div>
+
+  <ol class="sr-only">
+    {rows.map((r) => <li data-k={r.k} data-a={r.a} data-b={r.b}>{r.k}. Today: {r.a} With the loop: {r.b}</li>)}
+  </ol>
+</section>

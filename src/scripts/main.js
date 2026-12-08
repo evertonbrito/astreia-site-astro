@@ -15,10 +15,10 @@ const apps=[
  ['g-mat','Advanced materials',[['ZBLAN optical fibre','Fluoride glass drawn with fewer crystal defects.'],['Semiconductor crystals','Zinc telluride, gallium arsenide and others, grown more uniformly.'],['Photonics & laser media','IR lenses, laser crystals, filters and optical gratings.']]]];
 const AV=[['assets/micro-564.webp','Protein crystals grown in microgravity','Paulson et al., 2025'],['assets/micro-562.webp','3D cell spheroid in suspension','Mozneb et al., 2024'],[null,'Fibre preform, cross-section','Schematic']];
 const fibre='<svg viewBox="0 0 320 170" aria-hidden="true"><g fill="none" stroke="#0B0D0C" stroke-width="1">'+[66,52,40,27,13].map((r,i)=>`<circle cx="104" cy="85" r="${r}" stroke-opacity="${.25+i*.15}"/>`).join('')+'<circle cx="104" cy="85" r="4" fill="#E5602A" stroke="none"/><path d="M190 85 H300 M190 65 H300 M190 105 H300" stroke-opacity=".4"/></g></svg>';
-$('#astack')&&($('#astack').innerHTML=apps.map(([id,nm,rows],i)=>{const [src,cap,cr]=AV[i];return `<article class="acard v2 t${i}" id="${id}" style="--i:${i}">
+$('#astack').innerHTML=apps.map(([id,nm,rows],i)=>{const [src,cap,cr]=AV[i];return `<article class="acard v2 t${i}" id="${id}" style="--i:${i}">
  <header class="atop"><span class="aix">0${i+1}</span><h3 class="dn">${nm}</h3><span class="cnt">${rows.length} areas</span></header>
  <figure class="avis">${src?`<img src="${src}" alt="${cap}">`:fibre}<figcaption><span>${cap}</span><span>${cr}</span></figcaption></figure>
- <ol class="ar">${rows.map((r,k)=>`<li class="arow"><span class="ri">${i+1}.${k+1} · ${r[0]}</span><p>${r[1]}</p></li>`).join('')}</ol></article>`}).join(''));
+ <ol class="ar">${rows.map((r,k)=>`<li class="arow"><span class="ri">${i+1}.${k+1} · ${r[0]}</span><p>${r[1]}</p></li>`).join('')}</ol></article>`}).join('');
 
 const team=[['f','Gabriel Leal','CEO & Co-founder','Founded Psyche Aerospace and shipped four autonomous aircraft and two AI rovers, including the Harpia P-71 agricultural drone. Designs the motors, writes the firmware.',['Psyche Aerospace','Turing']],
  ['f','Artur Ulsenheimer','CTO & Co-founder','Materials at extremes at Ohio State\'s MATX Lab, running test campaigns for organisations including NASA. Best Prototype, NASA Human Lander Challenge 2025.',['Ohio State','NASA','Embraer']],
@@ -194,7 +194,7 @@ $$('[data-fill]').forEach(h=>{const ws=$$('.fw',h);ScrollTrigger.create({trigger
 $$('.hm').forEach(m=>gsap.from(m,{opacity:0,y:12,duration:1,ease:'expo.out',scrollTrigger:{trigger:m,start:'top 85%'}}));
 /* media reveal: wipe up + settle */
 $$('.prod').forEach((c,i)=>{gsap.fromTo(c,{clipPath:'inset(100% 0% 0% 0% round 20px)'},{clipPath:'inset(0% 0% 0% 0% round 20px)',duration:1.5,delay:i*.12,ease:'expo.inOut',scrollTrigger:{trigger:c,start:'top 85%'}});$('img',c)&&gsap.from($('img',c),{scale:1.25,duration:2,delay:i*.12,ease:'expo.out',scrollTrigger:{trigger:c,start:'top 85%'}})});
-
+$$('.cmp').forEach((c,i)=>gsap.fromTo(c,{clipPath:'inset(0% 100% 0% 0% round 20px)'},{clipPath:'inset(0% 0% 0% 0% round 20px)',duration:1.4,delay:i*.12,ease:'expo.inOut',scrollTrigger:{trigger:c,start:'top 85%'}}));
 gsap.fromTo('#wm img',{yPercent:60},{yPercent:0,ease:'none',scrollTrigger:{trigger:'#wm',start:'top bottom',end:'bottom bottom',scrub:true}});
 /* ---------- hero ---------- */
 const intro=gsap.timeline({paused:true,defaults:{ease:'expo.out'}});
@@ -329,7 +329,7 @@ const loopST=ScrollTrigger.create({trigger:'#loop',start:'top top',end:()=>'+='+
 
 /* ---------- science ---------- */
 $$('[data-cmp]').forEach((c,i)=>ScrollTrigger.create({trigger:c,start:'top 72%',once:true,onEnter:()=>{const o={v:90};gsap.to(o,{v:50,duration:1.8,delay:i*.15,ease:'expo.out',onUpdate:()=>c._set(o.v.toFixed(1))})}}));
-
+gsap.from('.pair',{y:70,opacity:0,stagger:.12,duration:1.3,ease:'expo.out',scrollTrigger:{trigger:'.sci .g:last-of-type',start:'top 85%'}});
 
 /* ---------- applications: rows draw in, left index follows ---------- */
 gsap.matchMedia().add('(min-width:901px)',()=>{const cs=$$('.acard');cs.forEach((c,i)=>{if(i===cs.length-1)return;gsap.fromTo(c,{scale:1,filter:'brightness(1)'},{scale:.93-.02*(cs.length-2-i),filter:'brightness(.8)',ease:'none',scrollTrigger:{trigger:cs[i+1],start:'top bottom',end:()=>'top '+(96+(i+1)*16)+'px',scrub:true}})});
