@@ -46,7 +46,7 @@ function build(node, target, out) {
     const mesh = new THREE.Mesh(m.geometry, mat); mesh.castShadow = !thin; mesh.receiveShadow = !thin;
     const g = new THREE.BufferGeometry(); g.setAttribute('position', m.geometry.attributes.position); if (m.geometry.index) g.setIndex(m.geometry.index);
     const eg = new THREE.EdgesGeometry(mergeVertices(g, 1e-4), 30);
-    const edges = fat(/^t_hatch$/.test(m.name) ? [] : eg.attributes.position.array, INK, 1); mesh.add(edges);
+    const edges = fat(/^t_hatch$|bolt/.test(m.name) ? [] : eg.attributes.position.array, INK, 1); mesh.add(edges);
     new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld).decompose(mesh.position, mesh.quaternion, mesh.scale);
     target.add(mesh); out.push({ mesh, edges, dark, name: m.name, shadow: !thin });
   });
@@ -97,23 +97,22 @@ function model(kind, gl, scene, fig) {
   spin.add(outline, inner, dims);
   const dots = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([ix0 + inset, y, iz0 + inset, ix1 - inset, y, iz0 + inset, ix1 - inset, y, iz1 - inset, ix0 + inset, y, iz1 - inset], 3)),
     new THREE.PointsMaterial({ color: 0x0b0d0c, size: 4, sizeAttenuation: false, transparent: true, opacity: 0 }));
-  spin.add(dots);
+  dots.visible = false; spin.add(dots);
   const tags = S.dims.map((txt, i) => { const el = document.createElement('span'); el.className = 'psdim'; el.textContent = txt; fig.appendChild(el); return { el, p: i ? new THREE.Vector3(x1 + o + t * 2.5, fy, 0) : new THREE.Vector3(0, fy, z1 + o + t * 2.5) }; });
 
   /* v: how present the vehicle is, 0 → 1 (lines first, then the solid); ex: how far it is opened */
   /* the wipe: a plane sweeps along the vehicle; behind it the solid, ahead of it the line work */
-  const half = size.x / 2 + size.x * 0.12, band = size.x * 0.05;
-  const cutS = new THREE.Plane(), cutL = new THREE.Plane(), nx = new THREE.Vector3(), pt = new THREE.Vector3();
+  const y0 = -radius * 0.02, y1 = radius * 0.06 + size.y + radius * 0.04, band = size.y * 0.06;
+  const cutS = new THREE.Plane(), cutL = new THREE.Plane();
   all.forEach((q) => { q.mesh.material.clippingPlanes = [cutS]; q.edges.material.clippingPlanes = [cutL]; });
-  const scan = fat([0, 0.002, z0, 0, 0.002, z1], new THREE.Color(0xe5602a), 1.2); spin.add(scan);
+  const scan = fat(rect(x0 - o * 0.5, x1 + o * 0.5, z0 - o * 0.5, z1 + o * 0.5).map((v, i) => (i % 3 === 1 ? 0 : v)), new THREE.Color(0xe5602a), 1.1); spin.add(scan);   /* a scan plane that rises through the vehicle */
   const set = (v, ex, yaw) => {
     spin.visible = v > 0.002;
     if (!spin.visible) return;
     spin.rotation.y = yaw; spin.updateMatrixWorld(true);
-    const w = ease(clamp01(v)), c = -half + 2 * half * w, done = v >= 0.999;
-    nx.set(1, 0, 0).transformDirection(spin.matrixWorld);
-    pt.set(c, 0, 0).applyMatrix4(spin.matrixWorld); cutS.setFromNormalAndCoplanarPoint(nx.clone().negate(), pt);
-    pt.set(done ? -half * 4 : c - band, 0, 0).applyMatrix4(spin.matrixWorld); cutL.setFromNormalAndCoplanarPoint(nx, pt);
+    const w = ease(clamp01(v)), c = y0 + (y1 - y0) * w, done = v >= 0.999;
+    cutS.set(new THREE.Vector3(0, -1, 0), c);                       /* solid below the scan */
+    cutL.set(new THREE.Vector3(0, 1, 0), -(done ? -1e3 : c - band)); /* line work above it */
     const e = ease(clamp01(ex));
     pieces.forEach((p) => p.g.position.copy(p.base).addScaledVector(p.dir, e));
     const lineA = clamp01(v / 0.08);
@@ -121,7 +120,7 @@ function model(kind, gl, scene, fig) {
       q.edges.material.color.copy(done ? GREY : INK);
       q.edges.material.opacity = (done ? 0.28 : 0.6 * lineA) * (q.dark ? 0.5 : 1);
     });
-    scan.position.x = c; scan.material.opacity = done || v < 0.01 ? 0 : 0.9;
+    scan.position.y = c; scan.material.opacity = done || v < 0.01 ? 0 : 0.85 * Math.min(1, (1 - w) * 6, w * 12);
     const base = ease(clamp01(v / 0.5));
     plate.material.opacity = base; catcher.material.opacity = 0.2 * w;
     outline.material.opacity = 0.55 * base; inner.material.opacity = 0.3 * base; dims.material.opacity = 0.5 * base; dots.material.opacity = 0.7 * base;
@@ -190,8 +189,8 @@ function stage(fig, gl) {
       st.ex[i] += (target - st.ex[i]) * 0.06;
     }
     /* Thor turns away as it dissolves; Tessera arrives turning in from the other side */
-    M[0].set(vOut * intro, st.ex[0], M[0].S.yaw + st.yaw + st.px * 0.18 + tr * 0.5);
-    M[1].set(vIn, st.ex[1], M[1].S.yaw + st.yaw + st.px * 0.18 - (1 - tr) * 0.5);
+    M[0].set(vOut * intro, st.ex[0], M[0].S.yaw + st.yaw + st.px * 0.18);
+    M[1].set(vIn, st.ex[1], M[1].S.yaw + st.yaw + st.px * 0.18);
     const dist = lerp(distOf(M[0]), distOf(M[1]), tr), el = lerp(M[0].S.el, M[1].S.el, tr) - st.py * 0.06;
     const ly = lerp(M[0].size.y, M[1].size.y, tr) * 0.45;
     cam.position.set(0, Math.sin(el) * dist, Math.cos(el) * dist); cam.lookAt(0, ly, 0);
