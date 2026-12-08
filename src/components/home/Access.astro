@@ -1,37 +1,58 @@
 ---
-/* Access · "the instrument" (after zrk): the section holds, and each of the four
-   points turns over in the centre, from how it is today to how it is with the loop. */
+/* Access · before and after. The section holds while four points turn over; each shows
+   today against the loop, side by side, with the evidence drawn in squares (from the deck). */
+const sq = (on: number[], hot: number[], n = 52, cols = 26) => {
+  let s = '';
+  for (let i = 0; i < n; i++) { const c = i % cols, r = Math.floor(i / cols); s += `<rect x="${c * 12}" y="${r * 12}" width="9" height="9" rx="1.4" class="${hot.includes(i) ? 'h' : on.includes(i) ? 'o' : 'f'}"/>`; }
+  return s;
+};
+const R = (a: number, b: number, step = 1) => Array.from({ length: Math.floor((b - a) / step) + 1 }, (_, i) => a + i * step);
+const line = (len: number) => `<rect x="0" y="0" width="7" height="7" class="o"/><path d="M11 3.5H${len - 4}" class="dash"/><rect x="${len}" y="0" width="7" height="7" class="h"/>`;
 const rows = [
-  { k: 'Flights', a: 'A handful of experiments a year.', b: 'A lab that runs around the clock, with no crew to schedule.' },
-  { k: 'Lead time', a: 'Years of waiting per flight.', b: 'Programs planned with your team, from first payload to recurring runs.' },
-  { k: 'Return', a: 'Whenever a capsule happens to come back.', b: 'A ride home for every result. Ocean recovery within hours.' },
-  { k: 'Production', a: 'No capacity reserved. Nothing on a schedule.', b: 'Research and production lines, added as demand grows.' },
+  { k: 'Flights', a: 'A handful of experiments a year.', b: 'A lab that runs around the clock.',
+    va: sq([4, 21, 40], []), vb: sq(R(0, 50), [51]), fa: '3 runs a year', fb: 'Every week', u: 'One square, one week' },
+  { k: 'Lead time', a: 'Years of waiting per flight.', b: 'Programs planned with your team.',
+    va: line(300), vb: line(44), fa: 'Years', fb: 'Months', u: 'First call to first data' },
+  { k: 'Return', a: 'Whenever a capsule comes back.', b: 'A ride home for every result.',
+    va: sq([9, 36], []), vb: sq([], R(3, 51, 4)), fa: 'Unscheduled', fb: 'Within hours', u: 'Results home, across a year' },
+  { k: 'Production', a: 'No capacity reserved.', b: 'Lines added as demand grows.',
+    va: sq([], []), vb: sq(R(0, 38), []), fa: 'None', fb: 'Grows with demand', u: 'Reserved capacity' },
 ];
 ---
-<section class="sec light hax inst" id="access" data-sec="Access" data-theme="light">
-  <div class="ihold">
-    <div class="wrap ig">
-      <header class="ihead">
-        <div class="t-label eb">Access</div>
-        <h2 class="t-h2">Proven for decades. Reached by almost no one.</h2>
-        <p class="t-body">Microgravity research has flown since the 1980s. The science is not the question. Getting there, and getting results back, is.</p>
+<section class="sec light acx" id="access" data-sec="Access" data-theme="light">
+  <div class="ahold">
+    <div class="wrap">
+      <header class="ahd">
+        <div class="ahl">
+          <div class="t-label">Access<span>Today and with the loop</span></div>
+          <h2 class="t-h1">Proven for decades. Reached by almost no one.</h2>
+        </div>
+        <p class="t-lead ahp">Microgravity research has flown since the 1980s. The science is not the question. Getting there, and getting results back, is.</p>
       </header>
 
-      <div class="icount" aria-hidden="true"><b id="iN">01</b><span>/ 04</span></div>
+      <nav class="aru" aria-label="Access points">
+        {rows.map((r, i) => <button type="button" class:list={['ars', { on: i === 0 }]} data-i={i}><span><b>{String(i + 1).padStart(2, '0')}</b>{r.k}</span><i><em></em></i></button>)}
+      </nav>
 
-      <div class="istage" aria-hidden="true">
-        <div class="ik"><i></i><span id="iK">{rows[0].k}</span></div>
-        <p class="ia"><span class="it">Today</span><span class="iat" id="iA">{rows[0].a}</span></p>
-        <p class="ib"><span class="it">With the loop</span><span class="ibt" id="iB">{rows[0].b}</span></p>
-      </div>
-
-      <div class="iruler" aria-hidden="true">
-        {rows.map((r, i) => <div class="iseg" data-i={i}><span>{r.k}</span><i><b></b></i></div>)}
+      <div class="apanes">
+        {rows.map((r, i) => (
+          <div class:list={['apane', { on: i === 0 }]} data-i={i}>
+            <div class="acol a">
+              <div class="acap"><i></i>Today</div>
+              <p class="asen"><span>{r.a}</span></p>
+              <svg class="aviz" viewBox="0 0 312 24" preserveAspectRatio="xMinYMid meet" set:html={r.va}></svg>
+              <div class="afoot"><span>{r.u}</span><b>{r.fa}</b></div>
+            </div>
+            <div class="adiv" aria-hidden="true"><i></i><svg viewBox="0 0 16 16"><path d="M2 8h12M9 3l5 5-5 5"/></svg><i></i></div>
+            <div class="acol b">
+              <div class="acap"><i></i>With the loop</div>
+              <p class="asen">{r.b}</p>
+              <svg class="aviz" viewBox="0 0 312 24" preserveAspectRatio="xMinYMid meet" set:html={r.vb}></svg>
+              <div class="afoot"><span>{r.u}</span><b>{r.fb}</b></div>
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   </div>
-
-  <ol class="sr-only">
-    {rows.map((r) => <li data-k={r.k} data-a={r.a} data-b={r.b}>{r.k}. Today: {r.a} With the loop: {r.b}</li>)}
-  </ol>
 </section>

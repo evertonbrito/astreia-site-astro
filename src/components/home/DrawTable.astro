@@ -1,14 +1,15 @@
 ---
-/* One product on the drawing table: a technical drawing you can turn, open into an
-   exploded view, and switch to solid 3D. The parts list and the numbered markers on the
-   drawing light up together. The 3D runs in table3d.js (data-table = model name). */
+/* One product as a technical drawing sheet: framed, with a title block, callouts on the
+   parts, an exploded view and a solid 3D view. Picking a part (on the drawing or in the list)
+   pulls the camera in and fills the part card. The 3D runs in table3d.js. */
+interface Part { name: string; desc: string; fig: string; cap: string }
 interface Props {
-  id: string; model: 'thor' | 'tessera'; index: string; sub: string; title: string; lead: string;
-  parts: string[]; specs: [string, string][]; theme?: 'light' | 'dark';
+  id: string; model: 'thor' | 'tessera'; index: string; sub: string; title: string; lead: string; partNo: string;
+  overview: { desc: string; fig: string; cap: string }; parts: Part[]; specs: [string, string][];
 }
-const { id, model, index, sub, title, lead, parts, specs, theme = 'light' } = Astro.props;
+const { id, model, index, sub, title, lead, partNo, overview, parts, specs } = Astro.props;
 ---
-<section class:list={['sec', theme, 'dtab']} id={id} data-sec={title} data-theme={theme}>
+<section class="sec light dtab" id={id} data-sec={title} data-theme="light">
   <div class="wrap">
     <div class="g head">
       <div class="a"><div class="t-label">Products<span>{index} · {sub}</span></div><h2 class="t-h1">{title}</h2></div>
@@ -17,27 +18,45 @@ const { id, model, index, sub, title, lead, parts, specs, theme = 'light' } = As
 
     <div class="dgrid">
       <figure class="dstage" data-table={model} data-cursor="Drag">
+        <svg class="dframe" aria-hidden="true"></svg>
         <svg class="dmk" aria-hidden="true"></svg>
-        <div class="dctl" role="group" aria-label={`${title} view`}>
-          <button type="button" class="on" data-view="assembled" aria-pressed="true">Assembled</button>
-          <button type="button" data-view="exploded" aria-pressed="false">Exploded</button>
-          <i></i>
-          <button type="button" data-skin="drawing" class="on" aria-pressed="true">Drawing</button>
-          <button type="button" data-skin="solid" aria-pressed="false">3D</button>
+        <div class="dlab"></div>
+        <div class="dctl">
+          <div class="dseg" role="group" aria-label="View">
+            <button type="button" class="on" data-view="assembled" aria-pressed="true">Assembled</button>
+            <button type="button" data-view="exploded" aria-pressed="false">Exploded</button>
+          </div>
+          <div class="dseg" role="group" aria-label="Render">
+            <button type="button" class="on" data-skin="drawing" aria-pressed="true">Line</button>
+            <button type="button" data-skin="solid" aria-pressed="false">Solid</button>
+          </div>
         </div>
-        <span class="dhint" aria-hidden="true">Drag to turn</span>
-        <span class="dsheet" aria-hidden="true">Sheet {index} · Scale NTS</span>
+        <span class="dhint" aria-hidden="true">Drag to turn · Click a part</span>
+        <div class="dtb" aria-hidden="true">
+          <div class="c w"><i>Astreia</i><b>{title}</b></div>
+          <div class="c"><i>Part no.</i><b>{partNo}</b></div>
+          <div class="c"><i>Sheet</i><b>{index} / 02</b></div>
+          <div class="c"><i>Scale</i><b>NTS</b></div>
+          <div class="c"><i>Rev</i><b>A</b></div>
+        </div>
       </figure>
 
-      <div class="dside">
+      <aside class="dside">
+        <div class="dcard" data-title={title} data-desc={overview.desc} data-fig={overview.fig} data-cap={overview.cap} aria-live="polite">
+          <div class="dch"><span class="dci">—</span><button type="button" class="dcx" aria-label="Back to overview">Overview</button></div>
+          <div class="dcb">
+            <h3 class="dcn">{title}</h3>
+            <p class="dcd">{overview.desc}</p>
+            <div class="dcf"><b>{overview.fig}</b><span>{overview.cap}</span></div>
+          </div>
+        </div>
         <ol class="dparts">
-          {parts.map((p, i) => <li data-part={i}><b>{String(i + 1).padStart(2, '0')}</b><span>{p}</span></li>)}
+          {parts.map((p, i) => <li data-part={i} data-name={p.name} data-desc={p.desc} data-fig={p.fig} data-cap={p.cap} tabindex="0"><b>{String(i + 1).padStart(2, '0')}</b><span>{p.name}</span></li>)}
         </ol>
         <dl class="dspecs">
           {specs.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}
         </dl>
-        <slot />
-      </div>
+      </aside>
     </div>
   </div>
 </section>
