@@ -1404,3 +1404,16 @@ body>div.grain{display:block!important;opacity:.07!important;mix-blend-mode:over
 .pkv{background:none!important;border:0!important;border-radius:0!important;padding:0!important}
 .pkv.thor{filter:drop-shadow(0 30px 40px rgba(0,0,0,.45))!important}
 #products.pdk,.pkhold{background:#000}
+/* products stage: outline ⇄ 3D, assembled ⇄ exploded */
+.pdctl{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);display:flex;gap:10px;z-index:3}
+.pdseg{display:flex;padding:3px;border-radius:999px;border:1px solid var(--line);background:rgba(241,241,236,.8);backdrop-filter:blur(6px)}
+.pdseg button{all:unset;cursor:pointer;padding:7px 14px;border-radius:999px;font:400 12.5px/1 var(--f-text);color:var(--mute);transition:background .3s var(--ease),color .3s}
+.pdseg button.on{background:var(--fg);color:var(--bg)}
+.pdseg button:not(.on):hover{color:var(--fg)}
+.pdseg button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.pdlab{margin-bottom:var(--s5)}
+.pdi .psn{margin-top:var(--s5)!important}
+.pdi .t-lead{margin-top:var(--s5)!important}
+.pdtabs{margin-bottom:clamp(28px,5vh,48px)!important}
+.pduo .psc.bl{bottom:0}
+@media(max-width:900px){.pdctl{bottom:-44px}}

@@ -15,19 +15,18 @@ const items = [
   <div class="pdhold">
     <div class="wrap g pdg">
       <div class="pdtext">
+        <div class="t-label pdlab">Products<span>Two vehicles, one loop</span></div>
         <div class="pdtabs" role="tablist" aria-label="Products">
           {items.map((it, i) => <button type="button" role="tab" class:list={['pdtab', { on: i === 0 }]} data-i={i} aria-selected={i === 0 ? 'true' : 'false'}><span><b>{it.index}</b>{it.title}</span><i><em></em></i></button>)}
         </div>
         <div class="pdstack">
           {items.map((it, i) => (
             <article class:list={['pdi', { on: i === 0 }]} data-i={i} aria-hidden={i === 0 ? 'false' : 'true'}>
-              <div class="t-label">Products<span>{it.index} · {it.sub}</span></div>
               <h2 class="psn">{it.title}</h2>
               <p class="t-lead">{it.lead}</p>
               <dl class="psd">{it.data.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
               <div class="psa">
                 <a class="pslink" href={it.href}><span>Explore {it.title}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a>
-                <button type="button" class="psopen" data-open={i} aria-pressed="false"><i></i><span>Open it up</span></button>
               </div>
             </article>
           ))}
@@ -36,6 +35,10 @@ const items = [
       <figure class="psv" data-duo data-cursor="Drag">
         <span class="psc tl" aria-hidden="true"><b class="pdcode">{items[0].code}</b></span>
         <span class="psc tr" aria-hidden="true"><b class="pdnum">01</b> / 02</span>
+        <div class="pdctl">
+          <div class="pdseg" role="group" aria-label="Render"><button type="button" class="on" data-skin="0" aria-pressed="true">Outline</button><button type="button" data-skin="1" aria-pressed="false">3D</button></div>
+          <div class="pdseg" role="group" aria-label="View"><button type="button" class="on" data-view="0" aria-pressed="true">Assembled</button><button type="button" data-view="1" aria-pressed="false">Exploded</button></div>
+        </div>
         <span class="psc bl" aria-hidden="true">Drag to turn</span>
       </figure>
     </div>

@@ -14,7 +14,7 @@ import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HOVER = matchMedia('(hover: hover)').matches;
 const LEN = 1.67, HINGE = new THREE.Vector3(0.5 * LEN, 0.119, 0);
-const CLAY = new THREE.Color(0xe2e1dc), DARK = new THREE.Color(0x2a2e33), INK = new THREE.Color(0x0b0d0c), GREY = new THREE.Color(0x8d939a);
+const PAPER = new THREE.Color(0xf1f1ec), CLAY = new THREE.Color(0xe2e1dc), DARK = new THREE.Color(0x2a2e33), INK = new THREE.Color(0x0b0d0c), GREY = new THREE.Color(0x8d939a);
 const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -22,13 +22,14 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const SPEC = {
   thor: {
     nodes: ['T_NOSE', 'T_FWD', 'T_MID', 'T_AFTU', 'T_AFTL', 'T_INNER', 'T_HATCH'],
-    dir: { T_NOSE: [-0.42, 0, 0], T_FWD: [-0.16, 0, 0], T_MID: [0.06, 0, 0], T_AFTU: [0.26, 0.16, 0], T_AFTL: [0.26, -0.04, 0], T_INNER: [0, 0.02, 0], T_HATCH: [0, 0.3, 0] },
+    dir: { T_NOSE: [-0.3, 0, 0], T_FWD: [-0.11, 0, 0], T_MID: [0.04, 0, 0], T_AFTU: [0.18, 0.12, 0], T_AFTL: [0.18, -0.03, 0], T_INNER: [0, 0.02, 0], T_HATCH: [0, 0.22, 0] },
     yaw: -0.62, el: 0.3, fit: 0.8, dims: ['Length', 'Span'],
   },
   tessera: { nodes: ['TESS'], yaw: -0.72, el: 0.36, fit: 0.7, dims: ['Length', 'Array span'] },
 };
 
 const FATS = [];
+const SHELL = { value: 0.004 };
 const fat = (pos, color, width) => {
   const m = new LineMaterial({ color, transparent: true, opacity: 0, linewidth: width, worldUnits: false, depthWrite: false });
   m.resolution.set(innerWidth, innerHeight); FATS.push(m);
@@ -44,11 +45,15 @@ function build(node, target, out) {
     const mat = new THREE.MeshPhysicalMaterial({ color: dark ? DARK : CLAY, roughness: dark ? 0.38 : 0.62, metalness: dark ? 0.35 : 0, clearcoat: dark ? 0.6 : 0.12, clearcoatRoughness: 0.5,
       side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2, clipShadows: true });
     const mesh = new THREE.Mesh(m.geometry, mat); mesh.castShadow = !thin; mesh.receiveShadow = !thin;
+    /* outline: the back faces pushed out along their normals, in ink; gives curved hulls a silhouette */
+    const sm = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide, transparent: true, opacity: 1, depthWrite: true });
+    sm.onBeforeCompile = (sh) => { sh.uniforms.uT = SHELL; sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normal * uT;'); };
+    const shell = new THREE.Mesh(m.geometry, sm); shell.visible = !thin && !!m.geometry.attributes.normal; mesh.add(shell);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', m.geometry.attributes.position); if (m.geometry.index) g.setIndex(m.geometry.index);
     const eg = new THREE.EdgesGeometry(mergeVertices(g, 1e-4), 30);
     const edges = fat(/^t_hatch$|bolt/.test(m.name) ? [] : eg.attributes.position.array, INK, 1); mesh.add(edges);
     new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld).decompose(mesh.position, mesh.quaternion, mesh.scale);
-    target.add(mesh); out.push({ mesh, edges, dark, name: m.name, shadow: !thin });
+    target.add(mesh); out.push({ mesh, edges, shell, dark, name: m.name, shadow: !thin });
   });
 }
 
@@ -104,9 +109,9 @@ function model(kind, gl, scene, fig) {
   /* the wipe: a plane sweeps along the vehicle; behind it the solid, ahead of it the line work */
   const y0 = -radius * 0.02, y1 = radius * 0.06 + size.y + radius * 0.04, band = size.y * 0.06;
   const cutS = new THREE.Plane(), cutL = new THREE.Plane();
-  all.forEach((q) => { q.mesh.material.clippingPlanes = [cutS]; q.edges.material.clippingPlanes = [cutL]; });
+  all.forEach((q) => { q.mesh.material.clippingPlanes = [cutS]; q.shell.material.clippingPlanes = [cutS]; q.edges.material.clippingPlanes = [cutL]; });
   const scan = fat(rect(x0 - o * 0.5, x1 + o * 0.5, z0 - o * 0.5, z1 + o * 0.5).map((v, i) => (i % 3 === 1 ? 0 : v)), new THREE.Color(0xe5602a), 1.1); spin.add(scan);   /* a scan plane that rises through the vehicle */
-  const set = (v, ex, yaw) => {
+  const set = (v, ex, yaw, m = 0) => {
     spin.visible = v > 0.002;
     if (!spin.visible) return;
     spin.rotation.y = yaw; spin.updateMatrixWorld(true);
@@ -116,13 +121,19 @@ function model(kind, gl, scene, fig) {
     const e = ease(clamp01(ex));
     pieces.forEach((p) => p.g.position.copy(p.base).addScaledVector(p.dir, e));
     const lineA = clamp01(v / 0.08);
+    const k = 1 - m;
     all.forEach((q) => {
-      q.edges.material.color.copy(done ? GREY : INK);
-      q.edges.material.opacity = (done ? 0.28 : 0.6 * lineA) * (q.dark ? 0.5 : 1);
+      const mat = q.mesh.material;
+      mat.color.copy(PAPER).lerp(q.dark ? DARK : CLAY, m); mat.emissive.copy(PAPER).multiplyScalar(0.92 * k);
+      mat.roughness = q.dark ? 0.38 : 0.62; mat.envMapIntensity = m; mat.metalness = q.dark ? 0.35 * m : 0;
+      q.shell.material.opacity = k; q.shell.visible = k > 0.02 && q.shadow;
+      q.mesh.castShadow = q.shadow && m > 0.3;
+      q.edges.material.color.copy(INK).lerp(GREY, done ? m : 0);
+      q.edges.material.opacity = done ? (0.7 * k + 0.12 * m) * (q.dark ? 0.6 : 1) : 0.7 * lineA;
     });
     scan.position.y = c; scan.material.opacity = done || v < 0.01 ? 0 : 0.85 * Math.min(1, (1 - w) * 6, w * 12);
     const base = ease(clamp01(v / 0.5));
-    plate.material.opacity = base; catcher.material.opacity = 0.2 * w;
+    plate.visible = false; catcher.material.opacity = 0.2 * w * m;
     outline.material.opacity = 0.55 * base; inner.material.opacity = 0.3 * base; dims.material.opacity = 0.5 * base; dots.material.opacity = 0.7 * base;
   };
   const tmp = new THREE.Vector3();
@@ -149,11 +160,10 @@ function stage(fig, gl) {
   const sc = key.shadow.camera; sc.left = sc.bottom = -big * 1.4; sc.right = sc.top = big * 1.4; sc.near = 0.01; sc.far = big * 8; sc.updateProjectionMatrix();
 
   const host = fig.closest('.pduo');
-  const st = { t0: 0, yaw: 0, vy: 0, px: 0, py: 0, tx: 0, ty: 0, drag: false, hov: false, open: [false, false], ex: [0, 0], vis: false };
-  host.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => {
-    const i = +b.dataset.open; st.open[i] = !st.open[i];
-    b.setAttribute('aria-pressed', st.open[i]); b.querySelector('span').textContent = st.open[i] ? 'Close' : 'Open it up';
-  }));
+  const st = { m: 0, mT: 0, t0: 0, yaw: 0, vy: 0, px: 0, py: 0, tx: 0, ty: 0, drag: false, hov: false, open: [false, false], ex: [0, 0], vis: false };
+  const seg = (sel, on) => host.querySelectorAll(sel).forEach((x) => { x.classList.toggle('on', x === on); x.setAttribute('aria-pressed', x === on); });
+  host.querySelectorAll('[data-skin]').forEach((b) => b.addEventListener('click', () => { st.mT = +b.dataset.skin; seg('[data-skin]', b); }));
+  host.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => { st.open[0] = st.open[1] = !!+b.dataset.view; seg('[data-view]', b); }));
   let lx = 0;
   fig.addEventListener('pointerenter', () => (st.hov = true));
   fig.addEventListener('pointerleave', () => { st.hov = false; st.tx = st.ty = 0; });
@@ -189,8 +199,10 @@ function stage(fig, gl) {
       st.ex[i] += (target - st.ex[i]) * 0.06;
     }
     /* Thor turns away as it dissolves; Tessera arrives turning in from the other side */
-    M[0].set(vOut * intro, st.ex[0], M[0].S.yaw + st.yaw + st.px * 0.18);
-    M[1].set(vIn, st.ex[1], M[1].S.yaw + st.yaw + st.px * 0.18);
+    st.m += (st.mT - st.m) * 0.07; const sm = ease(st.m);
+    M[0].set(vOut * intro, st.ex[0], M[0].S.yaw + st.yaw + st.px * 0.18, sm);
+    M[1].set(vIn, st.ex[1], M[1].S.yaw + st.yaw + st.px * 0.18, sm);
+    SHELL.value = lerp(M[0].radius, M[1].radius, tr) * 0.0045;
     const dist = lerp(distOf(M[0]), distOf(M[1]), tr), el = lerp(M[0].S.el, M[1].S.el, tr) - st.py * 0.06;
     const ly = lerp(M[0].size.y, M[1].size.y, tr) * 0.45;
     cam.position.set(0, Math.sin(el) * dist, Math.cos(el) * dist); cam.lookAt(0, ly, 0);
