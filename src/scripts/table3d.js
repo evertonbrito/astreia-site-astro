@@ -162,7 +162,7 @@ function viewer(fig, gl, seams) {
   marks.forEach((m) => { m.g.addEventListener('pointerenter', () => setHot(m.i)); m.g.addEventListener('pointerleave', () => setHot(-1)); });
 
   /* view state */
-  const st = { ex: 0, exT: 0, m: 0, mT: 0, yaw: S.yaw, vy: 0, pitch: kind === 'tessera' ? 0.42 : 0.18, draw: 0, t0: 0, vis: false, drag: false };
+  const st = { sy: 0, sex: 0, ex: 0, exT: 0, m: 0, mT: 0, yaw: S.yaw, vy: 0, pitch: kind === 'tessera' ? 0.42 : 0.18, draw: 0, t0: 0, vis: false, drag: false };
   fig.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {
     st.exT = b.dataset.view === 'exploded' ? 1 : 0;
     fig.querySelectorAll('[data-view]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
@@ -203,9 +203,9 @@ function viewer(fig, gl, seams) {
     resize();
     if (!st.t0) st.t0 = t;
     st.draw = Math.min(1, (t - st.t0) / 1200);
-    st.ex += (st.exT - st.ex) * 0.08; st.m += (st.mT - st.m) * 0.08;
+    st.ex += (Math.max(st.exT, st.sex) - st.ex) * 0.08; st.m += (st.mT - st.m) * 0.08;
     if (!st.drag) { st.vy *= 0.94; st.yaw += st.vy; if (Math.abs(st.vy) < 0.0004 && !RM) st.yaw += 0.0012; }
-    spin.rotation.set(st.pitch, st.yaw, 0);
+    spin.rotation.set(st.pitch, st.yaw + st.sy, 0);
     const e = ease(st.ex);
     pieces.forEach((p) => { p.g.position.copy(p.base).addScaledVector(p.dir, e); });
     /* skin */
@@ -233,12 +233,13 @@ function viewer(fig, gl, seams) {
   }
   new IntersectionObserver((es) => (st.vis = es[0].isIntersecting)).observe(fig);
   fig.classList.add('live');
-  return { frame, st };
+  return { fig, frame, st, setHot };
 }
 
 const loader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('/draco/'));
 Promise.all([loader.loadAsync('/models/loop.glb'), fetch('/models/loop-seams.json').then((r) => r.json())]).then(([gl, seams]) => {
   const views = [...document.querySelectorAll('[data-table]')].map((f) => viewer(f, gl, seams));
+  window.__tables = views; window.dispatchEvent(new Event('tables:ready'));
   const loop = (t) => { views.forEach((v) => v.st.vis && v.frame(t)); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 }).catch((e) => console.error(e));

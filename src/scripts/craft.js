@@ -129,12 +129,34 @@ $$('.acard.v2').forEach((card) => {
     scrollTrigger: { trigger: el, start: 'top 92%', end: 'top 30%', scrub: true } });
 });
 
-/* ---------- 8 · products: drawing tables load as they approach ---------- */
+/* ---------- 8 · products: each drawing holds while you scroll; it turns, opens into its
+   exploded view part by part (the list follows), and closes again before the next section ---------- */
 {
-  const first = $('[data-table]');
-  if (first) {
-    const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); import('./table3d.js'); } }, { rootMargin: '120% 0px' });
-    io.observe(first);
+  const tabs = $$('.dtab');
+  if (tabs.length) {
+    const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); import('./table3d.js'); } }, { rootMargin: '150% 0px' });
+    io.observe(tabs[0]);
+    const state = new Map();
+    const apply = (fig) => { const v = (window.__tables || []).find((x) => x.fig === fig), s = state.get(fig); if (!v || !s) return;
+      v.st.sy = s.sy; v.st.sex = s.ex; if (s.hot !== s.lastHot) { v.setHot(s.hot); s.lastHot = s.hot; } };
+    addEventListener('tables:ready', () => state.forEach((_, fig) => apply(fig)));
+    /* the first drawing rises out of the Loop's fade: head, then the sheet */
+    gsap.fromTo([...$$('.head > *', tabs[0]), $('.dgrid', tabs[0])], { y: 60, opacity: 0, filter: 'blur(12px)' },
+      { y: 0, opacity: 1, filter: 'blur(0px)', stagger: 0.08, ease: 'none', scrollTrigger: { trigger: tabs[0], start: 'top 95%', end: 'top 25%', scrub: true } });
+    tabs.forEach((sec) => {
+      const fig = $('[data-table]', sec), n = $$('.dparts li', sec).length;
+      state.set(fig, { sy: 0, ex: 0, hot: -1, lastHot: -2 });
+      ScrollTrigger.create({
+        trigger: sec, start: 'top top', end: () => '+=' + innerHeight * 1.6, pin: true, pinSpacing: true, anticipatePin: 1, scrub: true,
+        onUpdate: (st) => {
+          const p = st.progress, sm = (a, b) => gsap.utils.clamp(0, 1, (p - a) / (b - a));
+          const ex = sm(0.12, 0.4) * (1 - sm(0.78, 0.98));
+          const hot = p > 0.3 && p < 0.8 ? Math.min(n - 1, Math.floor(((p - 0.3) / 0.5) * n)) : -1;
+          state.set(fig, Object.assign(state.get(fig), { sy: p * 1.4, ex, hot }));
+          apply(fig);
+        },
+      });
+    });
   }
 }
 
