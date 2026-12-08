@@ -1420,3 +1420,8 @@ body>div.grain{display:block!important;opacity:.07!important;mix-blend-mode:over
 
 /* Loop → Products: the seam */
 .pdseam{position:absolute;left:0;right:0;top:0;height:1px;background:var(--orange);transform-origin:50% 50%;z-index:5;box-shadow:0 0 18px 2px rgba(229,96,42,.45);pointer-events:none}
+
+/* Loop → Products: the hatch. Products slides over the end of the Loop and opens as a growing circle */
+#products.pduo{margin-top:-100svh;z-index:6;position:relative}
+.pdseam{display:none}
+.pdrim{position:absolute;left:50%;top:50svh;width:0;height:0;translate:-50% -50%;border-radius:50%;border:1.5px solid var(--orange);box-shadow:0 0 30px rgba(229,96,42,.35),inset 0 0 30px rgba(229,96,42,.2);z-index:7;pointer-events:none;opacity:0}

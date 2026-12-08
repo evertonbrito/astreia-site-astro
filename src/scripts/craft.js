@@ -147,13 +147,17 @@ $$('.acard.v2').forEach((card) => {
       gsap.to(prev.children, { opacity: 0, filter: 'blur(10px)', y: -10, duration: 0.35, stagger: 0.03, ease: 'power2.in', overwrite: true });
       gsap.fromTo(items[i].children, { opacity: 0, filter: 'blur(12px)', y: 14 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.9, stagger: 0.06, delay: 0.2, ease: 'expo.out', overwrite: true });
     };
-    /* from the Loop into Products: an orange scan line opens across the seam, then the bone page fills behind it */
-    const seam = document.createElement('i'); seam.className = 'pdseam'; sec.prepend(seam);
-    gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top bottom', end: 'top 15%', scrub: true } })
-      .fromTo(seam, { scaleX: 0, opacity: 1 }, { scaleX: 1, duration: 0.45, ease: 'power2.out' })
-      .fromTo(sec, { clipPath: 'inset(0% 0% 0% 0%)', '--seamy': 0 }, { '--seamy': 1, duration: 0.55 }, 0.2)
-      .to(seam, { opacity: 0, duration: 0.2 }, 0.8);
-    gsap.fromTo($$('.pdtext > *, .psv', sec), { opacity: 0, filter: 'blur(14px)', y: 30 }, { opacity: 1, filter: 'blur(0px)', y: 0, stagger: 0.06, ease: 'none', scrollTrigger: { trigger: sec, start: 'top 75%', end: 'top 10%', scrub: true } });
+    /* from the Loop into Products: the bone page opens over the splashdown like a hatch,
+       a circular aperture with an orange rim that grows until it fills the screen */
+    const rim = document.createElement('i'); rim.className = 'pdrim'; sec.prepend(rim);
+    const R0 = () => Math.hypot(innerWidth, innerHeight) / 2 + 40;
+    gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top bottom', end: 'top top', scrub: true } })
+      .fromTo(sec, { '--ap': 0 }, { '--ap': 1, ease: 'power2.in', onUpdate: () => {
+        const r = gsap.getProperty(sec, '--ap') * R0();
+        sec.style.clipPath = r >= R0() - 1 ? 'none' : `circle(${r.toFixed(1)}px at 50% calc(${innerHeight}px - ${(innerHeight / 2).toFixed(0)}px))`;
+        rim.style.width = rim.style.height = (r * 2).toFixed(1) + 'px'; rim.style.opacity = r > 2 && r < R0() - 1 ? 1 : 0;
+      } }, 0);
+    gsap.fromTo($$('.pdtext > *, .psv', sec), { opacity: 0, filter: 'blur(14px)', y: 30 }, { opacity: 1, filter: 'blur(0px)', y: 0, stagger: 0.06, ease: 'none', scrollTrigger: { trigger: sec, start: 'top 40%', end: 'top -20%', scrub: true } });
     window.__pduo = 0;
     const trig = ScrollTrigger.create({
       trigger: sec, start: 'top top', end: () => '+=' + innerHeight * 1.8, pin: '.pdhold', pinSpacing: true, anticipatePin: 1,
