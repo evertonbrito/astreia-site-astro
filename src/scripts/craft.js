@@ -142,11 +142,18 @@ $$('.acard.v2').forEach((card) => {
       if (i === cur) return; const prev = items[cur]; cur = i;
       items.forEach((it, k) => { it.classList.toggle('on', k === i); it.setAttribute('aria-hidden', k !== i); });
       tabs.forEach((t, k) => { t.classList.toggle('on', k === i); t.setAttribute('aria-selected', k === i); });
-      code.textContent = codes[i]; num.textContent = '0' + (i + 1);
+      
       if (RM) return;
       gsap.to(prev.children, { opacity: 0, filter: 'blur(10px)', y: -10, duration: 0.35, stagger: 0.03, ease: 'power2.in', overwrite: true });
       gsap.fromTo(items[i].children, { opacity: 0, filter: 'blur(12px)', y: 14 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.9, stagger: 0.06, delay: 0.2, ease: 'expo.out', overwrite: true });
     };
+    /* from the Loop into Products: an orange scan line opens across the seam, then the bone page fills behind it */
+    const seam = document.createElement('i'); seam.className = 'pdseam'; sec.prepend(seam);
+    gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top bottom', end: 'top 15%', scrub: true } })
+      .fromTo(seam, { scaleX: 0, opacity: 1 }, { scaleX: 1, duration: 0.45, ease: 'power2.out' })
+      .fromTo(sec, { clipPath: 'inset(0% 0% 0% 0%)', '--seamy': 0 }, { '--seamy': 1, duration: 0.55 }, 0.2)
+      .to(seam, { opacity: 0, duration: 0.2 }, 0.8);
+    gsap.fromTo($$('.pdtext > *, .psv', sec), { opacity: 0, filter: 'blur(14px)', y: 30 }, { opacity: 1, filter: 'blur(0px)', y: 0, stagger: 0.06, ease: 'none', scrollTrigger: { trigger: sec, start: 'top 75%', end: 'top 10%', scrub: true } });
     window.__pduo = 0;
     const trig = ScrollTrigger.create({
       trigger: sec, start: 'top top', end: () => '+=' + innerHeight * 1.8, pin: '.pdhold', pinSpacing: true, anticipatePin: 1,
