@@ -135,7 +135,7 @@ const stairs = (el, cols, rows, delay, cover = null) => {
 }
 
 /* ---------- 7 · background shifts instead of rising sheets (colare) ---------- */
-[['#applications', BLACK, BONE]].forEach(([sel, from, to]) => {
+[]   /* Science → Applications no longer fades through grey; the paper meets the black at a clean edge */.forEach(([sel, from, to]) => {
   const el = $(sel); if (!el) return;
   gsap.fromTo(el, { backgroundColor: from }, { backgroundColor: to, ease: 'none',
     scrollTrigger: { trigger: el, start: 'top 92%', end: 'top 30%', scrub: true } });
@@ -174,9 +174,7 @@ if (!RM) {
     const fr = document.createElement('i'); fr.className = 'coframe'; co.prepend(fr);
     gsap.fromTo(co, { '--sw': '7vw', '--sr': '40px' }, { '--sw': '0vw', '--sr': '0px', ease: 'none', scrollTrigger: scrub(co, 'top bottom', 'top 10%') });
   }
-  /* Company → Contact: the orange rises like a lid opening from the middle */
-  const ct = $('#contact');
-  if (ct) gsap.fromTo(ct, { clipPath: 'inset(0% 50% 0% 50% round 0px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', scrollTrigger: scrub(ct, 'top bottom', 'top 30%') });
+  /* (Contact keeps its own orange portal from main.js; a second clip here fought it) */
 }
 
 ScrollTrigger.refresh();

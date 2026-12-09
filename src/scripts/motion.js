@@ -36,7 +36,7 @@ $$('.mr .mv b').forEach(b=>{const sp=SplitText.create(b,{type:'chars'});gsap.fro
 
 /* 6 · contact headline: scrubbed 3D type as the portal opens */
 {const sp=SplitText.create('#cth span',{type:'chars,words',mask:'words'});gsap.killTweensOf('#cth span');gsap.set('#cth span',{opacity:1,y:0});
- gsap.from(sp.chars,{yPercent:120,rotationX:-80,transformOrigin:'50% 100% -40',stagger:{each:.03},ease:'none',scrollTrigger:{trigger:'#contact',start:'top 70%',end:'top 5%',scrub:1}})}
+ gsap.from(sp.chars,{yPercent:120,rotationX:-80,transformOrigin:'50% 100% -40',stagger:{each:.03},ease:'none',scrollTrigger:{trigger:'#contact',start:'top 50%',end:'top 15%',scrub:.6}})}
 
 /* 7 · images open like a shutter, and drift inside their frames */
 const shutter=(frame,img,r)=>{gsap.fromTo(frame,{clipPath:`inset(100% 0% 0% 0% round ${r}px)`},{clipPath:`inset(0% 0% 0% 0% round ${r}px)`,duration:1.6,ease:'expo.inOut',scrollTrigger:{trigger:frame,start:'top 86%',once:true}});

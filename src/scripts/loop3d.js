@@ -251,8 +251,8 @@ function frame(t){
   const boosterA=sg(t,2.05,2.35)*(1-sg(t,2.95,3.08)),towerA=sg(t,2.25,2.42)*(1-sg(t,2.72,2.85));
   if(READY)alpha(booster,boosterA);tower.visible=towerA>.01;tower.children.forEach(l=>l.material.opacity=.42*towerA);
   boosterExhaust.position.copy(booster.position);boosterExhaust.rotation.copy(booster.rotation);
-  const bburn=sg(t,2.42,2.5)*(1-sg(t,2.77,2.8));boosterExhaust.children.forEach((l,i)=>{l.material.opacity=bburn*.6;l.material.dashOffset=-t*48-i});
-  stageFlash.position.set(ship.position.x,ship.position.y-HSRH*.5,ship.position.z);const fl2=sg(t,2.75,2.78)*(1-sg(t,2.8,2.86));stageFlash.children.forEach((l,i)=>{l.material.opacity=fl2*.75;l.material.dashOffset=-t*30-i});
+  const bburn=sg(t,2.42,2.5)*(1-sg(t,2.77,2.8));boosterExhaust.children.forEach((l,i)=>{l.material.opacity=bburn*(i%2?0:.32);l.material.dashOffset=-t*48-i});
+  stageFlash.position.set(ship.position.x,ship.position.y-HSRH*.5,ship.position.z);const fl2=sg(t,2.75,2.78)*(1-sg(t,2.8,2.86));stageFlash.children.forEach((l,i)=>{l.material.opacity=fl2*.45;l.material.dashOffset=-t*30-i});
   exhaust.position.copy(ship.position);const burn=sg(t,2.76,2.79)*(1-sg(t,3.0,3.1));exhaust.children.forEach((l,i)=>{l.material.opacity=burn*.55;l.material.dashOffset=-t*40-i})
   clamps.children.forEach(c=>c.position.z=.32+.0*0);
   /* ---------- P4/P5 Tessera ---------- */
@@ -308,7 +308,7 @@ function frame(t){
    [6.4,T.clone().add(V(0,1.0,0)),V(-8,1.2,-6.5),18],[7,T.clone().add(V(0,.9,0)),V(-8.5,1.6,-7),18]];
   let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const A=K[i],B=K[i+1],u=E(sg(t,A[0],B[0]));
   wantT.copy(lv(A[1],B[1],u));wantP.copy(wantT).add(lv(A[2],B[2],u));const wf=L(A[3],B[3],u);
-  camPos.lerp(wantP,.12);camTgt.lerp(wantT,.14);fov+=(wf-fov)*.12;cam.fov=fov;cam.updateProjectionMatrix();cam.position.copy(camPos);cam.lookAt(camTgt);
+  camPos.lerp(wantP,.2);camTgt.lerp(wantT,.22);fov+=(wf-fov)*.2;cam.fov=fov;cam.updateProjectionMatrix();cam.position.copy(camPos);cam.lookAt(camTgt);
 }
 
 /* ================= driven by the site's pinned loop section ================= */
@@ -316,4 +316,4 @@ let target=0,vis=false;const st={t:0};
 new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(document.getElementById('loop'));
 window.__loop3d={set(v){target=v}};if(window.__loopT!=null)target=window.__loopT;
 function draw(){resize();renderNormals();composer.render()}
-gsap.ticker.add(()=>{if(!vis)return;st.t+=(target-st.t)*.1;frame(Math.min(6.999,st.t));draw()});
+gsap.ticker.add(()=>{if(!vis)return;{const d=target-st.t;st.t+=d*(Math.abs(d)>.4?.3:.17)}   /* keep the picture with the words: catch up fast after a big scroll */frame(Math.min(6.999,st.t));draw()});
