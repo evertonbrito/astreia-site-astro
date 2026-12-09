@@ -275,10 +275,12 @@ ScrollTrigger.create({trigger:'#why',start:'top 60%',endTrigger:'#contact',end:'
    /* orbit ring + Tessera marker */
    g.globalAlpha=sm(.6,1,k);
    const oi=.5,ro=1.32,seg=160;const pts=[];for(let i=0;i<=seg;i++){const u=i/seg*Math.PI*2;let x=Math.cos(u)*ro,y=Math.sin(u)*ro*Math.sin(oi),z=Math.sin(u)*ro*Math.cos(oi);const q=proj(x,y,z,.6);pts.push(q)}
-   g.lineWidth=1;for(let i=0;i<seg;i++){const[q1,q2]=[pts[i],pts[i+1]];const behind=q1[2]<0&&Math.hypot(q1[0],q1[1])<1;g.strokeStyle=behind?'rgba(241,241,236,0)':q1[2]<0?'rgba(241,241,236,.1)':'rgba(241,241,236,.32)';g.beginPath();g.moveTo(cx+q1[0]*R,cy-q1[1]*R);g.lineTo(cx+q2[0]*R,cy-q2[1]*R);g.stroke()}
-   const u=(RM?0:t*.25)+st.ph;const q=proj(Math.cos(u)*ro,Math.sin(u)*ro*Math.sin(oi),Math.sin(u)*ro*Math.cos(oi),.6);const hid=q[2]<0&&Math.hypot(q[0],q[1])<1;
-   {const x=cx+q[0]*R,y=cy-q[1]*R,tw=Math.max(70,R*.32)*(.75+.25*q[2]);
-     window.__gMark={x,y,w:tw,on:!hid,k,al:0,fx:X1+q[0]*R0,fy:Y1-q[1]*R0,fw:Math.max(70,R0*.32)*(.75+.25*q[2])};
+   g.lineWidth=1;for(let i=0;i<seg;i++){const[q1,q2]=[pts[i],pts[i+1]];const behind=q1[2]<0&&Math.hypot(q1[0],q1[1])<1;g.strokeStyle=behind?'rgba(241,241,236,0)':`rgba(241,241,236,${(q1[2]<0?.07:.12+.3*Math.min(1,q1[2]/1.2)).toFixed(3)})`;g.beginPath();g.moveTo(cx+q1[0]*R,cy-q1[1]*R);g.lineTo(cx+q2[0]*R,cy-q2[1]*R);g.stroke()}
+   const u=2.95+(RM?0:Math.sin(t*.22)*.035)+st.ph*.06;   /* Tessera holds its place on the orbit and drifts gently, instead of circling */const q=proj(Math.cos(u)*ro,Math.sin(u)*ro*Math.sin(oi),Math.sin(u)*ro*Math.cos(oi),.6);const hid=q[2]<0&&Math.hypot(q[0],q[1])<1;
+   {const bob=RM?0:Math.sin(t*.9)*R*.012,x=cx+q[0]*R,y=cy-q[1]*R+bob,tw=Math.max(84,R*.4)*(.75+.25*q[2]);
+     /* a soft light around the station so it reads against the night side */
+     if(!hid&&k>.6){const gl=g.createRadialGradient(x,y,0,x,y,tw*.9);gl.addColorStop(0,`rgba(140,200,255,${(.16*sm(.6,1,k)).toFixed(3)})`);gl.addColorStop(1,'rgba(140,200,255,0)');g.fillStyle=gl;g.beginPath();g.arc(x,y,tw*.9,0,6.283);g.fill()}
+     window.__gMark={x,y,w:tw,on:!hid,k,al:0,fx:X1+q[0]*R0,fy:Y1-q[1]*R0,fw:Math.max(84,R0*.4)*(.75+.25*q[2])};
      if(!hid&&k>.72){const al=sm(.72,1,k);g.save();g.globalAlpha=al;
        /* deck callout, compact: node on the module, short leader, rule as wide as the label */
        const nx=x+tw*.13,ny=y-tw*.09;window.__gMark.nx=nx;window.__gMark.ny=ny;window.__gMark.al=al;

@@ -95,7 +95,7 @@ if(HOVER)$$('.btn,.mc .cap a,.nav .btn').forEach(b=>{const qx=gsap.quickTo(b,'x'
  gsap.ticker.add(()=>{const k=window.__gPull||0,m=window.__gMark;
   if(k<=.002||!m||cv.style.visibility==='hidden'){fly.style.opacity=0;$('#tNode').style.opacity=0;hv.style.opacity=cv.style.visibility==='hidden'?0:1;if(k<=.002)hv.style.opacity=1;return}
   hv.style.opacity=0;const r=hv.getBoundingClientRect();const t=E(Math.min(1,k/.92));
-  const bl=Math.min(1,Math.max(0,(k-.88)/.12)),TX=m.fx+(m.x-m.fx)*bl,TY=m.fy+(m.y-m.fy)*bl,TW=m.fw+(m.w-m.fw)*bl;const x=r.left+r.width/2+(TX-(r.left+r.width/2))*t,y=r.top+r.height/2+(TY-(r.top+r.height/2))*t,w=r.width+(TW-r.width)*t,rot=-.12*t;
+  const bl=Math.min(1,Math.max(0,(k-.88)/.12)),TX=m.fx+(m.x-m.fx)*bl,TY=m.fy+(m.y-m.fy)*bl,TW=m.fw+(m.w-m.fw)*bl;const x=r.left+r.width/2+(TX-(r.left+r.width/2))*t,y=r.top+r.height/2+(TY-(r.top+r.height/2))*t,w=r.width+(TW-r.width)*t,rot=-.12*t+Math.sin(performance.now()/2600)*.025*t;   /* a slow sway once it is in orbit */
   const back=!m.on?Math.min(1,t*1.4):0;
   fly.style.width=w+'px';fly.style.transform=`translate3d(${(x-w/2).toFixed(1)}px,${(y-w*asp/2).toFixed(1)}px,0) rotate(${rot}rad)`;fly.style.opacity=(1-back).toFixed(3);const nd=$('#tNode');if(m.on&&m.al>0&&m.nx){nd.style.opacity=m.al.toFixed(3);nd.style.transform=`translate3d(${m.nx.toFixed(1)}px,${m.ny.toFixed(1)}px,0)`}else nd.style.opacity=0})}
 
