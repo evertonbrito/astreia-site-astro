@@ -1513,3 +1513,17 @@ body>div.grain{display:block!important;opacity:.07!important;mix-blend-mode:over
 #company{overflow:hidden}
 .coframe{position:absolute;top:0;bottom:0;left:var(--sw,0);right:var(--sw,0);border-radius:var(--sr,0) var(--sr,0) 0 0;box-shadow:0 0 0 100vmax #f1f1ec;pointer-events:none;z-index:15}
 #company > .wrap{transform:translateX(0);padding-left:calc(var(--sw,0vw) * 1);padding-right:calc(var(--sw,0vw) * 1)}
+
+/* products: more air (inspired by the reference, not copied). A narrower measure centred on the page,
+   a smaller title, and the drawing sitting in open space instead of filling a gridded box */
+.dfold .dfw{max-width:1280px;margin-inline:auto;padding-inline:clamp(32px,7vw,120px)!important}
+.dfold .dtx{grid-column:1/span 5!important;gap:var(--s5)!important;max-width:420px}
+.dfold .dtn{font-size:clamp(38px,3.8vw,60px)!important;margin-top:var(--s3)!important}
+.dfold .t-lead{max-width:36ch}
+.dfold .dstage{grid-column:7/-1!important;height:min(62vh,600px)!important;align-self:center;border:0!important;background:none!important}
+.dfold .dsheet{top:auto!important;bottom:0!important}
+.dfold .dhint{left:0!important}
+/* Access: centre the pair as one group (3 → 52), each label over its own number */
+.anr{grid-template-columns:auto auto auto!important;justify-content:center;justify-self:center;width:auto!important;column-gap:clamp(32px,4.5vw,72px)!important}
+.anv.a,.anv.b{align-items:center!important;text-align:center!important}
+.anx{align-self:end;margin-bottom:.42em!important}
