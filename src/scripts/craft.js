@@ -152,4 +152,31 @@ const stairs = (el, cols, rows, delay, cover = null) => {
   }
 }
 
+/* ---------- 9 · hand-offs between sections: each change of section has its own move ---------- */
+if (!RM) {
+  const scrub = (trigger, start, end) => ({ trigger, start, end, scrub: true });
+  /* Gravity → Science: the dark page settles in, from a little small and soft to sharp */
+  const sci = $('#science');
+  if (sci) gsap.fromTo($('.wrap', sci), { scale: 0.94, filter: 'blur(10px)', opacity: 0.2 }, { scale: 1, filter: 'blur(0px)', opacity: 1, ease: 'none', scrollTrigger: scrub(sci, 'top 95%', 'top 30%') });
+  /* Science → Applications: the title is uncovered from below as the paper comes in */
+  const ap = $('#applications');
+  if (ap) gsap.fromTo($$('.head > *', ap), { yPercent: 60, opacity: 0, clipPath: 'inset(0 0 100% 0)' }, { yPercent: 0, opacity: 1, clipPath: 'inset(0 0 0% 0)', stagger: 0.1, ease: 'none', scrollTrigger: scrub(ap, 'top 85%', 'top 35%') });
+  /* Applications → Access: the page lifts into place, one line after another */
+  const ac = $('#access');
+  if (ac) gsap.fromTo($$('.anhd > *, .anstage', ac), { y: 70, opacity: 0, filter: 'blur(8px)' }, { y: 0, opacity: 1, filter: 'blur(0px)', stagger: 0.08, ease: 'none', scrollTrigger: scrub(ac, 'top 90%', 'top 20%') });
+  /* Thor → Mission data: the live panel opens out from a small card */
+  const md = $('.dmission .hpvd');
+  if (md) gsap.fromTo(md, { scale: 0.86, opacity: 0, borderRadius: 32 }, { scale: 1, opacity: 1, borderRadius: 12, ease: 'none', scrollTrigger: scrub(md, 'top 95%', 'top 45%') });
+  /* Mission → Company: the black page arrives as a rounded sheet and grows to the edges */
+  const co = $('#company');
+  if (co) {
+    /* a paper frame around the section, its hole rounded: the black sheet looks inset, then grows to the edges */
+    const fr = document.createElement('i'); fr.className = 'coframe'; co.prepend(fr);
+    gsap.fromTo(co, { '--sw': '7vw', '--sr': '40px' }, { '--sw': '0vw', '--sr': '0px', ease: 'none', scrollTrigger: scrub(co, 'top bottom', 'top 10%') });
+  }
+  /* Company → Contact: the orange rises like a lid opening from the middle */
+  const ct = $('#contact');
+  if (ct) gsap.fromTo(ct, { clipPath: 'inset(0% 50% 0% 50% round 0px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', scrollTrigger: scrub(ct, 'top bottom', 'top 30%') });
+}
+
 ScrollTrigger.refresh();

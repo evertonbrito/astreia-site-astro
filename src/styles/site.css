@@ -1499,3 +1499,17 @@ body>div.grain{display:block!important;opacity:.07!important;mix-blend-mode:over
 .dfold .dsheet{top:0;bottom:auto;right:0}
 .dfold .dhint{left:20px}
 @media(max-width:900px){.dfold{height:auto;min-height:100svh}.dfold .dfw{grid-template-columns:1fr;align-content:center;row-gap:var(--s5)}.dfold .dtx,.dfold .dstage{grid-column:1/-1}.dfold .dstage{height:46svh;border-left:0}.dfold .t-lead{display:none}}
+
+/* breathing room: more air above and below every section, and inside the product screens */
+:root{--sec-t:clamp(112px,11vw,184px)!important;--sec-b:clamp(128px,13vw,212px)!important}
+.dfold .dfw{padding-top:clamp(104px,15vh,160px)!important;padding-bottom:clamp(56px,9vh,104px)!important}
+.dfold .dtx{grid-column:1/span 4;gap:var(--s6)}
+.dfold .dstage{grid-column:6/-1}
+.dmission{padding-top:clamp(40px,6vw,96px)!important;padding-bottom:clamp(112px,11vw,184px)!important}
+/* section hand-offs */
+.dmission .hpvd{transform-origin:50% 0}
+#company,#contact{will-change:clip-path}
+
+#company{overflow:hidden}
+.coframe{position:absolute;top:0;bottom:0;left:var(--sw,0);right:var(--sw,0);border-radius:var(--sr,0) var(--sr,0) 0 0;box-shadow:0 0 0 100vmax #f1f1ec;pointer-events:none;z-index:15}
+#company > .wrap{transform:translateX(0);padding-left:calc(var(--sw,0vw) * 1);padding-right:calc(var(--sw,0vw) * 1)}
