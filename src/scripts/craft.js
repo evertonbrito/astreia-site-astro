@@ -96,29 +96,39 @@ $$('.acard.v2').forEach((card) => {
   }
 }
 
-/* ---------- 6 · loop: enters as a pixel staircase (vensaone) ---------- */
+/* ---------- 6 · block staircases: the Loop enters from the centre out; Company enters
+   corner to corner, the same blocks running the other way (vensaone) ---------- */
+const stairs = (el, cols, rows, delay, cover = null) => {
+  const T = rows + Math.max(...Array.from({ length: cols }, (_, c) => delay(c)));
+  const shape = (p) => {
+    const n = Math.floor(p * (T + 1));                          // whole steps only: crisp blocks
+    if (n <= 0) return 'polygon(0 0,100% 0,100% 0,0 0)';
+    if (n >= T + 1) return 'none';
+    const pts = ['0% 0%'];
+    for (let c = 0; c < cols; c++) {
+      const r = Math.max(0, Math.min(rows, n - Math.round(delay(c))));
+      const y = (r / rows) * 100, x0 = (c / cols) * 100, x1 = ((c + 1) / cols) * 100;
+      pts.push(`${x0}% ${y}%`, `${x1}% ${y}%`);
+    }
+    pts.push('100% 0%');
+    if (!cover) return `polygon(${pts.join(',')})`;
+    /* cover mode: a paper-coloured sheet over the section, eaten away block by block from the top */
+    return `polygon(0% 100%,${pts.slice(1, -1).join(',')},100% 100%)`;
+  };
+  const tgt = cover || el;
+  ScrollTrigger.create({ trigger: el, start: 'top bottom', end: 'top 8%',
+    onUpdate: (s) => { tgt.style.clipPath = shape(s.progress); tgt.style.visibility = ''; },
+    onLeave: () => { if (cover) cover.style.visibility = 'hidden'; else el.style.clipPath = 'none'; }, onEnterBack: (s) => { tgt.style.clipPath = shape(s.progress); tgt.style.visibility = ''; },
+    onLeaveBack: () => { tgt.style.clipPath = shape(0); } });
+  tgt.style.clipPath = shape(0);
+};
 {
   const loop = $('#loop');
-  if (loop) {
-    const COLS = 16, ROWS = 10, K = 1.15, MID = (COLS - 1) / 2, TOTAL = ROWS + MID * K;
-    const shape = (p) => {
-      const n = Math.floor(p * (TOTAL + 1));                    // whole steps only: crisp blocks
-      if (n <= 0) return 'polygon(0 0,100% 0,100% 0,0 0)';
-      if (n >= TOTAL + 1) return 'none';
-      const pts = ['0% 0%'];
-      for (let c = 0; c < COLS; c++) {
-        const rows = Math.max(0, Math.min(ROWS, n - Math.round(Math.abs(c - MID) * K)));
-        const y = (rows / ROWS) * 100, x0 = (c / COLS) * 100, x1 = ((c + 1) / COLS) * 100;
-        pts.push(`${x0}% ${y}%`, `${x1}% ${y}%`);
-      }
-      pts.push('100% 0%');
-      return `polygon(${pts.join(',')})`;
-    };
-    ScrollTrigger.create({ trigger: loop, start: 'top bottom', end: 'top 8%',
-      onUpdate: (s) => { loop.style.clipPath = shape(s.progress); },
-      onLeave: () => { loop.style.clipPath = 'none'; }, onEnterBack: (s) => { loop.style.clipPath = shape(s.progress); },
-      onLeaveBack: () => { loop.style.clipPath = shape(0); } });
-    loop.style.clipPath = shape(0);
+  if (loop) stairs(loop, 16, 10, (c) => Math.abs(c - 7.5) * 1.15);
+  const co = $('#company');
+  if (co) {
+    const cv = document.createElement('div'); cv.className = 'stcover'; co.prepend(cv);
+    stairs(co, 18, 9, (c) => c * 0.7, cv);
   }
 }
 

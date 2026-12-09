@@ -1466,3 +1466,7 @@ body>div.grain{display:block!important;opacity:.07!important;mix-blend-mode:over
 .dstage{background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/48px 48px!important;background-color:transparent!important}
 .dframe,.dlab,.dtb{display:none}
 .dctl{left:0!important;top:14px!important}
+
+/* block staircase cover (Company): paper over the section, eaten away block by block */
+#company{position:relative}
+.stcover{position:absolute;left:0;right:0;top:0;height:100svh;background:#f1f1ec;z-index:20;pointer-events:none}
