@@ -1785,3 +1785,37 @@ body>div.grain{display:none!important;animation:none!important}
 #company .head .t-h1{max-width:none!important}
 #company .head .t-h1>span:last-child{max-width:24ch}
 #applications .head .ah{grid-column:1/-1!important}
+
+/* ===== round 6 · halftone field, segmented tabs, ruled feature cells, status pill (Dec 9) ===== */
+.mstage{position:relative;max-width:1240px;margin:0 auto;border-radius:24px;background:#E8E8E2;padding:clamp(40px,5vw,72px) clamp(28px,6vw,96px);overflow:visible}
+.mstage>.dither{position:absolute;inset:0;width:100%;height:100%;border-radius:24px;pointer-events:none}
+.mstage .mwin{position:relative;z-index:1}
+.mtag{display:flex!important;align-items:center;gap:11px!important;padding:10px 14px 10px 10px!important;background:#FBFBF9!important;color:#0B0D0C!important;border:1px solid rgba(11,13,12,.1);border-radius:14px!important;box-shadow:0 24px 40px -20px rgba(11,13,12,.45)!important}
+.mtag>i{width:30px!important;height:30px!important;border-radius:9px!important;background:#0B0D0C!important;color:#F1F1EC;display:grid;place-items:center}
+.mtag>i svg{width:15px;height:15px}
+.mtag.t2>i{background:var(--orange)!important;color:#0B0D0C}
+.mtag b{display:block;font:500 13px/1.2 var(--f-text)}
+.mtag span{display:block;margin-top:3px;font:400 12px/1.2 var(--f-text);color:var(--mute)}
+.mtag.t1{left:-6px!important;top:30%!important}
+.mtag.t2{right:-10px!important;bottom:14%!important}
+@media(max-width:900px){.mstage{padding:28px 12px}.mtag.t1{left:4px!important;top:-22px!important}.mtag.t2{right:4px!important;bottom:-22px!important}}
+/* contact: the same field, quiet, under the orange */
+.cta{position:relative}
+.cta>.cta-d{position:absolute;left:0;right:0;bottom:0;width:100%;height:70%;pointer-events:none;z-index:0}
+.cta>.wrap{position:relative;z-index:1}
+/* science: tabs as one segmented control */
+.sctabs{display:inline-flex!important;gap:4px!important;padding:4px;border-radius:12px;background:rgba(241,241,236,.06);border:1px solid rgba(241,241,236,.1)}
+.sct{border:0!important;border-radius:8px!important;padding:9px 16px!important}
+.sct.on{background:#F1F1EC!important;color:#0B0D0C!important}
+/* company: three ruled cells, an icon chip and the index in the corner */
+.ms .mrows{column-gap:0!important;border:1px solid rgba(241,241,236,.12);border-radius:20px;overflow:hidden;background:rgba(241,241,236,.02)}
+.ms .mr{position:relative;padding:clamp(24px,2.4vw,34px)!important;border-top:0!important;border-left:1px solid rgba(241,241,236,.12)}
+.ms .mr:first-child{border-left:0}
+.ms .mr .mic{order:0;width:38px;height:38px;border-radius:10px;background:rgba(241,241,236,.07);border:1px solid rgba(241,241,236,.1);display:grid;place-items:center;color:#F1F1EC;margin-bottom:clamp(28px,3vw,48px)}
+.ms .mr .mic svg{width:18px;height:18px}
+.ms .mr .ri{position:absolute;top:clamp(24px,2.4vw,34px);right:clamp(24px,2.4vw,34px);font:400 10.5px/1 var(--f-mono)!important;letter-spacing:.12em!important;color:rgba(241,241,236,.45)!important}
+@media(max-width:900px){.ms .mr{border-left:0;border-top:1px solid rgba(241,241,236,.12)!important}.ms .mr:first-child{border-top:0!important}}
+/* footer: a status pill under the brand line */
+.fstat{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:7px 12px;border-radius:999px;border:1px solid rgba(241,241,236,.14);font:400 12px/1 var(--f-text);color:rgba(241,241,236,.75)}
+.fstat i{width:6px;height:6px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 3px rgba(229,96,42,.18);animation:mpulse 1.8s ease-in-out infinite}
+.sctabs{display:flex!important;width:max-content;margin-inline:auto!important}

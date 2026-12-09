@@ -2,7 +2,7 @@
 import DrawTable from './DrawTable.astro';
 /* Products · two drawing tables, one per vehicle. Tessera first, then Thor; Thor's sheet slides over Tessera and shows through in blocks. */
 const html = `<header class="mhead"><div class="t-label">Mission data</div><h2 class="two"><span>Your experiment, live.</span> <span>From orbit to your team, as it happens.</span></h2></header>
-<div class="mwin">
+<div class="mstage"><canvas class="dither" aria-hidden="true"></canvas><div class="mwin">
   <div class="mbar"><i></i><i></i><i></i><span>Astreia · Mission Control</span></div>
   <div class="mapp">
     <aside class="mside"><b class="on">Experiments</b><b>Protocol</b><b>Data</b><b>Downlinks</b><b>Team</b></aside>
@@ -19,9 +19,9 @@ const html = `<header class="mhead"><div class="t-label">Mission data</div><h2 c
       </div>
     </div>
   </div>
-  <div class="mtag t1"><i></i>Protocol step 3 of 7</div>
-  <div class="mtag t2"><i></i>Results home with Thor</div>
-</div>
+  <div class="mtag t1"><i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 8.5 6.5 12 13 4.5"/></svg></i><div><b>Protocol step 3 of 7</b><span>Robotic arm sampling</span></div></div>
+  <div class="mtag t2"><i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 2v9M4.5 7.5 8 11l3.5-3.5M3 14h10"/></svg></i><div><b>Results home with Thor</b><span>Ocean recovery</span></div></div>
+</div></div>
 <p class="mnote">Illustrative interface.</p>`;
 
 ---

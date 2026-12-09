@@ -191,3 +191,35 @@ if (!RM) {
   [$('.scfig')].filter(Boolean).forEach(settle);
 }
 ScrollTrigger.refresh();
+
+/* ---------- 12 · halftone field: square dots whose size follows a soft gradient (signature texture) ---------- */
+{
+  const fields = $$('canvas.dither');
+  const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+  const draw = (cv, p) => {
+    const r = cv.getBoundingClientRect(); if (!r.width) return;
+    const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(r.width), H = Math.round(r.height);
+    if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    const cta = cv.classList.contains('cta-d'), c = cta ? 10 : 9;
+    g.fillStyle = cta ? 'rgba(11,13,12,.26)' : '#0B0D0C';
+    for (let y = 0; y < H; y += c) for (let x = 0; x < W; x += c) {
+      const u = x / W, v = y / H; let t;
+      if (cta) t = Math.pow(v, 1.4) * Math.pow(u, 1.3) * 1.25 - 0.06 + p * 0.1;
+      else { const d = Math.hypot((u - 0.5) * 1.15, (v - 0.55) * 1.5); t = (d - 0.28 + p * 0.08) * 1.55 + (1 - u) * 0.18 - 0.05; }
+      t += (hash(x, y) - 0.5) * 0.22;
+      t = Math.round(Math.min(1, Math.max(0, t)) * 5) / 5;
+      if (t <= 0) continue;
+      const s = c * 0.86 * t; g.fillRect(x + (c - s) / 2, y + (c - s) / 2, s, s);
+    }
+  };
+  fields.forEach((cv) => {
+    let p = 0, q = false;
+    const go = () => { q = false; draw(cv, p); };
+    draw(cv, 0); window.addEventListener('resize', () => draw(cv, p));
+    if (!RM) ScrollTrigger.create({ trigger: cv.parentElement, start: 'top bottom', end: 'bottom top', onUpdate: (st) => { p = st.progress; if (!q) { q = true; requestAnimationFrame(go); } } });
+  });
+  // the tags on the mission window sway a little as you pass
+  if (!RM) $$('.mtag').forEach((t, i) => gsap.fromTo(t, { y: 40, rotate: i ? 14 : -14 }, { y: -10, rotate: i ? 6 : -8, ease: 'none', scrollTrigger: { trigger: '.mstage', start: 'top bottom', end: 'bottom top', scrub: 1 } }));
+}
+ScrollTrigger.refresh();
