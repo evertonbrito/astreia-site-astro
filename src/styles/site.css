@@ -1647,7 +1647,7 @@ body>div.grain{display:none!important;animation:none!important}
 .hero .body .g{align-items:end!important}
 .hero .hvis{align-self:center}
 .hero .t-lead{margin-top:clamp(20px,2.6vh,32px)!important}
-.backers .bkrow{border-top:1px solid rgba(241,241,236,.12);padding-top:clamp(20px,3vh,28px)!important}
+.backers .bkrow{border-top:0!important}
 @media(max-width:560px){.hero .body{align-items:flex-start!important;padding-top:120px!important}}
 
 /* seams: paper is one flat tone again (the light fall made two beiges meet); night is flat black */
