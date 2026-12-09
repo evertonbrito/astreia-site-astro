@@ -1527,3 +1527,8 @@ body>div.grain{display:block!important;opacity:.07!important;mix-blend-mode:over
 .anr{grid-template-columns:auto auto auto!important;justify-content:center;justify-self:center;width:auto!important;column-gap:clamp(32px,4.5vw,72px)!important}
 .anv.a,.anv.b{align-items:center!important;text-align:center!important}
 .anx{align-self:end;margin-bottom:.42em!important}
+/* Access arrow: sits on the vertical middle of the numbers (same size as them, so .43em is their centre) */
+.anx{align-self:end!important;font-size:clamp(72px,10.5vw,176px);margin-bottom:.4em!important}
+.anr.long .anx{font-size:clamp(56px,7.4vw,124px)}
+.anr.xlong .anx{font-size:clamp(48px,6vw,100px)}
+@media(max-width:700px){.anx{font-size:16px;margin:0 auto!important;align-self:center!important}}
