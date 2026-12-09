@@ -82,13 +82,13 @@ const SPEC = {
     nodes: ['T_NOSE', 'T_FWD', 'T_MID', 'T_AFTU', 'T_AFTL', 'T_INNER', 'T_HATCH'],
     parts: [/^t_nose$|^band_tip|^probe_collar/, /^bay_/, /^t_hatch$|^hatch_latch/, /^chute_can/, /^rcs_tank/],
     explode: (name, node) => ({ T_NOSE: [-0.34, 0, 0], T_FWD: [-0.14, 0, 0], T_MID: [0.05, 0, 0], T_AFTU: [0.2, 0.15, 0], T_AFTL: [0.2, -0.15, 0], T_INNER: [0, -0.04, 0], T_HATCH: [0, 0.24, 0] })[node],
-    fit: 0.78, yaw: -0.55,
+    fit: 0.64, yaw: -0.55,
   },
   tessera: {
     nodes: ['TESS'],
     parts: [/^petal|^aft_port|^tunnel/, /^panel|^spar|^yoke/, /^bio/, /^robot/, /^tess_plate/],
     explode: null,   /* computed per piece, see below */
-    fit: 0.72, yaw: -0.5,
+    fit: 0.6, yaw: -0.5,
   },
 };
 
@@ -200,7 +200,7 @@ function viewer(fig, gl, seams) {
     FATS.forEach((m) => m.resolution.set(w, h));
     cam.aspect = w / h; svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
     const half = Math.min(THREE.MathUtils.degToRad(cam.fov / 2), Math.atan(Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.aspect));
-    const dist = radius / Math.sin(half) * (cam.aspect < 1.2 ? 1.02 : S.fit);
+    const dist = radius / Math.sin(half) * (cam.aspect < 1.2 ? S.fit * (S === SPEC.thor ? 1.6 : 1.38) : S.fit);
     cam.position.set(0, 0, dist); cam.near = dist / 60; cam.far = dist * 6; cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
     outline.uniforms.near.value = cam.near; outline.uniforms.far.value = cam.far;
   };

@@ -1546,3 +1546,93 @@ body>div.grain{display:block!important;opacity:.07!important;mix-blend-mode:over
   .dfold .dtn{font-size:44px!important}
 }
 @media(max-width:700px){.anx{display:none!important}.anv.b{margin-top:var(--s4)}}
+
+/* =====================================================================
+   CRAFT PASS · one system for the whole page (Dec 9)
+   A grid · B material · C products · D index · E micro · G details
+   ===================================================================== */
+/* A · one edge for every section; one type scale with real contrast; one label voice; one radius */
+:root{
+  --mar:clamp(20px,4.4vw,72px);
+  --r:16px;
+  --t-hero:clamp(52px,6.6vw,112px);
+  --t-d1:clamp(34px,4.2vw,68px);
+  --t-d2:clamp(28px,3.1vw,50px);
+  --t-lead:clamp(16px,1.18vw,18px);
+  --t-body:16px;
+  --lbl:400 11px/1.3 var(--f-mono);
+}
+.t-hero{font-size:var(--t-hero)!important;line-height:.94;letter-spacing:-.03em}
+#applications .head .t-h1,#company .head .t-h1,#loop .t-h1,.snh,.anh{font-size:var(--t-d1)!important;line-height:1;letter-spacing:-.025em}
+.why .big{font-size:var(--t-d2)!important;line-height:1.08;letter-spacing:-.02em}
+.dfold .dtn{font-size:clamp(48px,5.2vw,88px)!important;letter-spacing:-.04em}
+.loop .ph .t-h2{font-size:clamp(20px,1.7vw,26px)!important;letter-spacing:-.01em}
+.t-lead{font-size:var(--t-lead)!important}
+/* the label voice: mono, small, tracked, everywhere */
+.t-label,.ri,.dtk dt,.anu,.bkrow .bkl{font:var(--lbl)!important;letter-spacing:.14em!important;text-transform:uppercase}
+.t-label span{margin-left:.2em}
+.ri{color:var(--faint)!important}
+.mr .ml .ri,.acard.v2 .arow:hover .ri{color:var(--orange)!important}
+/* one radius for every surface; buttons stay round */
+.acard.v2,.hpvd,.hpvc,.acard.v2 .avis,.cmp{border-radius:var(--r)!important}
+/* products share the page edge */
+.dfold .dfw{max-width:calc(var(--max) + var(--mar)*2)!important;padding-inline:var(--mar)!important}
+
+/* B · material: a fine grain over everything, light falling on the paper, solid night under the team */
+body::after{content:"";position:fixed;inset:0;z-index:9990;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.light{background:radial-gradient(140% 90% at 50% -10%,#F7F7F3 0%,var(--bone) 55%,#ECECE6 100%) var(--bone)}
+#thor{background:radial-gradient(140% 90% at 50% -10%,#F7F7F3 0%,var(--bone) 55%,#ECECE6 100%) var(--bone)!important}
+.sci,.ms{background-image:none!important}
+#company{background:radial-gradient(90% 70% at 20% 0%,#0d0f0e 0%,#000 70%) #000!important}
+.ms .mr{border-top-color:rgba(241,241,236,.14)!important}
+
+/* C · products: the vehicle is the subject of the screen */
+@media(min-width:901px){.dfold .dtx{grid-column:1/span 4!important;max-width:440px}
+.dfold .dstage{grid-column:5/-1!important;height:min(82vh,820px)!important}}
+.dfold .dstage::after{display:none!important}
+.dtk{gap:var(--s7)!important;padding-top:var(--s4);border-top:1px solid var(--line)}
+.dtk dd{font-size:16px;font-variant-numeric:tabular-nums}
+@media(max-width:900px){
+  .dfold .dfw{align-content:end;row-gap:var(--s3)!important;padding-bottom:40px!important}
+  .dfold .dstage{order:-1;height:52svh!important;margin-inline:calc(var(--mar)*-1)}
+  .dfold .dtn{font-size:48px!important}
+}
+
+/* D · section index: a column of ticks on the right edge, names on hover */
+.phbar{left:auto!important;right:calc(var(--mar)*.5 - 8px);bottom:auto!important;top:50%;flex-direction:column;align-items:flex-end;gap:12px!important;
+  transform:translate(12px,-50%)!important;mix-blend-mode:difference;color:#fff}
+.phbar.show{transform:translate(0,-50%)!important}
+.phbar a{flex-direction:row!important;justify-content:flex-end;align-items:center;width:auto!important;gap:12px!important;padding:3px 0}
+.phbar i{width:14px;height:1px!important;background:rgba(255,255,255,.4)!important;transition:width .5s var(--ease)}
+.phbar a.on i{width:32px}
+.phbar b{background:#fff!important}
+.phbar span{font:var(--lbl)!important;letter-spacing:.14em!important;opacity:0!important;transform:translateX(6px);transition:opacity .35s,transform .45s var(--ease)!important}
+.phbar:hover span{opacity:.55!important;transform:none}
+.phbar:hover a:hover span,.phbar:hover a.on span{opacity:1!important}
+.phbar.inloop{opacity:1!important;pointer-events:auto!important}
+
+/* E · micro: links draw their line, numbers sit in columns, focus is ours */
+footer a{text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .5s var(--ease)}
+footer a:hover{background-size:100% 1px}
+.anv b,.utc,#futc,.md .ug b,.hpv .ui b{font-variant-numeric:tabular-nums}
+:focus-visible{outline:1px solid var(--orange)!important;outline-offset:4px!important;border-radius:4px}
+.btn.pri{transition:background .35s var(--ease),color .35s var(--ease),transform .35s var(--ease)}
+.nav .btn.pri:hover{background:var(--orange);border-color:var(--orange);color:#0B0D0C;transform:none}
+::selection{background:var(--orange);color:#0B0D0C}
+
+/* G · details: backers read as one row, the black card's labels are legible, the mission panel is an instrument */
+.backers .bkrow img{filter:grayscale(1) brightness(1.6);opacity:.72!important;transition:opacity .4s,transform .5s var(--ease)!important}
+.backers .bkrow img:hover{opacity:1!important}
+.acard.v2.t1 .arow .ri{color:rgba(241,241,236,.5)!important}
+.acard.v2.t2 .arow .ri{color:rgba(11,13,12,.55)!important}
+.acard.v2{box-shadow:0 -1px 0 rgba(127,127,127,.18),0 -30px 60px -44px rgba(11,13,12,.3)!important}
+.hpvd{background:transparent!important;border:1px solid var(--line)!important}
+.hpvs{background:transparent!important;border-left:1px solid var(--line)}
+.hpv .md .ui{background:transparent!important;backdrop-filter:none!important;box-shadow:none!important;border:1px solid var(--line)!important;border-radius:12px!important}
+.hpv .md .ui *{box-shadow:none!important}
+.hpvt h3{font-size:var(--t-d2)!important;letter-spacing:-.025em}
+@media(max-width:900px){.hpvs{border-left:0;border-top:1px solid var(--line)}}
+.hpv .md .ui div,.hpv .md .ui svg{background:transparent!important}
+.hpv .md .uc{border-top:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important;border-radius:0!important}
+.acard.v2 .dn>*{padding-bottom:.16em;margin-bottom:-.16em}

@@ -32,7 +32,7 @@ $$('.fr').forEach(row=>{const n=$('.fn',row);const sp=SplitText.create(n,{type:'
   if(HOVER)row.addEventListener('mouseenter',()=>gsap.fromTo(sp.chars,{yPercent:0},{yPercent:-18,duration:.22,ease:'power2.out',stagger:{each:.018},yoyo:true,repeat:1,overwrite:true}))});
 
 /* 5 · milestones: statements light up char by char with the scroll */
-$$('.mr .mv b').forEach(b=>{const sp=SplitText.create(b,{type:'chars'});gsap.fromTo(sp.chars,{opacity:.14},{opacity:1,stagger:.05,ease:'none',scrollTrigger:{trigger:b,start:'top 85%',end:'top 45%',scrub:true}})});
+$$('.mr .mv b').forEach(b=>{const sp=SplitText.create(b,{type:'chars,words',mask:'words'});gsap.from(sp.chars,{yPercent:110,duration:1.2,stagger:.02,ease:'ast',scrollTrigger:{trigger:b,start:'top 88%',once:true}})});
 
 /* 6 · contact headline: scrubbed 3D type as the portal opens */
 {const sp=SplitText.create('#cth span',{type:'chars,words',mask:'words'});gsap.killTweensOf('#cth span');gsap.set('#cth span',{opacity:1,y:0});

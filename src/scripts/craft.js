@@ -7,7 +7,7 @@ const BONE = '#F1F1EC', BLACK = '#000000';
 
 /* ---------- 1 · mission phase bar (endurosat) + UTC clock (zrk) ---------- */
 {
-  const PH = [['why', 'Gravity'], ['science', 'Science'], ['applications', 'Applications'], ['access', 'Access'], ['loop', 'The Loop'], ['products', 'Products'], ['company', 'Company']]
+  const PH = [['why', 'Why orbit'], ['science', 'Science'], ['applications', 'Applications'], ['access', 'Access'], ['loop', 'The Loop'], ['products', 'Products'], ['company', 'Company']]
     .filter(([id]) => document.getElementById(id));
   const bar = document.createElement('nav');
   bar.className = 'phbar'; bar.setAttribute('aria-label', 'Sections');
@@ -31,7 +31,8 @@ const BONE = '#F1F1EC', BLACK = '#000000';
   bar.addEventListener('click', (e) => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); const t = $(a.getAttribute('href')); window.__lenis ? window.__lenis.scrollTo(t) : t.scrollIntoView({ behavior: 'smooth' }); });
 
   const utc = $('#utc');
-  if (utc) { const tick = () => { const d = new Date(); utc.textContent = 'UTC ' + d.toISOString().slice(11, 19); }; tick(); setInterval(tick, 1000); }
+  const futc = $('#futc');
+  if (utc || futc) { const tick = () => { const t = new Date().toISOString().slice(11, 19); if (utc) utc.textContent = 'UTC ' + t; if (futc) futc.textContent = t; }; tick(); setInterval(tick, 1000); }
 }
 
 /* ---------- 2 · (hero title decode removed at the client's request) ---------- */
@@ -51,7 +52,7 @@ const BONE = '#F1F1EC', BLACK = '#000000';
         const o = { v: 85 }; gsap.to(o, { v: 50, duration: 1.4, ease: 'expo.out', onUpdate: () => cmp._set && cmp._set(o.v.toFixed(1)) });
       } });
     }));
-    gsap.fromTo(cmp, { clipPath: 'inset(12% 18% 12% 18% round 12px)' }, { clipPath: 'inset(0% 0% 0% 0% round 12px)', ease: 'none', scrollTrigger: { trigger: fig, start: 'top 90%', end: 'top 30%', scrub: true } });
+    gsap.fromTo(cmp, { clipPath: 'inset(12% 18% 12% 18% round 16px)' }, { clipPath: 'inset(0% 0% 0% 0% round 16px)', ease: 'none', scrollTrigger: { trigger: fig, start: 'top 90%', end: 'top 30%', scrub: true } });
   }
 }
 
@@ -166,13 +167,13 @@ if (!RM) {
   if (ac) gsap.fromTo($$('.anhd > *, .anstage', ac), { y: 70, opacity: 0, filter: 'blur(8px)' }, { y: 0, opacity: 1, filter: 'blur(0px)', stagger: 0.08, ease: 'none', scrollTrigger: scrub(ac, 'top 90%', 'top 20%') });
   /* Thor → Mission data: the live panel opens out from a small card */
   const md = $('.dmission .hpvd');
-  if (md) gsap.fromTo(md, { scale: 0.86, opacity: 0, borderRadius: 32 }, { scale: 1, opacity: 1, borderRadius: 12, ease: 'none', scrollTrigger: scrub(md, 'top 95%', 'top 45%') });
+  if (md) gsap.fromTo(md, { scale: 0.86, opacity: 0, borderRadius: 32 }, { scale: 1, opacity: 1, borderRadius: 16, ease: 'none', scrollTrigger: scrub(md, 'top 95%', 'top 45%') });
   /* Mission → Company: the black page arrives as a rounded sheet and grows to the edges */
   const co = $('#company');
   if (co) {
     /* a paper frame around the section, its hole rounded: the black sheet looks inset, then grows to the edges */
     const fr = document.createElement('i'); fr.className = 'coframe'; co.prepend(fr);
-    gsap.fromTo(co, { '--sw': '7vw', '--sr': '40px' }, { '--sw': '0vw', '--sr': '0px', ease: 'none', scrollTrigger: scrub(co, 'top bottom', 'top 10%') });
+    gsap.fromTo(co, { '--sw': '7vw', '--sr': '24px' }, { '--sw': '0vw', '--sr': '0px', ease: 'none', scrollTrigger: scrub(co, 'top bottom', 'top 10%') });
   }
   /* (Contact keeps its own orange portal from main.js; a second clip here fought it) */
 }
