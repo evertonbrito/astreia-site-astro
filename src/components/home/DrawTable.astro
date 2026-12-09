@@ -1,43 +1,28 @@
 ---
-/* One product on the drawing table: a technical drawing you can turn, open into an
-   exploded view, and switch to solid 3D. The parts list and the numbered markers on the
-   drawing light up together. The 3D runs in table3d.js (data-table = model name). */
+/* One product on the home page: a short introduction and its technical drawing, which opens
+   into an exploded view on hover. Everything else lives on the product's own page (href).
+   The 3D runs in table3d.js (data-table = model name). */
 interface Props {
   id: string; model: 'thor' | 'tessera'; index: string; sub: string; title: string; lead: string;
-  parts: string[]; specs: [string, string][]; theme?: 'light' | 'dark';
+  specs: [string, string][]; href: string; theme?: 'light' | 'dark';
 }
-const { id, model, index, sub, title, lead, parts, specs, theme = 'light' } = Astro.props;
+const { id, model, index, sub, title, lead, specs, href, theme = 'light' } = Astro.props;
 ---
-<section class:list={['sec', theme, 'dtab']} id={id} data-sec={title} data-theme={theme}>
+<section class:list={['sec', theme, 'dtab', 'dteaser']} id={id} data-sec={title} data-theme={theme}>
   <div class="wrap">
     <div class="g head">
       <div class="a"><div class="t-label">Products<span>{index} · {sub}</span></div><h2 class="t-h1">{title}</h2></div>
-      <p class="b t-lead">{lead}</p>
-    </div>
-
-    <div class="dgrid">
-      <figure class="dstage" data-table={model} data-cursor="Drag">
-        <svg class="dmk" aria-hidden="true"></svg>
-        <div class="dctl" role="group" aria-label={`${title} view`}>
-          <button type="button" class="on" data-view="assembled" aria-pressed="true">Assembled</button>
-          <button type="button" data-view="exploded" aria-pressed="false">Exploded</button>
-          <i></i>
-          <button type="button" data-skin="drawing" class="on" aria-pressed="true">Drawing</button>
-          <button type="button" data-skin="solid" aria-pressed="false">3D</button>
-        </div>
-        <span class="dhint" aria-hidden="true">Drag to turn</span>
-        <span class="dsheet" aria-hidden="true">Sheet {index} · Scale NTS</span>
-      </figure>
-
-      <div class="dside">
-        <ol class="dparts">
-          {parts.map((p, i) => <li data-part={i}><b>{String(i + 1).padStart(2, '0')}</b><span>{p}</span></li>)}
-        </ol>
-        <dl class="dspecs">
-          {specs.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}
-        </dl>
-        <slot />
+      <div class="b">
+        <p class="t-lead">{lead}</p>
+        <dl class="dtk">{specs.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+        <a class="dgo" href={href}><span>Explore {title}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a>
       </div>
     </div>
+
+    <a class="dstage" href={href} data-table={model} data-cursor="Open" aria-label={`Explore ${title}`}>
+      <svg class="dmk" aria-hidden="true"></svg>
+      <span class="dhint" aria-hidden="true">Hover to open · Drag to turn</span>
+      <span class="dsheet" aria-hidden="true">Sheet {index} · Scale NTS</span>
+    </a>
   </div>
 </section>

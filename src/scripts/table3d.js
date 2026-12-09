@@ -171,10 +171,16 @@ function viewer(fig, gl, seams) {
     st.mT = b.dataset.skin === 'solid' ? 1 : 0;
     fig.querySelectorAll('[data-skin]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
   }));
+  /* hover opens the exploded view; leaving closes it */
+  fig.addEventListener('pointerenter', () => { st.sex = 1; });
+  fig.addEventListener('pointerleave', () => { st.sex = 0; });
+  /* a drag turns it; a click without a drag follows the link to the product page */
+  let dragged = 0;
+  fig.addEventListener('click', (e) => { if (dragged > 6) e.preventDefault(); });
   /* drag to turn, with a little inertia */
   let lx = 0, ly = 0;
-  canvas.addEventListener('pointerdown', (e) => { st.drag = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); fig.classList.add('grab'); });
-  canvas.addEventListener('pointermove', (e) => { if (!st.drag) return; const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY; st.vy = dx * 0.006; st.yaw += st.vy; st.pitch = Math.max(-0.35, Math.min(0.6, st.pitch + dy * 0.004)); });
+  canvas.addEventListener('pointerdown', (e) => { dragged = 0; st.drag = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); fig.classList.add('grab'); });
+  canvas.addEventListener('pointermove', (e) => { if (!st.drag) return; const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY; dragged += Math.abs(dx) + Math.abs(dy); st.vy = dx * 0.006; st.yaw += st.vy; st.pitch = Math.max(-0.35, Math.min(0.6, st.pitch + dy * 0.004)); });
   const up = () => { st.drag = false; fig.classList.remove('grab'); };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 

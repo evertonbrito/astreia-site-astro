@@ -1471,3 +1471,18 @@ body>div.grain{display:block!important;opacity:.07!important;mix-blend-mode:over
 #thor{position:relative;z-index:2;background:var(--bone,#f1f1ec)}
 .stcover{position:absolute;left:0;right:0;top:0;height:100svh;background:#f1f1ec;z-index:20;pointer-events:none}
 #thor .dstage{background-color:transparent!important}
+
+/* products on the home page: a teaser and a hook to the product page */
+.dteaser .head{margin-bottom:var(--s7)!important}
+.dteaser .head .b{display:flex;flex-direction:column;gap:var(--s5);align-self:end}
+.dtk{display:flex;gap:var(--s7);margin:0}
+.dtk div{display:flex;flex-direction:column;gap:6px}
+.dtk dt{font:400 9.5px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.dtk dd{margin:0;font-size:15px}
+.dgo{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px;border-radius:999px;background:var(--fg);color:var(--bg);text-decoration:none;font-size:14px;transition:gap .35s var(--ease)}
+.dgo svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5}
+.dgo:hover{gap:16px}
+.dgo:focus-visible,.dteaser .dstage:focus-visible{outline:2px solid var(--orange);outline-offset:4px}
+.dteaser .dstage{display:block;grid-column:auto;aspect-ratio:21/9;width:100%;color:inherit}
+.dteaser .dmk{display:none}
+@media(max-width:900px){.dteaser .dstage{aspect-ratio:4/3}}
