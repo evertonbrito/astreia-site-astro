@@ -1579,7 +1579,7 @@ body>div.grain{display:block!important;opacity:.07!important;mix-blend-mode:over
 .dfold .dfw{max-width:calc(var(--max) + var(--mar)*2)!important;padding-inline:var(--mar)!important}
 
 /* B · material: a fine grain over everything, light falling on the paper, solid night under the team */
-body::after{content:"";position:fixed;inset:0;z-index:9990;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+body::after{content:"";position:fixed;inset:0;z-index:9990;pointer-events:none;opacity:.035;transform:translateZ(0);
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .light{background:radial-gradient(140% 90% at 50% -10%,#F7F7F3 0%,var(--bone) 55%,#ECECE6 100%) var(--bone)}
 #thor{background:radial-gradient(140% 90% at 50% -10%,#F7F7F3 0%,var(--bone) 55%,#ECECE6 100%) var(--bone)!important}
@@ -1601,12 +1601,13 @@ body::after{content:"";position:fixed;inset:0;z-index:9990;pointer-events:none;o
 
 /* D · section index: a column of ticks on the right edge, names on hover */
 .phbar{left:auto!important;right:calc(var(--mar)*.5 - 8px);bottom:auto!important;top:50%;flex-direction:column;align-items:flex-end;gap:12px!important;
-  transform:translate(12px,-50%)!important;mix-blend-mode:difference;color:#fff}
+  transform:translate(12px,-50%)!important;color:#F1F1EC;--tk:241,241,236;transition:opacity .4s,transform .6s var(--ease),color .4s}
+.onlight .phbar{color:#0B0D0C;--tk:11,13,12}
 .phbar.show{transform:translate(0,-50%)!important}
 .phbar a{flex-direction:row!important;justify-content:flex-end;align-items:center;width:auto!important;gap:12px!important;padding:3px 0}
-.phbar i{width:14px;height:1px!important;background:rgba(255,255,255,.4)!important;transition:width .5s var(--ease)}
+.phbar i{width:14px;height:1px!important;background:rgba(var(--tk),.35)!important;transition:width .5s var(--ease)}
 .phbar a.on i{width:32px}
-.phbar b{background:#fff!important}
+.phbar b{background:currentColor!important}
 .phbar span{font:var(--lbl)!important;letter-spacing:.14em!important;opacity:0!important;transform:translateX(6px);transition:opacity .35s,transform .45s var(--ease)!important}
 .phbar:hover span{opacity:.55!important;transform:none}
 .phbar:hover a:hover span,.phbar:hover a.on span{opacity:1!important}
@@ -1636,3 +1637,47 @@ footer a:hover{background-size:100% 1px}
 .hpv .md .ui div,.hpv .md .ui svg{background:transparent!important}
 .hpv .md .uc{border-top:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important;border-radius:0!important}
 .acard.v2 .dn>*{padding-bottom:.16em;margin-bottom:-.16em}
+/* fluency: one static grain layer (no blend, no animation), no full-page blend on the index */
+body>div.grain{display:none!important;animation:none!important}
+.phbar{mix-blend-mode:normal!important}
+
+/* ===== round 2 · respiro, cards, products, seams ===== */
+/* hero: the words sit on a fixed distance above the backers; the sky above is the breathing room */
+.hero .body{align-items:flex-end!important;padding-top:120px!important;padding-bottom:clamp(56px,11vh,128px)!important}
+.hero .body .g{align-items:end!important}
+.hero .hvis{align-self:center}
+.hero .t-lead{margin-top:clamp(20px,2.6vh,32px)!important}
+.backers .bkrow{border-top:1px solid rgba(241,241,236,.12);padding-top:clamp(20px,3vh,28px)!important}
+@media(max-width:560px){.hero .body{align-items:flex-start!important;padding-top:120px!important}}
+
+/* seams: paper is one flat tone again (the light fall made two beiges meet); night is flat black */
+.light,#thor{background:var(--bone)!important}
+#company{background:#000!important}
+.coframe{box-shadow:0 0 0 100vmax var(--bone)!important}
+
+/* applications cards: title leads, index is a quiet tag, list starts with the picture, caption under it */
+.acard.v2{--pad:clamp(32px,3.4vw,56px);--tab:calc(var(--pad) + clamp(36px,4.4vw,72px)*.95 + 28px);padding:var(--pad)!important;
+  box-shadow:0 -1px 0 rgba(11,13,12,.06),0 -24px 48px -40px rgba(11,13,12,.28)!important;row-gap:clamp(28px,3.6vh,44px)!important}
+.acard.v2.t0{background:#F8F8F4!important}
+.acard.v2 .atop{grid-template-columns:subgrid;align-items:baseline!important}
+.acard.v2 .dn{grid-column:1/span 10!important;font-size:clamp(36px,4.4vw,72px)!important;line-height:.95!important}
+.acard.v2 .aid{grid-column:11/-1;justify-self:end;font:var(--lbl);letter-spacing:.14em;opacity:.9}
+.acard.v2 .aid i{font-style:normal;opacity:.45}
+.acard.v2 .avis{display:flex!important;flex-direction:column;gap:12px;background:none!important;border-radius:0!important;overflow:visible!important;height:100%}
+.acard.v2 .aim{position:relative;flex:1;min-height:0;border-radius:12px;overflow:hidden;background:rgba(127,127,127,.12)}
+.acard.v2.t2 .aim{background:rgba(11,13,12,.07)}
+.acard.v2 .aim img,.acard.v2 .aim svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.acard.v2 .aim svg{object-fit:contain;padding:3%}
+.acard.v2 .avis figcaption{position:static!important;display:flex;justify-content:space-between;gap:16px;padding:0!important;background:none!important;font:var(--lbl);letter-spacing:.12em;text-transform:uppercase;opacity:.55}
+.acard.v2 .avis figcaption::before{display:none!important}
+.acard.v2 .ar{align-self:start!important;border-top:1px solid currentColor!important}
+.acard.v2.t0 .ar,.acard.v2.t2 .ar{border-top-color:rgba(11,13,12,.5)!important}.acard.v2.t1 .ar{border-top-color:rgba(241,241,236,.5)!important}
+.acard.v2 .arow{display:grid!important;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:24px;padding:18px 0!important;border-bottom:1px solid rgba(127,127,127,.24)!important}
+.acard.v2 .arow p{margin:0!important}
+@media(max-width:900px){.acard.v2 .dn{grid-column:1/-1!important;font-size:34px!important}.acard.v2 .aid{grid-column:1/-1;justify-self:start;order:-1}.acard.v2 .aim{aspect-ratio:16/10;flex:none}.acard.v2 .arow{grid-template-columns:1fr;gap:6px}}
+
+/* mission panel: the words stay together, the panel sets the height */
+.hpvt{justify-content:flex-start!important;gap:clamp(16px,2vh,24px)!important}
+
+/* products: the vehicle always fits its stage, also with the pieces open */
+.dfold .dstage{overflow:hidden}

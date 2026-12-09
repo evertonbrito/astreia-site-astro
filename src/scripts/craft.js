@@ -148,8 +148,8 @@ const stairs = (el, cols, rows, delay, cover = null) => {
   if (tabs.length) {
     const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); import('./table3d.js'); } }, { rootMargin: '150% 0px' });
     io.observe(tabs[0]);
-    gsap.fromTo([...$$('.dtx > *', tabs[0]), $('.dstage', tabs[0])].filter(Boolean), { y: 60, opacity: 0, filter: 'blur(12px)' },
-      { y: 0, opacity: 1, filter: 'blur(0px)', stagger: 0.08, ease: 'none', scrollTrigger: { trigger: tabs[0], start: 'top 95%', end: 'top 15%', scrub: true } });
+    gsap.fromTo([...$$('.dtx > *', tabs[0]), $('.dstage', tabs[0])].filter(Boolean), { y: 60, opacity: 0 },
+      { y: 0, opacity: 1, stagger: 0.08, ease: 'none', scrollTrigger: { trigger: tabs[0], start: 'top 95%', end: 'top 15%', scrub: true } });
   }
 }
 
@@ -158,13 +158,13 @@ if (!RM) {
   const scrub = (trigger, start, end) => ({ trigger, start, end, scrub: true });
   /* Gravity → Science: the dark page settles in, from a little small and soft to sharp */
   const sci = $('#science');
-  if (sci) gsap.fromTo($('.wrap', sci), { scale: 0.94, filter: 'blur(10px)', opacity: 0.2 }, { scale: 1, filter: 'blur(0px)', opacity: 1, ease: 'none', scrollTrigger: scrub(sci, 'top 95%', 'top 30%') });
+  if (sci) gsap.fromTo($('.wrap', sci), { scale: 0.94, opacity: 0.2 }, { scale: 1, opacity: 1, ease: 'none', scrollTrigger: scrub(sci, 'top 95%', 'top 30%') });
   /* Science → Applications: the title is uncovered from below as the paper comes in */
   const ap = $('#applications');
   if (ap) gsap.fromTo($$('.head > *', ap), { yPercent: 60, opacity: 0, clipPath: 'inset(0 0 100% 0)' }, { yPercent: 0, opacity: 1, clipPath: 'inset(0 0 0% 0)', stagger: 0.1, ease: 'none', scrollTrigger: scrub(ap, 'top 85%', 'top 35%') });
   /* Applications → Access: the page lifts into place, one line after another */
   const ac = $('#access');
-  if (ac) gsap.fromTo($$('.anhd > *, .anstage', ac), { y: 70, opacity: 0, filter: 'blur(8px)' }, { y: 0, opacity: 1, filter: 'blur(0px)', stagger: 0.08, ease: 'none', scrollTrigger: scrub(ac, 'top 90%', 'top 20%') });
+  if (ac) gsap.fromTo($$('.anhd > *, .anstage', ac), { y: 70, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.08, ease: 'none', scrollTrigger: scrub(ac, 'top 90%', 'top 20%') });
   /* Thor → Mission data: the live panel opens out from a small card */
   const md = $('.dmission .hpvd');
   if (md) gsap.fromTo(md, { scale: 0.86, opacity: 0, borderRadius: 32 }, { scale: 1, opacity: 1, borderRadius: 16, ease: 'none', scrollTrigger: scrub(md, 'top 95%', 'top 45%') });

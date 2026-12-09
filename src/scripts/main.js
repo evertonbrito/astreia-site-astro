@@ -16,8 +16,8 @@ const apps=[
 const AV=[['assets/micro-564.webp','Protein crystals grown in microgravity','Paulson et al., 2025'],['assets/micro-562.webp','3D cell spheroid in suspension','Mozneb et al., 2024'],[null,'Fibre preform, cross-section','Schematic']];
 const fibre='<svg viewBox="0 0 320 170" aria-hidden="true"><g fill="none" stroke="#0B0D0C" stroke-width="1">'+[66,52,40,27,13].map((r,i)=>`<circle cx="104" cy="85" r="${r}" stroke-opacity="${.25+i*.15}"/>`).join('')+'<circle cx="104" cy="85" r="4" fill="#E5602A" stroke="none"/><path d="M190 85 H300 M190 65 H300 M190 105 H300" stroke-opacity=".4"/></g></svg>';
 $('#astack').innerHTML=apps.map(([id,nm,rows],i)=>{const [src,cap,cr]=AV[i];return `<article class="acard v2 t${i}" id="${id}" style="--i:${i}">
- <header class="atop"><span class="aix">0${i+1}</span><h3 class="dn">${nm}</h3><span class="cnt">${rows.length} areas</span></header>
- <figure class="avis">${src?`<img src="${src}" alt="${cap}">`:fibre}<figcaption><span>${cap}</span><span>${cr}</span></figcaption></figure>
+ <header class="atop"><h3 class="dn">${nm}</h3><span class="aid">0${i+1}<i> / 0${apps.length}</i></span></header>
+ <figure class="avis"><div class="aim">${src?`<img src="${src}" alt="${cap}">`:fibre}</div><figcaption><span>${cap}</span><span>${cr}</span></figcaption></figure>
  <ol class="ar">${rows.map((r,k)=>`<li class="arow"><span class="ri">${i+1}.${k+1} · ${r[0]}</span><p>${r[1]}</p></li>`).join('')}</ol></article>`}).join('');
 
 const team=[['f','Gabriel Leal','CEO & Co-founder','Founded Psyche Aerospace and shipped four autonomous aircraft and two AI rovers, including the Harpia P-71 agricultural drone. Designs the motors, writes the firmware.',['Psyche Aerospace','Turing']],
@@ -173,7 +173,11 @@ renderLoop(0);
 const hO=$('#hOrbit'),hOL=hO.getTotalLength();hO.style.strokeDasharray=hOL;
 let lenis=null;
 if(!RM&&window.Lenis){lenis=new Lenis({lerp:.085,wheelMultiplier:.9});lenis.on('scroll',ScrollTrigger.update);window.__lenis=lenis;gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0)}
-gsap.ticker.add((time,dt)=>{const t=performance.now();drawStars(t);heroFrame(dt);loopAmbient(t)});
+window.__skyOn=true;window.__globeOn=false;
+ScrollTrigger.create({trigger:'#hero',start:'top bottom',endTrigger:'#science',end:'bottom top',onToggle:x=>{window.__skyA=x.isActive}});window.__skyA=true;
+ScrollTrigger.create({trigger:'footer',start:'top bottom',end:'max',onToggle:x=>{window.__skyB=x.isActive}});
+ScrollTrigger.create({trigger:'#why',start:'top bottom',endTrigger:'#science',end:'top top',onToggle:x=>{window.__globeOn=x.isActive}});
+gsap.ticker.add((time,dt)=>{const t=performance.now();if(window.__skyA||window.__skyB)drawStars(t);if(window.__skyA)heroFrame(dt);loopAmbient(t)});
 $$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const id=a.getAttribute('href');const el=id==='#top'?document.body:$(id);if(!el)return;e.preventDefault();lenis?lenis.scrollTo(el,{duration:1.8}):el.scrollIntoView({behavior:RM?'auto':'smooth'})}));
 
 /* nav: theme follows the section under it, hides on scroll down */
@@ -229,8 +233,9 @@ if(false)$$('.sh .nm,.sh .mt,.t-mono:not(.hm):not(.mcard .t-mono)').forEach(el=>
 ScrollTrigger.create({trigger:'#why',start:'top 60%',endTrigger:'#contact',end:'top 80%',onToggle:s=>$('#fcta').classList.toggle('on',s.isActive)});
 
 /* ---------- mission data trace ---------- */
-{const A=$('#tlmA'),B=$('#tlmB'),T=$('#tlmT'),G=$('#uiG'),N=$('#uiN');let ph=0;
-  gsap.ticker.add(()=>{if(RM)return;ph+=.012;let a='',b='';for(let x=0;x<=400;x+=8){const u=x/400;a+=(x?'L':'M')+x+' '+(100-70*u+8*Math.sin(u*9+ph)).toFixed(1);b+=(x?'L':'M')+x+' '+(40+10*Math.sin(u*14-ph*1.4)+5*Math.sin(u*31+ph)).toFixed(1)}A.setAttribute('d',a);B.setAttribute('d',b);T.textContent=(20.4+Math.sin(ph*1.3)*.15).toFixed(2)+' °C';G.textContent='+'+(62+Math.sin(ph*.4)*3).toFixed(1)+'%';const sec=59-Math.floor(ph*8)%60;N.textContent='00:'+String(sec).padStart(2,'0')});
+{const A=$('#tlmA'),B=$('#tlmB'),T=$('#tlmT'),G=$('#uiG'),N=$('#uiN');let ph=0,mon=false;
+  A&&new IntersectionObserver(e=>{mon=e[0].isIntersecting}).observe(A.closest('svg')||A);
+  gsap.ticker.add(()=>{if(RM||!mon)return;ph+=.012;let a='',b='';for(let x=0;x<=400;x+=8){const u=x/400;a+=(x?'L':'M')+x+' '+(100-70*u+8*Math.sin(u*9+ph)).toFixed(1);b+=(x?'L':'M')+x+' '+(40+10*Math.sin(u*14-ph*1.4)+5*Math.sin(u*31+ph)).toFixed(1)}A.setAttribute('d',a);B.setAttribute('d',b);T.textContent=(20.4+Math.sin(ph*1.3)*.15).toFixed(2)+' °C';G.textContent='+'+(62+Math.sin(ph*.4)*3).toFixed(1)+'%';const sec=59-Math.floor(ph*8)%60;N.textContent='00:'+String(sec).padStart(2,'0')});
 }
 /* ---------- WHY: dot globe (Endurosat) reached by pulling back from the hero (Vast) ---------- */
 {const cv=$('#globe'),g=cv.getContext('2d');let dpr=1,w=0,h=0;
@@ -246,7 +251,7 @@ ScrollTrigger.create({trigger:'#why',start:'top 60%',endTrigger:'#contact',end:'
  const st={pull:0,rot:0,ph:0};window.__globe=st;
  const tilt=.38,ct=Math.cos(tilt),stt=Math.sin(tilt);
  const proj=(x,y,z,a)=>{const ca=Math.cos(a),sa=Math.sin(a);const X=x*ca+z*sa,Z=-x*sa+z*ca;const Y=y*ct-Z*stt,Z2=y*stt+Z*ct;return[X,Y,Z2]};
- const frame=()=>{if(cv.clientWidth!==w||cv.clientHeight!==h)size();if(!w)return;const t=performance.now()/1000;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+ const frame=()=>{if(!window.__globeOn&&w)return;if(cv.clientWidth!==w||cv.clientHeight!==h)size();if(!w)return;const t=performance.now()/1000;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
    const mob=w<820,k=st.pull;window.__gPull=k;
    const tab=w<1200&&!mob,R0=Math.min(w,h)*(mob?.36:tab?.33:.37);
    const hc=heroCircle(),ek=sm(0,1,k),X1=mob?w*.5:tab?w*.75:w*.73,Y1=mob?h*.3:h*.5;
@@ -327,7 +332,7 @@ gsap.fromTo('#contact',{clipPath:'circle(3% at 82% 45%)'},{clipPath:'circle(150%
 /* ---------- loop (pinned) ---------- */
 const LOOPLEN=9,COVER=1;
 renderLoop(0);gsap.set('#loop .ui',{opacity:0,y:28});
-const loopST=ScrollTrigger.create({trigger:'#loop',start:'top top',end:()=>'+='+H()*(LOOPLEN+COVER),pin:true,scrub:.6,onUpdate:s=>{const t=s.progress*(LOOPLEN+COVER);renderLoop(Math.min(1,t/LOOPLEN));window.__loopT=Math.min(1,t/LOOPLEN)*7;window.__loop3d&&window.__loop3d.set(window.__loopT);const k=clamp(t-LOOPLEN);const ui=seg(t,.04,.32);gsap.set('#loop .ui',{opacity:ui*(1-k*.8),y:(1-ui)*28-k*60});gsap.set('#lsvg',{scale:1-k*.08,transformOrigin:'50% 40%'});gsap.set('#l3d',{opacity:1-k,scale:1-k*.05,filter:`blur(${(k*5).toFixed(1)}px)`,transformOrigin:'60% 55%'});gsap.set('#loop .lsteps,#loop .lbot',{opacity:1-k})}});
+const loopST=ScrollTrigger.create({trigger:'#loop',start:'top top',end:()=>'+='+H()*(LOOPLEN+COVER),pin:true,scrub:.6,onUpdate:s=>{const t=s.progress*(LOOPLEN+COVER);renderLoop(Math.min(1,t/LOOPLEN));window.__loopT=Math.min(1,t/LOOPLEN)*7;window.__loop3d&&window.__loop3d.set(window.__loopT);const k=clamp(t-LOOPLEN);const ui=seg(t,.04,.32);gsap.set('#loop .ui',{opacity:ui*(1-k*.8),y:(1-ui)*28-k*60});gsap.set('#lsvg',{scale:1-k*.08,transformOrigin:'50% 40%'});gsap.set('#l3d',{opacity:1-k,scale:1-k*.05,transformOrigin:'60% 55%'});gsap.set('#loop .lsteps,#loop .lbot',{opacity:1-k})}});
 
 /* ---------- science ---------- */
 $$('[data-cmp]').forEach((c,i)=>ScrollTrigger.create({trigger:c,start:'top 72%',once:true,onEnter:()=>{const o={v:90};gsap.to(o,{v:50,duration:1.8,delay:i*.15,ease:'expo.out',onUpdate:()=>c._set(o.v.toFixed(1))})}}));
@@ -355,10 +360,10 @@ gsap.from('.haxr',{y:24,opacity:0,duration:1,stagger:.07,ease:'expo.out',scrollT
 gsap.from('.mr',{y:50,opacity:0,duration:1.2,stagger:.1,ease:'expo.out',scrollTrigger:{trigger:'.mrows',start:'top 85%'}});
 
 let curSec=-1;const activeSec=()=>{const c=H()/2;let k=0;secs.forEach((sec,i)=>{const r=sec.getBoundingClientRect();if(r.top<=c&&r.bottom>c)k=i});if(k!==curSec){curSec=k;railA.forEach((a,i)=>a.classList.toggle('on',i===k));$('#hudSec').textContent=secs[k].dataset.sec}};
-gsap.ticker.add(activeSec);
+{let n=0;gsap.ticker.add(()=>{if(++n%6===0)activeSec()})}
 /* triggers that depend on pinned sections are created last, so their positions include the pin spacing */
 /* menu colour follows whatever section is under it; read from the page, so pinned sections can't throw it off */
-{let n=0,last='';gsap.ticker.add(()=>{if(++n%4)return;const el=document.elementsFromPoint(innerWidth/2,38).find(e=>!nav.contains(e)&&e.closest('[data-theme]'));const sec=el&&el.closest('[data-theme]');const t=sec?sec.dataset.theme:'dark';if(t===last)return;last=t;nav.classList.toggle('light',t==='light');nav.classList.toggle('dark',t!=='light')})}
+{let n=0,last='';gsap.ticker.add(()=>{if(++n%4)return;const el=document.elementsFromPoint(innerWidth/2,38).find(e=>!nav.contains(e)&&e.closest('[data-theme]'));const sec=el&&el.closest('[data-theme]');const t=sec?sec.dataset.theme:'dark';if(t===last)return;last=t;nav.classList.toggle('light',t==='light');nav.classList.toggle('dark',t!=='light');document.documentElement.classList.toggle('onlight',t==='light')})}
 ScrollTrigger.sort();
 addEventListener('load',()=>{ScrollTrigger.sort();ScrollTrigger.refresh()});
 })();

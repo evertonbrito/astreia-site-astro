@@ -82,13 +82,13 @@ const SPEC = {
     nodes: ['T_NOSE', 'T_FWD', 'T_MID', 'T_AFTU', 'T_AFTL', 'T_INNER', 'T_HATCH'],
     parts: [/^t_nose$|^band_tip|^probe_collar/, /^bay_/, /^t_hatch$|^hatch_latch/, /^chute_can/, /^rcs_tank/],
     explode: (name, node) => ({ T_NOSE: [-0.34, 0, 0], T_FWD: [-0.14, 0, 0], T_MID: [0.05, 0, 0], T_AFTU: [0.2, 0.15, 0], T_AFTL: [0.2, -0.15, 0], T_INNER: [0, -0.04, 0], T_HATCH: [0, 0.24, 0] })[node],
-    fit: 0.64, yaw: -0.55,
+    fit: 0.74, yaw: -0.55,
   },
   tessera: {
     nodes: ['TESS'],
     parts: [/^petal|^aft_port|^tunnel/, /^panel|^spar|^yoke/, /^bio/, /^robot/, /^tess_plate/],
     explode: null,   /* computed per piece, see below */
-    fit: 0.6, yaw: -0.5,
+    fit: 0.7, yaw: -0.5,
   },
 };
 
@@ -193,7 +193,7 @@ function viewer(fig, gl, seams) {
   let W = 0, H = 0;
   const resize = () => {
     const w = fig.clientWidth, h = fig.clientHeight; if (!w || !h || (w === W && h === H)) return; W = w; H = h;
-    const dp = Math.min(2, devicePixelRatio); R.setPixelRatio(dp); R.setSize(w, h, false); composer.setPixelRatio(dp); composer.setSize(w, h);
+    const dp = Math.min(1.5, devicePixelRatio); R.setPixelRatio(dp); R.setSize(w, h, false); composer.setPixelRatio(dp); composer.setSize(w, h);
     const W2 = Math.round(w * dp), H2 = Math.round(h * dp); nRT.depthTexture.dispose(); nRT.dispose();
     nRT = new THREE.WebGLRenderTarget(W2, H2, { depthTexture: new THREE.DepthTexture(W2, H2) });
     outline.uniforms.tN.value = nRT.texture; outline.uniforms.tD.value = nRT.depthTexture; outline.uniforms.res.value.set(W2, H2);

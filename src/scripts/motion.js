@@ -24,7 +24,7 @@ $$('.sec .t-lead,.sci .head .b,.fr .fb p,.adv p,.mr .ml p,.cta .r .t-lead,.acard
 /* 3 · big type: chars stand up from the baseline */
 const standUp=(sel,trig,opt={})=>$$(sel).forEach(el=>{SplitText.create(el,{type:'chars,words',mask:'words',autoSplit:true,onSplit:self=>gsap.from(self.chars,{yPercent:115,rotate:6,duration:1.3,stagger:.018,ease:'ast',scrollTrigger:{trigger:trig?trig(el):el,start:'top 82%',once:true},...opt})})});
 standUp('.acard.v2 .dn',el=>el.closest('.acard'));
-standUp('.acard.v2 .aix',el=>el.closest('.acard'));
+
 
 /* 4 · founders: names build, then wave on hover */
 $$('.fr').forEach(row=>{const n=$('.fn',row);const sp=SplitText.create(n,{type:'chars,words',mask:'words'});
