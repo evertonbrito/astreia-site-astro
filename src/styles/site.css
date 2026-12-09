@@ -1486,3 +1486,16 @@ body>div.grain{display:block!important;opacity:.07!important;mix-blend-mode:over
 .dteaser .dstage{display:block;grid-column:auto;aspect-ratio:21/9;width:100%;color:inherit}
 .dteaser .dmk{display:none}
 @media(max-width:900px){.dteaser .dstage{aspect-ratio:4/3}}
+
+/* products: one screen each, no fold. Text on the left, the drawing fills the right */
+.dfold{padding:0!important;height:100svh;min-height:600px;overflow:hidden}
+.dfold .dfw{height:100%;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));column-gap:var(--gut);align-items:center;padding-top:clamp(72px,10vh,104px);padding-bottom:clamp(28px,5vh,48px)}
+.dfold .dtx{grid-column:1/span 4;display:flex;flex-direction:column;gap:var(--s5);align-self:center}
+.dfold .dtn{font:200 clamp(44px,5vw,84px)/.92 var(--f-disp);font-stretch:125%;letter-spacing:-.035em;margin-top:var(--s2)}
+.dfold .t-lead{max-width:34ch}
+.dfold .dtk{margin-top:var(--s2)}
+.dfold .dgo{margin-top:var(--s3)}
+.dfold .dstage{grid-column:5/-1;height:100%;aspect-ratio:auto!important;border-top:0;border-bottom:0;border-left:1px solid var(--line)}
+.dfold .dsheet{top:0;bottom:auto;right:0}
+.dfold .dhint{left:20px}
+@media(max-width:900px){.dfold{height:auto;min-height:100svh}.dfold .dfw{grid-template-columns:1fr;align-content:center;row-gap:var(--s5)}.dfold .dtx,.dfold .dstage{grid-column:1/-1}.dfold .dstage{height:46svh;border-left:0}.dfold .t-lead{display:none}}

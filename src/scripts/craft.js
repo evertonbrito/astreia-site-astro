@@ -147,8 +147,8 @@ const stairs = (el, cols, rows, delay, cover = null) => {
   if (tabs.length) {
     const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); import('./table3d.js'); } }, { rootMargin: '150% 0px' });
     io.observe(tabs[0]);
-    gsap.fromTo([...$$('.head > *', tabs[0]), $('.dgrid', tabs[0])], { y: 60, opacity: 0, filter: 'blur(12px)' },
-      { y: 0, opacity: 1, filter: 'blur(0px)', stagger: 0.08, ease: 'none', scrollTrigger: { trigger: tabs[0], start: 'top 95%', end: 'top 25%', scrub: true } });
+    gsap.fromTo([...$$('.dtx > *', tabs[0]), $('.dstage', tabs[0])].filter(Boolean), { y: 60, opacity: 0, filter: 'blur(12px)' },
+      { y: 0, opacity: 1, filter: 'blur(0px)', stagger: 0.08, ease: 'none', scrollTrigger: { trigger: tabs[0], start: 'top 95%', end: 'top 15%', scrub: true } });
   }
 }
 

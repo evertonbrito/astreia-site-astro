@@ -8,21 +8,20 @@ interface Props {
 }
 const { id, model, index, sub, title, lead, specs, href, theme = 'light' } = Astro.props;
 ---
-<section class:list={['sec', theme, 'dtab', 'dteaser']} id={id} data-sec={title} data-theme={theme}>
-  <div class="wrap">
-    <div class="g head">
-      <div class="a"><div class="t-label">Products<span>{index} · {sub}</span></div><h2 class="t-h1">{title}</h2></div>
-      <div class="b">
-        <p class="t-lead">{lead}</p>
-        <dl class="dtk">{specs.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
-        <a class="dgo" href={href}><span>Explore {title}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a>
-      </div>
+<section class:list={['sec', theme, 'dtab', 'dteaser', 'dfold']} id={id} data-sec={title} data-theme={theme}>
+  <div class="wrap dfw">
+    <div class="dtx">
+      <div class="t-label">Products<span>{index} · {sub}</span></div>
+      <h2 class="dtn">{title}</h2>
+      <p class="t-lead">{lead}</p>
+      <dl class="dtk">{specs.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+      <a class="dgo" href={href}><span>Explore {title}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a>
     </div>
 
     <a class="dstage" href={href} data-table={model} data-cursor="Open" aria-label={`Explore ${title}`}>
       <svg class="dmk" aria-hidden="true"></svg>
       <span class="dhint" aria-hidden="true">Hover to open · Drag to turn</span>
-      <span class="dsheet" aria-hidden="true">Sheet {index} · Scale NTS</span>
+      <span class="dsheet" aria-hidden="true">Sheet {index} / 02 · Scale NTS</span>
     </a>
   </div>
 </section>
