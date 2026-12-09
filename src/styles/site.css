@@ -1681,3 +1681,19 @@ body>div.grain{display:none!important;animation:none!important}
 
 /* products: the vehicle always fits its stage, also with the pieces open */
 .dfold .dstage{overflow:hidden}
+
+/* ===== round 4 · type as image, objects that settle (Dec 9) ===== */
+:root{--t-hero:clamp(60px,7.6vw,140px);--t-d1:clamp(44px,5.8vw,100px);--t-d2:clamp(30px,3.5vw,58px)}
+.t-hero{line-height:.9!important;letter-spacing:-.035em!important}
+#applications .head .t-h1,#company .head .t-h1,#loop .t-h1,.snh,.anh{line-height:.95!important;letter-spacing:-.035em!important}
+.apps .head .ah{max-width:none}
+#applications .head .t-h1{max-width:12ch}
+#company .head .t-h1{grid-column:1/-1!important;max-width:16ch}
+.anh{max-width:16ch;margin-inline:auto}
+@media(min-width:901px){
+  .dfold .dtx{grid-column:1/span 5!important;max-width:560px!important}
+  .dfold .dstage{grid-column:6/-1!important}
+  .dfold .dtn{font-size:var(--t-d1)!important;line-height:.95;letter-spacing:-.04em!important;white-space:nowrap}
+  .dfold .dtx .t-lead{max-width:36ch}
+}
+@media(max-width:900px){:root{--t-d1:clamp(38px,10vw,64px);--t-hero:clamp(52px,14vw,84px)}}

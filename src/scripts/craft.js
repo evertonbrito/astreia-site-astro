@@ -179,3 +179,15 @@ if (!RM) {
 }
 
 ScrollTrigger.refresh();
+
+/* ---------- 11 · objects arrive a little off and settle into place (one gesture) ---------- */
+if (!RM) {
+  const settle = (el, i) => {
+    const d = i % 2 ? 1 : -1;
+    gsap.fromTo(el, { rotate: d * 3.2, xPercent: d * 3, yPercent: 10, transformOrigin: d > 0 ? '0% 100%' : '100% 100%' },
+      { rotate: 0, xPercent: 0, yPercent: 0, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 45%', scrub: .8 } });
+  };
+  $$('.acard.v2').forEach(settle);
+  [$('.scfig'), $('.hpvd')].filter(Boolean).forEach(settle);
+}
+ScrollTrigger.refresh();
