@@ -15,10 +15,13 @@ const apps=[
  ['g-mat','Advanced materials',[['ZBLAN optical fibre','Fluoride glass drawn with fewer crystal defects.'],['Semiconductor crystals','Zinc telluride, gallium arsenide and others, grown more uniformly.'],['Photonics & laser media','IR lenses, laser crystals, filters and optical gratings.']]]];
 const AV=[['assets/micro-564.webp','Protein crystals grown in microgravity','Paulson et al., 2025'],['assets/micro-562.webp','3D cell spheroid in suspension','Mozneb et al., 2024'],[null,'Fibre preform, cross-section','Schematic']];
 const fibre='<svg viewBox="0 0 320 170" aria-hidden="true"><g fill="none" stroke="#0B0D0C" stroke-width="1">'+[66,52,40,27,13].map((r,i)=>`<circle cx="104" cy="85" r="${r}" stroke-opacity="${.25+i*.15}"/>`).join('')+'<circle cx="104" cy="85" r="4" fill="#E5602A" stroke="none"/><path d="M190 85 H300 M190 65 H300 M190 105 H300" stroke-opacity=".4"/></g></svg>';
-$('#astack').innerHTML=apps.map(([id,nm,rows],i)=>{const [src,cap,cr]=AV[i];return `<article class="acard v2 t${i}" id="${id}" style="--i:${i}">
- <header class="atop"><h3 class="dn">${nm}</h3><span class="aid">0${i+1}<i> / 0${apps.length}</i></span></header>
- <figure class="avis"><div class="aim">${src?`<img src="${src}" alt="${cap}">`:fibre}</div><figcaption><span>${cap}</span><span>${cr}</span></figcaption></figure>
- <ol class="ar">${rows.map((r,k)=>`<li class="arow"><span class="ri">${i+1}.${k+1} · ${r[0]}</span><p>${r[1]}</p></li>`).join('')}</ol></article>`}).join('');
+const AD=['Larger, better-ordered crystals and more uniform formulations.','Tissues and cell cultures that grow in three dimensions.','Glass, crystals and optics with fewer defects.'];
+{const st=$('#astack');st.className='fcards';st.innerHTML=apps.map(([id,nm,rows],i)=>{const [src,cap,cr]=AV[i];return `<article class="fcard" id="${id}">
+ <figure class="fvis">${src?`<img src="${src}" alt="${cap}" loading="lazy">`:fibre}<figcaption>${cap}</figcaption></figure>
+ <div class="fbody"><div class="fmeta"><span>0${i+1}</span><span>${rows.length} areas</span></div><h3 class="fname">${nm}</h3><p class="fdesc">${AD[i]}</p>
+ <button type="button" class="fmore" aria-expanded="false"><span>See the areas</span><i aria-hidden="true"></i></button>
+ <div class="flist"><ul>${rows.map((r)=>`<li><b>${r[0]}</b><span>${r[1]}</span></li>`).join('')}</ul></div></div></article>`}).join('');
+ st.querySelectorAll('.fmore').forEach(b=>b.addEventListener('click',()=>{const c=b.closest('.fcard'),o=!c.classList.contains('open');c.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.querySelector('span').textContent=o?'Close':'See the areas';const l=c.querySelector('.flist');gsap.to(l,{height:o?l.scrollHeight:0,duration:.6,ease:'power3.inOut',onComplete:()=>window.ScrollTrigger&&ScrollTrigger.refresh()})}));}
 
 const team=[['f','Gabriel Leal','CEO & Co-founder','Founded Psyche Aerospace and shipped four autonomous aircraft and two AI rovers, including the Harpia P-71 agricultural drone. Designs the motors, writes the firmware.',['Psyche Aerospace','Turing']],
  ['f','Artur Ulsenheimer','CTO & Co-founder','Materials at extremes at Ohio State\'s MATX Lab, running test campaigns for organisations including NASA. Best Prototype, NASA Human Lander Challenge 2025.',['Ohio State','NASA','Embraer']],

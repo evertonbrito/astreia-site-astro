@@ -166,7 +166,7 @@ if (!RM) {
   const ac = $('#access');
   if (ac) gsap.fromTo($$('.anhd > *, .anstage', ac), { y: 70, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.08, ease: 'none', scrollTrigger: scrub(ac, 'top 90%', 'top 20%') });
   /* Thor → Mission data: the live panel opens out from a small card */
-  const md = $('.dmission .hpvd');
+  const md = $('.dmission .mwin');
   if (md) gsap.fromTo(md, { scale: 0.86, opacity: 0, borderRadius: 32 }, { scale: 1, opacity: 1, borderRadius: 16, ease: 'none', scrollTrigger: scrub(md, 'top 95%', 'top 45%') });
   /* Mission → Company: the black page arrives as a rounded sheet and grows to the edges */
   const co = $('#company');
@@ -188,6 +188,6 @@ if (!RM) {
       { rotate: 0, xPercent: 0, yPercent: 0, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 45%', scrub: .8 } });
   };
   $$('.acard.v2').forEach(settle);
-  [$('.scfig'), $('.hpvd')].filter(Boolean).forEach(settle);
+  [$('.scfig')].filter(Boolean).forEach(settle);
 }
 ScrollTrigger.refresh();

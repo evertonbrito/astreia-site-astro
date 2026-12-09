@@ -1,7 +1,29 @@
 ---
 import DrawTable from './DrawTable.astro';
 /* Products · two drawing tables, one per vehicle. Tessera first, then Thor; Thor's sheet slides over Tessera and shows through in blocks. */
-const html = '<div class="hpvd">\n      <div class="hpvt"><div><span class="ri">03 · Mission data</span><h3>Your experiment, live.</h3></div><p>Data from orbit reaches your team in real time, so you can adjust the protocol and fly again. Illustrative interface.</p></div>\n      <div class="hpvs md"><div class="ui">\n          <div class="uh"><span>Tessera-1 · Cell 04</span><b><i></i>Streaming</b></div>\n          <div class="ubig"><div><span>Crystal growth</span><b id="uiG">—</b></div><div><span>Bioreactor</span><b id="tlmT">—</b></div><div><span>Next downlink</span><b id="uiN">—</b></div></div>\n          <div class="uc"><svg viewBox="0 0 400 120" preserveAspectRatio="none"><path id="tlmA" fill="none" stroke="#0B0D0C" stroke-width="1.4" vector-effect="non-scaling-stroke"/><path id="tlmB" fill="none" stroke="#E5602A" stroke-width="1.4" vector-effect="non-scaling-stroke" transform="translate(0 40)"/></svg></div>\n          <div class="ufr"><img src="/assets/micro-564.webp" alt="Latest frame from the crystallisation cell"><div><span>Latest frame</span><b>Protocol step 3 of 7 · Robotic arm sampling</b></div></div>\n        </div></div>\n    </div>';
+const html = `<header class="mhead"><div class="t-label">Mission data</div><h2 class="two"><span>Your experiment, live.</span> <span>From orbit to your team, as it happens.</span></h2></header>
+<div class="mwin">
+  <div class="mbar"><i></i><i></i><i></i><span>Astreia · Mission Control</span></div>
+  <div class="mapp">
+    <aside class="mside"><b class="on">Experiments</b><b>Protocol</b><b>Data</b><b>Downlinks</b><b>Team</b></aside>
+    <div class="mmain">
+      <div class="mtop"><div><span>Tessera-1 · Cell 04</span><b>Protein crystallisation</b></div><em><i></i>Streaming</em></div>
+      <div class="mstats">
+        <div><span>Crystal growth</span><b id="uiG">—</b></div>
+        <div><span>Bioreactor</span><b id="tlmT">—</b></div>
+        <div><span>Next downlink</span><b id="uiN">—</b></div>
+      </div>
+      <div class="mgrid">
+        <div class="mcard mchart"><div class="mct"><span>Growth and temperature</span><span>Last 24 h</span></div><svg viewBox="0 0 400 120" preserveAspectRatio="none"><path id="tlmA" fill="none" stroke="#0B0D0C" stroke-width="1.4" vector-effect="non-scaling-stroke"/><path id="tlmB" fill="none" stroke="#E5602A" stroke-width="1.4" vector-effect="non-scaling-stroke" transform="translate(0 40)"/></svg></div>
+        <div class="mcard mframe"><img src="/assets/micro-564.webp" alt="Latest frame from the crystallisation cell"><div><span>Latest frame</span><b>Protocol step 3 of 7</b><em>Robotic arm sampling</em></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="mtag t1"><i></i>Protocol step 3 of 7</div>
+  <div class="mtag t2"><i></i>Results home with Thor</div>
+</div>
+<p class="mnote">Illustrative interface.</p>`;
+
 ---
 <DrawTable id="products" model="tessera" index="01" sub="The lab" title="Tessera-1" href="/tessera"
   lead="The autonomous lab station. Robotics and AI run your protocol around the clock, with no crew to schedule."
