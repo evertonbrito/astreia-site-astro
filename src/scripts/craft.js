@@ -125,11 +125,12 @@ const stairs = (el, cols, rows, delay, cover = null) => {
 {
   const loop = $('#loop');
   if (loop) stairs(loop, 16, 10, (c) => Math.abs(c - 7.5) * 1.15);
-  /* Tessera (paper) → Thor (dark): the dark sheet comes in block by block, centre out, as the Loop does */
-  const th = $('#thor');
-  if (th) {
-    const cv = document.createElement('div'); cv.className = 'stcover'; th.prepend(cv);
-    stairs(th, 16, 10, (c) => Math.abs(c - 7.5) * 1.15, cv);
+  /* Tessera → Thor, same paper: Tessera holds still while Thor's sheet slides over it and shows through
+     block by block, centre out, as the Loop does */
+  const th = $('#thor'), ts = $('#products');
+  if (th && ts) {
+    ScrollTrigger.create({ trigger: ts, start: 'bottom bottom', end: () => '+=' + innerHeight, pin: true, pinSpacing: false });
+    stairs(th, 16, 10, (c) => Math.abs(c - 7.5) * 1.15);
   }
 }
 

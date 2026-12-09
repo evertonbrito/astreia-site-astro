@@ -1468,6 +1468,6 @@ body>div.grain{display:block!important;opacity:.07!important;mix-blend-mode:over
 .dctl{left:0!important;top:14px!important}
 
 /* block staircase cover (Company): paper over the section, eaten away block by block */
-#thor{position:relative;background:#000}
+#thor{position:relative;z-index:2;background:var(--bone,#f1f1ec)}
 .stcover{position:absolute;left:0;right:0;top:0;height:100svh;background:#f1f1ec;z-index:20;pointer-events:none}
 #thor .dstage{background-color:transparent!important}
