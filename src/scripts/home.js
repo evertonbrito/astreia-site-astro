@@ -3,6 +3,8 @@ import './globals.js';
 import './main.js';
 import './motion.js';
 import './craft.js';
+import { initLoopVideo } from './loopvideo.js';
+initLoopVideo(); /* loop test: Line 3D vs rendered video */
 
 /* The 3D loop (three.js + model) loads only as the Loop section approaches. */
 const loop = document.getElementById('loop');

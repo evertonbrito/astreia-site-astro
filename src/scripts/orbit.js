@@ -2,6 +2,8 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 gsap.registerPlugin(ScrollTrigger);
+import { initLoopVideo } from './loopvideo.js';
+initLoopVideo(); /* loop test: Line 3D vs rendered video */
 Object.assign(window, { gsap, ScrollTrigger }); /* loop3d.js uses the global gsap ticker */
 
 const $ = (s, r = document) => r.querySelector(s);
