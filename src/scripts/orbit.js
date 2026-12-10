@@ -283,21 +283,24 @@ if (!RM) {
     /* the paths draw with scroll, both ways */
     const draw = $$('.mup,.mdn,.mdnglow', m).map(el => { const L = el.getTotalLength(); el.style.strokeDasharray = L; el.style.strokeDashoffset = RM ? 0 : L; return [el, L]; });
     if (m.id === 'm2') {
-      /* Thor rides the trajectory: up in white, down in orange */
-      const up = $('.mup', m), dn = $('.mdn', m), dot = $('.mthor', m), Lu = up.getTotalLength(), Ld = dn.getTotalLength();
+      /* Thor rides the trajectory with a short glowing tail: white on the way up, plasma on the way home */
+      const up = $('.mup', m), dn = $('.mdn', m), dot = $('.mthor', m), t1 = $('#m2tail'), t2 = $('#m2tail2'), Lu = up.getTotalLength(), Ld = dn.getTotalLength(), TL = 110;
+      const tail = (el, L, pos) => { if (pos <= 0) { el.style.strokeDasharray = `0 ${L * 2}`; return; } const len = Math.min(TL, pos); el.style.strokeDasharray = `0 ${(pos - len).toFixed(1)} ${len.toFixed(1)} ${L * 2}`; };
       const place = k => { const onUp = k < .5, el = onUp ? up : dn, L = onUp ? Lu : Ld, q = onUp ? k * 2 : (k - .5) * 2, pt = el.getPointAtLength(q * L);
-        dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y); dot.style.fill = onUp ? '#F1F1EC' : '#FF8A4C'; dot.style.opacity = k <= 0 || k >= 1 ? 0 : 1; };
+        dot.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`); dot.classList.toggle('hot', !onUp); dot.style.opacity = k <= 0.002 || k >= .998 ? 0 : 1;
+        tail(t1, Lu, onUp ? q * Lu : (k > .5 ? Math.max(0, Lu - (k - .5) * 2 * Lu * 4) && 0 : 0)); tail(t2, Ld, onUp ? 0 : q * Ld); };
       place(RM ? .5 : 0);
       if (!RM) ScrollTrigger.create({ trigger: fr, start: 'top 70%', end: 'bottom 75%', scrub: .6, onUpdate: s => {
         const k = s.progress; draw.forEach(([el, L]) => { const up1 = el.classList.contains('mup'); const q = up1 ? Math.min(1, k * 2) : Math.max(0, k * 2 - 1); el.style.strokeDashoffset = L * (1 - q); }); place(k); } });
     } else {
-      /* Tessera keeps orbiting; the orbit line draws with scroll */
-      const orb = $('#m1orb'), node = $('.m1t', m), L = orb.getTotalLength(); let ph = .5, vis = false;
+      /* Tessera keeps orbiting the full ellipse; on the far side it slips behind the planet */
+      const orb = $('#m1full'), node = $('.m1t', m), L = orb.getTotalLength(); let ph = .25, vis = false;
       new IntersectionObserver(es => { vis = es.some(e => e.isIntersecting); }).observe(fr);
-      const set = () => { const pt = orb.getPointAtLength(((ph % 1) + 1) % 1 * L); node.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`); };
+      const set = () => { const q = ((ph % 1) + 1) % 1, pt = orb.getPointAtLength(q * L), back = pt.y > 700, k = back ? Math.min(1, (pt.y - 700) / 40) : 0;
+        node.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)}) scale(${(1 - .25 * k).toFixed(3)})`); node.style.opacity = (1 - .9 * k).toFixed(3); };
       set();
       if (!RM) {
-        gsap.ticker.add((t, dt) => { if (!vis) return; ph += dt * .000018; set(); });
+        gsap.ticker.add((t, dt) => { if (!vis) return; ph += dt * .000016; set(); });
         ScrollTrigger.create({ trigger: fr, start: 'top 80%', end: 'top 20%', scrub: .6, onUpdate: s => { draw.forEach(([el, Lx]) => { el.style.strokeDashoffset = Lx * (1 - s.progress); }); } });
       }
     }

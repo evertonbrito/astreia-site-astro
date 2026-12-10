@@ -1919,3 +1919,6 @@ body::after{animation:none!important}
 @media (max-width:767px){html body #science{padding-top:clamp(71px,calc(52.4px + 4.762vw),89px)!important;padding-bottom:clamp(117px,calc(49.9px + 17.196vw),182px)!important}}
 @media (min-width:768px) and (max-width:1023px){html body #science{padding-top:clamp(87px,calc(96.1px + -0.922vw),89px)!important;padding-bottom:clamp(182px,calc(109.6px + 9.422vw),206px)!important}}
 @media (min-width:1024px){html body #science{padding-top:clamp(87px,calc(-13.7px + 9.798vw),127px)!important;padding-bottom:clamp(206px,calc(36.1px + 16.606vw),275px)!important}}
+
+/* titles are one colour, no faded second half */
+.two>span:last-child,.dark .two>span:last-child,.loop .two>span:last-child{opacity:1!important}

@@ -405,3 +405,6 @@ html,body{overflow-x:clip}
 @media (max-width:767px){html body footer.kfoot{margin-top:clamp(15px,calc(-12.7px + 7.090vw),42px)!important}}
 @media (min-width:768px) and (max-width:1023px){html body footer.kfoot{margin-top:clamp(42px,calc(25.3px + 2.150vw),47px)!important}}
 @media (min-width:1024px){html body footer.kfoot{margin-top:clamp(34px,calc(80.1px + -3.198vw),47px)!important}}
+
+/* titles are one colour, no faded second half */
+.kcxl .g{color:inherit!important}

@@ -67,6 +67,15 @@ const backers = [
   ['/assets/b-nucleate2.png', 'Nucleate', 150],
 ];
 const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 12 28 18.8 40 20 C28 21.2 21.2 28 20 40 C18.8 28 12 21.2 0 20 C12 18.8 18.8 12 20 0Z" fill="currentColor"/></svg>`;
+
+/* moments: fine star fields (deterministic, so the page never reflows) */
+const rng = (seed: number) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+const field = (seed: number, n: number, y0: number, y1: number) => { const r = rng(seed); return Array.from({ length: n }, () => ({ x: +(r() * 1600).toFixed(1), y: +(y0 + r() * (y1 - y0)).toFixed(1), s: +(0.5 + r() * 1.1).toFixed(2), o: +(0.12 + r() * 0.5).toFixed(2) })); };
+const stars2 = field(7, 70, 175, 640), stars1 = field(13, 46, 435, 600);
+const lights = (seed: number, n: number, cx: number, cy: number, R: number, a0: number, a1: number, d0: number, d1: number) => { const r = rng(seed); return Array.from({ length: n }, () => { const a = a0 + r() * (a1 - a0), d = R - (d0 + r() * (d1 - d0)); return { x: +(cx + Math.sin(a) * d).toFixed(1), y: +(cy - Math.cos(a) * d).toFixed(1), s: +(0.6 + r() * 1.2).toFixed(2), o: +(0.25 + r() * 0.55).toFixed(2) }; }); };
+const city2 = lights(21, 38, 800, 7832, 7142, 0.08, 0.16, 6, 70);
+const city1 = lights(5, 44, 800, 2300, 1660, 0.12, 0.42, 8, 120);
+const tessGlyph = `<g class="tg"><circle r="30" class="thalo"/><g transform="rotate(-8)"><path d="M-38 -3.6h22v7.2h-22zM16 -3.6h22v7.2h-22z" class="tpan"/><path d="M-32.5 -3.6v7.2M-27 -3.6v7.2M-21.5 -3.6v7.2M21.5 -3.6v7.2M27 -3.6v7.2M32.5 -3.6v7.2M-38 0h22M16 0h22" class="tcell"/><path d="M-16 0h4M12 0h4" class="tarm"/><rect x="-12" y="-6.5" width="21" height="13" rx="2.2" class="tbody"/><path d="M-6 -6.5v13M1.5 -6.5v13" class="tseam"/><rect x="9" y="-5" width="4.2" height="10" rx="1.2" class="tport"/></g></g>`;
 ---
 <Orbit title="Astreia — Orbit, For All Mankind" description="Astreia is building the first autonomous lab station in orbit, with a ride home.">
 
@@ -94,7 +103,7 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
       <h1 class="htitle" aria-label="Orbit, For All Mankind"><span class="ln"><span>Orbit,</span></span><span class="ln"><span>For all</span></span><span class="ln dim"><span>Mankind.</span></span></h1>
       <div class="hfoot">
         <div class="hlead"><p class="lead">We’re building the first autonomous lab station in orbit, with a ride home.</p><a class="btn light" href="#loop"><i></i>See how it works</a></div>
-        <div class="hback"><span class="lbl">Supported by</span>
+        <div class="hback"><span class="lbl">Backed by</span>
           <div class="hlogos">{backers.map(([src, alt, w]) => <img src={src} alt={alt} style={`width:${Math.round(w * .78)}px`}>)}</div>
         </div>
       </div>
@@ -145,41 +154,70 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
     <p class="mbig" data-fw2>What goes up comes home.</p>
     <svg class="mart" viewBox="0 170 1600 640" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
       <defs>
-        <linearGradient id="m2up" gradientUnits="userSpaceOnUse" x1="520" y1="740" x2="1040" y2="250"><stop offset="0" stop-color="#F1F1EC" stop-opacity=".05"/><stop offset="1" stop-color="#F1F1EC"/></linearGradient>
-        <linearGradient id="m2dn" gradientUnits="userSpaceOnUse" x1="1040" y1="250" x2="1460" y2="740"><stop offset="0" stop-color="#E5602A" stop-opacity=".25"/><stop offset="1" stop-color="#FF8A4C"/></linearGradient>
-        <linearGradient id="m2earth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1522"/><stop offset="1" stop-color="#000"/></linearGradient>
-        <filter id="m2blur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+        <linearGradient id="m2up" gradientUnits="userSpaceOnUse" x1="520" y1="696" x2="1040" y2="250"><stop offset="0" stop-color="#9FD3FF" stop-opacity=".15"/><stop offset=".55" stop-color="#F1F1EC" stop-opacity=".7"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient>
+        <linearGradient id="m2dn" gradientUnits="userSpaceOnUse" x1="1040" y1="250" x2="1460" y2="720"><stop offset="0" stop-color="#F1F1EC" stop-opacity=".6"/><stop offset=".35" stop-color="#FF9A5C"/><stop offset="1" stop-color="#E5602A"/></linearGradient>
+        <linearGradient id="m2earth" gradientUnits="userSpaceOnUse" x1="0" y1="690" x2="0" y2="810"><stop offset="0" stop-color="#16304A"/><stop offset=".35" stop-color="#0B1828"/><stop offset="1" stop-color="#03060A"/></linearGradient>
+        <linearGradient id="m2rim" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1600" y2="0"><stop offset="0" stop-color="#7CC4FF" stop-opacity=".1"/><stop offset=".3" stop-color="#BFE3FF" stop-opacity=".95"/><stop offset=".7" stop-color="#9FD3FF" stop-opacity=".7"/><stop offset="1" stop-color="#7CC4FF" stop-opacity=".08"/></linearGradient>
+        <radialGradient id="m2sky" gradientUnits="userSpaceOnUse" cx="1460" cy="760" r="620"><stop offset="0" stop-color="#E5602A" stop-opacity=".16"/><stop offset="1" stop-color="#E5602A" stop-opacity="0"/></radialGradient>
+        <radialGradient id="m2sky2" gradientUnits="userSpaceOnUse" cx="560" cy="720" r="700"><stop offset="0" stop-color="#5BA8FF" stop-opacity=".12"/><stop offset="1" stop-color="#5BA8FF" stop-opacity="0"/></radialGradient>
+        <radialGradient id="tHalo"><stop offset="0" stop-color="#F1F1EC" stop-opacity=".22"/><stop offset="1" stop-color="#F1F1EC" stop-opacity="0"/></radialGradient>
+        <linearGradient id="tBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#A9AEB4"/></linearGradient>
+        <filter id="m2blur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+        <filter id="m2soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+        <clipPath id="m2clip"><circle cx="800" cy="7832" r="7142"/></clipPath>
       </defs>
+      <rect x="-400" y="-400" width="2400" height="1300" fill="url(#m2sky2)"/>
+      <rect x="-400" y="-400" width="2400" height="1300" fill="url(#m2sky)"/>
+      <g class="mstars">{stars2.map(st => <circle cx={st.x} cy={st.y} r={st.s} opacity={st.o}/>)}</g>
+      <!-- altitude references -->
       <path class="morb" d="M-100 250H1700"/>
-      <path class="mearth" d="M-200 760Q800 650 1800 760V900H-200Z" fill="url(#m2earth)"/>
-      <path class="mglow" d="M-200 760Q800 650 1800 760" filter="url(#m2blur)"/>
-      <path class="mlimb" d="M-200 760Q800 650 1800 760"/>
-      <path class="mtrk" d="M520 712C600 470 800 262 1040 250"/>
-      <path class="mtrk" d="M1040 250C1250 262 1400 470 1460 708"/>
-      <path class="mup" d="M520 712C600 470 800 262 1040 250" stroke="url(#m2up)"/>
-      <path class="mdnglow" d="M1040 250C1250 262 1400 470 1460 708" stroke="url(#m2dn)" filter="url(#m2blur)"/>
-      <path class="mdn" d="M1040 250C1250 262 1400 470 1460 708" stroke="url(#m2dn)"/>
-      <g class="mnode" transform="translate(1040 250)"><circle r="18" class="mring"/><circle r="5" class="mcore"/><path d="M-34 0h-12M34 0h12" class="mpanel"/></g>
-      <g class="mpt" transform="translate(520 712)"><circle r="4"/></g>
-      <g class="mpt o" transform="translate(1460 708)"><circle r="4"/></g>
-      <text x="520" y="770" class="mtag" text-anchor="middle">01 · Up</text>
-      <text x="1040" y="205" class="mtag" text-anchor="middle">02 · Run · Tessera</text>
-      <text x="1460" y="770" class="mtag o" text-anchor="middle">03 · Home</text>
-      <circle class="mthor" r="6"/>
+      <path class="mkar" d="M-100 580H1700"/>
+      <g class="mruler"><path d="M1572 250V690"/>{[0,1,2,3,4,5,6,7,8,9,10,11].map(i => <path d={`M1566 ${250 + i * 40}h${i % 3 === 0 ? 12 : 6}`}/>)}</g>
+      <text x="1556" y="244" class="mtag dim" text-anchor="end">LEO · 400 km</text>
+      <text x="24" y="572" class="mtag dim">Kármán line · 100 km</text>
+      <!-- Earth: night side, city lights, atmosphere -->
+      <circle cx="800" cy="7832" r="7180" class="mhaze" filter="url(#m2blur)"/>
+      <circle cx="800" cy="7832" r="7142" fill="url(#m2earth)"/>
+      <g clip-path="url(#m2clip)" class="mcity">{city2.map(c => <circle cx={c.x} cy={c.y} r={c.s} opacity={c.o}/>)}</g>
+      <circle cx="800" cy="7832" r="7142" class="mrimglow" stroke="url(#m2rim)" filter="url(#m2blur)"/>
+      <circle cx="800" cy="7832" r="7142" class="mrim" stroke="url(#m2rim)"/>
+      <!-- the trip -->
+      <path class="mtrk" d="M520 696C600 470 800 262 1040 250"/>
+      <path class="mtrk" d="M1040 250C1250 262 1400 470 1460 720"/>
+      <path class="mup" d="M520 696C600 470 800 262 1040 250" stroke="url(#m2up)"/>
+      <path class="mdnglow" d="M1040 250C1250 262 1400 470 1460 720" stroke="url(#m2dn)" filter="url(#m2blur)"/>
+      <path class="mdn" d="M1040 250C1250 262 1400 470 1460 720" stroke="url(#m2dn)"/>
+      <path class="mtail" id="m2tail" d="M520 696C600 470 800 262 1040 250"/>
+      <path class="mtail o" id="m2tail2" d="M1040 250C1250 262 1400 470 1460 720"/>
+      <!-- launch site, Tessera, splashdown -->
+      <g transform="translate(520 696)"><circle r="16" class="mpad"/><circle r="3.6" class="mptw"/></g>
+      <g class="msplash" transform="translate(1460 720)"><ellipse rx="10" ry="3" class="mrip r1"/><ellipse rx="10" ry="3" class="mrip r2"/><ellipse rx="10" ry="3" class="mrip r3"/><circle r="3.6" class="mpto"/></g>
+      <g class="mnode" transform="translate(1040 250)" set:html={tessGlyph}></g>
+      <!-- callouts -->
+      <g class="mcall"><path d="M520 712V742"/><text x="520" y="764" class="mtag" text-anchor="middle">01 · Up</text><text x="520" y="786" class="mtag dim" text-anchor="middle">Launch</text></g>
+      <g class="mcall"><path d="M1040 218V198"/><text x="1040" y="174" class="mtag" text-anchor="middle">02 · Run</text><text x="1040" y="192" class="mtag dim" text-anchor="middle">Tessera · in orbit</text></g>
+      <g class="mcall"><path d="M1460 736V742"/><text x="1460" y="764" class="mtag o" text-anchor="middle">03 · Home</text><text x="1460" y="786" class="mtag dim" text-anchor="middle">Ocean recovery</text></g>
+      <g class="mthor"><circle r="16" class="mthglow"/><circle r="4.2" class="mthcore"/></g>
     </svg>
   </div>
 </section>
 
 <!-- 4 TESSERA · 5 THOR -->
 <section class="sec" id="platform">
-  <div class="work">
-    {vehicles.map(v => (
-      <article class="wcard" id={v.id} data-r>
-        <a class="wimg" href={`#${v.id}`}><img src={v.img} alt={v.alt} loading="lazy"><span class="wn">{v.n}</span></a>
-        <div class="wmeta"><div><span class="lbl"><i class="sq"></i>{v.tag}</span><h3>{v.name}</h3></div></div>
-        <p class="wd">{v.d}</p>
-        <dl class="specs">{v.specs.map(([k, x]) => <div><dt>{k}</dt><dd>{x}</dd></div>)}</dl>
-        <a class="tlink" href={`#${v.id}`}>{v.link} <i></i></a>
+  <div class="vhead"><span class="lbl"><i class="sq"></i>Products</span><span class="lbl">Tessera · Thor</span></div>
+  <div class="vstack">
+    {vehicles.map((v, i) => (
+      <article class:list={['veh', { flip: i % 2 === 1 }]} id={v.id} data-r>
+        <a class="vhimg" href={`#${v.id}`} tabindex="-1" aria-hidden="true"><img src={v.img} alt="" loading="lazy"></a>
+        <div class="vtx">
+          <div class="vtop"><span class="lbl"><i class="sq"></i>{v.tag}</span><span class="vn">{v.n} / 02</span></div>
+          <div class="vmain">
+            <h3 class="vname">{v.name}</h3>
+            <p class="vd">{v.d}</p>
+            <dl class="vspecs">{v.specs.map(([k, x]) => <div><dt>{k}</dt><dd>{x}</dd></div>)}</dl>
+            <a class="tlink" href={`#${v.id}`}>{v.link} <i></i></a>
+          </div>
+        </div>
       </article>
     ))}
   </div>
@@ -193,15 +231,31 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
     <dl class="mspec"><div><dt>Crew</dt><dd>None</dd></div><div><dt>Operation</dt><dd>24/7</dd></div><div><dt>Dock</dt><dd>Universal</dd></div></dl>
     <svg class="mart" viewBox="0 430 1600 380" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
       <defs>
-        <radialGradient id="m1atm" cx="800" cy="2300" r="1700" gradientUnits="userSpaceOnUse"><stop offset=".9" stop-color="#7CC4FF" stop-opacity="0"/><stop offset=".975" stop-color="#7CC4FF" stop-opacity=".22"/><stop offset="1" stop-color="#7CC4FF" stop-opacity="0"/></radialGradient>
-        <linearGradient id="m1earth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1522"/><stop offset="1" stop-color="#000"/></linearGradient>
+        <radialGradient id="m1earth" gradientUnits="userSpaceOnUse" cx="520" cy="660" r="1500"><stop offset="0" stop-color="#21486C"/><stop offset=".18" stop-color="#11263C"/><stop offset=".5" stop-color="#070F19"/><stop offset="1" stop-color="#020407"/></radialGradient>
+        <radialGradient id="m1atm" gradientUnits="userSpaceOnUse" cx="800" cy="2300" r="1760"><stop offset=".925" stop-color="#7CC4FF" stop-opacity="0"/><stop offset=".95" stop-color="#7CC4FF" stop-opacity=".2"/><stop offset="1" stop-color="#7CC4FF" stop-opacity="0"/></radialGradient>
+        <linearGradient id="m1rim" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1600" y2="0"><stop offset="0" stop-color="#9FD3FF" stop-opacity=".95"/><stop offset=".55" stop-color="#9FD3FF" stop-opacity=".6"/><stop offset="1" stop-color="#7CC4FF" stop-opacity=".12"/></linearGradient>
+        <linearGradient id="m1orbg" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="1560" y2="0"><stop offset="0" stop-color="#F1F1EC" stop-opacity=".05"/><stop offset=".5" stop-color="#F1F1EC" stop-opacity=".9"/><stop offset="1" stop-color="#F1F1EC" stop-opacity=".05"/></linearGradient>
+        <radialGradient id="m1glow" gradientUnits="userSpaceOnUse" cx="560" cy="640" r="900"><stop offset="0" stop-color="#5BA8FF" stop-opacity=".14"/><stop offset="1" stop-color="#5BA8FF" stop-opacity="0"/></radialGradient>
+        <radialGradient id="tHalo1"><stop offset="0" stop-color="#F1F1EC" stop-opacity=".22"/><stop offset="1" stop-color="#F1F1EC" stop-opacity="0"/></radialGradient>
+        <filter id="m1blur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+        <clipPath id="m1clip"><circle cx="800" cy="2300" r="1660"/></clipPath>
       </defs>
-      <circle cx="800" cy="2300" r="1700" fill="url(#m1atm)"/>
+      <rect x="-400" y="-400" width="2400" height="1300" fill="url(#m1glow)"/>
+      <g class="mstars">{stars1.map(st => <circle cx={st.x} cy={st.y} r={st.s} opacity={st.o}/>)}</g>
+      <!-- the orbit's far side, behind the planet -->
+      <path class="mback" d="M40 700A760 150 0 0 0 1560 700"/>
+      <circle cx="800" cy="2300" r="1760" fill="url(#m1atm)"/>
       <circle cx="800" cy="2300" r="1660" fill="url(#m1earth)"/>
-      <circle cx="800" cy="2300" r="1660" class="mlimb"/>
-      <ellipse cx="800" cy="700" rx="760" ry="150" class="mtrk"/>
-      <path id="m1orb" class="mup" d="M40 700A760 150 0 0 1 1560 700" stroke="#F1F1EC"/>
-      <g class="mnode m1t"><circle r="18" class="mring"/><circle r="5" class="mcore"/><path d="M-34 0h-12M34 0h12" class="mpanel"/></g>
+      <g clip-path="url(#m1clip)">
+        <g class="mgrat">{[1630, 1590, 1540, 1480].map(r => <circle cx="800" cy="2300" r={r}/>)}{Array.from({ length: 19 }, (_, i) => -0.54 + i * 0.06).map(a => <path d={`M${(800 + Math.sin(a) * 1660).toFixed(1)} ${(2300 - Math.cos(a) * 1660).toFixed(1)}L800 2300`}/>)}</g>
+        <g class="mcity">{city1.map(c => <circle cx={c.x} cy={c.y} r={c.s} opacity={c.o}/>)}</g>
+      </g>
+      <circle cx="800" cy="2300" r="1660" class="mrimglow" stroke="url(#m1rim)" filter="url(#m1blur)"/>
+      <circle cx="800" cy="2300" r="1660" class="mrim" stroke="url(#m1rim)"/>
+      <!-- the near side, in front -->
+      <path id="m1orb" class="mup" d="M40 700A760 150 0 0 1 1560 700" stroke="url(#m1orbg)"/>
+      <path id="m1full" d="M40 700A760 150 0 0 1 1560 700A760 150 0 0 1 40 700" fill="none" stroke="none"/>
+      <g class="mnode m1t"><g set:html={tessGlyph.replace('tHalo','tHalo1')}></g><text x="0" y="-40" class="mtag" text-anchor="middle">Tessera-1</text></g>
     </svg>
   </div>
 </section>
