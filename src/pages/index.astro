@@ -8,16 +8,16 @@ const marquee = ['Microgravity', 'Pharmaceuticals', 'Biotechnology', 'Advanced m
 
 const platform = [
   { n: '01', name: 'Tessera-1', tags: 'The lab · Autonomous station', img: '/assets/o/tessera.webp', alt: 'Tessera-1 lab station in orbit above the Earth',
-    d: 'The autonomous lab station. Robotics and AI run your protocol around the clock, with no crew to schedule.', link: 'Start a program', href: '#contact' },
+    d: 'A robotic arm, a crystallisation cell and a bioreactor in one autonomous module, with a universal docking port for every Thor that arrives.', link: 'Start a program', href: '#contact' },
   { n: '02', name: 'Thor', tags: 'The ride home · Return vehicle', img: '/assets/o/thor.webp', alt: 'Thor return vehicle',
-    d: 'The return vehicle. Flies samples up, docks to Tessera, and brings results back through re-entry to your lab.', link: 'See the loop', href: '#loop' },
+    d: 'A reusable return vehicle. It rides to orbit in a Starship payload bay, docks to Tessera, and carries the finished product back through re-entry.', link: 'See the loop', href: '#loop' },
 ];
 
 const apps = [
-  { n: '01', name: 'Pharmaceuticals', img: '/assets/micro-564.webp', cap: 'Protein crystals grown in microgravity · Paulson et al., 2025',
+  { n: '01', name: 'Pharmaceuticals', img: '/assets/o/crystal.webp', cap: 'Crystal cluster · illustrative render',
     d: 'Larger, better-ordered crystals and more uniform formulations.',
     tags: ['Protein crystals', 'Antibody formulations', 'Small-molecule APIs', 'Drug particles'] },
-  { n: '02', name: 'Biotechnology', img: '/assets/micro-562.webp', cap: '3D cell spheroid in suspension · Mozneb et al., 2024',
+  { n: '02', name: 'Biotechnology', img: '/assets/o/spheroid.webp', cap: 'Cell spheroid · illustrative render',
     d: 'Tissues and cell cultures that grow in three dimensions.',
     tags: ['3D organoids', 'Tissue scaffolds', 'Bioinks & cell cultures'] },
   { n: '03', name: 'Advanced materials', img: '/assets/o/fibre.webp', cap: 'Optical fibre ends · illustrative render',
@@ -26,9 +26,9 @@ const apps = [
 ];
 
 const access = [
-  ['Flights', '3', '52', 'Runs a year', 'A lab that runs around the clock, with no crew to schedule.'],
-  ['Lead time', 'Years', 'Months', 'From first call to first data', 'Programs planned with your team, from first payload to recurring runs.'],
-  ['Return', 'Rare', 'Every run', 'A ride home for results', 'Every result comes home, with ocean recovery within hours.'],
+  ['Flights', '3', '52', 'Runs a year', 'One loop a week, every week of the year.'],
+  ['Lead time', 'Years', 'Months', 'From first call to first data', 'No crew time to book, no queue for a shared station.'],
+  ['Return', 'Rare', 'Every run', 'Results back in your lab', '50 kg per run, recovered from the ocean within hours.'],
   ['Production', 'None', 'On demand', 'Reserved capacity', 'Research and production lines, added as demand grows.'],
 ];
 const team = [
@@ -44,7 +44,7 @@ const loop = [
   ['Dock', 'Deploy and dock.', 'The bay opens, Thor phases its orbit and docks to Tessera’s universal port.'],
   ['Run', 'Inside Tessera.', 'AI-driven robotics, crystallization cell and bioreactor run your protocol without crew.'],
   ['Return', 'Undock and reentry.', 'Thor releases with the product sealed inside and turns toward Earth.'],
-  ['Recover', 'Splashdown.', 'Ocean recovery within hours. 50 kg back to your lab.'],
+  ['Recover', 'Splashdown.', 'Thor comes down under parachutes and is recovered at sea. The cassettes head to your lab.'],
 ];
 
 const proof = [
@@ -82,10 +82,10 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
     <canvas id="globe" role="img" aria-label="Tessera-1, the autonomous lab station, in orbit above the Earth"></canvas>
     <div class="hshade"></div>
     <div class="hin">
-      <div class="hrow lbl"><span><i class="sq"></i>Autonomous lab station in orbit</span><span>Tessera-1 · in build — UTC <b id="utc">00:00:00</b></span></div>
+      <div class="hrow lbl"><span><i class="sq"></i>Microgravity research &amp; manufacturing</span><span>Tessera-1 · in build — UTC <b id="utc">00:00:00</b></span></div>
       <h1 class="htitle" aria-label="Orbit, for all mankind."><span class="ln"><span>Orbit,</span></span><span class="ln"><span>For all</span></span><span class="ln dim"><span>Mankind.</span></span></h1>
       <div class="hfoot">
-        <p class="lead">The first autonomous lab station in orbit, with a ride home. Robotics and AI run your protocol, and every result comes back to your lab.</p>
+        <p class="lead">The first autonomous lab station in orbit, with a ride home.</p>
         <div class="hback"><span class="lbl">Backed by</span>
           <div class="hlogos">{backers.map(([src, alt, w]) => <img src={src} alt={alt} style={`width:${Math.round(w * .78)}px`}>)}</div>
         </div>
@@ -134,7 +134,7 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
 <section class="sec" id="applications">
   <div class="shead">
     <div><span class="lbl"><i class="sq"></i>Applications</span><h2 class="h-l" data-r>What gets made <br>in orbit.</h2></div>
-    <p class="lead mut" data-r>Three fields where gravity gets in the way, and where a lab without it changes what is possible.</p>
+    <p class="lead mut" data-r>Medicines, living tissue and the materials that carry light. Three fields where a lab without gravity changes the result.</p>
   </div>
   <div class="svc">
     <ol class="slist" role="tablist">
@@ -206,7 +206,7 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
 <section class="sec" id="platform">
   <div class="shead">
     <div><span class="lbl"><i class="sq"></i>Products</span><h2 class="h-l" data-r>What we build.</h2></div>
-    <p class="lead mut" data-r>A lab in orbit, and the ride home.</p>
+    <p class="lead mut" data-r>Two vehicles, one loop. Both are in development.</p>
   </div>
   <div class="work">
     {platform.map(p => (
@@ -245,12 +245,6 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
   </div>
 </section>
 
-<!-- BIG TILES -->
-<section class="tiles">
-  <a class="tile" href="#platform"><span class="big">Tessera</span><span class="tfoot"><span>The autonomous lab station, running your protocol without crew.</span><i class="circ"><b></b></i></span></a>
-  <a class="tile" href="#loop"><span class="big">Thor</span><span class="tfoot"><span>The ride home, with ocean recovery within hours.</span><i class="circ"><b></b></i></span></a>
-</section>
-
 </main>
 
 <footer class="foot">
@@ -266,7 +260,7 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
       <span class="lbl" style="margin-top:28px">Status</span><span class="fstat"><i></i>Tessera-1 · in build</span>
       <span class="lbl" style="margin-top:28px">UTC</span><span class="futc" id="futc">00:00:00</span></div>
   </div>
-  <div class="fbot"><span>© 2026 Astreia Space Corporation</span><span class="lbl">Orbit, for all mankind</span></div>
+  <div class="fbot"><span>© 2026 Astreia Space Corporation</span><span class="lbl">LEO · 400 km</span></div>
   <div class="fword" aria-hidden="true" set:html={word}></div>
 </footer>
 
