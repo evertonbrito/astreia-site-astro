@@ -458,3 +458,8 @@ body::after{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;op
 @media(max-width:900px){.ev{grid-template-columns:1fr}.ptabs{justify-self:start}.evtx{padding:4px 4px 8px}}
 /* footer stands on its own now that the closing tiles are gone */
 .foot{border-top:1px solid var(--line);border-radius:var(--r);margin-top:clamp(24px,3vw,48px)}
+/* loop intro: title and line stacked on the frame's left edge */
+.lhead{max-width:1600px;margin:0 auto clamp(28px,3vw,44px);display:flex;align-items:flex-end;gap:clamp(24px,3vw,56px)}
+.lhead .h-l{margin:0;flex:none}
+.lhead .lead{max-width:22em;padding-bottom:.35em}
+@media(max-width:900px){.lhead{flex-direction:column;align-items:flex-start;gap:16px}}
