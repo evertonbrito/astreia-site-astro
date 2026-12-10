@@ -12,7 +12,7 @@ document.documentElement.classList.add('js');
 /* smooth scroll */
 let lenis = null;
 if (!RM) {
-  lenis = new Lenis({ duration: 1.1, smoothWheel: true });
+  lenis = new Lenis({ lerp: .085, smoothWheel: true, wheelMultiplier: .9 });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add(t => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -44,7 +44,6 @@ if (!RM) {
   gsap.from('#hvis', { x: 80, opacity: 0, duration: 2.2, ease: 'expo.out', delay: .3 });
   gsap.from('.hbg .earth', { yPercent: 18, opacity: 0, duration: 2.4, ease: 'expo.out' });
   gsap.to('.hbg .earth', { yPercent: 14, scale: 1.06, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-  gsap.to('#hvis', { yPercent: -22, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
 }
 
 /* hero: Tessera floats (slow bob + drift), follows the pointer a little */
@@ -98,7 +97,7 @@ $$('[data-r]').forEach(el => {
     let dpr = 1, w = 0, h = 0, on = false;
     const size = () => { dpr = Math.min(devicePixelRatio || 1, 2); w = cv.clientWidth; h = cv.clientHeight; cv.width = w * dpr; cv.height = h * dpr; };
     const earthImg = new Image(); earthImg.src = '/assets/earth-limb.webp';
-    const tesImg = new Image(); tesImg.src = '/assets/tessera-small.webp';
+    const tesImg = new Image(); tesImg.src = '/assets/tessera.webp';
     const st = { pull: 0, rot: 0, ph: 0 };
     const tilt = .38, ct = Math.cos(tilt), stt = Math.sin(tilt);
     const proj = (x, y, z, a) => { const ca = Math.cos(a), sa = Math.sin(a); const X = x * ca + z * sa, Z = -x * sa + z * ca; return [X, y * ct - Z * stt, y * stt + Z * ct]; };
@@ -149,8 +148,10 @@ $$('[data-r]').forEach(el => {
       const ox = X1 + q[0] * R0, oy = Y1 - q[1] * R0, ow = Math.max(84, R0 * .4) * (.75 + .25 * q[2]);
       const fx = mob ? w * .62 : w * .7, fy = h * .32, fw = Math.min(w * (mob ? .7 : .4), 640);
       const te = sm(0, .95, k), tx = lerp(fx, ox, te), ty = lerp(fy, oy, te) + bob, tw = lerp(fw, ow, te);
-      if (tesImg.complete && tesImg.naturalWidth) {
-        const asp = tesImg.naturalHeight / tesImg.naturalWidth, rot = lerp(-.04, -.12, te) + (RM ? 0 : Math.sin(t / 2.6) * .025);
+      const rot = lerp(0, -.12, te) + (RM ? 0 : Math.sin(t / 2.6) * .025);
+      { const r = cv.getBoundingClientRect(), sc = r.width / w; window.__gT = { x: r.left + tx * sc, y: r.top + ty * sc, w: tw * sc, rot }; }
+      if (window.__flyDone !== false && tesImg.complete && tesImg.naturalWidth) {
+        const asp = tesImg.naturalHeight / tesImg.naturalWidth;
         if (k > .6) { const gl = g.createRadialGradient(tx, ty, 0, tx, ty, tw * .9); gl.addColorStop(0, `rgba(140,200,255,${(.16 * sm(.6, 1, k)).toFixed(3)})`); gl.addColorStop(1, 'rgba(140,200,255,0)'); g.fillStyle = gl; g.beginPath(); g.arc(tx, ty, tw * .9, 0, 6.283); g.fill(); }
         g.save(); g.translate(tx, ty); g.rotate(rot); g.drawImage(tesImg, -tw / 2, -tw * asp / 2, tw, tw * asp); g.restore();
       }
@@ -163,23 +164,55 @@ $$('[data-r]').forEach(el => {
         g.fillStyle = 'rgba(241,241,236,.95)'; g.fillText('TESSERA', ax + 3, ay - 7); if ('letterSpacing' in g) g.letterSpacing = '0px'; g.restore(); }
     };
     size(); addEventListener('resize', size);
-    new IntersectionObserver(es => { on = es[0].isIntersecting; }, { rootMargin: '10% 0px' }).observe(cv);
+    new IntersectionObserver(es => { on = es[0].isIntersecting; }, { rootMargin: '100% 0px' }).observe(cv);
     gsap.ticker.add(frame);
     /* words fill in, statements swap, the camera pulls back */
     const fw = $$('#premise [data-fw]').map(p => { p.innerHTML = p.textContent.trim().split(/\s+/).map(x => `<span class="fw">${x}</span>`).join(' '); return $$('.fw', p); });
-    const sts = [$('#gst0'), $('#gst1')], steps = $$('#gsteps span'); gsap.set(sts[1], { autoAlpha: 0, y: 30 }); let wk = 0;
+    const sts = [$('#gst0'), $('#gst1')], bars = $$('#gsteps b i'), steps = $$('#gsteps span');
+    const paint = p => {
+      st.pull = RM ? 1 : seg(p, 0, .42); st.rot = p * 1.4; st.ph = p * 2;
+      const f0 = seg(p, .02, .38), f1 = seg(p, .6, .9);
+      fw[0].forEach((x, i) => x.classList.toggle('on', i < f0 * fw[0].length)); fw[1].forEach((x, i) => x.classList.toggle('on', i < f1 * fw[1].length));
+      const out = seg(p, .44, .52), inn = seg(p, .5, .6);
+      gsap.set(sts[0], { opacity: 1 - out, y: -36 * out, filter: `blur(${(out * 6).toFixed(2)}px)` });
+      gsap.set(sts[1], { opacity: inn, y: 36 * (1 - inn), filter: `blur(${((1 - inn) * 6).toFixed(2)}px)` });
+      gsap.set(bars[0], { scaleX: seg(p, 0, .5) }); gsap.set(bars[1], { scaleX: seg(p, .5, 1) });
+      steps.forEach((e, i) => e.classList.toggle('on', i === (p >= .5 ? 1 : 0)));
+    };
+    paint(0);
     ScrollTrigger.create({
-      trigger: '#premise .gframe', start: 'top 64px', end: () => '+=' + innerHeight * 2.4, pin: '#premise', pinSpacing: true, scrub: true,
-      onUpdate: s => {
-        const p = s.progress;
-        st.pull = RM ? 1 : seg(p, 0, .38); st.rot = p * 1.4; st.ph = p * 2;
-        const f0 = seg(p, .04, .42), f1 = seg(p, .58, .92);
-        fw[0].forEach((x, i) => x.classList.toggle('on', i < f0 * fw[0].length)); fw[1].forEach((x, i) => x.classList.toggle('on', i < f1 * fw[1].length));
-        const kk = p > .5 ? 1 : 0;
-        if (kk !== wk) { wk = kk; gsap.to(sts[1 - kk], { autoAlpha: 0, y: -30, duration: .5, overwrite: true }); gsap.to(sts[kk], { autoAlpha: 1, y: 0, duration: .8, ease: 'expo.out', overwrite: true }); steps.forEach((e, i) => e.classList.toggle('on', i === kk)); }
-      }
+      trigger: '#premise .gframe', start: 'top 64px', end: () => '+=' + innerHeight * 2.2, pin: '#premise', pinSpacing: true, scrub: .8, anticipatePin: 1,
+      onUpdate: s => paint(s.progress)
     });
+
+    /* one Tessera: the hero station flies down into the globe chapter, then the canvas takes over */
+    {
+      const hv = $('#hvis img'), fly = $('#tFly');
+      let f = 0; window.__flyDone = false;
+      if (hv && fly && !RM) {
+        ScrollTrigger.create({ trigger: '#premise .gframe', start: 'top bottom', end: 'top 64px', scrub: true, onUpdate: s => { f = s.progress; } });
+        const E = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        gsap.ticker.add(() => {
+          const T = window.__gT;
+          if (f <= .001 || !T) { hv.style.opacity = 1; fly.style.opacity = 0; window.__flyDone = false; return; }
+          if (f >= .999) { hv.style.opacity = 0; fly.style.opacity = 0; window.__flyDone = true; return; }
+          window.__flyDone = false; hv.style.opacity = 0; fly.style.opacity = 1;
+          const r = hv.getBoundingClientRect(), e = E(f), asp = (hv.naturalHeight / hv.naturalWidth) || .34;
+          const x = r.left + r.width / 2 + (T.x - (r.left + r.width / 2)) * e, y = r.top + r.height / 2 + (T.y - (r.top + r.height / 2)) * e, w = r.width + (T.w - r.width) * e;
+          fly.style.width = w + 'px';
+          fly.style.transform = `translate3d(${(x - w / 2).toFixed(1)}px,${(y - w * asp / 2).toFixed(1)}px,0) rotate(${(T.rot * e).toFixed(4)}rad)`;
+        });
+      } else window.__flyDone = true;
+    }
   }
+}
+
+/* cards arrive: each framed chapter grows into place as it enters (the hero recedes as you leave it) */
+if (!RM) {
+  gsap.fromTo('.hcard', { scale: 1, '--dim': 0 }, { scale: .95, '--dim': .55, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  $$('.gframe, .lframe, .lcard, .slider').forEach(el => {
+    gsap.fromTo(el, { scale: .93, opacity: .5 }, { scale: 1, opacity: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 55%', scrub: true } });
+  });
 }
 
 /* applications tabs (hover on desktop, tap everywhere) */
