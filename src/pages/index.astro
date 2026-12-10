@@ -86,10 +86,9 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
       <h1 class="htitle" aria-label="Orbit, for all mankind."><span class="ln"><span>Orbit,</span></span><span class="ln"><span>For all</span></span><span class="ln dim"><span>Mankind.</span></span></h1>
       <div class="hfoot">
         <p class="lead">The first autonomous lab station in orbit, with a ride home. Robotics and AI run your protocol, and every result comes back to your lab.</p>
-        <div class="btns"><a class="btn light" href="#loop"><i></i>See the loop</a><a class="btn ghost" href="#contact"><i></i>Start a program</a></div>
-      </div>
-      <div class="hback"><span class="lbl">Backed by</span>
-        <div class="hlogos">{backers.map(([src, alt, w]) => <img src={src} alt={alt} style={`width:${Math.round(w * .78)}px`}>)}</div>
+        <div class="hback"><span class="lbl">Backed by</span>
+          <div class="hlogos">{backers.map(([src, alt, w]) => <img src={src} alt={alt} style={`width:${Math.round(w * .78)}px`}>)}</div>
+        </div>
       </div>
     </div>
     <div class="gui" id="premise">

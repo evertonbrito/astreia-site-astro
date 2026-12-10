@@ -42,7 +42,7 @@ tick(); setInterval(tick, 1000);
 /* hero intro + parallax */
 if (!RM) {
   gsap.from('.htitle .ln>span', { yPercent: 110, duration: 1.4, ease: 'expo.out', stagger: .1, delay: .15 });
-  gsap.from('.hrow, .hfoot, .hback', { opacity: 0, y: 16, duration: 1.1, ease: 'expo.out', stagger: .1, delay: .6 });
+  gsap.from('.hrow, .hfoot', { opacity: 0, y: 16, duration: 1.1, ease: 'expo.out', stagger: .1, delay: .6 });
   gsap.from('#globe', { opacity: 0, duration: 2, ease: 'power2.out' });
 }
 

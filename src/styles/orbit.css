@@ -427,3 +427,10 @@ body::after{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;op
 .stats.acc.go .flip .n{transform:none;opacity:1}
 .stats.acc .u,.stats.acc p{transition:opacity .8s var(--ease) calc(var(--d) + .7s)}
 .stats.acc:not(.go) .u,.stats.acc:not(.go) p{opacity:.35}
+
+/* hero foot: no rules, no buttons; the lead and the backers share one baseline */
+.hero .hfoot{border-top:0;padding-top:0;margin-top:clamp(28px,3.2vw,48px);align-items:flex-end}
+.hero .hfoot .lead{max-width:27em}
+.hero .hback{border-top:0;padding-top:0;margin-top:0;flex-direction:column;align-items:flex-end;gap:14px}
+.hero .hback .lbl{align-self:flex-end}
+@media(max-width:900px){.hero .hback{align-items:flex-start}.hero .hback .lbl{align-self:flex-start}.hero .hfoot{gap:28px}}
