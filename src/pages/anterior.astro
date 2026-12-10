@@ -11,13 +11,14 @@ import Loop from '../components/home/Loop.astro';
 import Products from '../components/home/Products.astro';
 import Company from '../components/home/Company.astro';
 import Contact from '../components/home/Contact.astro';
+import Updates from '../components/home/Updates.astro';
 import Footer from '../components/Footer.astro';
 ---
-<Base title="Astreia — Orbit, For All Mankind" description="Astreia builds Tessera, an autonomous lab station in orbit, and Thor, the vehicle that brings results home.">
+<Base title="Astreia — Orbit, For All Mankind" description="Astreia is building the first autonomous lab station in orbit, with a ride home.">
 <div class="pre" id="pre" aria-hidden="true"><div class="pc1"><img src="/assets/logo.svg" alt=""><div class="plr"><span>Loading</span><span id="preN">0%</span></div><div class="pbar" id="pbar"></div><div class="plr s"><span>0</span><span>100</span></div></div></div>
 <div class="cursr" id="cur" aria-hidden="true"><i></i><b></b><span id="curL"></span></div>
 <nav class="rail" id="rail" aria-label="Sections"></nav>
-<a class="fcta" id="fcta" href="#contact"><span>Start a program</span><b><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7"/></svg></b></a>
+<a class="fcta" id="fcta" href="#contact"><span>Join the mission</span><b><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7"/></svg></b></a>
 <canvas id="stars" aria-hidden="true"></canvas>
 <canvas id="globe" aria-hidden="true"></canvas>
 <img id="tFly" src="/assets/tessera-small.webp" alt="" aria-hidden="true"><i id="tNode" aria-hidden="true"></i>
@@ -37,19 +38,21 @@ import Footer from '../components/Footer.astro';
 
 <Gravity />
 
-<Science />
-
-<Applications />
-
 <Band />
-
-<Access />
 
 <Loop />
 
 <Products />
 
+<Science />
+
+<Applications />
+
+<Access />
+
 <Company />
+
+<Updates />
 
 <Contact />
 </main>

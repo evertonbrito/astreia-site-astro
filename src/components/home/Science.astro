@@ -1,16 +1,16 @@
 ---
 /* Science · one large comparison, centred. Two specimens share it: crystals and cells. */
 const sets = [
-  { k: 'Crystal growth', a: '/assets/micro-563.webp', b: '/assets/micro-564.webp', aa: 'Small needle-like crystals grown on Earth', ba: 'Larger, thicker crystals grown in microgravity', cap: 'Needle-like crystals on Earth. Larger, thicker crystals in orbit.', src: 'Paulson et al., Crystals 15, 825 (2025), Fig. 5' },
-  { k: 'Cell culture', a: '/assets/micro-561.webp', b: '/assets/micro-562.webp', aa: 'Flat adherent cell colonies grown on Earth', ba: 'A three-dimensional cell spheroid in suspension in microgravity', cap: 'Flat 2D colonies on Earth. A 3D spheroid, closer to real tissue, in orbit.', src: 'Mozneb et al., npj Microgravity 10, 97 (2024), Fig. 3' },
+  { k: 'Crystals', a: '/assets/micro-563.webp', b: '/assets/micro-564.webp', aa: 'Small, needle-like crystals grown on Earth', ba: 'Larger, thicker crystals grown in orbit', cap: 'Small, needle-like crystals on Earth. Larger, thicker crystals in orbit.', src: 'Paulson et al., Crystals 15, 825 (2025)' },
+  { k: 'Cells', a: '/assets/micro-561.webp', b: '/assets/micro-562.webp', aa: 'Flat cell colonies grown on Earth', ba: 'A 3D cell spheroid grown in orbit', cap: 'Flat colonies on Earth. 3D spheroids in orbit.', src: 'Mozneb et al., npj Microgravity 10, 97 (2024)' },
 ];
 ---
 <section class="sec dark sci scn" id="science" data-sec="Science" data-theme="dark">
   <div class="wrap">
     <header class="sch">
-      <div class="t-label">Science<span>Microgravity</span></div>
-      <h2 class="snh two"><span>Gravity is in the way.</span> <span>Remove it.</span></h2>
-      <p class="t-lead">The same chemistry builds larger, more ordered structures. Drag to compare.</p>
+      <div class="t-label">Why orbit<span>Flight studies</span></div>
+      <h2 class="snh two"><span>Gravity is a</span> <span>hidden constraint.</span></h2>
+      <p class="t-lead">Take it away, and crystals, cells and materials can form in ways they don’t on Earth.</p>
     </header>
 
     <div class="sctabs" role="tablist" aria-label="Specimen">
@@ -20,7 +20,7 @@ const sets = [
     <figure class="scfig">
       <div class="cmp" data-cmp data-cursor="Drag" data-sets={JSON.stringify(sets)}>
         <img src={sets[0].a} alt={sets[0].aa}><img class="orb" src={sets[0].b} alt={sets[0].ba}>
-        <span class="tg l">Earth · 1G</span><span class="tg r">Microgravity</span><div class="hd"></div>
+        <span class="tg l">Earth · 1G</span><span class="tg r">Orbit</span><div class="hd"></div>
         <input type="range" min="0" max="100" value="50" aria-label="Compare on Earth and in orbit">
       </div>
       <figcaption><span class="scc">{sets[0].cap}</span><span class="scs t-mono">{sets[0].src} · Flight studies, not Astreia hardware</span></figcaption>

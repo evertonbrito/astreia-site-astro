@@ -1,38 +1,11 @@
 ---
 import DrawTable from './DrawTable.astro';
-/* Products · two drawing tables, one per vehicle. Tessera first, then Thor; Thor's sheet slides over Tessera and shows through in blocks. */
-const html = `<header class="mhead"><div class="t-label">Mission data</div><h2 class="two"><span>Your experiment, live.</span> <span>From orbit to your team, as it happens.</span></h2></header>
-<div class="mstage"><canvas class="dither" aria-hidden="true"></canvas><div class="mwin">
-  <div class="mbar"><i></i><i></i><i></i><span>Astreia · Mission Control</span></div>
-  <div class="mapp">
-    <aside class="mside"><b class="on">Experiments</b><b>Protocol</b><b>Data</b><b>Downlinks</b><b>Team</b></aside>
-    <div class="mmain">
-      <div class="mtop"><div><span>Tessera-1 · Cell 04</span><b>Protein crystallisation</b></div><em><i></i>Streaming</em></div>
-      <div class="mstats">
-        <div><span>Crystal growth</span><b id="uiG">—</b></div>
-        <div><span>Bioreactor</span><b id="tlmT">—</b></div>
-        <div><span>Next downlink</span><b id="uiN">—</b></div>
-      </div>
-      <div class="mgrid">
-        <div class="mcard mchart"><div class="mct"><span>Growth and temperature</span><span>Last 24 h</span></div><svg viewBox="0 0 400 120" preserveAspectRatio="none"><path id="tlmA" fill="none" stroke="#0B0D0C" stroke-width="1.4" vector-effect="non-scaling-stroke"/><path id="tlmB" fill="none" stroke="#E5602A" stroke-width="1.4" vector-effect="non-scaling-stroke" transform="translate(0 40)"/></svg></div>
-        <div class="mcard mframe"><img src="/assets/micro-564.webp" alt="Latest frame from the crystallisation cell"><div><span>Latest frame</span><b>Protocol step 3 of 7</b><em>Robotic arm sampling</em></div></div>
-      </div>
-    </div>
-  </div>
-  <div class="mtag t1"><i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 8.5 6.5 12 13 4.5"/></svg></i><div><b>Protocol step 3 of 7</b><span>Robotic arm sampling</span></div></div>
-  <div class="mtag t2"><i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 2v9M4.5 7.5 8 11l3.5-3.5M3 14h10"/></svg></i><div><b>Results home with Thor</b><span>Ocean recovery</span></div></div>
-</div></div>
-<p class="mnote">Illustrative interface.</p>`;
-
+/* Products · two drawing tables, one per vehicle: Tessera, then Thor. */
 ---
-<DrawTable id="products" model="tessera" index="01" sub="The lab" title="Tessera-1" href="/tessera"
-  lead="The autonomous lab station. Robotics and AI run your protocol around the clock, with no crew to schedule."
-  specs={[['Crew', 'None'], ['Payload', 'Bioreactor']]} />
+<DrawTable id="products" model="tessera" index="01" sub="The lab" title="Tessera" href="#products"
+  lead="A lab that stays in orbit. Robots handle the work, AI runs the operation, and no one has to be on board."
+  specs={[['Crew', 'None'], ['Operation', '24/7'], ['Dock', 'Universal']]} />
 
-<DrawTable id="thor" model="thor" index="02" sub="The ride home" title="Thor" href="/thor"
-  lead="The return vehicle. Flies samples up, docks to Tessera, and brings results back through re-entry to your lab."
-  specs={[['Payload home', '50 kg'], ['Recovery', 'Ocean']]} />
-
-<section class="sec light dmission hpv" aria-label="Mission data">
-  <div class="wrap"><Fragment set:html={html} /></div>
-</section>
+<DrawTable id="thor" model="thor" index="02" sub="The ride home" title="Thor" href="#thor"
+  lead="A reusable vehicle that carries samples up, docks with Tessera and brings the results back to Earth."
+  specs={[['Payload', '50 kg'], ['Recovery', 'Ocean'], ['Design', 'Reusable']]} />

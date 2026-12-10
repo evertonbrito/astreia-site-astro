@@ -2,32 +2,33 @@
 /* Access · four numbers, one at a time (after the Falcon 9 page): today on the left, struck
    through; with the loop on the right. The section holds while they turn over (craft.js). */
 const rows = [
-  { k: 'Flights', a: '3', b: '52', u: 'Runs a year', s: 'A lab that runs around the clock, with no crew to schedule.' },
-  { k: 'Lead time', a: 'Years', b: 'Months', u: 'From first call to first data', s: 'Programs planned with your team, from first payload to recurring runs.' },
-  { k: 'Return', a: 'Rare', b: 'Every run', u: 'A ride home for results', s: 'Every result comes home, with ocean recovery within hours.' },
-  { k: 'Production', a: 'None', b: 'On demand', u: 'Reserved capacity', s: 'Research and production lines, added as demand grows.' },
+  { k: 'One', a: 'One', b: 'Tessera-1', u: 'The first autonomous lab in orbit.', s: '' },
+  { k: 'Two', a: 'Two', b: 'Tessera-2', u: 'Two modules, docked and working together.', s: '' },
+  { k: 'Many', a: 'Many', b: 'Tessera-3', u: 'A full station, built module by module.', s: '' },
 ];
 ---
 <section class="sec light acn" id="access" data-sec="Access" data-theme="light">
   <div class="anhold">
     <header class="anhd wrap">
-      <div class="t-label">Access<span>Today and with the loop</span></div>
-      <h2 class="anh two"><span>Proven for decades.</span> <span>Reached by almost no one.</span></h2>
+      <div class="t-label">The vision<span>One · Two · Many</span></div>
+      <h2 class="anh two"><span>It starts with</span> <span>one module.</span></h2>
+      <p class="t-lead anlead">Each Tessera docks to the next. One becomes two, and two become a station that keeps growing.</p>
+      <a class="dgo" href="#access"><span>Read our vision</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a>
     </header>
 
     <div class="anstage">
       {rows.map((r, i) => (
         <div class:list={['anr', { on: i === 0, long: Math.max(r.a.length, r.b.length) > 4, xlong: Math.max(r.a.length, r.b.length) > 7 }]} data-i={i} aria-hidden={i === 0 ? 'false' : 'true'}>
-          <div class="anv a"><span class="ant">Today</span><b><s>{r.a}</s></b></div>
+          <div class="anv a"><span class="ant">Modules</span><b>{r.a}</b></div>
           <div class="anx" aria-hidden="true"><i></i></div>
-          <div class="anv b"><span class="ant">With the loop</span><b>{r.b}</b></div>
+          <div class="anv b"><span class="ant">Name</span><b>{r.b}</b></div>
           <p class="anu">{r.u}</p>
-          <p class="ans">{r.s}</p>
+          
         </div>
       ))}
     </div>
 
-    <nav class="anav wrap" aria-label="Access points">
+    <nav class="anav wrap" aria-label="Vision steps">
       {rows.map((r, i) => <button type="button" class:list={['anb', { on: i === 0 }]} data-i={i}><b>{String(i + 1).padStart(2, '0')}</b>{r.k}<i><em></em></i></button>)}
     </nav>
   </div>

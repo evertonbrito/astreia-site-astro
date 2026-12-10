@@ -36,6 +36,8 @@ if (!RM) {
 {
   const b = $$('.kplist button'), im = $$('.kpimg img'), tx = $$('.kpi');
   const show = i => { b.forEach((x, j) => x.classList.toggle('on', i === j)); im.forEach((x, j) => x.classList.toggle('on', i === j)); tx.forEach((x, j) => x.classList.toggle('on', i === j)); };
+  const byId = id => { const i = b.findIndex(x => x.parentElement.id === id); if (i > -1) show(i); };
+  $$('a[href="#thor"], a[href="#tessera"]').forEach(a => a.addEventListener('click', () => byId(a.getAttribute('href').slice(1))));
   b.forEach((x, i) => { x.addEventListener('click', () => show(i)); x.addEventListener('mouseenter', () => matchMedia('(hover:hover)').matches && show(i)); });
 }
 
@@ -83,10 +85,13 @@ $$('[data-k]').forEach(el => {
 });
 if (!RM) $$('.kpin, .kdark, .kfoot').forEach(el => gsap.fromTo(el, { scale: .95 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 60%', scrub: true } }));
 
-/* active link */
+/* menu: dropdowns (hover, focus, tap) and the active group */
 {
-  const links = $$('.klinks a');
-  ['#premise', '#evidence', '#work', '#access', '#loop', '#platform', '#team'].forEach(h => { const el = $(h); if (!el) return;
-    ScrollTrigger.create({ trigger: el, start: 'top 45%', end: h === '#loop' ? () => '+=' + (innerHeight * 5 + el.offsetHeight * .55) : 'bottom 45%', onToggle: s => { if (!s.isActive) return; const m = { '#evidence': '#premise', '#access': '#work' }[h] || h; links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === m)); } }); });
+  $$('.kdd > button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const d = b.parentElement, o = !d.classList.contains('open'); $$('.kdd').forEach(x => x.classList.remove('open')); d.classList.toggle('open', o); b.setAttribute('aria-expanded', String(o)); }));
+  document.addEventListener('click', () => $$('.kdd').forEach(x => x.classList.remove('open')));
+  const groups = $$('.kdd'), KEY = { '#platform': 'products', '#mission': 'company', '#vision': 'company', '#team': 'company', '#updates': 'company' };
+  ['#mission', '#loop', '#platform', '#evidence', '#work', '#vision', '#team', '#updates', '#join'].forEach(h => { const el = $(h); if (!el) return;
+    ScrollTrigger.create({ trigger: el, start: 'top 45%', end: h === '#loop' ? () => '+=' + (innerHeight * 5 + el.offsetHeight * .55) : 'bottom 45%',
+      onToggle: s => { if (!s.isActive) return; const k = KEY[h] || ''; groups.forEach(g => g.classList.toggle('on', g.dataset.nav === k)); } }); });
 }
 addEventListener('load', () => ScrollTrigger.refresh());

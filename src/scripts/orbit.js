@@ -21,7 +21,7 @@ if (!RM) {
 }
 $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
   const id = a.getAttribute('href');
-  if (id === '#science' && window.__scienceY) { e.preventDefault(); closeMenu(); const y = window.__scienceY(); lenis ? lenis.scrollTo(y) : scrollTo({ top: y, behavior: 'smooth' }); return; }
+  if (id === '#mission' && window.__scienceY) { e.preventDefault(); closeMenu(); const y = window.__scienceY(); lenis ? lenis.scrollTo(y) : scrollTo({ top: y, behavior: 'smooth' }); return; }
   const el = id === '#top' ? document.body : $(id);
   if (!el) return; e.preventDefault(); closeMenu();
   lenis ? lenis.scrollTo(el, { offset: id === '#top' ? 0 : -72 }) : el.scrollIntoView({ behavior: 'smooth' });
@@ -30,9 +30,13 @@ $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
 /* nav: solid after hero, active link by section, mobile menu */
 const nav = $('#nav'), burger = $('.burger'), mnav = $('#mnav');
 ScrollTrigger.create({ start: 80, end: 'max', onToggle: s => nav.classList.toggle('solid', s.isActive) });
-const links = $$('.pill a');
-const NAVMAP = { '#proof': '#science', '#access': '#applications', '#m1': '#applications', '#m2': '#loop', '.loophead': '#loop' };
-const setOn = h => { h = NAVMAP[h] || h; links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === h)); };
+const navItems = $$('.pill [data-nav]');
+const NAVKEY = { '#platform': 'products', '#tessera': 'products', '#thor': 'products', '#vision': 'company', '#team': 'company', '#updates': 'company' };
+const setOn = h => { const k = h === '#top' ? 'top' : h === '#mission' ? 'company' : (NAVKEY[h] || ''); navItems.forEach(n => n.classList.toggle('on', n.dataset.nav === k)); };
+/* dropdowns: open on hover (CSS) and on tap/click */
+$$('.dd > button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const d = b.parentElement, o = !d.classList.contains('open'); $$('.dd').forEach(x => x.classList.remove('open')); d.classList.toggle('open', o); b.setAttribute('aria-expanded', String(o)); }));
+document.addEventListener('click', () => $$('.dd').forEach(x => x.classList.remove('open')));
+$$('.ddm a').forEach(a => a.addEventListener('click', () => $$('.dd').forEach(x => x.classList.remove('open'))));
 function closeMenu() { burger?.setAttribute('aria-expanded', 'false'); mnav?.classList.remove('on'); }
 burger?.addEventListener('click', () => { const o = burger.getAttribute('aria-expanded') !== 'true'; burger.setAttribute('aria-expanded', String(o)); mnav.classList.toggle('on', o); });
 
@@ -157,7 +161,7 @@ if (!RM) {
     paint(0);
     const pinST = ScrollTrigger.create({
       trigger: '#hero', start: 'top top', end: () => '+=' + innerHeight * 2.8, pin: true, pinSpacing: true, scrub: RM ? true : .8, anticipatePin: 1,
-      onUpdate: s => { paint(s.progress); if (s.isActive) setOn(s.progress > .3 ? '#science' : '#top'); }
+      onUpdate: s => { paint(s.progress); if (s.isActive) setOn(s.progress > .3 ? '#mission' : '#top'); }
     });
     window.__scienceY = () => pinST.start + (pinST.end - pinST.start) * .5;
   }
@@ -281,9 +285,9 @@ if (!RM) {
 }
 
 /* active nav link: created last so it measures after the Loop pin adds its scroll length */
-['#proof', '#applications', '#m1', '#access', '#loop', '#m2', '#platform', '#company'].forEach(h => {
+['#loop', '#m2', '#platform', '#m1', '#proof', '#applications', '#vision', '#team', '#updates', '#join'].forEach(h => {
   const el = $(h); if (!el) return;
-  const pinEnd = h === '#loop' ? { end: () => '+=' + (innerHeight * 5 + el.offsetHeight * .55) } : h === '#premise' ? { end: () => '+=' + (innerHeight * 2.4 + el.offsetHeight * .55) } : { end: 'bottom 45%' };
+  const pinEnd = h === '#loop' ? { end: () => '+=' + (innerHeight * 5 + el.offsetHeight * .55) } : { end: 'bottom 45%' };
   ScrollTrigger.create({ trigger: el, start: 'top 45%', ...pinEnd, onToggle: s => s.isActive && setOn(h) });
 });
 addEventListener('load', () => ScrollTrigger.refresh());

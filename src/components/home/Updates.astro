@@ -1,0 +1,13 @@
+---
+/* Updates · the latest post. The updates page does not exist yet; links point here. */
+const post = { title: 'Building the Infrastructure in Low Earth Orbit to Revolutionize Life on Earth', date: 'October 19, 2026', img: '/assets/o/port.webp' };
+---
+<section class="sec light upd" id="updates" data-sec="Updates" data-theme="light">
+  <div class="wrap">
+    <div class="g head"><div class="t-label eb">Updates</div><div class="ah"><h2 class="t-h1 two"><span>Latest</span> <span>from Astreia.</span></h2><a class="dgo" href="#updates"><span>All updates</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a></div></div>
+    <a class="upost" href="#updates">
+      <div class="upimg"><img src={post.img} alt="" loading="lazy"></div>
+      <div class="uptx"><span class="t-mono">{post.date}</span><h3 class="t-h2">{post.title}</h3><span class="dgo"><span>Read the post</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span></div>
+    </a>
+  </div>
+</section>
