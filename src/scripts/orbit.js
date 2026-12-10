@@ -260,7 +260,7 @@ if (!RM) {
 }
 
 /* active nav link: created last so it measures after the Loop pin adds its scroll length */
-['#proof', '#applications', '#access', '.loophead', '#loop', '#platform', '#company'].forEach(h => {
+['#proof', '#applications', '#access', '#loop', '#platform', '#company'].forEach(h => {
   const el = $(h); if (!el) return;
   const pinEnd = h === '#loop' ? { end: () => '+=' + (innerHeight * 6 + el.offsetHeight * .55) } : h === '#premise' ? { end: () => '+=' + (innerHeight * 2.4 + el.offsetHeight * .55) } : { end: 'bottom 45%' };
   ScrollTrigger.create({ trigger: el, start: 'top 45%', ...pinEnd, onToggle: s => s.isActive && setOn(h) });

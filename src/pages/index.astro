@@ -68,10 +68,10 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
     <a href="#top" class="on">Home</a>
     {nav.map(([l, h]) => <a href={h}>{l}</a>)}
   </nav>
-  <a class="btn light" href="#contact"><i></i>Start a program</a>
+  <div class="nr"><a class="vlink" href="/anterior">Previous version <span>↗</span></a><a class="btn light" href="#contact"><i></i>Start a program</a></div>
   <button class="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
 </header>
-<div class="mnav" id="mnav">{nav.map(([l, h]) => <a href={h}>{l}</a>)}<a href="#contact">Start a program</a></div>
+<div class="mnav" id="mnav">{nav.map(([l, h]) => <a href={h}>{l}</a>)}<a href="#contact">Start a program</a><a class="mv" href="/anterior">Previous version ↗</a></div>
 
 <main id="top">
 
@@ -175,18 +175,12 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
 </section>
 
 <!-- THE LOOP (pinned, real-time 3D) -->
-<section class="sec loophead">
-  <div class="lhead">
-    <h2 class="h-l" data-r>Up. Run. Home.</h2>
-    <p class="lead mut" data-r>From the assembly line to your lab, every run follows the same seven steps. Scroll to fly it.</p>
-  </div>
-</section>
 <section class="loop" id="loop">
   <div class="lframe">
     <canvas id="l3d" aria-hidden="true"></canvas>
     <div class="lshade"></div>
     <div class="lui">
-      <div class="ltop"><span class="lbl"><i class="sq"></i>The loop · <b id="lnum">01</b> / 07</span>
+      <div class="ltop"><div class="lintro"><span class="lbl"><i class="sq"></i>The loop · <b id="lnum">01</b> / 07</span><h2 class="h-l">Up. Run. Home.</h2><p class="lead mut">From the assembly line to your lab, every run follows the same seven steps. Scroll to fly it.</p></div>
         <dl class="tele"><div><dt>Phase</dt><dd id="tPh">Ascent</dd></div><div><dt>Vehicle</dt><dd id="tVe">Thor</dd></div><div><dt>Payload</dt><dd id="tPa">Loaded</dd></div><div><dt>Crew</dt><dd>None</dd></div><div><dt>Data link</dt><dd id="tDa">Standby</dd></div></dl>
       </div>
       <div class="lsteps">
