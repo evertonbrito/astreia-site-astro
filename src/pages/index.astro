@@ -1,4 +1,5 @@
 ---
+import FootMeta from '../components/FootMeta.astro';
 import Orbit from '../layouts/Orbit.astro';
 import word from '../../public/assets/logo-word.svg?raw';
 
@@ -138,14 +139,34 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
 </section>
 
 <!-- big line after the system -->
-<section class="moment ret" id="m2">
-  <div class="mframe">
-    <div class="sky"></div>
-    <img class="cl cl1" src="/assets/clouds2.webp" alt="" aria-hidden="true">
-    <img class="thr" src="/assets/thor-reentry.webp" alt="Thor during re-entry" loading="lazy">
-    <img class="cl cl2" src="/assets/clouds.webp" alt="" aria-hidden="true">
-    <div class="mshade"></div>
-    <div class="mtx"><p class="mbig" data-fw2>What goes up comes home.</p></div>
+<section class="moment" id="m2">
+  <div class="mframe mline">
+    <div class="mtop"><span class="lbl"><i class="sq"></i>Round trip</span><span class="lbl mdim">Up · Run · Home</span></div>
+    <p class="mbig" data-fw2>What goes up comes home.</p>
+    <svg class="mart" viewBox="0 170 1600 640" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <defs>
+        <linearGradient id="m2up" gradientUnits="userSpaceOnUse" x1="520" y1="740" x2="1040" y2="250"><stop offset="0" stop-color="#F1F1EC" stop-opacity=".05"/><stop offset="1" stop-color="#F1F1EC"/></linearGradient>
+        <linearGradient id="m2dn" gradientUnits="userSpaceOnUse" x1="1040" y1="250" x2="1460" y2="740"><stop offset="0" stop-color="#E5602A" stop-opacity=".25"/><stop offset="1" stop-color="#FF8A4C"/></linearGradient>
+        <linearGradient id="m2earth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1522"/><stop offset="1" stop-color="#000"/></linearGradient>
+        <filter id="m2blur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+      </defs>
+      <path class="morb" d="M-100 250H1700"/>
+      <path class="mearth" d="M-200 760Q800 650 1800 760V900H-200Z" fill="url(#m2earth)"/>
+      <path class="mglow" d="M-200 760Q800 650 1800 760" filter="url(#m2blur)"/>
+      <path class="mlimb" d="M-200 760Q800 650 1800 760"/>
+      <path class="mtrk" d="M520 712C600 470 800 262 1040 250"/>
+      <path class="mtrk" d="M1040 250C1250 262 1400 470 1460 708"/>
+      <path class="mup" d="M520 712C600 470 800 262 1040 250" stroke="url(#m2up)"/>
+      <path class="mdnglow" d="M1040 250C1250 262 1400 470 1460 708" stroke="url(#m2dn)" filter="url(#m2blur)"/>
+      <path class="mdn" d="M1040 250C1250 262 1400 470 1460 708" stroke="url(#m2dn)"/>
+      <g class="mnode" transform="translate(1040 250)"><circle r="18" class="mring"/><circle r="5" class="mcore"/><path d="M-34 0h-12M34 0h12" class="mpanel"/></g>
+      <g class="mpt" transform="translate(520 712)"><circle r="4"/></g>
+      <g class="mpt o" transform="translate(1460 708)"><circle r="4"/></g>
+      <text x="520" y="770" class="mtag" text-anchor="middle">01 · Up</text>
+      <text x="1040" y="205" class="mtag" text-anchor="middle">02 · Run · Tessera</text>
+      <text x="1460" y="770" class="mtag o" text-anchor="middle">03 · Home</text>
+      <circle class="mthor" r="6"/>
+    </svg>
   </div>
 </section>
 
@@ -166,10 +187,22 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
 
 <!-- big line before the applications -->
 <section class="moment" id="m1">
-  <div class="mframe">
-    <img class="mbg" src="/assets/o/hero.webp" alt="Tessera above the Earth at sunrise" loading="lazy">
-    <div class="mshade"></div>
-    <div class="mtx"><p class="mbig" data-fw2>Space is a place to work.</p></div>
+  <div class="mframe mline">
+    <div class="mtop"><span class="lbl"><i class="sq"></i>Low Earth orbit</span><span class="lbl mdim">Tessera</span></div>
+    <p class="mbig" data-fw2>Space is a place to work.</p>
+    <dl class="mspec"><div><dt>Crew</dt><dd>None</dd></div><div><dt>Operation</dt><dd>24/7</dd></div><div><dt>Dock</dt><dd>Universal</dd></div></dl>
+    <svg class="mart" viewBox="0 430 1600 380" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <defs>
+        <radialGradient id="m1atm" cx="800" cy="2300" r="1700" gradientUnits="userSpaceOnUse"><stop offset=".9" stop-color="#7CC4FF" stop-opacity="0"/><stop offset=".975" stop-color="#7CC4FF" stop-opacity=".22"/><stop offset="1" stop-color="#7CC4FF" stop-opacity="0"/></radialGradient>
+        <linearGradient id="m1earth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1522"/><stop offset="1" stop-color="#000"/></linearGradient>
+      </defs>
+      <circle cx="800" cy="2300" r="1700" fill="url(#m1atm)"/>
+      <circle cx="800" cy="2300" r="1660" fill="url(#m1earth)"/>
+      <circle cx="800" cy="2300" r="1660" class="mlimb"/>
+      <ellipse cx="800" cy="700" rx="760" ry="150" class="mtrk"/>
+      <path id="m1orb" class="mup" d="M40 700A760 150 0 0 1 1560 700" stroke="#F1F1EC"/>
+      <g class="mnode m1t"><circle r="18" class="mring"/><circle r="5" class="mcore"/><path d="M-34 0h-12M34 0h12" class="mpanel"/></g>
+    </svg>
   </div>
 </section>
 
@@ -276,6 +309,7 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
     <div class="fbrand">
       <img src="/assets/logo.svg" alt="Astreia" width="104" height="36">
       <p class="ftag">We’re building the place to work in orbit, and the ride home.</p>
+      <FootMeta />
     </div>
     <div class="fcol"><span class="lbl">Products</span>{products.map(([l, h]) => <a href={h}>{l}</a>)}</div>
     <div class="fcol"><span class="lbl">Company</span>{company.map(([l, h]) => <a href={h}>{l}</a>)}</div>

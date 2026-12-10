@@ -1,0 +1,35 @@
+---
+/* Footer meta, shared by V1, V2 and V3: where we are, and where to follow us.
+   TODO: set the real profile addresses below (left as '#' until we have them). */
+const LINKEDIN = '#';
+const X = '#';
+const ext = (u: string) => (u.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {});
+---
+<div class="ftmeta">
+  <span class="floc">
+    <svg class="flag" viewBox="0 0 19 10" aria-hidden="true">
+      <rect width="19" height="10" fill="#B22234"/>
+      <path d="M0 1.15h19M0 2.69h19M0 4.23h19M0 5.77h19M0 7.31h19M0 8.85h19" stroke="#fff" stroke-width=".77"/>
+      <rect width="7.6" height="5.38" fill="#3C3B6E"/>
+      <g fill="#fff">{[0, 1, 2, 3].map(r => [0, 1, 2, 3, 4].map(c => <circle cx={0.9 + c * 1.45 + (r % 2) * 0.7} cy={0.8 + r * 1.25} r=".28"/>))}</g>
+    </svg>
+    San Jose, California
+  </span>
+  <span class="fsoc">
+    <a href={LINKEDIN} aria-label="Astreia on LinkedIn" {...ext(LINKEDIN)}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
+    </a>
+    <a href={X} aria-label="Astreia on X" {...ext(X)}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64z"/></svg>
+    </a>
+  </span>
+</div>
+<style is:global>
+  .ftmeta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:22px}
+  .ftmeta .floc{display:inline-flex;align-items:center;gap:10px;font-size:14px;letter-spacing:-.005em;opacity:.78}
+  .ftmeta .flag{width:19px;height:10px;border-radius:1.5px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+  .ftmeta .fsoc{display:inline-flex;gap:8px}
+  .ftmeta .fsoc a{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;border:1px solid rgba(241,241,236,.16);color:inherit;opacity:.8;transition:opacity .3s,border-color .3s,background .3s}
+  .ftmeta .fsoc a:hover{opacity:1;border-color:rgba(241,241,236,.4);background:rgba(241,241,236,.06)}
+  .ftmeta .fsoc svg{width:15px;height:15px;fill:currentColor}
+</style>

@@ -268,20 +268,38 @@ if (!RM) {
   if (box && RM) box.classList.add('go');
 }
 
-/* moments: the sunrise frame pushes in, the return frame brings Thor down through the clouds; the line fills word by word (both ways) */
+/* moments: line drawings in the loop's language; the line fills word by word (both ways) */
 {
   $$('[data-fw2]').forEach(p => { p.innerHTML = p.textContent.trim().split(/\s+/).map(x => `<span class="fw2">${x}</span>`).join(' '); });
+  /* on narrow screens the drawings crop closer, so the lines stay readable */
+  { const vb = { m2: ['0 170 1600 640', '400 160 1200 650'], m1: ['0 430 1600 380', '160 470 1280 330'] };
+    const fit = () => Object.entries(vb).forEach(([id, [w, n]]) => { const sv = document.querySelector(`#${id} .mart`); if (sv) sv.setAttribute('viewBox', innerWidth < 760 ? n : w); });
+    fit(); addEventListener('resize', fit); }
   $$('.moment').forEach(m => {
     const words = $$('.fw2', m), fr = $('.mframe', m);
     ScrollTrigger.create({ trigger: fr, start: 'top 75%', end: 'bottom 70%', scrub: true,
       onUpdate: s => { const k = Math.min(1, s.progress / .55); words.forEach((w, i) => w.classList.toggle('on', i < k * words.length)); } });
-    if (RM) { words.forEach(w => w.classList.add('on')); return; }
-    const tl = gsap.timeline({ scrollTrigger: { trigger: fr, start: 'top bottom', end: 'bottom top', scrub: .6 } });
-    if (m.id === 'm1') tl.fromTo($('.mbg', m), { scale: 1.18, yPercent: -4 }, { scale: 1.02, yPercent: 4, ease: 'none' }, 0);
-    else {
-      tl.fromTo($('.thr', m), { xPercent: 40, yPercent: -60, rotation: -4 }, { xPercent: -45, yPercent: 70, rotation: 3, ease: 'none' }, 0)
-        .fromTo($('.cl1', m), { xPercent: 6 }, { xPercent: -6, ease: 'none' }, 0)
-        .fromTo($('.cl2', m), { xPercent: -8, yPercent: 10 }, { xPercent: 8, yPercent: -6, ease: 'none' }, 0);
+    if (RM) { words.forEach(w => w.classList.add('on')); }
+    /* the paths draw with scroll, both ways */
+    const draw = $$('.mup,.mdn,.mdnglow', m).map(el => { const L = el.getTotalLength(); el.style.strokeDasharray = L; el.style.strokeDashoffset = RM ? 0 : L; return [el, L]; });
+    if (m.id === 'm2') {
+      /* Thor rides the trajectory: up in white, down in orange */
+      const up = $('.mup', m), dn = $('.mdn', m), dot = $('.mthor', m), Lu = up.getTotalLength(), Ld = dn.getTotalLength();
+      const place = k => { const onUp = k < .5, el = onUp ? up : dn, L = onUp ? Lu : Ld, q = onUp ? k * 2 : (k - .5) * 2, pt = el.getPointAtLength(q * L);
+        dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y); dot.style.fill = onUp ? '#F1F1EC' : '#FF8A4C'; dot.style.opacity = k <= 0 || k >= 1 ? 0 : 1; };
+      place(RM ? .5 : 0);
+      if (!RM) ScrollTrigger.create({ trigger: fr, start: 'top 70%', end: 'bottom 75%', scrub: .6, onUpdate: s => {
+        const k = s.progress; draw.forEach(([el, L]) => { const up1 = el.classList.contains('mup'); const q = up1 ? Math.min(1, k * 2) : Math.max(0, k * 2 - 1); el.style.strokeDashoffset = L * (1 - q); }); place(k); } });
+    } else {
+      /* Tessera keeps orbiting; the orbit line draws with scroll */
+      const orb = $('#m1orb'), node = $('.m1t', m), L = orb.getTotalLength(); let ph = .5, vis = false;
+      new IntersectionObserver(es => { vis = es.some(e => e.isIntersecting); }).observe(fr);
+      const set = () => { const pt = orb.getPointAtLength(((ph % 1) + 1) % 1 * L); node.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`); };
+      set();
+      if (!RM) {
+        gsap.ticker.add((t, dt) => { if (!vis) return; ph += dt * .000018; set(); });
+        ScrollTrigger.create({ trigger: fr, start: 'top 80%', end: 'top 20%', scrub: .6, onUpdate: s => { draw.forEach(([el, Lx]) => { el.style.strokeDashoffset = Lx * (1 - s.progress); }); } });
+      }
     }
   });
 }
