@@ -8,7 +8,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const cv = document.getElementById('v3d');
 if (cv) {
-  const stage = cv.parentElement, floor = stage.querySelector('.vfloor');
+  const stage = cv.parentElement.querySelector('.vstage') || cv.parentElement;
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' });
   R.setClearColor(0x000000, 0);
@@ -33,10 +33,10 @@ if (cv) {
     obj.position.sub(c); const g = new THREE.Group(); g.add(obj); g.scale.setScalar(size / Math.max(d.x, d.y, d.z)); return g;
   };
   const TESS = { Ceramic: [0xf1f0ec, 0, 0.42], Copper: [0xd6a14c, 1, 0.24], Silver: [0xdde1e6, 1, 0.18], Steel: [0x7d858d, 0.9, 0.3], Cell: [0x0f2340, 0.5, 0.22] };
-  const fade = (g, a) => g.traverse(o => { if (o.isMesh) { o.material.transparent = a < 0.999; o.material.opacity = a; o.material.depthWrite = a > 0.5; } });
 
   const loader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('/draco/'));
-  let tess = null, thor = null;
+  let tess = null, thor = null, shT = null, shH = null;
+  let GAP = 5, AWAY = 5.5;
   Promise.all([loader.loadAsync('/models/tessera.glb'), loader.loadAsync('/models/thor.glb')]).then(([a, b]) => {
     a.scene.traverse(o => {
       if (!o.isMesh) return;
@@ -56,42 +56,57 @@ if (cv) {
     lay(tess); lay(thor);
     const tw = new THREE.Group(); tw.add(tess); const hw = new THREE.Group(); hw.add(thor);
     tess = tw; thor = hw; scene.add(tess, thor);
+    /* soft contact shadows, one under each vehicle, living in the same space */
+    const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+    const gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(11,13,12,.55)'); gr.addColorStop(.55, 'rgba(11,13,12,.18)'); gr.addColorStop(1, 'rgba(11,13,12,0)');
+    x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+    const st = new THREE.CanvasTexture(c); st.colorSpace = THREE.SRGBColorSpace;
+    const mkShadow = (w, d) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false, opacity: .8 })); m.rotation.x = -Math.PI / 2; scene.add(m); return m; };
+    shT = mkShadow(4.4, 1.5); shH = mkShadow(4.8, 1.1);
+    tess.position.set(0, 0, 0); thor.position.set(GAP, 0, 0);
     stage.classList.add('ready');
     draw();
   }).catch(() => stage.classList.add('nogl'));
 
-  let W = 0, H = 0;
+  let W = 0, H = 0, narrow = false, shift = 0;
   const resize = () => {
     const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h || (w === W && h === H)) return;
     W = w; H = h; R.setPixelRatio(Math.min(2, devicePixelRatio)); R.setSize(w, h, false);
-    cam.aspect = w / h; cam.position.z = w / h < 1 ? 13.5 : 9.5; cam.updateProjectionMatrix();
+    cam.aspect = w / h; narrow = w / h < 1; GAP = narrow ? 3.2 : 5; AWAY = narrow ? 2.6 : 5.5;
+    const cr = cv.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    shift = (cr.left + cr.width / 2) - (sr.left + sr.width / 2);
+    cam.updateProjectionMatrix();
   };
 
-  const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  let p = 0, t0 = performance.now();
+  /* one continuous camera move: hold on Tessera, ease back, glide across, settle on Thor */
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const span = (a, b, x) => Math.min(1, Math.max(0, (x - a) / (b - a)));
+  let p = 0, sp = 0, t0 = performance.now();
+  const target = new THREE.Vector3();
   const draw = () => {
     if (!tess) return;
     resize();
+    sp += (p - sp) * (RM ? 1 : 0.12);          /* smooth the scroll value, so wheel steps don't jolt the camera */
     const time = RM ? 0 : (performance.now() - t0) / 1000;
-    const k = ss(0.38, 0.62, p);                 /* the hand-over */
-    const bob = Math.sin(time * 0.8) * 0.05;
-    /* Tessera: turns slowly, then drifts up and away */
-    tess.position.set(-3.4 * k, 0.12 + bob + 1.1 * k, -1.6 * k);
-    tess.rotation.set(0.3 + Math.sin(time * 0.5) * 0.02, 1.0 - p * 1.1 + Math.sin(time * 0.3) * 0.05, 0.08);
-    tess.scale.setScalar(1 - 0.35 * k);
-    fade(tess, 1 - k); tess.visible = k < 0.999;
-    /* Thor: arrives from below right, banking, and settles */
-    const e = 1 - k;
-    thor.position.set(3.8 * e, -0.05 + bob * 0.6 - 1.3 * e, -1.2 * e);
-    thor.rotation.set(0.28 + 0.2 * e, -0.55 + 0.9 * e + (p - 0.62) * 0.7 + Math.sin(time * 0.4) * 0.03, -0.12 + 0.45 * e);
-    thor.scale.setScalar(0.7 + 0.3 * k);
-    fade(thor, k); thor.visible = k > 0.001;
-    if (floor) { const v = Math.abs(k - 0.5) * 2; floor.style.opacity = (0.35 + 0.65 * v).toFixed(3); floor.style.transform = `scaleX(${(0.7 + 0.3 * v).toFixed(3)})`; }
+    const k = ease(span(0.3, 0.7, sp));           /* the hand-over */
+    const arc = Math.sin(Math.PI * k);            /* 0 → 1 → 0 across the move */
+    const baseZ = narrow ? 13.5 : 9.5;
+    const camX = GAP * k;
+    cam.position.set(camX - 0.6 * arc, 0.45 + 0.35 * arc, baseZ + 5 * arc);
+    target.set(camX, 0.05 - 0.1 * arc, 0); cam.lookAt(target);
+    const off = shift * (1 - arc); if (Math.abs(off) > 0.5) cam.setViewOffset(W, H, off, 0, W, H); else cam.clearViewOffset();
+    /* each vehicle keeps its own slow life; neither fades */
+    const bobT = Math.sin(time * 0.8) * 0.06, bobH = Math.sin(time * 0.8 + 1.7) * 0.05;
+    tess.position.set(-AWAY * k, 0.1 + bobT, -0.8 * k);
+    tess.rotation.set(0.3 + Math.sin(time * 0.5) * 0.02, 1.0 - sp * 1.4 + Math.sin(time * 0.3) * 0.04, 0.08);
+    thor.position.set(GAP + AWAY * (1 - k), bobH, -0.8 * (1 - k));
+    thor.rotation.set(0.26 + 0.12 * (1 - k), -0.15 - 0.9 * (1 - k) + (sp - 0.7) * 0.6 + Math.sin(time * 0.4) * 0.03, -0.1 + 0.18 * (1 - k));
+    shT.position.set(tess.position.x, -1.55, tess.position.z + 0.2); shT.material.opacity = 0.75 - bobT * 1.5;
+    shH.position.set(thor.position.x, -1.45, thor.position.z + 0.1); shH.material.opacity = 0.75 - bobH * 1.5;
     R.render(scene, cam);
   };
-
   let vis = false, raf = 0;
   const loop = () => { raf = 0; if (!vis) return; p = window.__vehP || 0; draw(); raf = requestAnimationFrame(loop); };
-  new IntersectionObserver(es => { vis = es.some(e => e.isIntersecting); if (vis && !raf) raf = requestAnimationFrame(loop); }).observe(stage);
+  new IntersectionObserver(es => { vis = es.some(e => e.isIntersecting); if (vis && !raf) raf = requestAnimationFrame(loop); }).observe(cv);
   addEventListener('resize', () => { W = 0; });
 }

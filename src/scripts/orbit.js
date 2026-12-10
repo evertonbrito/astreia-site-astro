@@ -220,11 +220,17 @@ if (!RM) {
   const sec = $('#platform'), vps = $$('#platform .vp'), rail = $('#platform .vrail b'), tabs = $$('#platform .vrail span');
   if (sec && vps.length === 2) {
     const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    /* the copy hands over line by line through a mask: Tessera's lines leave upward, Thor's rise into place */
+    const rows = vps.map(v => [...v.querySelectorAll('.vtop,.vname,.vd,.vspecs,.tlink')]);
+    const out = (el, o) => { el.style.transform = `translateY(${(-34 * o).toFixed(1)}px)`; el.style.opacity = (1 - o).toFixed(3); el.style.clipPath = `inset(${(-20).toFixed(0)}px 0 ${(o * 100).toFixed(1)}% 0)`; };
+    const inn = (el, n) => { el.style.transform = `translateY(${(34 * (1 - n)).toFixed(1)}px)`; el.style.opacity = n.toFixed(3); el.style.clipPath = `inset(${((1 - n) * 100).toFixed(1)}% 0 -20px 0)`; };
     const setP = p => {
-      window.__vehP = p; const k = ss(0.4, 0.6, p), ko = ss(0.4, 0.5, p), ki = ss(0.5, 0.6, p);
-      gsap.set(vps[0], { autoAlpha: 1 - ko, y: -24 * ko }); gsap.set(vps[1], { autoAlpha: ki, y: 24 * (1 - ki) });
-      vps.forEach((v, i) => v.classList.toggle('on', i === (k > 0.5 ? 1 : 0)));
-      tabs.forEach((t, i) => t.classList.toggle('on', i === (k > 0.5 ? 1 : 0)));
+      window.__vehP = p;
+      rows[0].forEach((el, i) => out(el, ss(0.32 + i * 0.03, 0.44 + i * 0.03, p)));
+      rows[1].forEach((el, i) => inn(el, ss(0.52 + i * 0.03, 0.64 + i * 0.03, p)));
+      const second = p > 0.5;
+      vps.forEach((v, i) => { v.classList.toggle('on', i === (second ? 1 : 0)); v.style.pointerEvents = i === (second ? 1 : 0) ? 'auto' : 'none'; });
+      tabs.forEach((t, i) => t.classList.toggle('on', i === (second ? 1 : 0)));
       if (rail) gsap.set(rail, { scaleX: p });
     };
     setP(0);

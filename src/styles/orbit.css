@@ -745,3 +745,15 @@ html body #platform{margin-left:0;margin-right:0;max-width:none;padding:0 var(--
 @media (max-width:767px){html body #m2{padding-bottom:clamp(102px,calc(64.4px + 9.640vw),138px)!important}html body #platform{margin-top:0!important}html body #m1{padding-top:clamp(113px,calc(79.0px + 8.706vw),146px)!important}}
 @media (min-width:768px) and (max-width:1023px){html body #m2{padding-bottom:clamp(138px,calc(89.4px + 6.389vw),155px)!important}html body #platform{margin-top:0!important}html body #m1{padding-top:clamp(146px,calc(107.4px + 5.017vw),159px)!important}}
 @media (min-width:1024px){html body #m2{padding-bottom:clamp(155px,calc(95.2px + 5.818vw),179px)!important}html body #platform{margin-top:0!important}html body #m1{padding-top:clamp(159px,calc(123.7px + 3.424vw),173px)!important}}
+/* products hand-over: both panels stay laid out; their lines are masked in and out by scroll */
+#platform .vp{opacity:1;visibility:visible}
+#platform .vp .vtop,#platform .vp .vname,#platform .vp .vd,#platform .vp .vspecs,#platform .vp .tlink{will-change:transform,clip-path,opacity}
+#platform .vfloor{display:none}
+
+/* the 3D canvas spans the whole sheet on desktop, so the hand-over is never cut at the column edge */
+.vpin{position:relative}
+#platform #v3d{position:relative;inset:auto;grid-row:1;grid-column:1/-1;width:100%;height:100%;z-index:1;pointer-events:none}
+#platform .vstage{grid-row:1;grid-column:1;z-index:0}
+#platform .vpanels{grid-row:1;grid-column:2;z-index:2}
+#platform .vrail{z-index:3}
+@media(max-width:900px){#platform #v3d{grid-column:1;grid-row:1}#platform .vpanels{grid-row:2;grid-column:1}}
