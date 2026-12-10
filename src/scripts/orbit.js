@@ -191,7 +191,7 @@ if (!RM) {
   show(0);
   if (loopEl) {
     ScrollTrigger.create({
-      trigger: loopEl, start: 'top 64px', end: () => '+=' + innerHeight * 6, pin: true, scrub: .6,
+      trigger: '#loop .lframe', start: 'top 64px', end: () => '+=' + innerHeight * 5, pin: loopEl, pinSpacing: true, scrub: .6, anticipatePin: 1,
       onUpdate: s => {
         const t = Math.min(6.999, s.progress * 7);
         window.__loopT = t; window.__loop3d && window.__loop3d.set(t);
@@ -247,7 +247,7 @@ $$('[data-r]').forEach(el => {
 });
 /* cards arrive: each framed chapter grows into place as it enters */
 if (!RM) {
-  $$('.lframe, .lcard, .ev').forEach(el => {
+  $$('.lcard, .ev').forEach(el => {
     gsap.fromTo(el, { scale: .93, opacity: .5 }, { scale: 1, opacity: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 55%', scrub: true } });
   });
 }
@@ -262,7 +262,7 @@ if (!RM) {
 /* active nav link: created last so it measures after the Loop pin adds its scroll length */
 ['#proof', '#applications', '#access', '#loop', '#platform', '#company'].forEach(h => {
   const el = $(h); if (!el) return;
-  const pinEnd = h === '#loop' ? { end: () => '+=' + (innerHeight * 6 + el.offsetHeight * .55) } : h === '#premise' ? { end: () => '+=' + (innerHeight * 2.4 + el.offsetHeight * .55) } : { end: 'bottom 45%' };
+  const pinEnd = h === '#loop' ? { end: () => '+=' + (innerHeight * 5 + el.offsetHeight * .55) } : h === '#premise' ? { end: () => '+=' + (innerHeight * 2.4 + el.offsetHeight * .55) } : { end: 'bottom 45%' };
   ScrollTrigger.create({ trigger: el, start: 'top 45%', ...pinEnd, onToggle: s => s.isActive && setOn(h) });
 });
 addEventListener('load', () => ScrollTrigger.refresh());
