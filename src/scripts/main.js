@@ -176,10 +176,10 @@ renderLoop(0);
 const hO=$('#hOrbit'),hOL=hO.getTotalLength();hO.style.strokeDasharray=hOL;
 let lenis=null;
 if(!RM&&window.Lenis){lenis=new Lenis({lerp:.085,wheelMultiplier:.9});lenis.on('scroll',ScrollTrigger.update);window.__lenis=lenis;gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0)}
-window.__skyOn=true;window.__globeOn=false;
+window.__skyOn=true;window.__globeOn=true;
 ScrollTrigger.create({trigger:'#hero',start:'top bottom',endTrigger:'#science',end:'bottom top',onToggle:x=>{window.__skyA=x.isActive}});window.__skyA=true;
 ScrollTrigger.create({trigger:'footer',start:'top bottom',end:'max',onToggle:x=>{window.__skyB=x.isActive}});
-ScrollTrigger.create({trigger:'#why',start:'top bottom',endTrigger:'#science',end:'top top',onToggle:x=>{window.__globeOn=x.isActive}});
+ScrollTrigger.create({trigger:'#hero',start:'top bottom',endTrigger:'#science',end:'top top',onToggle:x=>{window.__globeOn=x.isActive}});
 gsap.ticker.add((time,dt)=>{const t=performance.now();if(window.__skyA||window.__skyB)drawStars(t);if(window.__skyA)heroFrame(dt);loopAmbient(t)});
 $$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const id=a.getAttribute('href');const el=id==='#top'?document.body:$(id);if(!el)return;e.preventDefault();lenis?lenis.scrollTo(el,{duration:1.8}):el.scrollIntoView({behavior:RM?'auto':'smooth'})}));
 

@@ -1819,3 +1819,5 @@ body>div.grain{display:none!important;animation:none!important}
 .fstat{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:7px 12px;border-radius:999px;border:1px solid rgba(241,241,236,.14);font:400 12px/1 var(--f-text);color:rgba(241,241,236,.75)}
 .fstat i{width:6px;height:6px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 3px rgba(229,96,42,.18);animation:mpulse 1.8s ease-in-out infinite}
 .sctabs{display:flex!important;width:max-content;margin-inline:auto!important}
+/* fix: Science title in two lines, white line over grey line */
+.snh.two>span{display:block!important}

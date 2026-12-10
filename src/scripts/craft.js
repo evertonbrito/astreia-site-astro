@@ -161,7 +161,7 @@ if (!RM) {
   if (sci) gsap.fromTo($('.wrap', sci), { scale: 0.94, opacity: 0.2 }, { scale: 1, opacity: 1, ease: 'none', scrollTrigger: scrub(sci, 'top 95%', 'top 30%') });
   /* Science → Applications: the title is uncovered from below as the paper comes in */
   const ap = $('#applications');
-  if (ap) gsap.fromTo($$('.head > *', ap), { yPercent: 60, opacity: 0, clipPath: 'inset(0 0 100% 0)' }, { yPercent: 0, opacity: 1, clipPath: 'inset(0 0 0% 0)', stagger: 0.1, ease: 'none', scrollTrigger: scrub(ap, 'top 85%', 'top 35%') });
+  if (ap) gsap.fromTo($$('.head > *', ap), { yPercent: 60, opacity: 0, clipPath: 'inset(-10% -5% 100% -5%)' }, { yPercent: 0, opacity: 1, clipPath: 'inset(-10% -5% -30% -5%)', stagger: 0.1, ease: 'none', scrollTrigger: scrub(ap, 'top 85%', 'top 35%') });
   /* Applications → Access: the page lifts into place, one line after another */
   const ac = $('#access');
   if (ac) gsap.fromTo($$('.anhd > *, .anstage', ac), { y: 70, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.08, ease: 'none', scrollTrigger: scrub(ac, 'top 90%', 'top 20%') });
