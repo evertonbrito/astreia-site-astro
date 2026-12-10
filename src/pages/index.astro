@@ -72,7 +72,11 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
 <!-- HERO -->
 <section class="hero">
   <div class="hcard">
-    <div class="hbg"><img src="/assets/o/hero.webp" alt="Tessera-1 in orbit above the Earth at sunrise" fetchpriority="high"></div>
+    <div class="hbg" aria-hidden="true">
+      <canvas id="stars"></canvas>
+      <img class="earth" src="/assets/earth-limb.webp" alt="">
+    </div>
+    <div class="hvis" id="hvis"><img src="/assets/tessera.webp" alt="Tessera-1, the autonomous lab station, with its solar arrays deployed" fetchpriority="high"></div>
     <div class="hshade"></div>
     <div class="hin">
       <div class="hrow lbl"><span><i class="sq"></i>Autonomous lab station in orbit</span><span>Tessera-1 · in build — UTC <b id="utc">00:00:00</b></span></div>
@@ -169,20 +173,31 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
   </div>
 </section>
 
-<!-- THE LOOP (stacking cards) -->
-<section class="sec" id="loop">
+<!-- THE LOOP (pinned, real-time 3D) -->
+<section class="sec loophead">
   <div class="shead">
     <div><span class="lbl"><i class="sq"></i>The loop</span><h2 class="h-l" data-r>Up. Run. Home.</h2></div>
-    <p class="lead mut" data-r>From the assembly line to your lab, every run follows the same seven steps.</p>
+    <p class="lead mut" data-r>From the assembly line to your lab, every run follows the same seven steps. Scroll to fly it.</p>
   </div>
-  <div class="stack">
-    {loop.map(([k, t, d], i) => (
-      <article class="step" style={`--i:${i}`}>
-        <span class="sn">{String(i + 1).padStart(2, '0')}</span>
-        <div class="sm"><span class="lbl"><i class="dot"></i>{k}</span><h3>{t}</h3></div>
-        <p>{d}</p>
-      </article>
-    ))}
+</section>
+<section class="loop" id="loop">
+  <div class="lframe">
+    <canvas id="l3d" aria-hidden="true"></canvas>
+    <div class="lshade"></div>
+    <div class="lui">
+      <div class="ltop"><span class="lbl"><i class="sq"></i>The loop · <b id="lnum">01</b> / 07</span>
+        <dl class="tele"><div><dt>Phase</dt><dd id="tPh">Ascent</dd></div><div><dt>Vehicle</dt><dd id="tVe">Thor</dd></div><div><dt>Payload</dt><dd id="tPa">Loaded</dd></div><div><dt>Crew</dt><dd>None</dd></div><div><dt>Data link</dt><dd id="tDa">Standby</dd></div></dl>
+      </div>
+      <div class="lsteps">
+        {loop.map(([k, t, d], i) => (
+          <article class={`lstep ${i === 0 ? 'on' : ''}`}>
+            <span class="sn">{String(i + 1).padStart(2, '0')}</span>
+            <div><span class="lbl"><i class="dot"></i>{k}</span><h3>{t}</h3><p>{d}</p></div>
+          </article>
+        ))}
+      </div>
+      <ol class="lbar">{loop.map(([k], i) => <li><b><i></i></b><span>{String(i + 1).padStart(2, '0')} · {k}</span></li>)}</ol>
+    </div>
   </div>
 </section>
 

@@ -288,3 +288,46 @@ body::after{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;op
   .mqt{animation:none}
   .js [data-r]{opacity:1;transform:none}
 }
+
+/* ---------- hero, as before: stars, Earth limb, Tessera floating ---------- */
+.hbg{background:radial-gradient(70% 60% at 70% 40%,#05070A 0%,#000 70%)}
+#stars{position:absolute;inset:0;width:100%;height:100%}
+.hbg .earth{position:absolute;left:-12%;right:-12%;bottom:-6%;width:124%;max-width:none;height:auto;opacity:.95;transform-origin:50% 100%}
+.hvis{position:absolute;right:4%;top:15%;width:min(58%,960px);pointer-events:none;will-change:transform}
+.hvis img{width:100%;height:auto;filter:drop-shadow(0 30px 60px rgba(0,0,0,.6))}
+@media(max-width:900px){.hvis{right:-14%;top:18%;width:96%}}
+
+/* ---------- the loop: pinned 3D ---------- */
+.loophead{padding-bottom:0}
+.loophead .shead{margin-bottom:clamp(28px,3vw,44px)}
+.loop{padding:0 var(--frame)}
+.lframe{position:relative;height:calc(100svh - 64px - var(--frame));min-height:600px;margin-top:0;border-radius:var(--r);overflow:hidden;background:#000;border:1px solid var(--line)}
+#l3d{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lshade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.35) 34%,rgba(0,0,0,0) 55%),linear-gradient(0deg,rgba(0,0,0,.7) 0%,rgba(0,0,0,0) 26%)}
+.lui{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(20px,2.2vw,30px);pointer-events:none}
+.lui a,.lui button{pointer-events:auto}
+.ltop{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+.ltop .lbl b{font-weight:400;color:var(--fg)}
+.tele{display:grid;grid-template-columns:auto auto;gap:6px 22px;margin:0;padding:14px 16px;border-radius:10px;background:rgba(8,10,9,.55);border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.tele div{display:contents}
+.tele dt{font:400 10px/1.6 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.tele dd{margin:0;font:400 11px/1.6 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg);text-align:right}
+.tele dd.hot{color:var(--orange)}
+.lsteps{display:grid;margin-top:auto;margin-bottom:clamp(24px,3vw,40px);max-width:640px}
+.lstep{grid-area:1/1;display:grid;grid-template-columns:auto 1fr;gap:clamp(16px,2vw,28px);align-items:start;opacity:0;visibility:hidden}
+.lstep.on{visibility:visible}
+.lstep .sn{font:200 clamp(64px,7.4vw,124px)/.82 var(--disp);letter-spacing:-.05em;color:rgba(241,241,236,.3)}
+.lstep .lbl{color:var(--orange)}
+.lstep h3{margin:14px 0 12px;font:300 clamp(30px,3.4vw,54px)/1 var(--disp);letter-spacing:-.035em}
+.lstep p{color:var(--mut);font-size:clamp(15px,1.2vw,18px);line-height:1.45;max-width:28em}
+.lbar{list-style:none;display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.lbar b{display:block;height:2px;background:var(--line2);border-radius:2px;overflow:hidden}
+.lbar i{display:block;height:100%;background:var(--fg);transform:scaleX(0);transform-origin:0 50%}
+.lbar span{display:block;margin-top:10px;font:400 10px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);transition:color .4s}
+.lbar li.cur span{color:var(--fg)}
+.lbar li.done span{color:var(--mut)}
+@media(max-width:900px){
+  .tele{display:none}
+  .lbar span{display:none}
+  .lshade{background:linear-gradient(0deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,.2) 55%,rgba(0,0,0,0) 75%)}
+}
