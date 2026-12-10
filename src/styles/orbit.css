@@ -348,3 +348,43 @@ body::after{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;op
 .tm p{margin-top:18px;color:var(--mut);font-size:15px;line-height:1.5}
 @media(max-width:900px){.team{grid-template-columns:1fr}.stats.acc{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.stats.acc{grid-template-columns:1fr}}
+
+/* ---------- premise: the globe (from the original site) ---------- */
+.globe{padding:clamp(40px,5vw,72px) var(--frame) 0}
+.gframe{position:relative;height:calc(100svh - 64px - var(--frame));min-height:600px;border-radius:var(--r);overflow:hidden;background:radial-gradient(80% 70% at 70% 50%,#05070A 0%,#000 70%);border:1px solid var(--line)}
+#globe{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gshade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,.2) 40%,rgba(0,0,0,0) 60%)}
+.gui{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(20px,2.2vw,30px);pointer-events:none}
+.gui a{pointer-events:auto}
+.gtop{display:flex;justify-content:space-between}
+.gsts{display:grid;max-width:min(46%,680px)}
+.gst{grid-area:1/1}
+.gst .lbl{margin-bottom:22px}
+.gst .lbl.acc{color:var(--orange)}
+.gst .big{font:300 clamp(30px,3.5vw,56px)/1.06 var(--disp);letter-spacing:-.035em}
+.fw{color:rgba(241,241,236,.16);transition:color .35s var(--ease)}
+.fw.on{color:var(--fg)}
+.gfoot{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding-top:20px;border-top:1px solid var(--line2)}
+.gsteps{display:flex;gap:28px;font:400 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.gsteps span{display:inline-flex;align-items:center;gap:9px;transition:color .4s}
+.gsteps i{width:6px;height:6px;border:1px solid currentColor;border-radius:50%}
+.gsteps .on{color:var(--fg)}
+.gsteps .on i{background:var(--orange);border-color:var(--orange);box-shadow:0 0 10px rgba(229,96,42,.6)}
+@media(max-width:900px){
+  .gsts{max-width:100%;margin-top:auto;margin-bottom:28px}
+  .gshade{background:linear-gradient(0deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,.3) 50%,rgba(0,0,0,0) 70%)}
+  .gfoot .tlink{display:none}
+}
+
+/* backers live in the hero, as on the original site */
+.hfoot{margin-top:clamp(22px,2.4vw,36px)}
+.hback{display:flex;align-items:center;gap:clamp(20px,2.6vw,40px);margin-top:clamp(18px,2vw,26px);padding-top:clamp(16px,1.8vw,22px);border-top:1px solid var(--line)}
+.hback .lbl{color:var(--dim);flex:none}
+.hlogos{display:flex;align-items:center;gap:clamp(22px,3vw,48px);flex-wrap:wrap}
+.hlogos img{height:auto;opacity:.72;transition:opacity .4s var(--ease)}
+.hlogos img:hover{opacity:1}
+.work{grid-template-columns:1fr 1fr}
+@media(max-width:900px){.hback{flex-direction:column;align-items:flex-start;gap:14px}.hlogos{gap:22px}.hlogos img{max-width:96px}}
+/* footer: the logo wordmark (script, no star), ghosted */
+.fword{font:inherit;color:#171918;margin:clamp(24px,3vw,48px) auto calc(clamp(10px,1.4vw,20px) * -1);width:min(78%,1200px);line-height:0}
+.fword svg{display:block;width:100%;height:auto}

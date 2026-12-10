@@ -1,5 +1,6 @@
 ---
 import Orbit from '../layouts/Orbit.astro';
+import word from '../../public/assets/logo-word.svg?raw';
 
 const nav = [['Science', '#premise'], ['Applications', '#applications'], ['The Loop', '#loop'], ['Products', '#platform'], ['Company', '#company']];
 
@@ -10,10 +11,6 @@ const platform = [
     d: 'The autonomous lab station. Robotics and AI run your protocol around the clock, with no crew to schedule.', link: 'Start a program', href: '#contact' },
   { n: '02', name: 'Thor', tags: 'The ride home · Return vehicle', img: '/assets/o/thor.webp', alt: 'Thor return vehicle',
     d: 'The return vehicle. Flies samples up, docks to Tessera, and brings results back through re-entry to your lab.', link: 'See the loop', href: '#loop' },
-  { n: '03', name: 'Mission data', tags: 'Live · From orbit to your team', img: '/assets/o/port.webp', alt: 'Close view of the Tessera docking port',
-    d: 'Your experiment, live. Telemetry, images and protocol steps stream from orbit to your team as they happen.', link: 'See the loop', href: '#loop' },
-  { n: '04', name: 'Production', tags: 'Reserved capacity · On demand', img: '/assets/t2.webp', alt: 'Two Tessera modules joined in orbit',
-    d: 'Research and production lines, added as demand grows. Programs planned with your team, from first payload to recurring runs.', link: 'Start a program', href: '#contact' },
 ];
 
 const apps = [
@@ -94,6 +91,9 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
         <p class="lead">The first autonomous lab station in orbit, with a ride home. Robotics and AI run your protocol, and every result comes back to your lab.</p>
         <div class="btns"><a class="btn light" href="#loop"><i></i>See the loop</a><a class="btn ghost" href="#contact"><i></i>Start a program</a></div>
       </div>
+      <div class="hback"><span class="lbl">Backed by</span>
+        <div class="hlogos">{backers.map(([src, alt, w]) => <img src={src} alt={alt} style={`width:${Math.round(w * .78)}px`}>)}</div>
+      </div>
     </div>
   </div>
 </section>
@@ -103,17 +103,18 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
   {[0, 1].map(() => <div class="mqg">{marquee.map(w => <><span>{w}</span><b set:html={star}></b></>)}</div>)}
 </div></div>
 
-<!-- PREMISE -->
-<section class="sec premise" id="premise">
-  <div class="g">
-    <div class="c-lbl"><span class="lbl"><i class="sq"></i>The premise</span></div>
-    <div class="c-main">
-      <h2 class="h-xl" data-r>Gravity is in the way. <span class="dim">We built a lab without it.</span></h2>
-      <div class="rule"></div>
-      <div class="split">
-        <p class="lead" data-r>On Earth, gravity flattens cells and crowds crystals. What works on the bench often fails in the body. Four hundred kilometers up, the problem disappears, and the same chemistry builds larger, more ordered structures.</p>
-        <a class="tlink" href="#proof" data-r>See the evidence <i></i></a>
+<!-- PREMISE: the old globe, pulled back from the limb, with Tessera small on its orbit -->
+<section class="globe" id="premise">
+  <div class="gframe">
+    <canvas id="globe" aria-hidden="true"></canvas>
+    <div class="gshade"></div>
+    <div class="gui">
+      <div class="gtop"><span class="lbl"><i class="sq"></i>The premise</span><span class="lbl">LEO · Tessera orbit</span></div>
+      <div class="gsts">
+        <div class="gst" id="gst0"><span class="lbl">01 · The limit</span><p class="big" data-fw>On Earth, gravity flattens cells and crowds crystals. What works on the bench often fails in the body.</p></div>
+        <div class="gst" id="gst1"><span class="lbl acc">02 · In orbit</span><p class="big" data-fw>Four hundred kilometers up, the problem disappears.</p></div>
       </div>
+      <div class="gfoot"><div class="gsteps" id="gsteps"><span class="on"><i></i>01 On Earth</span><span><i></i>02 In orbit</span></div><a class="tlink" href="#proof">See the evidence <i></i></a></div>
     </div>
   </div>
 </section>
@@ -216,7 +217,7 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
 <section class="sec" id="platform">
   <div class="shead">
     <div><span class="lbl"><i class="sq"></i>Products</span><h2 class="h-l" data-r>What we build.</h2></div>
-    <p class="lead mut" data-r>A lab in orbit, a ride home, and the data in between.</p>
+    <p class="lead mut" data-r>A lab in orbit, and the ride home.</p>
   </div>
   <div class="work">
     {platform.map(p => (
@@ -241,16 +242,6 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
         {team.map(([k, n, r, d]) => <div class="tm" data-r><span class="lbl">{k}</span><h3>{n}</h3><span class="lbl r">{r}</span><p>{d}</p></div>)}
       </div>
     </div>
-  </div>
-</section>
-
-<!-- BACKERS -->
-<section class="sec backers">
-  <div class="shead">
-    <div><span class="lbl"><i class="sq"></i>Backed by</span><h2 class="h-l" data-r>In good company.</h2></div>
-  </div>
-  <div class="logos">
-    {backers.map(([src, alt, w]) => <div class="lg"><img src={src} alt={alt} style={`width:${w}px`} loading="lazy"></div>)}
   </div>
 </section>
 
@@ -287,7 +278,7 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
       <span class="lbl" style="margin-top:28px">UTC</span><span class="futc" id="futc">00:00:00</span></div>
   </div>
   <div class="fbot"><span>© 2026 Astreia Space Corporation</span><span class="lbl">Orbit, for all mankind</span></div>
-  <div class="fword" aria-hidden="true">ASTREIA</div>
+  <div class="fword" aria-hidden="true" set:html={word}></div>
 </footer>
 
 <script src="../scripts/orbit.js"></script>
