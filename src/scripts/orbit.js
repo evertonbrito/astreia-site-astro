@@ -91,7 +91,7 @@ if (!RM) {
         o.drawImage(earthImg, ix, iy, iw, ih);
         const depth = Math.min(R * .22, Math.max(260, h * .5)), mg = o.createRadialGradient(cx, cy, Math.max(0, R - depth), cx, cy, R); mg.addColorStop(0, `rgba(0,0,0,${(1 - ek).toFixed(3)})`); mg.addColorStop(.55, `rgba(0,0,0,${Math.max(.85, 1 - ek).toFixed(3)})`); mg.addColorStop(1, 'rgba(0,0,0,1)');
         o.globalCompositeOperation = 'destination-in'; o.fillStyle = mg; o.fillRect(0, 0, w, h);
-        const vg = o.createLinearGradient(0, iy + ih * .55, 0, iy + ih); vg.addColorStop(0, 'rgba(0,0,0,1)'); vg.addColorStop(1, `rgba(0,0,0,${(1 - ek).toFixed(3)})`); o.fillStyle = vg; o.fillRect(0, 0, w, h);
+        const vg = o.createLinearGradient(0, iy + ih * .62, 0, iy + ih); vg.addColorStop(0, 'rgba(0,0,0,1)'); vg.addColorStop(1, 'rgba(0,0,0,0)'); o.fillStyle = vg; o.fillRect(0, 0, w, h);
         const hg = o.createLinearGradient(ix + iw * .72, 0, ix + iw, 0); hg.addColorStop(0, 'rgba(0,0,0,1)'); hg.addColorStop(1, `rgba(0,0,0,${(1 - ek).toFixed(3)})`); o.fillStyle = hg; o.fillRect(0, 0, w, h); o.globalCompositeOperation = 'source-over'; /* no hard edge where the photo ends */
         g.save(); g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.clip(); g.globalAlpha = tex; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(oc, 0, 0); g.restore(); g.globalAlpha = 1;
       }
