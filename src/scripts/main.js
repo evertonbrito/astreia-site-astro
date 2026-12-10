@@ -354,7 +354,7 @@ gsap.from('.haxr',{y:24,opacity:0,duration:1,stagger:.07,ease:'expo.out',scrollT
  ScrollTrigger.create({trigger:sec,start:'top bottom',end:'bottom top',onToggle:s=>vis=s.isActive,onUpdate:s=>{boost=Math.min(.06,Math.abs(s.getVelocity())/60000)}});
  gsap.ticker.add((tm,dt)=>{if(!vis)return;ang+=(RM?0:.00016*dt)+boost;boost*=.92;const r=h.getBoundingClientRect(),sr=sec.getBoundingClientRect();
   const cx=r.left+r.width*.5-sr.left,cy=r.top+r.height*.52-sr.top,rx=Math.min(sr.width*.47,r.width*.62),ry=r.height*.62,sn=Math.sin(ang),c=Math.cos(ang);
-  const k=(sn+1)/2,sc=(W()<700?.36:.5)+.42*k;
+  const k=(sn+1)/2,sc=W()<900?.22+.26*k:.5+.42*k;
   const o=window.__cOff||{x:0,y:0,r:0};t.style.transform=`translate3d(${(cx+rx*c+o.x).toFixed(1)}px,${(cy+ry*sn+o.y).toFixed(1)}px,0) translate(-50%,-50%) scale(${sc.toFixed(3)}) rotate(${(c*-14+o.r).toFixed(1)}deg)`;
   t.parentNode.style.zIndex=sn>0?4:1;t.style.filter=`drop-shadow(0 ${30*k}px ${40*k}px rgba(60,20,0,.35)) brightness(${(.86+.14*k).toFixed(3)})`})}
 /* magnetic button */

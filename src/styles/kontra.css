@@ -353,3 +353,8 @@ i{font-style:normal}
   .kvis{grid-template-columns:1fr}.kdbot.three{grid-template-columns:1fr}.kpost{grid-template-columns:1fr}
 }
 @media(max-width:560px){.vsw{display:none}.kspecs{grid-template-columns:1fr 1fr 1fr}.kspecs dd{font-size:16px}}
+
+.kcxl span{text-wrap:balance}
+@media(max-width:760px){.chip,.kspecs dt,.kfbot span{font-size:11px!important}}
+.kcard .kcshade{background:linear-gradient(to top,rgba(0,0,0,.88) 0%,rgba(0,0,0,.6) 32%,rgba(0,0,0,0) 62%)!important}
+@media(max-width:760px){.kcard{aspect-ratio:4/4}}

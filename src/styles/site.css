@@ -1895,3 +1895,23 @@ body::after{animation:none!important}
 @media(max-width:900px){.upost{grid-template-columns:1fr;gap:var(--s4)}.uptx{padding:var(--s2)}}
 .acn .anhd .dgo{align-self:center}
 #updates .head .t-h1{font-size:var(--t-d1)!important;line-height:1;letter-spacing:-.025em}
+
+/* ---------- responsive pass (Dec 10) ---------- */
+.nmb,.nmp{display:none}
+@media(max-width:900px){
+  .nav .wrap>.btn.pri{display:none}
+  .nmb{display:grid;place-content:center;gap:6px;position:relative;margin-left:auto;width:44px;height:44px;border-radius:12px;border:1px solid rgba(241,241,236,.18);background:rgba(11,13,12,.5);cursor:pointer}
+  .nmb i{display:block;width:16px;height:1.5px;background:#F1F1EC;transition:transform .35s var(--ease)}
+  .nm-open .nmb i:first-child{transform:translateY(3.75px) rotate(45deg)}
+  .nm-open .nmb i:last-child{transform:translateY(-3.75px) rotate(-45deg)}
+  .nmp:not([hidden]){display:flex;flex-direction:column;gap:28px;position:fixed;top:76px;left:12px;right:12px;padding:24px;border-radius:18px;background:rgba(11,13,12,.96);border:1px solid rgba(241,241,236,.12);backdrop-filter:blur(16px);color:#F1F1EC}
+  .nmg{display:flex;flex-direction:column;gap:12px}
+  .nmg a{color:#F1F1EC;text-decoration:none;font-size:22px;font-family:var(--f-disp);font-weight:300}
+  .nmp .btn{align-self:flex-start}
+}
+@media(max-width:760px){
+  .sci .tg,.acn .ant,.ms .ri,.fvis figcaption,.loop .lsteps span,.fmeta span{font-size:11px!important}
+}
+@media(max-width:760px){#company .mr .ri{font-size:11px!important}}
+.cth span{text-wrap:balance}
+.nav .nmp .btn{margin-left:0}

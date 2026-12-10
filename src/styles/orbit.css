@@ -571,3 +571,5 @@ body::after{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;op
   #applications .shead .tlink,#updates .shead .tlink{justify-self:start}
 }
 @media(max-width:760px){.work{grid-template-columns:1fr}}
+
+@media(max-width:760px){.specs dt,.proof .lbl,#applications .lbl{font-size:11px!important}}
