@@ -1,7 +1,7 @@
 ---
 import Orbit from '../layouts/Orbit.astro';
 
-const nav = [['Science', '#premise'], ['Platform', '#platform'], ['Applications', '#applications'], ['The Loop', '#loop'], ['Company', '#company']];
+const nav = [['Science', '#premise'], ['Applications', '#applications'], ['The Loop', '#loop'], ['Products', '#platform'], ['Company', '#company']];
 
 const marquee = ['Microgravity', 'Pharmaceuticals', 'Biotechnology', 'Advanced materials', 'Return to Earth', 'Autonomous lab'];
 
@@ -28,7 +28,17 @@ const apps = [
     tags: ['ZBLAN optical fibre', 'Semiconductor crystals', 'Photonics & laser media'] },
 ];
 
-const stats = [['52', '', 'Runs a year, with the loop'], ['50', 'kg', 'Back to your lab, every run'], ['400', 'km', 'Above Earth, in low orbit'], ['0', '', 'Crew to schedule']];
+const access = [
+  ['Flights', '3', '52', 'Runs a year', 'A lab that runs around the clock, with no crew to schedule.'],
+  ['Lead time', 'Years', 'Months', 'From first call to first data', 'Programs planned with your team, from first payload to recurring runs.'],
+  ['Return', 'Rare', 'Every run', 'A ride home for results', 'Every result comes home, with ocean recovery within hours.'],
+  ['Production', 'None', 'On demand', 'Reserved capacity', 'Research and production lines, added as demand grows.'],
+];
+const team = [
+  ['01 · Founders', 'Leal · Ulsenheimer', 'CEO and CTO, co-founders', 'Gabriel Leal founded Psyche Aerospace and shipped four autonomous aircraft. Artur Ulsenheimer ran test campaigns at Ohio State’s MATX Lab.'],
+  ['02 · Recognition', 'Best Prototype', 'NASA Human Lander Challenge 2025', 'Awarded to the team of CTO Artur Ulsenheimer for autonomous cryogenic propellant transfer.'],
+  ['03 · Advisors', 'NASA · DARPA', 'A former astronaut and a former program manager', 'Dr. Larry DeLucas and Dr. Gordon Roesler advise on crystallisation science and in-orbit robotics.'],
+];
 
 const loop = [
   ['Line', 'Thor on the assembly line.', 'A reusable return vehicle, built and qualified on the line.'],
@@ -43,7 +53,6 @@ const loop = [
 const proof = [
   { q: 'Needle-like crystals on Earth. Larger, thicker crystals in orbit.', who: 'Paulson et al., Crystals 15, 825 (2025)', role: 'Flight study · not Astreia hardware', img: '/assets/micro-563.webp' },
   { q: 'Flat 2D colonies on Earth. A 3D spheroid, closer to real tissue, in orbit.', who: 'Mozneb et al., npj Microgravity 10, 97 (2024)', role: 'Flight study · not Astreia hardware', img: '/assets/micro-561.webp' },
-  { q: 'Best Prototype, for autonomous cryogenic propellant transfer.', who: 'NASA Human Lander Challenge 2025', role: 'Awarded to the team of CTO Artur Ulsenheimer', img: '' },
 ];
 
 const backers = [
@@ -103,29 +112,32 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
       <div class="rule"></div>
       <div class="split">
         <p class="lead" data-r>On Earth, gravity flattens cells and crowds crystals. What works on the bench often fails in the body. Four hundred kilometers up, the problem disappears, and the same chemistry builds larger, more ordered structures.</p>
-        <a class="tlink" href="#applications" data-r>What gets made in orbit <i></i></a>
+        <a class="tlink" href="#proof" data-r>See the evidence <i></i></a>
       </div>
     </div>
   </div>
 </section>
 
-<!-- PLATFORM -->
-<section class="sec" id="platform">
+<!-- PROOF (slider) -->
+<section class="sec proofsec" id="proof">
   <div class="shead">
-    <div><span class="lbl"><i class="sq"></i>Platform</span><h2 class="h-l" data-r>What we build.</h2></div>
-    <p class="lead mut" data-r>A lab in orbit, a ride home, and the data in between.</p>
+    <div><span class="lbl"><i class="sq"></i>Science · Evidence</span><h2 class="h-l" data-r>The same chemistry, <br>larger and more ordered.</h2></div>
+    <span class="lbl count"><b id="pcur">01</b> / {String(proof.length).padStart(2, '0')}</span>
   </div>
-  <div class="work">
-    {platform.map(p => (
-      <article class="wcard" data-r>
-        <a class="wimg" href={p.href}><img src={p.img} alt={p.alt} loading="lazy"><span class="wn">{p.n}</span></a>
-        <div class="wmeta"><h3>{p.name}</h3><span class="lbl">{p.tags}</span></div>
-        <p class="wd">{p.d}</p>
-        <a class="tlink" href={p.href}>{p.link} <i></i></a>
-      </article>
-    ))}
+  <div class="slider">
+    <div class="slides">
+      {proof.map((p, i) => (
+        <figure class={`slide ${i === 0 ? 'on' : ''}`}>
+          <blockquote>“{p.q}”</blockquote>
+          <figcaption>{p.img ? <img src={p.img} alt=""> : <span class="av" set:html={star}></span>}<span><b>{p.who}</b><small class="lbl">{p.role}</small></span></figcaption>
+        </figure>
+      ))}
+    </div>
+    <div class="sbar">
+      <div class="dots">{proof.map((_, i) => <button class={i === 0 ? 'on' : ''} data-i={i} aria-label={`Slide ${i + 1}`}><i></i></button>)}</div>
+      <div class="arrows"><button class="pv" aria-label="Previous">←</button><button class="nx" aria-label="Next">→</button></div>
+    </div>
   </div>
-  <div class="center"><a class="btn light" href="#contact"><i></i>Start a program</a></div>
 </section>
 
 <!-- APPLICATIONS -->
@@ -153,23 +165,22 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
       ))}
     </div>
   </div>
-  <div class="center"><a class="btn ghost" href="#proof"><i></i>See the evidence</a></div>
+  <div class="center"><a class="btn ghost" href="#access"><i></i>Why so few get there</a></div>
 </section>
 
-<!-- COMPANY (light card) -->
-<section class="lcard" id="company">
+<!-- ACCESS (light card) -->
+<section class="lcard" id="access">
   <div class="about">
     <figure class="aimg"><img src="/assets/tessera-wire.webp" alt="Technical drawing of Tessera-1" loading="lazy"></figure>
     <div class="atx">
-      <span class="lbl"><i class="sq"></i>Company</span>
-      <h2 class="h-l" data-r>Builders who’ve shipped hypersonics, heavy-lift drones, robotics and AI.</h2>
-      <p class="lead" data-r>Gabriel Leal founded Psyche Aerospace and shipped four autonomous aircraft. Artur Ulsenheimer ran test campaigns at Ohio State’s MATX Lab.</p>
-      <p class="mut" data-r>Dr. Larry DeLucas, a former NASA astronaut, and Dr. Gordon Roesler, a former DARPA program manager, advise on crystallisation science and in-orbit robotics.</p>
-      <a class="tlink" href="#contact">Talk to the team <i></i></a>
+      <span class="lbl"><i class="sq"></i>Access · today and with the loop</span>
+      <h2 class="h-l" data-r>Proven for decades. <span class="ink-dim">Reached by almost no one.</span></h2>
+      <p class="lead" data-r>Microgravity research has worked for decades, on a handful of flights a year. The loop turns it into a service: a lab that runs without crew, and a ride home after every run.</p>
+      <a class="tlink" href="#loop">See how the loop works <i></i></a>
     </div>
   </div>
-  <div class="stats">
-    {stats.map(([n, u, l]) => <div class="st"><b><span data-count={n}>{n}</span>{u && <small>{u}</small>}</b><span class="lbl">{l}</span></div>)}
+  <div class="stats acc">
+    {access.map(([k, a, b, u, d]) => <div class="st"><span class="lbl">{k}</span><span class="was"><s>{a}</s> today</span><b>{b}</b><span class="u">{u}</span><p>{d}</p></div>)}
   </div>
 </section>
 
@@ -201,24 +212,34 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
   </div>
 </section>
 
-<!-- PROOF (slider) -->
-<section class="sec" id="proof">
+<!-- PLATFORM -->
+<section class="sec" id="platform">
   <div class="shead">
-    <div><span class="lbl"><i class="sq"></i>Evidence</span><h2 class="h-l" data-r>What orbit has shown.</h2></div>
-    <span class="lbl count"><b id="pcur">01</b> / {String(proof.length).padStart(2, '0')}</span>
+    <div><span class="lbl"><i class="sq"></i>Products</span><h2 class="h-l" data-r>What we build.</h2></div>
+    <p class="lead mut" data-r>A lab in orbit, a ride home, and the data in between.</p>
   </div>
-  <div class="slider">
-    <div class="slides">
-      {proof.map((p, i) => (
-        <figure class={`slide ${i === 0 ? 'on' : ''}`}>
-          <blockquote>“{p.q}”</blockquote>
-          <figcaption>{p.img ? <img src={p.img} alt=""> : <span class="av" set:html={star}></span>}<span><b>{p.who}</b><small class="lbl">{p.role}</small></span></figcaption>
-        </figure>
-      ))}
-    </div>
-    <div class="sbar">
-      <div class="dots">{proof.map((_, i) => <button class={i === 0 ? 'on' : ''} data-i={i} aria-label={`Slide ${i + 1}`}><i></i></button>)}</div>
-      <div class="arrows"><button class="pv" aria-label="Previous">←</button><button class="nx" aria-label="Next">→</button></div>
+  <div class="work">
+    {platform.map(p => (
+      <article class="wcard" data-r>
+        <a class="wimg" href={p.href}><img src={p.img} alt={p.alt} loading="lazy"><span class="wn">{p.n}</span></a>
+        <div class="wmeta"><h3>{p.name}</h3><span class="lbl">{p.tags}</span></div>
+        <p class="wd">{p.d}</p>
+        <a class="tlink" href={p.href}>{p.link} <i></i></a>
+      </article>
+    ))}
+  </div>
+  <div class="center"><a class="btn light" href="#contact"><i></i>Start a program</a></div>
+</section>
+
+<!-- COMPANY -->
+<section class="sec premise" id="company">
+  <div class="g">
+    <div class="c-lbl"><span class="lbl"><i class="sq"></i>Company</span></div>
+    <div class="c-main">
+      <h2 class="h-xl" data-r>Builders who’ve shipped <span class="dim">hypersonics, heavy-lift drones, robotics and AI.</span></h2>
+      <div class="team">
+        {team.map(([k, n, r, d]) => <div class="tm" data-r><span class="lbl">{k}</span><h3>{n}</h3><span class="lbl r">{r}</span><p>{d}</p></div>)}
+      </div>
     </div>
   </div>
 </section>

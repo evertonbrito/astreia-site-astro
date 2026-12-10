@@ -27,7 +27,8 @@ $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
 const nav = $('#nav'), burger = $('.burger'), mnav = $('#mnav');
 ScrollTrigger.create({ start: 80, end: 'max', onToggle: s => nav.classList.toggle('solid', s.isActive) });
 const links = $$('.pill a');
-const setOn = h => { if (h === '.loophead') h = '#loop'; links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === h)); };
+const NAVMAP = { '#proof': '#premise', '#access': '#applications', '.loophead': '#loop' };
+const setOn = h => { h = NAVMAP[h] || h; links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === h)); };
 function closeMenu() { burger?.setAttribute('aria-expanded', 'false'); mnav?.classList.remove('on'); }
 burger?.addEventListener('click', () => { const o = burger.getAttribute('aria-expanded') !== 'true'; burger.setAttribute('aria-expanded', String(o)); mnav.classList.toggle('on', o); });
 
@@ -158,9 +159,10 @@ if (!RM) gsap.to('.cstar', { rotate: 180, ease: 'none', scrollTrigger: { trigger
 if (!RM) gsap.from('.fword', { yPercent: 40, ease: 'none', scrollTrigger: { trigger: '.foot', start: 'top bottom', end: 'bottom bottom', scrub: true } });
 
 /* active nav link: created last so it measures after the Loop pin adds its scroll length */
-['#premise', '#platform', '#applications', '#company', '.loophead', '#loop'].forEach(h => {
+['#premise', '#proof', '#applications', '#access', '.loophead', '#loop', '#platform', '#company'].forEach(h => {
   const el = $(h); if (!el) return;
-  ScrollTrigger.create({ trigger: el, start: 'top 45%', end: 'bottom 45%', onToggle: s => s.isActive && setOn(h) });
+  const pinEnd = h === '#loop' ? { end: () => '+=' + (innerHeight * 6 + el.offsetHeight * .55) } : { end: 'bottom 45%' };
+  ScrollTrigger.create({ trigger: el, start: 'top 45%', ...pinEnd, onToggle: s => s.isActive && setOn(h) });
 });
 ScrollTrigger.create({ trigger: '.hero', start: 'top top', end: 'bottom 45%', onToggle: s => s.isActive && setOn('#top') });
 addEventListener('load', () => ScrollTrigger.refresh());
