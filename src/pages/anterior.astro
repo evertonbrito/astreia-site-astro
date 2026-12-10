@@ -23,7 +23,12 @@ import Footer from '../components/Footer.astro';
 <img id="tFly" src="/assets/tessera-small.webp" alt="" aria-hidden="true"><i id="tNode" aria-hidden="true"></i>
 <div class="grain" aria-hidden="true"></div>
 
-<a href="/" class="to-new" style="position:fixed;right:20px;bottom:20px;z-index:9999;display:inline-flex;align-items:center;gap:12px;padding:14px 20px;border-radius:999px;background:#F1F1EC;color:#0B0D0C;font:500 12px/1 'Geist Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;box-shadow:0 12px 32px rgba(0,0,0,.45),inset 0 1px 0 #fff"><span style="width:7px;height:7px;background:#E5602A;display:inline-block;border-radius:1px"></span>Previous version · See the new site →</a>
+<nav aria-label="Site versions" style="position:fixed;right:20px;bottom:20px;z-index:9999;display:flex;align-items:center;gap:4px;padding:5px;border-radius:12px;background:rgba(11,13,12,.9);border:1px solid rgba(241,241,236,.16);backdrop-filter:blur(10px);box-shadow:0 12px 32px rgba(0,0,0,.45);font:400 11px/1 'Geist Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase">
+  <span style="padding:0 8px;color:rgba(241,241,236,.5)">Versions</span>
+  <a href="/anterior" style="padding:9px 11px;border-radius:8px;background:#E5602A;color:#0B0D0C;text-decoration:none">V1</a>
+  <a href="/" style="padding:9px 11px;border-radius:8px;color:#F1F1EC;text-decoration:none">V2</a>
+  <a href="/v3" style="padding:9px 11px;border-radius:8px;color:#F1F1EC;text-decoration:none">V3</a>
+</nav>
 <Nav />
 
 <main id="top">

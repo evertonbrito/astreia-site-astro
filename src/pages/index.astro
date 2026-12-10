@@ -68,10 +68,10 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
     <a href="#top" class="on">Home</a>
     {nav.map(([l, h]) => <a href={h}>{l}</a>)}
   </nav>
-  <div class="nr"><a class="vlink" href="/anterior">Previous version <span>↗</span></a><a class="btn light" href="#contact"><i></i>Start a program</a></div>
+  <div class="nr"><div class="vsw" aria-label="Site versions"><a href="/anterior">V1</a><a href="/" class="on">V2</a><a href="/v3">V3</a></div><a class="btn light" href="#contact"><i></i>Start a program</a></div>
   <button class="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
 </header>
-<div class="mnav" id="mnav">{nav.map(([l, h]) => <a href={h}>{l}</a>)}<a href="#contact">Start a program</a><a class="mv" href="/anterior">Previous version ↗</a></div>
+<div class="mnav" id="mnav">{nav.map(([l, h]) => <a href={h}>{l}</a>)}<a href="#contact">Start a program</a><a class="mv" href="/anterior">V1 · Original</a><a class="mv" href="/v3">V3 · Contrast</a></div>
 
 <main id="top">
 

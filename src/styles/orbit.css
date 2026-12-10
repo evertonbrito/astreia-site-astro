@@ -494,3 +494,10 @@ body::after{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;op
 .ret .thr{position:absolute;width:min(62%,860px);left:30%;top:6%;will-change:transform;filter:drop-shadow(0 0 40px rgba(229,96,42,.35))}
 .ret .mtx{z-index:2}
 @media(max-width:900px){.ret .thr{width:110%;left:5%;top:14%}.mbig{max-width:100%}}
+
+/* version switcher (V1 / V2 / V3) */
+.vsw{display:flex;gap:2px;padding:3px;border-radius:8px;border:1px solid var(--line2);background:rgba(15,17,16,.7)}
+.vsw a{padding:6px 8px;border-radius:5px;font:400 10px/1 var(--mono);letter-spacing:.08em;color:var(--mut);transition:background .3s,color .3s}
+.vsw a:hover{color:var(--fg)}
+.vsw a.on{background:var(--orange);color:var(--ink)}
+.mnav .mv+.mv{margin-top:8px}
