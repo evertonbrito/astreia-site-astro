@@ -244,3 +244,15 @@ i{font-style:normal}
 }
 @media(max-width:560px){.kbtn.light{display:none}.kdh{flex-direction:column;align-items:flex-start}.kqi p{padding-left:0}}
 @media(prefers-reduced-motion:reduce){.kmqt{animation:none}.js [data-k]{opacity:1;transform:none}}
+
+/* access: today → with the loop */
+.kgr{color:rgba(11,13,12,.32)}
+.kacc{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,1vw,16px)}
+.kac{border-radius:14px;background:var(--bone2);padding:clamp(18px,1.8vw,28px);display:flex;flex-direction:column;gap:10px;box-shadow:inset 0 1px 0 #fff}
+.kac .was{font:400 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-top:18px}
+.kac .was s{text-decoration-color:var(--or);text-decoration-thickness:1.5px;color:var(--mut)}
+.kac b{font:300 clamp(36px,3.6vw,60px)/.95 var(--disp);letter-spacing:-.045em}
+.kac .u{margin-top:10px;font-size:15px}
+.kac p{font-size:14px;color:var(--mut);line-height:1.5}
+@media(max-width:1000px){.kacc{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.kacc{grid-template-columns:1fr}}

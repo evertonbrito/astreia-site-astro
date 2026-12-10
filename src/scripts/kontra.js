@@ -66,7 +66,7 @@ if (!RM) $$('.kpin, .kdark, .kfoot').forEach(el => gsap.fromTo(el, { scale: .95 
 /* active link */
 {
   const links = $$('.klinks a');
-  ['#premise', '#work', '#platform', '#team', '#method'].forEach(h => { const el = $(h); if (!el) return;
-    ScrollTrigger.create({ trigger: el, start: 'top 45%', end: 'bottom 45%', onToggle: s => s.isActive && links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === h)) }); });
+  ['#premise', '#evidence', '#work', '#access', '#method', '#platform', '#team'].forEach(h => { const el = $(h); if (!el) return;
+    ScrollTrigger.create({ trigger: el, start: 'top 45%', end: 'bottom 45%', onToggle: s => { if (!s.isActive) return; const m = { '#evidence': '#premise', '#access': '#work' }[h] || h; links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === m)); } }); });
 }
 addEventListener('load', () => ScrollTrigger.refresh());

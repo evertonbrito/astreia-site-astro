@@ -36,6 +36,12 @@ const evidence = [
   ['Mozneb et al.', 'npj Microgravity 10, 97', 'A 3D spheroid instead of flat colonies', 'Cell culture', '2024'],
   ['NASA Human Lander Challenge', 'Best Prototype', 'Autonomous cryogenic propellant transfer', 'Recognition', '2025'],
 ];
+const access = [
+  ['Flights', '3', '52', 'Runs a year', 'One loop a week, every week of the year.'],
+  ['Lead time', 'Years', 'Months', 'From first call to first data', 'No crew time to book, no queue for a shared station.'],
+  ['Return', 'Rare', 'Every run', 'Results back in your lab', '50 kg per run, recovered from the ocean within hours.'],
+  ['Production', 'None', 'On demand', 'Reserved capacity', 'Research and production lines, added as demand grows.'],
+];
 const faqs = [
   ['What is Tessera-1?', 'An autonomous lab station in low Earth orbit. A robotic arm, a crystallisation cell and a bioreactor run your protocol, with no crew to schedule.'],
   ['How do samples get up and back?', 'Thor rides to orbit in a Starship payload bay, docks to Tessera, and after the run carries the sealed product back through re-entry. It comes down under parachutes and is recovered at sea within hours.'],
@@ -95,11 +101,22 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
   </div>
 </section>
 
+<!-- EVIDENCE ("Recognition & press") -->
+<section class="ksec" id="evidence">
+  <span class="brk">[ Science & recognition ]</span>
+  <h2 class="kl2" data-k>Evidence, not promises<i>.</i></h2>
+  <span class="brk sub">Flight studies — not Astreia hardware</span>
+  <div class="ktable">
+    <div class="ktr th"><span>Source</span><span>Finding</span><span>Field</span><span>Year</span></div>
+    {evidence.map(([a, b, f, c, y]) => <div class="ktr" data-k><span><b>{a}</b><small>{b}</small></span><span>{f}</span><span>{c}</span><span>{y}</span></div>)}
+  </div>
+</section>
+
 <!-- WORK: applications -->
 <section class="ksec" id="work">
   <div class="khead">
     <div><span class="brk">[ Applications — what gets made ]</span><h2 class="kxl" data-k>In orbit<i>.</i></h2></div>
-    <div class="khr"><p>Medicines, living tissue and the materials that carry light. Three fields where a lab without gravity changes the result.</p><a class="kbtn dark" href="#platform">The platform <b set:html={arrow}></b></a></div>
+    <div class="khr"><p>Medicines, living tissue and the materials that carry light. Three fields where a lab without gravity changes the result.</p><a class="kbtn dark" href="#access">Why so few get there <b set:html={arrow}></b></a></div>
   </div>
   <div class="kgrid">
     {work.map(w => (
@@ -110,6 +127,42 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
         <div class="kcb"><span class="brk light">{w.areas}</span><h3>{w.name}</h3></div>
       </article>
     ))}
+  </div>
+</section>
+
+<!-- ACCESS: today, and with the loop -->
+<section class="ksec" id="access">
+  <div class="khead"><div><span class="brk">[ Access — today and with the loop ]</span><h2 class="kl2" data-k>Proven for decades<i>.</i><br><span class="kgr">Reached by almost no one.</span></h2></div>
+  <p class="khr1">Microgravity research has worked for decades, on a handful of flights a year. The loop turns it into a service.</p></div>
+  <div class="kacc">{access.map(([k, a, b, u, d]) => <div class="kac" data-k><span class="brk">{k}</span><span class="was"><s>{a}</s> today</span><b>{b}</b><span class="u">{u}</span><p>{d}</p></div>)}</div>
+</section>
+
+<!-- METHOD: the loop as draggable cards ("Studio Method.") -->
+<section class="ksec" id="method">
+  <span class="brk">[ The loop ]</span>
+  <div class="khead tight"><h2 class="kxl" data-k>Up. Run. Home<i>.</i></h2><p class="khr1">Seven steps, one loop. From the assembly line to your lab, every run follows the same path.</p></div>
+  <div class="ktrack" id="ktrack">
+    <div class="krail">
+      {steps.map(([k, t, d, ph, g], i) => (
+        <article class={`kstep g-${g}`}>
+          <h3>{i + 1}. {k}</h3>
+          <div class="kstb"><p><b>{t}</b> {d}</p><span class="brk light">{ph}</span></div>
+        </article>
+      ))}
+    </div>
+  </div>
+  <span class="brk center">← Drag or scroll →</span>
+</section>
+
+<!-- MOMENT ("Testimonials") -->
+<section class="ksec kmoment">
+  <div class="kmg">
+    <figure class="kmimg"><div class="sky"></div><img class="cl" src="/assets/clouds2.webp" alt="" aria-hidden="true"><img class="thr" src="/assets/thor-reentry.webp" alt="Thor during re-entry"><span class="chip bl">07 / 07 · Recover</span></figure>
+    <div class="kmtx">
+      <span class="brk">The ride home</span>
+      <p class="kquote" data-k>Every result comes home. Thor carries the product back through re-entry, under parachutes, to a recovery at sea within hours.</p>
+      <div class="kmby"><b>Thor</b><span class="brk">Reusable return vehicle · in development</span></div>
+    </div>
   </div>
 </section>
 
@@ -149,46 +202,6 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
       <div><h3>Founders</h3><p>Gabriel Leal founded Psyche Aerospace and shipped four autonomous aircraft. Artur Ulsenheimer ran test campaigns at Ohio State’s MATX Lab, and his team won Best Prototype at NASA’s Human Lander Challenge for autonomous cryogenic propellant transfer.</p></div>
       <div><h3>Advisors</h3><p>Dr. Larry DeLucas, a former NASA astronaut, and Dr. Gordon Roesler, a former DARPA program manager, advise on crystallisation science and in-orbit robotics.</p><span class="brk light"><i class="dot"></i>Tessera-1 · in build</span></div>
     </div>
-  </div>
-</section>
-
-<!-- METHOD: the loop as draggable cards ("Studio Method.") -->
-<section class="ksec" id="method">
-  <span class="brk">[ The loop ]</span>
-  <div class="khead tight"><h2 class="kxl" data-k>Up. Run. Home<i>.</i></h2><p class="khr1">Seven steps, one loop. From the assembly line to your lab, every run follows the same path.</p></div>
-  <div class="ktrack" id="ktrack">
-    <div class="krail">
-      {steps.map(([k, t, d, ph, g], i) => (
-        <article class={`kstep g-${g}`}>
-          <h3>{i + 1}. {k}</h3>
-          <div class="kstb"><p><b>{t}</b> {d}</p><span class="brk light">{ph}</span></div>
-        </article>
-      ))}
-    </div>
-  </div>
-  <span class="brk center">← Drag or scroll →</span>
-</section>
-
-<!-- MOMENT ("Testimonials") -->
-<section class="ksec kmoment">
-  <div class="kmg">
-    <figure class="kmimg"><div class="sky"></div><img class="cl" src="/assets/clouds2.webp" alt="" aria-hidden="true"><img class="thr" src="/assets/thor-reentry.webp" alt="Thor during re-entry"><span class="chip bl">07 / 07 · Recover</span></figure>
-    <div class="kmtx">
-      <span class="brk">The ride home</span>
-      <p class="kquote" data-k>Every result comes home. Thor carries the product back through re-entry, under parachutes, to a recovery at sea within hours.</p>
-      <div class="kmby"><b>Thor</b><span class="brk">Reusable return vehicle · in development</span></div>
-    </div>
-  </div>
-</section>
-
-<!-- EVIDENCE ("Recognition & press") -->
-<section class="ksec" id="evidence">
-  <span class="brk">[ Science & recognition ]</span>
-  <h2 class="kl2" data-k>Evidence, not promises<i>.</i></h2>
-  <span class="brk sub">Flight studies — not Astreia hardware</span>
-  <div class="ktable">
-    <div class="ktr th"><span>Source</span><span>Finding</span><span>Field</span><span>Year</span></div>
-    {evidence.map(([a, b, f, c, y]) => <div class="ktr" data-k><span><b>{a}</b><small>{b}</small></span><span>{f}</span><span>{c}</span><span>{y}</span></div>)}
   </div>
 </section>
 
