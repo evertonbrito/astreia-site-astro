@@ -410,3 +410,20 @@ body::after{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;op
 .hcard .gui{position:absolute;inset:0;z-index:2;height:auto;visibility:hidden;opacity:0}
 .hcard .hshade{z-index:1}
 .hero{padding-bottom:0}
+
+/* access flip: today → with the loop */
+.stats.acc .was{display:grid;height:1.2em;overflow:hidden}
+.stats.acc .was>span{grid-area:1/1;transition:transform .7s var(--ease) var(--d),opacity .7s var(--ease) var(--d)}
+.stats.acc .was .t1{transform:translateY(100%);opacity:0}
+.stats.acc.go .was .t0{transform:translateY(-100%);opacity:0}
+.stats.acc.go .was .t1{transform:none;opacity:1}
+.flip{display:grid!important;overflow:hidden;padding-bottom:.08em}
+.flip>span{grid-area:1/1;transition:transform 1s var(--ease),opacity 1s var(--ease)}
+.flip .o{position:relative;color:rgba(11,13,12,.3);width:max-content;transition-delay:calc(var(--d) + .45s)}
+.flip .o::after{content:"";position:absolute;left:-2%;right:-2%;top:52%;height:.045em;background:var(--orange);transform:scaleX(0);transform-origin:0 50%;transition:transform .5s var(--ease) var(--d)}
+.flip .n{transform:translateY(105%);opacity:0;transition-delay:calc(var(--d) + .5s)}
+.stats.acc.go .flip .o::after{transform:scaleX(1)}
+.stats.acc.go .flip .o{transform:translateY(-105%);opacity:0}
+.stats.acc.go .flip .n{transform:none;opacity:1}
+.stats.acc .u,.stats.acc p{transition:opacity .8s var(--ease) calc(var(--d) + .7s)}
+.stats.acc:not(.go) .u,.stats.acc:not(.go) p{opacity:.35}

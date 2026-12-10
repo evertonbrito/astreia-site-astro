@@ -160,27 +160,12 @@ if (!RM) {
   }
 }
 
-/* cards arrive: each framed chapter grows into place as it enters */
-if (!RM) {
-  $$('.lframe, .lcard, .slider').forEach(el => {
-    gsap.fromTo(el, { scale: .93, opacity: .5 }, { scale: 1, opacity: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 55%', scrub: true } });
-  });
-}
-
 /* applications tabs (hover on desktop, tap everywhere) */
 {
   const btns = $$('.slist button'), items = $$('.sitem');
   const show = i => { btns.forEach((b, j) => { b.classList.toggle('on', i === j); b.setAttribute('aria-selected', String(i === j)); }); items.forEach((it, j) => it.classList.toggle('on', i === j)); };
   btns.forEach((b, i) => { b.addEventListener('click', () => show(i)); b.addEventListener('mouseenter', () => matchMedia('(hover:hover)').matches && show(i)); });
 }
-
-/* stats count-up */
-$$('[data-count]').forEach(el => {
-  const n = +el.dataset.count; if (RM || !n) return;
-  const o = { v: 0 };
-  ScrollTrigger.create({ trigger: el, start: 'top 85%', once: true, onEnter: () => gsap.to(o, { v: n, duration: 1.8, ease: 'expo.out', onUpdate: () => (el.textContent = Math.round(o.v)) }) });
-  el.textContent = '0';
-});
 
 /* the loop: pinned section drives the old real-time 3D (loop3d.js) through 7 steps */
 {
@@ -243,6 +228,25 @@ if (!RM) gsap.to('.cstar', { rotate: 180, ease: 'none', scrollTrigger: { trigger
 
 /* footer wordmark rises */
 if (!RM) gsap.from('.fword', { yPercent: 40, ease: 'none', scrollTrigger: { trigger: '.foot', start: 'top bottom', end: 'bottom bottom', scrub: true } });
+
+/* reveals, card entrances and the access flip: created after every pin so their positions include the pinned scroll lengths */
+$$('[data-r]').forEach(el => {
+  if (RM) return;
+  gsap.to(el, { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
+});
+/* cards arrive: each framed chapter grows into place as it enters */
+if (!RM) {
+  $$('.lframe, .lcard, .slider').forEach(el => {
+    gsap.fromTo(el, { scale: .93, opacity: .5 }, { scale: 1, opacity: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 55%', scrub: true } });
+  });
+}
+
+/* access: today turns over into "with the loop", one column at a time */
+{
+  const box = $('.stats.acc');
+  if (box) ScrollTrigger.create({ trigger: box, start: 'top 78%', once: true, onEnter: () => box.classList.add('go') });
+  if (box && RM) box.classList.add('go');
+}
 
 /* active nav link: created last so it measures after the Loop pin adds its scroll length */
 ['#proof', '#applications', '#access', '.loophead', '#loop', '#platform', '#company'].forEach(h => {

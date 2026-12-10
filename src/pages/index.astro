@@ -20,7 +20,7 @@ const apps = [
   { n: '02', name: 'Biotechnology', img: '/assets/micro-562.webp', cap: '3D cell spheroid in suspension · Mozneb et al., 2024',
     d: 'Tissues and cell cultures that grow in three dimensions.',
     tags: ['3D organoids', 'Tissue scaffolds', 'Bioinks & cell cultures'] },
-  { n: '03', name: 'Advanced materials', img: '', cap: 'Fibre preform, cross-section · Schematic',
+  { n: '03', name: 'Advanced materials', img: '/assets/o/fibre.webp', cap: 'Optical fibre ends · illustrative render',
     d: 'Glass, crystals and optics with fewer defects.',
     tags: ['ZBLAN optical fibre', 'Semiconductor crystals', 'Photonics & laser media'] },
 ];
@@ -170,14 +170,14 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
     </div>
   </div>
   <div class="stats acc">
-    {access.map(([k, a, b, u, d]) => <div class="st"><span class="lbl">{k}</span><span class="was"><s>{a}</s> today</span><b>{b}</b><span class="u">{u}</span><p>{d}</p></div>)}
+    {access.map(([k, a, b, u, d], i) => <div class="st" style={`--d:${i * .22}s`}><span class="lbl">{k}</span><span class="was"><span class="t0">Today</span><span class="t1"><s>{a}</s> today · with the loop</span></span><b class="flip"><span class="o">{a}</span><span class="n">{b}</span></b><span class="u">{u}</span><p>{d}</p></div>)}
   </div>
 </section>
 
 <!-- THE LOOP (pinned, real-time 3D) -->
 <section class="sec loophead">
   <div class="shead">
-    <div><span class="lbl"><i class="sq"></i>The loop</span><h2 class="h-l" data-r>Up. Run. Home.</h2></div>
+    <div><h2 class="h-l" data-r style="margin-top:0">Up. Run. Home.</h2></div>
     <p class="lead mut" data-r>From the assembly line to your lab, every run follows the same seven steps. Scroll to fly it.</p>
   </div>
 </section>
