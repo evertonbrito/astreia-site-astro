@@ -2,7 +2,7 @@
 import Orbit from '../layouts/Orbit.astro';
 import word from '../../public/assets/logo-word.svg?raw';
 
-const nav = [['Science', '#premise'], ['Applications', '#applications'], ['The Loop', '#loop'], ['Products', '#platform'], ['Company', '#company']];
+const nav = [['Science', '#science'], ['Applications', '#applications'], ['The Loop', '#loop'], ['Products', '#platform'], ['Company', '#company']];
 
 const marquee = ['Microgravity', 'Pharmaceuticals', 'Biotechnology', 'Advanced materials', 'Return to Earth', 'Autonomous lab'];
 
@@ -62,7 +62,6 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
 ---
 <Orbit title="Astreia — Orbit, For All Mankind" description="Astreia builds Tessera, an autonomous lab station in orbit, and Thor, the vehicle that brings results home.">
 
-<img id="tFly" src="/assets/tessera.webp" alt="" aria-hidden="true">
 <header class="nav" id="nav">
   <a class="brand" href="#top" aria-label="Astreia, home"><img src="/assets/logo.svg" alt="Astreia" width="92" height="32"></a>
   <nav class="pill" aria-label="Sections">
@@ -76,14 +75,11 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
 
 <main id="top">
 
-<!-- HERO -->
-<section class="hero">
+<!-- HERO + PREMISE: one card. The hero pulls back from the Earth limb into the globe,
+     Tessera settles small on its orbit, and the premise is told inside the same frame. -->
+<section class="hero" id="hero">
   <div class="hcard">
-    <div class="hbg" aria-hidden="true">
-      <canvas id="stars"></canvas>
-      <img class="earth" src="/assets/earth-limb.webp" alt="">
-    </div>
-    <div class="hvis" id="hvis"><img src="/assets/tessera.webp" alt="Tessera-1, the autonomous lab station, with its solar arrays deployed" fetchpriority="high"></div>
+    <canvas id="globe" role="img" aria-label="Tessera-1, the autonomous lab station, in orbit above the Earth"></canvas>
     <div class="hshade"></div>
     <div class="hin">
       <div class="hrow lbl"><span><i class="sq"></i>Autonomous lab station in orbit</span><span>Tessera-1 · in build — UTC <b id="utc">00:00:00</b></span></div>
@@ -96,20 +92,7 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
         <div class="hlogos">{backers.map(([src, alt, w]) => <img src={src} alt={alt} style={`width:${Math.round(w * .78)}px`}>)}</div>
       </div>
     </div>
-  </div>
-</section>
-
-<!-- MARQUEE -->
-<div class="mq" aria-hidden="true"><div class="mqt">
-  {[0, 1].map(() => <div class="mqg">{marquee.map(w => <><span>{w}</span><b set:html={star}></b></>)}</div>)}
-</div></div>
-
-<!-- PREMISE: the old globe, pulled back from the limb, with Tessera small on its orbit -->
-<section class="globe" id="premise">
-  <div class="gframe">
-    <canvas id="globe" aria-hidden="true"></canvas>
-    <div class="gshade"></div>
-    <div class="gui">
+    <div class="gui" id="premise">
       <div class="gtop"><span class="lbl"><i class="sq"></i>The premise</span><span class="lbl">LEO · Tessera orbit</span></div>
       <div class="gsts">
         <div class="gst" id="gst0"><span class="lbl">01 · The limit</span><p class="big" data-fw>On Earth, gravity flattens cells and crowds crystals. What works on the bench often fails in the body.</p></div>
@@ -119,6 +102,11 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
     </div>
   </div>
 </section>
+
+<!-- MARQUEE -->
+<div class="mq" aria-hidden="true"><div class="mqt">
+  {[0, 1].map(() => <div class="mqg">{marquee.map(w => <><span>{w}</span><b set:html={star}></b></>)}</div>)}
+</div></div>
 
 <!-- PROOF (slider) -->
 <section class="sec proofsec" id="proof">
