@@ -205,22 +205,33 @@ if (!RM) {
   }
 }
 
-/* proof slider */
+/* evidence: drag to compare, two specimens */
 {
-  const slides = $$('.slide'), dots = $$('.dots button'), cur = $('#pcur');
-  let k = 0, timer;
-  const go = i => {
-    k = (i + slides.length) % slides.length;
-    slides.forEach((s, j) => s.classList.toggle('on', j === k));
-    dots.forEach((d, j) => { d.classList.remove('on', 'done'); if (j < k) d.classList.add('done'); });
-    void dots[k]?.offsetWidth; dots[k]?.classList.add('on');
-    if (cur) cur.textContent = String(k + 1).padStart(2, '0');
-    clearTimeout(timer); if (!RM) timer = setTimeout(() => go(k + 1), 7000);
-  };
-  $('.nx')?.addEventListener('click', () => go(k + 1));
-  $('.pv')?.addEventListener('click', () => go(k - 1));
-  dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
-  ScrollTrigger.create({ trigger: '.slider', start: 'top 80%', once: true, onEnter: () => go(0) });
+  const cmp = $('#cmp'), data = JSON.parse($('#proofData')?.textContent || '[]');
+  if (cmp && data.length) {
+    const ca = $('.ca', cmp), cb = $('.cb', cmp), h = $('.ch', cmp), tabs = $$('.ptabs button');
+    const setX = v => { v = Math.max(0, Math.min(100, v)); cmp.style.setProperty('--x', v + '%'); h.setAttribute('aria-valuenow', Math.round(v)); };
+    let drag = false;
+    const at = e => { const r = cmp.getBoundingClientRect(); setX((e.clientX - r.left) / r.width * 100); };
+    cmp.addEventListener('pointerdown', e => { drag = true; cmp.setPointerCapture(e.pointerId); at(e); });
+    cmp.addEventListener('pointermove', e => drag && at(e));
+    cmp.addEventListener('pointerup', () => (drag = false));
+    h.addEventListener('keydown', e => { const v = parseFloat(cmp.style.getPropertyValue('--x')); if (e.key === 'ArrowLeft') setX(v - 5); if (e.key === 'ArrowRight') setX(v + 5); });
+    const show = i => {
+      tabs.forEach((t, j) => { t.classList.toggle('on', i === j); t.setAttribute('aria-selected', String(i === j)); });
+      const d = data[i];
+      gsap.to([ca, cb, '#ecap'], { opacity: 0, duration: .25, onComplete: () => {
+        ca.src = d.a; ca.alt = d.aa; cb.src = d.b; cb.alt = d.ba; $('#ecap').textContent = d.cap; $('#esrc').textContent = d.src; $('#ecur').textContent = String(i + 1).padStart(2, '0');
+        gsap.to([ca, cb, '#ecap'], { opacity: 1, duration: .5 });
+        if (!RM) { const o = { v: 82 }; gsap.to(o, { v: 50, duration: 1.2, ease: 'expo.out', onUpdate: () => setX(o.v) }); }
+      } });
+    };
+    tabs.forEach((t, i) => t.addEventListener('click', () => show(i)));
+    /* first time in view, the divider sweeps across to show both sides */
+    /* the divider follows the scroll, both ways, until someone drags it */
+    let touched = false; cmp.addEventListener('pointerdown', () => (touched = true));
+    if (!RM) { setX(92); ScrollTrigger.create({ trigger: cmp, start: 'top 85%', end: 'top 35%', scrub: .6, onUpdate: s => { if (!touched) setX(92 - 42 * s.progress); } }); }
+  }
 }
 
 /* cta star turns with scroll */
@@ -232,11 +243,11 @@ if (!RM) gsap.from('.fword', { yPercent: 40, ease: 'none', scrollTrigger: { trig
 /* reveals, card entrances and the access flip: created after every pin so their positions include the pinned scroll lengths */
 $$('[data-r]').forEach(el => {
   if (RM) return;
-  gsap.to(el, { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
+  gsap.fromTo(el, { opacity: 0, y: 28 }, { opacity: 1, y: 0, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 96%', end: 'top 72%', scrub: .6 } });
 });
 /* cards arrive: each framed chapter grows into place as it enters */
 if (!RM) {
-  $$('.lframe, .lcard, .slider').forEach(el => {
+  $$('.lframe, .lcard, .ev').forEach(el => {
     gsap.fromTo(el, { scale: .93, opacity: .5 }, { scale: 1, opacity: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 55%', scrub: true } });
   });
 }
@@ -244,7 +255,7 @@ if (!RM) {
 /* access: today turns over into "with the loop", one column at a time */
 {
   const box = $('.stats.acc');
-  if (box) ScrollTrigger.create({ trigger: box, start: 'top 78%', once: true, onEnter: () => box.classList.add('go') });
+  if (box) ScrollTrigger.create({ trigger: box, start: 'top 78%', onEnter: () => box.classList.add('go'), onLeaveBack: () => box.classList.remove('go') });
   if (box && RM) box.classList.add('go');
 }
 

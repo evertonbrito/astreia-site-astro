@@ -48,8 +48,8 @@ const loop = [
 ];
 
 const proof = [
-  { q: 'Needle-like crystals on Earth. Larger, thicker crystals in orbit.', who: 'Paulson et al., Crystals 15, 825 (2025)', role: 'Flight study · not Astreia hardware', img: '/assets/micro-563.webp' },
-  { q: 'Flat 2D colonies on Earth. A 3D spheroid, closer to real tissue, in orbit.', who: 'Mozneb et al., npj Microgravity 10, 97 (2024)', role: 'Flight study · not Astreia hardware', img: '/assets/micro-561.webp' },
+  { k: 'Crystal growth', a: '/assets/micro-563.webp', b: '/assets/micro-564.webp', aa: 'Small needle-like crystals grown on Earth', ba: 'Larger, thicker crystals grown in microgravity', cap: 'Needle-like crystals on Earth. Larger, thicker crystals in orbit.', src: 'Paulson et al., Crystals 15, 825 (2025), Fig. 5' },
+  { k: 'Cell culture', a: '/assets/micro-561.webp', b: '/assets/micro-562.webp', aa: 'Flat adherent cell colonies grown on Earth', ba: 'A three-dimensional cell spheroid in suspension in microgravity', cap: 'Flat 2D colonies on Earth. A 3D spheroid, closer to real tissue, in orbit.', src: 'Mozneb et al., npj Microgravity 10, 97 (2024), Fig. 3' },
 ];
 
 const backers = [
@@ -107,27 +107,28 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
   {[0, 1].map(() => <div class="mqg">{marquee.map(w => <><span>{w}</span><b set:html={star}></b></>)}</div>)}
 </div></div>
 
-<!-- PROOF (slider) -->
+<!-- EVIDENCE: drag to compare, Earth against orbit (the original Science comparison) -->
 <section class="sec proofsec" id="proof">
   <div class="shead">
     <div><span class="lbl"><i class="sq"></i>Science · Evidence</span><h2 class="h-l" data-r>The same chemistry, <br>larger and more ordered.</h2></div>
-    <span class="lbl count"><b id="pcur">01</b> / {String(proof.length).padStart(2, '0')}</span>
+    <div class="ptabs" role="tablist">{proof.map((p, i) => <button role="tab" class={i === 0 ? 'on' : ''} data-i={i} aria-selected={i === 0 ? 'true' : 'false'}>{p.k}</button>)}</div>
   </div>
-  <div class="slider">
-    <div class="slides">
-      {proof.map((p, i) => (
-        <figure class={`slide ${i === 0 ? 'on' : ''}`}>
-          <blockquote>“{p.q}”</blockquote>
-          <figcaption>{p.img ? <img src={p.img} alt=""> : <span class="av" set:html={star}></span>}<span><b>{p.who}</b><small class="lbl">{p.role}</small></span></figcaption>
-        </figure>
-      ))}
+  <div class="ev" data-r>
+    <div class="cmp" id="cmp" style="--x:50%">
+      <img class="ca" src={proof[0].a} alt={proof[0].aa}>
+      <img class="cb" src={proof[0].b} alt={proof[0].ba}>
+      <span class="ct l lbl">Earth · 1G</span><span class="ct r lbl"><i class="sq"></i>Microgravity</span>
+      <button class="ch" aria-label="Drag to compare Earth and microgravity" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i></i></button>
     </div>
-    <div class="sbar">
-      <div class="dots">{proof.map((_, i) => <button class={i === 0 ? 'on' : ''} data-i={i} aria-label={`Slide ${i + 1}`}><i></i></button>)}</div>
-      <div class="arrows"><button class="pv" aria-label="Previous">←</button><button class="nx" aria-label="Next">→</button></div>
+    <div class="evtx">
+      <span class="lbl"><b id="ecur">01</b> / 02 · Drag to compare</span>
+      <p class="evq" id="ecap">{proof[0].cap}</p>
+      <div class="evsrc"><span class="lbl" id="esrc">{proof[0].src}</span><span class="lbl dimmer">Flight studies · not Astreia hardware</span></div>
     </div>
   </div>
 </section>
+
+<script type="application/json" id="proofData" set:html={JSON.stringify(proof)}></script>
 
 <!-- APPLICATIONS -->
 <section class="sec" id="applications">
