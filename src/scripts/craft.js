@@ -7,7 +7,7 @@ const BONE = '#F1F1EC', BLACK = '#000000';
 
 /* ---------- 1 · mission phase bar (endurosat) + UTC clock (zrk) ---------- */
 {
-  const PH = [['why', 'Why orbit'], ['science', 'Science'], ['applications', 'Applications'], ['access', 'Access'], ['loop', 'The Loop'], ['products', 'Products'], ['company', 'Company']]
+  const PH = [['why', 'Mission'], ['loop', 'The system'], ['products', 'Tessera'], ['thor', 'Thor'], ['science', 'Why orbit'], ['applications', 'Applications'], ['access', 'Vision'], ['company', 'Team'], ['updates', 'Updates']]
     .filter(([id]) => document.getElementById(id));
   const bar = document.createElement('nav');
   bar.className = 'phbar'; bar.setAttribute('aria-label', 'Sections');
