@@ -1824,10 +1824,10 @@ body>div.grain{display:none!important;animation:none!important}
 
 /* ===== Acabamento: grão, luz e brilho (camada leve, sem blend em tela cheia) ===== */
 /* grão: tile de ruído pré-renderizado com pontos claros e escuros, lê em fundo claro e escuro */
-body::after{content:"";position:fixed;inset:0;z-index:9990;pointer-events:none;opacity:.34!important;mix-blend-mode:normal!important;
+body::after{content:"";position:fixed;inset:0;z-index:9990;pointer-events:none;opacity:.14!important;mix-blend-mode:normal!important;
   background:url(/assets/noise.png) 0 0/192px 192px repeat!important;transform:translateZ(0)}
-html.onlight body::after{opacity:.3!important}
-@media(prefers-reduced-motion:no-preference){body::after{animation:grainStep .9s steps(3) infinite}}
+html.onlight body::after{opacity:.11!important}
+body::after{animation:none!important}
 @keyframes grainStep{0%{background-position:0 0}33%{background-position:-61px 37px}66%{background-position:47px -83px}100%{background-position:0 0}}
 
 /* luz nas seções claras: luz quente do alto à esquerda, sombra suave embaixo à direita.
