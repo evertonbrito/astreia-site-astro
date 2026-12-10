@@ -8,6 +8,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.documentElement.classList.add('js');
+const whenReady = fn => window.__astreiaReady ? fn() : addEventListener('astreia:ready', fn, { once: true });
 
 /* smooth scroll */
 let lenis = null;
@@ -16,6 +17,7 @@ if (!RM) {
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add(t => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
+  if (!window.__astreiaReady) { lenis.stop(); whenReady(() => lenis.start()); }
 }
 $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
   const id = a.getAttribute('href');
@@ -40,11 +42,13 @@ const tick = () => { const s = new Date().toISOString().slice(11, 19); clocks.fo
 tick(); setInterval(tick, 1000);
 
 /* hero intro + parallax */
+whenReady(() => {
 if (!RM) {
   gsap.from('.htitle .ln>span', { yPercent: 110, duration: 1.4, ease: 'expo.out', stagger: .1, delay: .15 });
   gsap.from('.hrow, .hfoot', { opacity: 0, y: 16, duration: 1.1, ease: 'expo.out', stagger: .1, delay: .6 });
   gsap.from('#globe', { opacity: 0, duration: 2, ease: 'power2.out' });
 }
+});
 
 /* premise: the globe from the original site. The Earth limb pulls back into a dot globe,
    Tessera (small) floats on its orbit with the deck callout, the two statements fill in word by word. */
