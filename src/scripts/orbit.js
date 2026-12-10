@@ -29,7 +29,7 @@ $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
 const nav = $('#nav'), burger = $('.burger'), mnav = $('#mnav');
 ScrollTrigger.create({ start: 80, end: 'max', onToggle: s => nav.classList.toggle('solid', s.isActive) });
 const links = $$('.pill a');
-const NAVMAP = { '#proof': '#science', '#access': '#applications', '.loophead': '#loop' };
+const NAVMAP = { '#proof': '#science', '#access': '#applications', '#m1': '#applications', '#m2': '#loop', '.loophead': '#loop' };
 const setOn = h => { h = NAVMAP[h] || h; links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === h)); };
 function closeMenu() { burger?.setAttribute('aria-expanded', 'false'); mnav?.classList.remove('on'); }
 burger?.addEventListener('click', () => { const o = burger.getAttribute('aria-expanded') !== 'true'; burger.setAttribute('aria-expanded', String(o)); mnav.classList.toggle('on', o); });
@@ -149,12 +149,11 @@ if (!RM) {
       gsap.set(sts[1], { opacity: inn, y: 36 * (1 - inn), filter: `blur(${((1 - inn) * 6).toFixed(2)}px)` });
       gsap.set(bars[0], { scaleX: seg(p, .3, .66) }); gsap.set(bars[1], { scaleX: seg(p, .66, 1) });
       steps.forEach((e, i) => e.classList.toggle('on', i === (p >= .66 ? 1 : 0)));
-      setOn(p > .3 ? '#science' : '#top');
     };
     paint(0);
     const pinST = ScrollTrigger.create({
       trigger: '#hero', start: 'top top', end: () => '+=' + innerHeight * 2.8, pin: true, pinSpacing: true, scrub: RM ? true : .8, anticipatePin: 1,
-      onUpdate: s => paint(s.progress)
+      onUpdate: s => { paint(s.progress); if (s.isActive) setOn(s.progress > .3 ? '#science' : '#top'); }
     });
     window.__scienceY = () => pinST.start + (pinST.end - pinST.start) * .5;
   }
@@ -247,7 +246,7 @@ $$('[data-r]').forEach(el => {
 });
 /* cards arrive: each framed chapter grows into place as it enters */
 if (!RM) {
-  $$('.lcard, .ev').forEach(el => {
+  $$('.lcard, .ev, .mframe').forEach(el => {
     gsap.fromTo(el, { scale: .93, opacity: .5 }, { scale: 1, opacity: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 55%', scrub: true } });
   });
 }
@@ -259,8 +258,26 @@ if (!RM) {
   if (box && RM) box.classList.add('go');
 }
 
+/* moments: the sunrise frame pushes in, the return frame brings Thor down through the clouds; the line fills word by word (both ways) */
+{
+  $$('[data-fw2]').forEach(p => { p.innerHTML = p.textContent.trim().split(/\s+/).map(x => `<span class="fw2">${x}</span>`).join(' '); });
+  $$('.moment').forEach(m => {
+    const words = $$('.fw2', m), fr = $('.mframe', m);
+    ScrollTrigger.create({ trigger: fr, start: 'top 75%', end: 'bottom 70%', scrub: true,
+      onUpdate: s => { const k = Math.min(1, s.progress / .55); words.forEach((w, i) => w.classList.toggle('on', i < k * words.length)); } });
+    if (RM) { words.forEach(w => w.classList.add('on')); return; }
+    const tl = gsap.timeline({ scrollTrigger: { trigger: fr, start: 'top bottom', end: 'bottom top', scrub: .6 } });
+    if (m.id === 'm1') tl.fromTo($('.mbg', m), { scale: 1.18, yPercent: -4 }, { scale: 1.02, yPercent: 4, ease: 'none' }, 0);
+    else {
+      tl.fromTo($('.thr', m), { xPercent: 40, yPercent: -60, rotation: -4 }, { xPercent: -45, yPercent: 70, rotation: 3, ease: 'none' }, 0)
+        .fromTo($('.cl1', m), { xPercent: 6 }, { xPercent: -6, ease: 'none' }, 0)
+        .fromTo($('.cl2', m), { xPercent: -8, yPercent: 10 }, { xPercent: 8, yPercent: -6, ease: 'none' }, 0);
+    }
+  });
+}
+
 /* active nav link: created last so it measures after the Loop pin adds its scroll length */
-['#proof', '#applications', '#access', '#loop', '#platform', '#company'].forEach(h => {
+['#proof', '#applications', '#m1', '#access', '#loop', '#m2', '#platform', '#company'].forEach(h => {
   const el = $(h); if (!el) return;
   const pinEnd = h === '#loop' ? { end: () => '+=' + (innerHeight * 5 + el.offsetHeight * .55) } : h === '#premise' ? { end: () => '+=' + (innerHeight * 2.4 + el.offsetHeight * .55) } : { end: 'bottom 45%' };
   ScrollTrigger.create({ trigger: el, start: 'top 45%', ...pinEnd, onToggle: s => s.isActive && setOn(h) });

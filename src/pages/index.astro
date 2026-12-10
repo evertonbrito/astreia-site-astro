@@ -158,6 +158,18 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
   <div class="center"><a class="btn ghost" href="#access"><i></i>Why so few get there</a></div>
 </section>
 
+<!-- MOMENT 1: the opportunity, at sunrise -->
+<section class="moment" id="m1">
+  <div class="mframe">
+    <img class="mbg" src="/assets/o/hero.webp" alt="Tessera-1 above the Earth at sunrise" loading="lazy">
+    <div class="mshade"></div>
+    <div class="mtx">
+      <span class="lbl"><i class="sq"></i>The opportunity</span>
+      <p class="mbig" data-fw2>Some things can only be made in orbit.</p>
+    </div>
+  </div>
+</section>
+
 <!-- ACCESS (light card) -->
 <section class="lcard" id="access">
   <div class="about">
@@ -192,6 +204,21 @@ const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 1
         ))}
       </div>
       <ol class="lbar">{loop.map(([k], i) => <li><b><i></i></b><span>{String(i + 1).padStart(2, '0')} · {k}</span></li>)}</ol>
+    </div>
+  </div>
+</section>
+
+<!-- MOMENT 2: the return -->
+<section class="moment ret" id="m2">
+  <div class="mframe">
+    <div class="sky"></div>
+    <img class="cl cl1" src="/assets/clouds2.webp" alt="" aria-hidden="true">
+    <img class="thr" src="/assets/thor-reentry.webp" alt="Thor during re-entry, wrapped in plasma" loading="lazy">
+    <img class="cl cl2" src="/assets/clouds.webp" alt="" aria-hidden="true">
+    <div class="mshade"></div>
+    <div class="mtx">
+      <span class="lbl"><i class="sq"></i>The ride home</span>
+      <p class="mbig" data-fw2>Every result comes home.</p>
     </div>
   </div>
 </section>
