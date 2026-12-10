@@ -3,7 +3,7 @@
 import Kontra from '../layouts/Kontra.astro';
 import word from '../../public/assets/logo-word.svg?raw';
 
-const nav = [['Science', '#premise'], ['Applications', '#work'], ['The Loop', '#method'], ['Products', '#platform'], ['Company', '#team']];
+const nav = [['Science', '#premise'], ['Applications', '#work'], ['The Loop', '#loop'], ['Products', '#platform'], ['Company', '#team']];
 const versions = [['V1', '/anterior'], ['V2', '/'], ['V3', '/v3']];
 const backers = [
   ['/assets/b-onshape-outline.png', 'Onshape Startup Program', 104],
@@ -76,7 +76,7 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
         <h1 class="khtitle" aria-label="Orbit, for all mankind."><span class="ln"><span>Orbit, for all</span></span><span class="ln"><span>mankind<i>.</i></span></span></h1>
         <div class="khside">
           <p>The first autonomous lab station in orbit, with a ride home.</p>
-          <a class="kbtn dark" href="#method">See the loop <b set:html={arrow}></b></a>
+          <a class="kbtn dark" href="#loop">See the loop <b set:html={arrow}></b></a>
         </div>
       </div>
       <div class="khbar"><span>Science</span><span>Applications</span><span>The loop</span><span>LEO · 400 km</span><span class="sc">(Scroll to explore ↓)</span></div>
@@ -137,21 +137,31 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
   <div class="kacc">{access.map(([k, a, b, u, d]) => <div class="kac" data-k><span class="brk">{k}</span><span class="was"><s>{a}</s> today</span><b>{b}</b><span class="u">{u}</span><p>{d}</p></div>)}</div>
 </section>
 
-<!-- METHOD: the loop as draggable cards ("Studio Method.") -->
-<section class="ksec" id="method">
+<!-- LOOP: the real-time 3D loop from our system, in a V3 frame -->
+<section class="ksec kloophead">
   <span class="brk">[ The loop ]</span>
-  <div class="khead tight"><h2 class="kxl" data-k>Up. Run. Home<i>.</i></h2><p class="khr1">Seven steps, one loop. From the assembly line to your lab, every run follows the same path.</p></div>
-  <div class="ktrack" id="ktrack">
-    <div class="krail">
-      {steps.map(([k, t, d, ph, g], i) => (
-        <article class={`kstep g-${g}`}>
-          <h3>{i + 1}. {k}</h3>
-          <div class="kstb"><p><b>{t}</b> {d}</p><span class="brk light">{ph}</span></div>
-        </article>
-      ))}
+  <div class="khead tight"><h2 class="kxl" data-k>Up. Run. Home<i>.</i></h2><p class="khr1">Seven steps, one loop. From the assembly line to your lab, every run follows the same path. Scroll to fly it.</p></div>
+</section>
+<section class="kloop" id="loop">
+  <div class="klf">
+    <canvas id="l3d" aria-hidden="true"></canvas>
+    <div class="klshade"></div>
+    <div class="klui">
+      <div class="kltop">
+        <span class="brk light">[ The loop — <b id="lnum">01</b> / 07 ]</span>
+        <dl class="ktele"><div><dt>Phase</dt><dd id="tPh">Ascent</dd></div><div><dt>Vehicle</dt><dd id="tVe">Thor</dd></div><div><dt>Payload</dt><dd id="tPa">Loaded</dd></div><div><dt>Crew</dt><dd>None</dd></div><div><dt>Data link</dt><dd id="tDa">Standby</dd></div></dl>
+      </div>
+      <div class="klsteps">
+        {steps.map(([k, t, d], i) => (
+          <article class={`klstep ${i === 0 ? 'on' : ''}`}>
+            <span class="sn">{i + 1}<i>.</i></span>
+            <div><span class="brk acc">{k}</span><h3>{t}</h3><p>{d}</p></div>
+          </article>
+        ))}
+      </div>
+      <ol class="klbar">{steps.map(([k], i) => <li><b><i></i></b><span>{String(i + 1).padStart(2, '0')} · {k}</span></li>)}</ol>
     </div>
   </div>
-  <span class="brk center">← Drag or scroll →</span>
 </section>
 
 <!-- MOMENT ("Testimonials") -->

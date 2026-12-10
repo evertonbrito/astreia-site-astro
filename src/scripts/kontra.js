@@ -2,6 +2,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 gsap.registerPlugin(ScrollTrigger);
+Object.assign(window, { gsap, ScrollTrigger }); /* loop3d.js uses the global gsap ticker */
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -35,18 +36,34 @@ if (!RM) {
   b.forEach((x, i) => { x.addEventListener('click', () => show(i)); x.addEventListener('mouseenter', () => matchMedia('(hover:hover)').matches && show(i)); });
 }
 
-/* method rail: moves with the scroll, and can be dragged */
+/* the loop: pinned frame drives our real-time 3D (loop3d.js) through 7 steps, both ways */
 {
-  const track = $('#ktrack'), rail = $('.krail');
-  if (track && rail) {
-    let x = 0, base = 0, drag = false, sx = 0, dx = 0;
-    const max = () => Math.max(0, rail.scrollWidth - track.clientWidth);
-    const apply = () => { const v = Math.max(-max(), Math.min(0, base + dx)); rail.style.transform = `translate3d(${v}px,0,0)`; x = v; };
-    if (!RM) ScrollTrigger.create({ trigger: track, start: 'top 85%', end: 'bottom 15%', scrub: .6, onUpdate: s => { if (!drag) { base = -max() * s.progress; dx = 0; apply(); } } });
-    track.addEventListener('pointerdown', e => { drag = true; sx = e.clientX; base = x; dx = 0; track.classList.add('drag'); track.setPointerCapture(e.pointerId); });
-    track.addEventListener('pointermove', e => { if (drag) { dx = e.clientX - sx; apply(); } });
-    const up = () => { drag = false; track.classList.remove('drag'); base = x; dx = 0; };
-    track.addEventListener('pointerup', up); track.addEventListener('pointercancel', up);
+  const loopEl = $('#loop'), steps = $$('.klstep'), bars = $$('.klbar i'), lis = $$('.klbar li'), num = $('#lnum');
+  const PH = ['Ascent', 'Ascent', 'Ascent', 'Ascent', 'On station', 'Re-entry', 'Re-entry'];
+  const VE = ['Thor', 'Thor', 'Thor', 'Thor', 'Tessera', 'Thor', 'Thor'];
+  const PA = ['Loaded', 'Loaded', 'Ascending', 'Ascending', 'In experiment', 'Descending', 'Delivered'];
+  const DA = ['Standby', 'Standby', 'Standby', 'Standby', 'Live', 'Blackout', 'Archived'];
+  const set = (id, v) => { const e = $(id); if (e && e.textContent !== v) e.textContent = v; };
+  let cur = -1;
+  const show = i => {
+    if (i === cur) return; const prev = cur; cur = i;
+    steps.forEach((st, j) => {
+      if (j === i) { st.classList.add('on'); gsap.fromTo(st, { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: RM ? 0 : .7, ease: 'expo.out', overwrite: true }); }
+      else if (j === prev) gsap.to(st, { autoAlpha: 0, y: -14, duration: RM ? 0 : .3, overwrite: true, onComplete: () => st.classList.remove('on') });
+      else { gsap.set(st, { autoAlpha: 0 }); st.classList.remove('on'); }
+    });
+    lis.forEach((li, j) => { li.classList.toggle('cur', j === i); li.classList.toggle('done', j < i); });
+    if (num) num.textContent = String(i + 1).padStart(2, '0');
+    set('#tPh', PH[i]); set('#tVe', VE[i]); set('#tPa', PA[i]); set('#tDa', DA[i]); $('#tDa')?.classList.toggle('hot', i === 4 || i === 5);
+  };
+  show(0);
+  if (loopEl) {
+    ScrollTrigger.create({
+      trigger: '#loop .klf', start: 'top 72px', end: () => '+=' + innerHeight * 5, pin: loopEl, pinSpacing: true, scrub: .6, anticipatePin: 1,
+      onUpdate: s => { const t = Math.min(6.999, s.progress * 7); window.__loopT = t; window.__loop3d && window.__loop3d.set(t); show(Math.floor(t)); bars.forEach((b, j) => gsap.set(b, { scaleX: Math.max(0, Math.min(1, t - j)) })); }
+    });
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); import('./loop3d.js'); } }, { rootMargin: '150% 0px' });
+    io.observe(loopEl);
   }
 }
 
@@ -66,7 +83,7 @@ if (!RM) $$('.kpin, .kdark, .kfoot').forEach(el => gsap.fromTo(el, { scale: .95 
 /* active link */
 {
   const links = $$('.klinks a');
-  ['#premise', '#evidence', '#work', '#access', '#method', '#platform', '#team'].forEach(h => { const el = $(h); if (!el) return;
-    ScrollTrigger.create({ trigger: el, start: 'top 45%', end: 'bottom 45%', onToggle: s => { if (!s.isActive) return; const m = { '#evidence': '#premise', '#access': '#work' }[h] || h; links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === m)); } }); });
+  ['#premise', '#evidence', '#work', '#access', '#loop', '#platform', '#team'].forEach(h => { const el = $(h); if (!el) return;
+    ScrollTrigger.create({ trigger: el, start: 'top 45%', end: h === '#loop' ? () => '+=' + (innerHeight * 5 + el.offsetHeight * .55) : 'bottom 45%', onToggle: s => { if (!s.isActive) return; const m = { '#evidence': '#premise', '#access': '#work' }[h] || h; links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === m)); } }); });
 }
 addEventListener('load', () => ScrollTrigger.refresh());
