@@ -1,53 +1,258 @@
 ---
-import Base from '../layouts/Base.astro';
-import Nav from '../components/Nav.astro';
-import Hero from '../components/home/Hero.astro';
-import Gravity from '../components/home/Gravity.astro';
-import Science from '../components/home/Science.astro';
-import Applications from '../components/home/Applications.astro';
-import Band from '../components/home/Band.astro';
-import Access from '../components/home/Access.astro';
-import Loop from '../components/home/Loop.astro';
-import Products from '../components/home/Products.astro';
-import Company from '../components/home/Company.astro';
-import Contact from '../components/home/Contact.astro';
-import Footer from '../components/Footer.astro';
----
-<Base title="Astreia — Orbit, For All Mankind" description="Astreia builds Tessera, an autonomous lab station in orbit, and Thor, the vehicle that brings results home.">
-<div class="pre" id="pre" aria-hidden="true"><div class="pc1"><img src="/assets/logo.svg" alt=""><div class="plr"><span>Loading</span><span id="preN">0%</span></div><div class="pbar" id="pbar"></div><div class="plr s"><span>0</span><span>100</span></div></div></div>
-<div class="cursr" id="cur" aria-hidden="true"><i></i><b></b><span id="curL"></span></div>
-<nav class="rail" id="rail" aria-label="Sections"></nav>
-<a class="fcta" id="fcta" href="#contact"><span>Start a program</span><b><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7"/></svg></b></a>
-<canvas id="stars" aria-hidden="true"></canvas>
-<canvas id="globe" aria-hidden="true"></canvas>
-<img id="tFly" src="/assets/tessera-small.webp" alt="" aria-hidden="true"><i id="tNode" aria-hidden="true"></i>
-<div class="grain" aria-hidden="true"></div>
+import Orbit from '../layouts/Orbit.astro';
 
-<Nav />
+const nav = [['Science', '#premise'], ['Platform', '#platform'], ['Applications', '#applications'], ['The Loop', '#loop'], ['Company', '#company']];
+
+const marquee = ['Microgravity', 'Pharmaceuticals', 'Biotechnology', 'Advanced materials', 'Return to Earth', 'Autonomous lab'];
+
+const platform = [
+  { n: '01', name: 'Tessera-1', tags: 'The lab · Autonomous station', img: '/assets/o/tessera.webp', alt: 'Tessera-1 lab station in orbit above the Earth',
+    d: 'The autonomous lab station. Robotics and AI run your protocol around the clock, with no crew to schedule.', link: 'Start a program', href: '#contact' },
+  { n: '02', name: 'Thor', tags: 'The ride home · Return vehicle', img: '/assets/o/thor.webp', alt: 'Thor return vehicle',
+    d: 'The return vehicle. Flies samples up, docks to Tessera, and brings results back through re-entry to your lab.', link: 'See the loop', href: '#loop' },
+  { n: '03', name: 'Mission data', tags: 'Live · From orbit to your team', img: '/assets/o/port.webp', alt: 'Close view of the Tessera docking port',
+    d: 'Your experiment, live. Telemetry, images and protocol steps stream from orbit to your team as they happen.', link: 'See the loop', href: '#loop' },
+  { n: '04', name: 'Production', tags: 'Reserved capacity · On demand', img: '/assets/t2.webp', alt: 'Two Tessera modules joined in orbit',
+    d: 'Research and production lines, added as demand grows. Programs planned with your team, from first payload to recurring runs.', link: 'Start a program', href: '#contact' },
+];
+
+const apps = [
+  { n: '01', name: 'Pharmaceuticals', img: '/assets/micro-564.webp', cap: 'Protein crystals grown in microgravity · Paulson et al., 2025',
+    d: 'Larger, better-ordered crystals and more uniform formulations.',
+    tags: ['Protein crystals', 'Antibody formulations', 'Small-molecule APIs', 'Drug particles'] },
+  { n: '02', name: 'Biotechnology', img: '/assets/micro-562.webp', cap: '3D cell spheroid in suspension · Mozneb et al., 2024',
+    d: 'Tissues and cell cultures that grow in three dimensions.',
+    tags: ['3D organoids', 'Tissue scaffolds', 'Bioinks & cell cultures'] },
+  { n: '03', name: 'Advanced materials', img: '', cap: 'Fibre preform, cross-section · Schematic',
+    d: 'Glass, crystals and optics with fewer defects.',
+    tags: ['ZBLAN optical fibre', 'Semiconductor crystals', 'Photonics & laser media'] },
+];
+
+const stats = [['52', '', 'Runs a year, with the loop'], ['50', 'kg', 'Back to your lab, every run'], ['400', 'km', 'Above Earth, in low orbit'], ['0', '', 'Crew to schedule']];
+
+const loop = [
+  ['Line', 'Thor on the assembly line.', 'A reusable return vehicle, built and qualified on the line.'],
+  ['Load', 'Payload loading.', 'Your sealed cassettes are integrated into Thor’s payload bay.'],
+  ['Launch', 'Launch on Starship.', 'Thor rides to orbit in the payload bay of a Starship.'],
+  ['Dock', 'Deploy and dock.', 'The bay opens, Thor phases its orbit and docks to Tessera’s universal port.'],
+  ['Run', 'Inside Tessera.', 'AI-driven robotics, crystallization cell and bioreactor run your protocol without crew.'],
+  ['Return', 'Undock and reentry.', 'Thor releases with the product sealed inside and turns toward Earth.'],
+  ['Recover', 'Splashdown.', 'Ocean recovery within hours. 50 kg back to your lab.'],
+];
+
+const proof = [
+  { q: 'Needle-like crystals on Earth. Larger, thicker crystals in orbit.', who: 'Paulson et al., Crystals 15, 825 (2025)', role: 'Flight study · not Astreia hardware', img: '/assets/micro-563.webp' },
+  { q: 'Flat 2D colonies on Earth. A 3D spheroid, closer to real tissue, in orbit.', who: 'Mozneb et al., npj Microgravity 10, 97 (2024)', role: 'Flight study · not Astreia hardware', img: '/assets/micro-561.webp' },
+  { q: 'Best Prototype, for autonomous cryogenic propellant transfer.', who: 'NASA Human Lander Challenge 2025', role: 'Awarded to the team of CTO Artur Ulsenheimer', img: '' },
+];
+
+const backers = [
+  ['/assets/b-onshape-outline.png', 'Onshape Startup Program', 112],
+  ['/assets/b-nvidia2.png', 'NVIDIA Inception Program', 120],
+  ['/assets/b-aws2.png', 'AWS Startup Programs', 128],
+  ['/assets/b-nucleate2.png', 'Nucleate', 150],
+];
+const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 12 28 18.8 40 20 C28 21.2 21.2 28 20 40 C18.8 28 12 21.2 0 20 C12 18.8 18.8 12 20 0Z" fill="currentColor"/></svg>`;
+---
+<Orbit title="Astreia — Orbit, For All Mankind" description="Astreia builds Tessera, an autonomous lab station in orbit, and Thor, the vehicle that brings results home.">
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Astreia, home"><img src="/assets/logo.svg" alt="Astreia" width="92" height="32"></a>
+  <nav class="pill" aria-label="Sections">
+    <a href="#top" class="on">Home</a>
+    {nav.map(([l, h]) => <a href={h}>{l}</a>)}
+  </nav>
+  <a class="btn light" href="#contact"><i></i>Start a program</a>
+  <button class="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+</header>
+<div class="mnav" id="mnav">{nav.map(([l, h]) => <a href={h}>{l}</a>)}<a href="#contact">Start a program</a></div>
 
 <main id="top">
 
-<Hero />
+<!-- HERO -->
+<section class="hero">
+  <div class="hcard">
+    <div class="hbg"><img src="/assets/o/hero.webp" alt="Tessera-1 in orbit above the Earth at sunrise" fetchpriority="high"></div>
+    <div class="hshade"></div>
+    <div class="hin">
+      <div class="hrow lbl"><span><i class="sq"></i>Autonomous lab station in orbit</span><span>Tessera-1 · in build — UTC <b id="utc">00:00:00</b></span></div>
+      <h1 class="htitle" aria-label="Orbit, for all mankind."><span class="ln"><span>Orbit,</span></span><span class="ln"><span>For all</span></span><span class="ln dim"><span>Mankind.</span></span></h1>
+      <div class="hfoot">
+        <p class="lead">The first autonomous lab station in orbit, with a ride home. Robotics and AI run your protocol, and every result comes back to your lab.</p>
+        <div class="btns"><a class="btn light" href="#loop"><i></i>See the loop</a><a class="btn ghost" href="#contact"><i></i>Start a program</a></div>
+      </div>
+    </div>
+  </div>
+</section>
 
-<Gravity />
+<!-- MARQUEE -->
+<div class="mq" aria-hidden="true"><div class="mqt">
+  {[0, 1].map(() => <div class="mqg">{marquee.map(w => <><span>{w}</span><b set:html={star}></b></>)}</div>)}
+</div></div>
 
-<Science />
+<!-- PREMISE -->
+<section class="sec premise" id="premise">
+  <div class="g">
+    <div class="c-lbl"><span class="lbl"><i class="sq"></i>The premise</span></div>
+    <div class="c-main">
+      <h2 class="h-xl" data-r>Gravity is in the way. <span class="dim">We built a lab without it.</span></h2>
+      <div class="rule"></div>
+      <div class="split">
+        <p class="lead" data-r>On Earth, gravity flattens cells and crowds crystals. What works on the bench often fails in the body. Four hundred kilometers up, the problem disappears, and the same chemistry builds larger, more ordered structures.</p>
+        <a class="tlink" href="#applications" data-r>What gets made in orbit <i></i></a>
+      </div>
+    </div>
+  </div>
+</section>
 
-<Applications />
+<!-- PLATFORM -->
+<section class="sec" id="platform">
+  <div class="shead">
+    <div><span class="lbl"><i class="sq"></i>Platform</span><h2 class="h-l" data-r>What we build.</h2></div>
+    <p class="lead mut" data-r>A lab in orbit, a ride home, and the data in between.</p>
+  </div>
+  <div class="work">
+    {platform.map(p => (
+      <article class="wcard" data-r>
+        <a class="wimg" href={p.href}><img src={p.img} alt={p.alt} loading="lazy"><span class="wn">{p.n}</span></a>
+        <div class="wmeta"><h3>{p.name}</h3><span class="lbl">{p.tags}</span></div>
+        <p class="wd">{p.d}</p>
+        <a class="tlink" href={p.href}>{p.link} <i></i></a>
+      </article>
+    ))}
+  </div>
+  <div class="center"><a class="btn light" href="#contact"><i></i>Start a program</a></div>
+</section>
 
-<Band />
+<!-- APPLICATIONS -->
+<section class="sec" id="applications">
+  <div class="shead">
+    <div><span class="lbl"><i class="sq"></i>Applications</span><h2 class="h-l" data-r>What gets made <br>in orbit.</h2></div>
+    <p class="lead mut" data-r>Three fields where gravity gets in the way, and where a lab without it changes what is possible.</p>
+  </div>
+  <div class="svc">
+    <ol class="slist" role="tablist">
+      {apps.map((a, i) => <li><button role="tab" class={i === 0 ? 'on' : ''} data-i={i} aria-selected={i === 0 ? 'true' : 'false'}><small>{a.n}</small><span>{a.name}</span></button></li>)}
+    </ol>
+    <div class="spane">
+      {apps.map((a, i) => (
+        <div class={`sitem ${i === 0 ? 'on' : ''}`} role="tabpanel">
+          <figure class="simg">
+            {a.img ? <img src={a.img} alt="" loading="lazy"> :
+              <svg viewBox="0 0 400 300" aria-hidden="true"><rect width="400" height="300" fill="#E5602A"/><g fill="none" stroke="#0B0D0C" stroke-width="1.2"><circle cx="150" cy="150" r="78" opacity=".5"/><circle cx="150" cy="150" r="58"/><circle cx="150" cy="150" r="40"/><circle cx="150" cy="150" r="16"/><path d="M262 120h96M262 150h96M262 180h96"/></g></svg>}
+            <figcaption class="lbl">{a.cap}</figcaption>
+          </figure>
+          <h3>{a.name}</h3>
+          <p>{a.d}</p>
+          <span class="lbl">{a.tags.join(' · ')}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+  <div class="center"><a class="btn ghost" href="#proof"><i></i>See the evidence</a></div>
+</section>
 
-<Access />
+<!-- COMPANY (light card) -->
+<section class="lcard" id="company">
+  <div class="about">
+    <figure class="aimg"><img src="/assets/tessera-wire.webp" alt="Technical drawing of Tessera-1" loading="lazy"></figure>
+    <div class="atx">
+      <span class="lbl"><i class="sq"></i>Company</span>
+      <h2 class="h-l" data-r>Builders who’ve shipped hypersonics, heavy-lift drones, robotics and AI.</h2>
+      <p class="lead" data-r>Gabriel Leal founded Psyche Aerospace and shipped four autonomous aircraft. Artur Ulsenheimer ran test campaigns at Ohio State’s MATX Lab.</p>
+      <p class="mut" data-r>Dr. Larry DeLucas, a former NASA astronaut, and Dr. Gordon Roesler, a former DARPA program manager, advise on crystallisation science and in-orbit robotics.</p>
+      <a class="tlink" href="#contact">Talk to the team <i></i></a>
+    </div>
+  </div>
+  <div class="stats">
+    {stats.map(([n, u, l]) => <div class="st"><b><span data-count={n}>{n}</span>{u && <small>{u}</small>}</b><span class="lbl">{l}</span></div>)}
+  </div>
+</section>
 
-<Loop />
+<!-- THE LOOP (stacking cards) -->
+<section class="sec" id="loop">
+  <div class="shead">
+    <div><span class="lbl"><i class="sq"></i>The loop</span><h2 class="h-l" data-r>Up. Run. Home.</h2></div>
+    <p class="lead mut" data-r>From the assembly line to your lab, every run follows the same seven steps.</p>
+  </div>
+  <div class="stack">
+    {loop.map(([k, t, d], i) => (
+      <article class="step" style={`--i:${i}`}>
+        <span class="sn">{String(i + 1).padStart(2, '0')}</span>
+        <div class="sm"><span class="lbl"><i class="dot"></i>{k}</span><h3>{t}</h3></div>
+        <p>{d}</p>
+      </article>
+    ))}
+  </div>
+</section>
 
-<Products />
+<!-- PROOF (slider) -->
+<section class="sec" id="proof">
+  <div class="shead">
+    <div><span class="lbl"><i class="sq"></i>Evidence</span><h2 class="h-l" data-r>What orbit has shown.</h2></div>
+    <span class="lbl count"><b id="pcur">01</b> / {String(proof.length).padStart(2, '0')}</span>
+  </div>
+  <div class="slider">
+    <div class="slides">
+      {proof.map((p, i) => (
+        <figure class={`slide ${i === 0 ? 'on' : ''}`}>
+          <blockquote>“{p.q}”</blockquote>
+          <figcaption>{p.img ? <img src={p.img} alt=""> : <span class="av" set:html={star}></span>}<span><b>{p.who}</b><small class="lbl">{p.role}</small></span></figcaption>
+        </figure>
+      ))}
+    </div>
+    <div class="sbar">
+      <div class="dots">{proof.map((_, i) => <button class={i === 0 ? 'on' : ''} data-i={i} aria-label={`Slide ${i + 1}`}><i></i></button>)}</div>
+      <div class="arrows"><button class="pv" aria-label="Previous">←</button><button class="nx" aria-label="Next">→</button></div>
+    </div>
+  </div>
+</section>
 
-<Company />
+<!-- BACKERS -->
+<section class="sec backers">
+  <div class="shead">
+    <div><span class="lbl"><i class="sq"></i>Backed by</span><h2 class="h-l" data-r>In good company.</h2></div>
+  </div>
+  <div class="logos">
+    {backers.map(([src, alt, w]) => <div class="lg"><img src={src} alt={alt} style={`width:${w}px`} loading="lazy"></div>)}
+  </div>
+</section>
 
-<Contact />
+<!-- CTA (light card) -->
+<section class="lcard cta" id="contact">
+  <div class="ctop"><span class="lbl"><i class="sq"></i>Have an experiment?</span><span class="cstar" set:html={star}></span></div>
+  <h2 class="h-cta"><span>Take your work</span><span>to orbit.</span></h2>
+  <div class="rule"></div>
+  <div class="cfoot">
+    <p class="lead">Tell us what you want to grow, crystallise or make. We’ll plan the program with your team, from first payload to recurring runs.</p>
+    <a class="btn dark" href="mailto:gabriel@astreia.space"><i></i>Start a program</a>
+  </div>
+</section>
+
+<!-- BIG TILES -->
+<section class="tiles">
+  <a class="tile" href="#platform"><span class="big">Tessera</span><span class="tfoot"><span>The autonomous lab station, running your protocol without crew.</span><i class="circ"><b></b></i></span></a>
+  <a class="tile" href="#loop"><span class="big">Thor</span><span class="tfoot"><span>The ride home, with ocean recovery within hours.</span><i class="circ"><b></b></i></span></a>
+</section>
+
 </main>
 
-<Footer />
-<script src="../scripts/home.js"></script>
-</Base>
+<footer class="foot">
+  <div class="fg">
+    <div class="fbrand">
+      <img src="/assets/logo.svg" alt="Astreia" width="104" height="36">
+      <p class="ftag">Orbit,<br>For all mankind.</p>
+      <p class="mut">Orbital infrastructure for microgravity research and manufacturing. Tessera and Thor are in development.</p>
+    </div>
+    <div class="fcol"><span class="lbl">Explore</span>{nav.map(([l, h]) => <a href={h}>{l}</a>)}</div>
+    <div class="fcol"><span class="lbl">Platform</span><a href="#platform">Tessera-1</a><a href="#platform">Thor</a><a href="#loop">The Loop</a></div>
+    <div class="fcol fc"><span class="lbl">Contact</span><a class="mail" href="mailto:gabriel@astreia.space">gabriel@astreia.space</a>
+      <span class="lbl" style="margin-top:28px">Status</span><span class="fstat"><i></i>Tessera-1 · in build</span>
+      <span class="lbl" style="margin-top:28px">UTC</span><span class="futc" id="futc">00:00:00</span></div>
+  </div>
+  <div class="fbot"><span>© 2026 Astreia Space Corporation</span><span class="lbl">Orbit, for all mankind</span></div>
+  <div class="fword" aria-hidden="true">ASTREIA</div>
+</footer>
+
+<script src="../scripts/orbit.js"></script>
+</Orbit>
