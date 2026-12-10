@@ -286,3 +286,12 @@ i{font-style:normal}
 .klbar li.cur span{color:var(--fg)}
 .klbar li.done span{color:rgba(241,241,236,.7)}
 @media(max-width:1000px){.ktele{display:none}.klbar span{display:none}.klshade{background:linear-gradient(0deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,.2) 55%,rgba(0,0,0,0) 75%)}}
+
+/* ===== UI review: one content edge for the whole page ===== */
+:root{--edge:clamp(24px,3vw,44px);--cin:calc(var(--edge) - var(--fr))}
+.ksec{padding-left:var(--edge);padding-right:var(--edge)}
+#team.ksec{padding-left:var(--fr);padding-right:var(--fr)}
+.khin,.klui{padding-left:var(--cin);padding-right:var(--cin)}
+.kpin,.kdark{padding-left:var(--cin);padding-right:var(--cin)}
+.kfoot{padding-left:var(--cin);padding-right:var(--cin)}
+.kdark{max-width:none}

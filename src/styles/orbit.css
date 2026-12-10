@@ -501,3 +501,14 @@ body::after{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;op
 .vsw a:hover{color:var(--fg)}
 .vsw a.on{background:var(--orange);color:var(--ink)}
 .mnav .mv+.mv{margin-top:8px}
+
+/* ===== UI review: one content edge for the whole page =====
+   --edge = distance from the viewport edge to every text column, inside cards or not. */
+:root{--edge:clamp(24px,3vw,44px);--cin:calc(var(--edge) - var(--frame) - 1px)}
+.sec{padding-left:var(--edge);padding-right:var(--edge)}
+.hin,.hcard .gui,.lui,.mtx{padding-left:var(--cin);padding-right:var(--cin)}
+.lcard{padding-left:calc(var(--edge) - var(--frame));padding-right:calc(var(--edge) - var(--frame))}
+.foot{padding-left:var(--cin);padding-right:var(--cin)}
+/* applications list: never wider than the screen */
+.svc,.svc>*{min-width:0}
+@media(max-width:560px){.slist span{font-size:clamp(20px,6.6vw,30px)}}
