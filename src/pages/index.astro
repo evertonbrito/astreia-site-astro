@@ -203,24 +203,28 @@ const tessGlyph = `<g class="tg"><circle r="30" class="thalo"/><g transform="rot
 </section>
 
 <!-- 4 TESSERA · 5 THOR -->
-<section class="sec" id="platform">
+<section class="sec" id="platform"><div class="vsheet">
   <div class="vhead"><span class="lbl"><i class="sq"></i>Products</span><span class="lbl">Tessera · Thor</span></div>
-  <div class="vstack">
-    {vehicles.map((v, i) => (
-      <article class:list={['veh', { flip: i % 2 === 1 }]} id={v.id} data-r>
-        <a class="vhimg" href={`#${v.id}`} tabindex="-1" aria-hidden="true"><img src={v.img} alt="" loading="lazy"></a>
-        <div class="vtx">
+  <div class="vpin">
+    <div class="vstage">
+      <canvas id="v3d" aria-hidden="true"></canvas>
+      <div class="vfloor" aria-hidden="true"></div>
+      <div class="vrail" aria-hidden="true"><span class="on" data-i="0">01 · Tessera</span><i><b></b></i><span data-i="1">02 · Thor</span></div>
+      <noscript><img src="/assets/o/tessera.webp" alt=""></noscript>
+    </div>
+    <div class="vpanels">
+      {vehicles.map((v, i) => (
+        <article class:list={['vp', { on: i === 0 }]} id={v.id} data-i={i}>
           <div class="vtop"><span class="lbl"><i class="sq"></i>{v.tag}</span><span class="vn">{v.n} / 02</span></div>
-          <div class="vmain">
-            <h3 class="vname">{v.name}</h3>
-            <p class="vd">{v.d}</p>
-            <dl class="vspecs">{v.specs.map(([k, x]) => <div><dt>{k}</dt><dd>{x}</dd></div>)}</dl>
-            <a class="tlink" href={`#${v.id}`}>{v.link} <i></i></a>
-          </div>
-        </div>
-      </article>
-    ))}
+          <h3 class="vname">{v.name}</h3>
+          <p class="vd">{v.d}</p>
+          <dl class="vspecs">{v.specs.map(([k, x]) => <div><dt>{k}</dt><dd>{x}</dd></div>)}</dl>
+          <a class="tlink" href={`#${v.id}`}>{v.link} <i></i></a>
+        </article>
+      ))}
+    </div>
   </div>
+</div>
 </section>
 
 <!-- big line before the applications -->

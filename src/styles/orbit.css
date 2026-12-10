@@ -704,55 +704,44 @@ html body main>section,html body main>.pin-spacer>section,html body main>div>sec
 /* titles are one colour, no faded second half */
 .htitle .dim,h2 .dim{color:var(--fg)!important}
 
-/* ---------- vehicles (Dec 10): Tessera and Thor, each with its own stage ---------- */
-.vstack{display:flex;flex-direction:column;gap:clamp(14px,1.4vw,20px)}
-.veh{position:relative;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);min-height:min(80vh,780px);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#030405;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
-.veh.flip{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
-.veh.flip .vhimg{order:2}
-.vhimg{position:relative;display:block;overflow:hidden}
-.vhimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.02);transition:transform 1.6s var(--ease)}
-.veh:hover .vhimg img{transform:scale(1.06)}
-.vhimg::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(3,4,5,0) 58%,#030405 100%)}
-.veh.flip .vhimg::after{background:linear-gradient(270deg,rgba(3,4,5,0) 58%,#030405 100%)}
-.vtx{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:40px;padding:clamp(24px,2.8vw,44px) clamp(24px,3.2vw,52px)}
-.vtx::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(80% 60% at 100% 0%,rgba(91,168,255,.06),transparent 70%)}
-.veh.flip .vtx::before{background:radial-gradient(80% 60% at 0% 0%,rgba(229,96,42,.06),transparent 70%)}
-.vtop{display:flex;justify-content:space-between;align-items:center;gap:20px}
-.vn{font:400 11px/1 var(--mono);letter-spacing:.14em;color:var(--dim)}
-.vname{font:300 clamp(52px,5.6vw,100px)/.88 var(--disp);letter-spacing:-.045em;text-transform:uppercase}
-.vd{margin:22px 0 32px;max-width:26em;color:var(--mut);font:300 clamp(16px,1.25vw,19px)/1.45 var(--text)}
-.vspecs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 32px}
-.vspecs div{padding:16px 16px 0 0;border-top:1px solid var(--line2)}
-.vspecs dt{font:400 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
-.vspecs dd{margin:10px 0 0;font:300 clamp(22px,2vw,32px)/1 var(--disp);letter-spacing:-.03em;text-transform:capitalize}
+
+/* vehicles on a light sheet: one 3D stage, Tessera hands over to Thor as you scroll */
+html body #platform{margin-left:0;margin-right:0;max-width:none;padding:0 var(--frame)!important;background:none}
+#platform .vsheet{background:var(--bone);color:var(--ink);border-radius:var(--r);padding:clamp(20px,2.4vw,36px);box-shadow:inset 0 1px 0 #fff;overflow:hidden}
+#platform .vhead{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:0 0 clamp(20px,2.4vw,36px);border-bottom:1px solid var(--ink-line)}
+#platform .lbl{color:var(--ink-mut)}
+.vpin{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(24px,4vw,72px);height:calc(100svh - 64px - 2*clamp(20px,2.4vw,36px) - 80px);min-height:520px;max-height:860px;padding-top:clamp(20px,2.4vw,36px)}
+.vstage{position:relative;border-radius:var(--r2);overflow:hidden;background:radial-gradient(70% 60% at 50% 42%,#FFFFFF 0%,rgba(255,255,255,0) 70%)}
+#v3d{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vfloor{position:absolute;left:12%;right:12%;bottom:12%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(11,13,12,.22),rgba(11,13,12,0));filter:blur(6px);pointer-events:none;transform-origin:50% 50%}
+.vrail{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:14px;font:400 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-mut)}
+.vrail span{transition:color .4s}
+.vrail span.on{color:var(--ink)}
+.vrail i{position:relative;flex:1;height:1px;background:var(--ink-line)}
+.vrail b{position:absolute;left:0;top:0;height:1px;width:100%;background:var(--orange);transform-origin:0 50%;transform:scaleX(0)}
+.vpanels{position:relative}
+.vp{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;opacity:0;visibility:hidden}
+.vp.on{opacity:1;visibility:visible}
+.vp .vtop{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center}
+.vn{font:400 11px/1 var(--mono);letter-spacing:.14em;color:var(--ink-mut)}
+#platform .vname{font:300 clamp(52px,5.6vw,100px)/.88 var(--disp);letter-spacing:-.045em;text-transform:uppercase;color:var(--ink)}
+#platform .vd{margin:22px 0 32px;max-width:26em;color:var(--ink-mut);font:300 clamp(16px,1.25vw,19px)/1.45 var(--text)}
+#platform .vspecs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 32px}
+#platform .vspecs div{padding:16px 16px 0 0;border-top:1px solid var(--ink-line)}
+#platform .vspecs dt{font:400 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-mut)}
+#platform .vspecs dd{margin:10px 0 0;font:300 clamp(22px,2vw,32px)/1 var(--disp);letter-spacing:-.03em;text-transform:capitalize;color:var(--ink)}
+#platform .tlink{color:var(--ink);border-color:var(--ink-line);align-self:flex-start}
+#platform .tlink i{background:var(--orange)}
 @media(max-width:900px){
-  .veh,.veh.flip{grid-template-columns:1fr;min-height:0}
-  .veh.flip .vhimg{order:0}
-  .vhimg{aspect-ratio:4/3}
-  .vhimg::after,.veh.flip .vhimg::after{background:linear-gradient(180deg,rgba(3,4,5,0) 55%,#030405 100%)}
-  .vtx{padding-top:8px}
-  .vname{font-size:clamp(48px,13vw,72px)}
+  .vpin{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;height:calc(100svh - 64px - 40px);min-height:600px;max-height:none;gap:16px}
+  .vpanels{min-height:330px}
+  .vp{justify-content:flex-start;padding-top:34px}
+  #platform .vname{font-size:clamp(44px,12vw,64px)}
+  #platform .vd{margin:14px 0 18px;font-size:15px}
+  #platform .vspecs{margin-bottom:18px}
+  #platform .vspecs dd{font-size:20px}
 }
 
-/* vehicles on a light sheet: a break from the black, same paper as Vision and the final call */
-html body #platform{margin-left:var(--frame);margin-right:var(--frame);max-width:none;background:var(--bone);color:var(--ink);border-radius:var(--r);padding:clamp(20px,2.4vw,36px)!important;box-shadow:inset 0 1px 0 #fff}
-#platform .vhead{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:0 0 clamp(20px,2.4vw,36px)}
-#platform .lbl{color:var(--ink-mut)}
-#platform .vstack{gap:0}
-#platform .veh,#platform .veh.flip{background:none;border:0;border-radius:0;box-shadow:none;min-height:0;gap:clamp(24px,4vw,72px);padding:clamp(20px,2.4vw,36px) 0;border-top:1px solid var(--ink-line);align-items:stretch}
-#platform .vhimg{min-height:clamp(320px,40vw,640px);border-radius:var(--r2);background:#030405;box-shadow:0 30px 60px -30px rgba(11,13,12,.45)}
-#platform .vhimg::after{display:none}
-#platform .vtx{padding:0}
-#platform .vtx::before{display:none}
-#platform .vn{color:var(--ink-mut)}
-#platform .vname{color:var(--ink)}
-#platform .vd{color:var(--ink-mut)}
-#platform .vspecs div{border-top-color:var(--ink-line)}
-#platform .vspecs dt{color:var(--ink-mut)}
-#platform .vspecs dd{color:var(--ink)}
-#platform .tlink{color:var(--ink)}
-#platform .tlink i{background:var(--orange)}
-@media(max-width:900px){#platform .veh,#platform .veh.flip{gap:24px}#platform .vhimg{min-height:0}}
-@media (max-width:767px){html body #platform{margin-top:clamp(102px,calc(64.4px + 9.640vw),138px)!important}html body #m1{padding-top:clamp(113px,calc(79.0px + 8.706vw),146px)!important}}
-@media (min-width:768px) and (max-width:1023px){html body #platform{margin-top:clamp(138px,calc(89.4px + 6.389vw),155px)!important}html body #m1{padding-top:clamp(146px,calc(107.4px + 5.017vw),159px)!important}}
-@media (min-width:1024px){html body #platform{margin-top:clamp(155px,calc(95.2px + 5.818vw),179px)!important}html body #m1{padding-top:clamp(159px,calc(123.7px + 3.424vw),173px)!important}}
+@media (max-width:767px){html body #m2{padding-bottom:clamp(102px,calc(64.4px + 9.640vw),138px)!important}html body #platform{margin-top:0!important}html body #m1{padding-top:clamp(113px,calc(79.0px + 8.706vw),146px)!important}}
+@media (min-width:768px) and (max-width:1023px){html body #m2{padding-bottom:clamp(138px,calc(89.4px + 6.389vw),155px)!important}html body #platform{margin-top:0!important}html body #m1{padding-top:clamp(146px,calc(107.4px + 5.017vw),159px)!important}}
+@media (min-width:1024px){html body #m2{padding-bottom:clamp(155px,calc(95.2px + 5.818vw),179px)!important}html body #platform{margin-top:0!important}html body #m1{padding-top:clamp(159px,calc(123.7px + 3.424vw),173px)!important}}

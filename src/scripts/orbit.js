@@ -23,6 +23,7 @@ if (!RM) {
 }
 $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
   const id = a.getAttribute('href');
+  if ((id === '#tessera' || id === '#thor') && window.__vehY) { e.preventDefault(); closeMenu(); const y = window.__vehY(id); lenis ? lenis.scrollTo(y) : scrollTo({ top: y, behavior: 'smooth' }); return; }
   if (id === '#mission' && window.__scienceY) { e.preventDefault(); closeMenu(); const y = window.__scienceY(); lenis ? lenis.scrollTo(y) : scrollTo({ top: y, behavior: 'smooth' }); return; }
   const el = id === '#top' ? document.body : $(id);
   if (!el) return; e.preventDefault(); closeMenu();
@@ -211,6 +212,27 @@ if (!RM) {
     /* load three.js + the model only when the section is near */
     const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); import('./loop3d.js'); } }, { rootMargin: '150% 0px' });
     io.observe(loopEl);
+  }
+}
+
+/* products: one pinned 3D stage; Tessera turns, then hands over to Thor (both ways) */
+{
+  const sec = $('#platform'), vps = $$('#platform .vp'), rail = $('#platform .vrail b'), tabs = $$('#platform .vrail span');
+  if (sec && vps.length === 2) {
+    const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const setP = p => {
+      window.__vehP = p; const k = ss(0.4, 0.6, p), ko = ss(0.4, 0.5, p), ki = ss(0.5, 0.6, p);
+      gsap.set(vps[0], { autoAlpha: 1 - ko, y: -24 * ko }); gsap.set(vps[1], { autoAlpha: ki, y: 24 * (1 - ki) });
+      vps.forEach((v, i) => v.classList.toggle('on', i === (k > 0.5 ? 1 : 0)));
+      tabs.forEach((t, i) => t.classList.toggle('on', i === (k > 0.5 ? 1 : 0)));
+      if (rail) gsap.set(rail, { scaleX: p });
+    };
+    setP(0);
+    const vehST = ScrollTrigger.create({ trigger: sec, start: 'top 64px', end: () => '+=' + innerHeight * 1.6, pin: true, scrub: true, refreshPriority: -1,
+      onUpdate: s => setP(s.progress) });
+    window.__vehY = id => vehST.start + (vehST.end - vehST.start) * (id === '#thor' ? 0.85 : 0.1);
+    const io2 = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io2.disconnect(); import('./vehicles3d.js'); } }, { rootMargin: '150% 0px' });
+    io2.observe(sec);
   }
 }
 
