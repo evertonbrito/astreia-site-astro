@@ -137,26 +137,27 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
 {
   const svg = $('.kls.kfg'), card = $('#loop .kline');
   if (svg && card) {
-    const route = $('#kRoute'), prog = $('#kProg'), thor = $('#kThor'), link = $('#kLink');
+    const route = $('#kRoute'), loopP = $('#kLoop'), prog = $('#kProg'), thor = $('#kThor'), link = $('#kLink');
     const pulses = $$('.pulse', svg), rips = ['#kR1', '#kR2', '#kR3'].map(x => $(x)), steps = $$('.kl4 li');
     const H = { ph: $('#hPh'), t: $('#hT'), a: $('#hA'), v: $('#hV'), d: $('#hD') };
-    const wrap = $('.klsw'), VB = wrap.dataset.vb.split(' ').map(Number), GS = wrap.dataset.gs.split(' ').map(Number);
-    const LT = route.getTotalLength(), LA = (() => { let lo = 0, hi = LT; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; route.getPointAtLength(m).x < 570 ? lo = m : hi = m; } return lo; })(), LB = LA + 60;
+    const wrap = $('.klsw'), dv = k => wrap.dataset[k].split(' ').map(Number);
+    const VB = dv('vb'), TP = dv('t'), DOCKX = +wrap.dataset.dock, LAB = dv('lab'), SPL = dv('splash'), IGN = dv('ign'), DISH = dv('dish');
     const cl = v => Math.max(0, Math.min(1, v)), sm = t => t * t * (3 - 2 * t);
     const pad = n => String(Math.floor(n)).padStart(2, '0');
     const met = h => h < 24 ? `T+ ${pad(h)}:${pad(h * 60 % 60)}:${pad(h * 3600 % 60)}` : `T+ ${pad(h / 24)}d ${pad(h % 24)}h`;
-    /* route sampled once: no SVG geometry queries while scrolling */
-    const N = 900, P = Array.from({ length: N + 1 }, (_, i) => { const q = route.getPointAtLength(LT * i / N); return [q.x, q.y]; });
-    const pt = s => { const f = cl(s / LT) * N, i = Math.min(N - 1, Math.floor(f)), r = f - i, a = P[i], b = P[i + 1]; return [a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r, Math.atan2(b[1] - a[1], b[0] - a[0])]; };
-    /* joints along the tube (same rule as the drawing): light up as light passes */
-    const J = []; for (let d = 40; d < LA - 40; d += 96) J.push(d); { const L2 = LT - LB; for (let d = 40; d < L2 - 40; d += 96) J.push(LB + d); }
-    const lkEl = $('#kLink'), LKL = lkEl.getTotalLength(), LK = Array.from({ length: 201 }, (_, i) => { const q = lkEl.getPointAtLength(LKL * i / 200); return [q.x, q.y]; }), lkpt = u => { const f = cl(u) * 200, i = Math.min(199, Math.floor(f)), r = f - i; return [LK[i][0] + (LK[i + 1][0] - LK[i][0]) * r, LK[i][1] + (LK[i + 1][1] - LK[i][1]) * r]; };
+    /* paths sampled once: no SVG geometry queries while scrolling */
+    const lut = (el, n) => { const L = el.getTotalLength(); return { L, n, P: Array.from({ length: n + 1 }, (_, i) => { const q = el.getPointAtLength(L * i / n); return [q.x, q.y]; }) }; };
+    const at = (T, s) => { const f = cl(s / T.L) * T.n, i = Math.min(T.n - 1, Math.floor(f)), r = f - i, a = T.P[i], b = T.P[i + 1]; return [a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r, Math.atan2(b[1] - a[1], b[0] - a[0])]; };
+    const RT = lut(route, 900), LP = lut(loopP, 1400), LK = lut(link, 120);
+    const LT = RT.L, near = (T, x, y, from = 0) => { let best = 0, bd = 1e9; T.P.forEach((p, i) => { const s = T.L * i / T.n; if (s < from) return; const d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; best = s; } }); return best; };
+    const SD = near(RT, DOCKX, RT.P[Math.floor(RT.n / 2)][1]), SLAB = near(LP, LAB[0], LAB[1], LT);
+    /* nodes on the tubes light up as light passes */
+    const J = $$('.nd .no', wrap.querySelector('.kbg')).map(c => near(LP, +c.getAttribute('cx'), +c.getAttribute('cy')));
     const attr = (el, k, v) => { if (el['_' + k] !== v) { el['_' + k] = v; el.setAttribute(k, v); } };
     const css = (el, k, v) => { if (el['_s' + k] !== v) { el['_s' + k] = v; el.style[k] = v; } };
     const txt = (el, v) => { if (el._t !== v) { el._t = v; el.textContent = v; } };
     const tog = (el, c, on) => { if (el['_c' + c] !== on) { el['_c' + c] = on; el.classList.toggle(c, on); } };
     prog.style.strokeDasharray = `0 ${LT + 400}`;
-    /* viewBox → pixels in the wrapper */
     const T = { k: 1, ox: 0, oy: 0 };
     const mks = $$('.kmk', wrap), tip = $('.ktip', wrap);
     const fx = $('.kfx', wrap), g = fx.getContext('2d'); let dpr = 1;
@@ -164,41 +165,38 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       mks.forEach(m => { m._x = T.ox + m.dataset.x * T.k; m._y = T.oy + m.dataset.y * T.k; m.style.transform = `translate(${m._x.toFixed(1)}px,${m._y.toFixed(1)}px)`; m.hidden = m._x < 12 || m._x > wrap.clientWidth - 12; });
       dpr = Math.min(devicePixelRatio || 1, 1.75); fx.width = Math.round(wrap.clientWidth * dpr); fx.height = Math.round(wrap.clientHeight * dpr); draw(); };
     let open = null;
-    const show = m => { open = m; $('b', tip).textContent = m.dataset.t; $('span', tip).textContent = m.dataset.d; tip.classList.add('on'); const tw = tip.offsetWidth, th = tip.offsetHeight, W = wrap.clientWidth; let x = m._x + 18, y = m._y - th / 2; if (x + tw > W - 8) x = m._x - 18 - tw; x = Math.max(4, Math.min(W - tw - 4, x)); if (x < m._x + 12 && x + tw > m._x - 12) y = m._y + 18; else y = Math.max(4, Math.min(wrap.clientHeight - th - 4, y)); tip.style.transform = `translate(${x.toFixed(0)}px,${y.toFixed(0)}px)`; };
+    const show = m => { open = m; $('b', tip).textContent = m.dataset.t; $('span', tip).textContent = m.dataset.d; tip.classList.add('on'); const tw = tip.offsetWidth, th = tip.offsetHeight, W = wrap.clientWidth; let x = m._x + 18, y; if (x + tw > W - 8) x = m._x - 18 - tw; x = Math.max(4, Math.min(W - tw - 4, x)); if (x < m._x + 12 && x + tw > m._x - 12) y = m._y + 18; else y = m._y - th / 2;
+      y = Math.max(4, Math.min(wrap.clientHeight - th - 4, y)); tip.style.transform = `translate(${x.toFixed(0)}px,${y.toFixed(0)}px)`; };
     const hide = () => { open = null; tip.classList.remove('on'); };
     mks.forEach(m => { m.addEventListener('mouseenter', () => show(m)); m.addEventListener('mouseleave', hide); m.addEventListener('focus', () => { m._f = performance.now(); show(m); }); m.addEventListener('blur', hide); m.addEventListener('click', e => { e.stopPropagation(); if (open === m && performance.now() - (m._f || 0) > 350) hide(); else show(m); }); });
     document.addEventListener('click', e => { if (open && !wrap.contains(e.target)) hide(); });
-    /* light: drawn on a canvas with additive blending (bloom on the dark plate) */
+    /* light: canvas with additive blending */
     const sprite = (c0, c1) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, c0); gr.addColorStop(.25, c1); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); return c; };
     const SO = sprite('rgba(255,190,140,1)', 'rgba(229,96,42,.45)'), SW = sprite('rgba(255,255,255,1)', 'rgba(255,220,190,.35)'), SM = sprite('rgba(229,96,42,.9)', 'rgba(185,68,110,.25)');
     const X = x => (T.ox + x * T.k) * dpr, Y = y => (T.oy + y * T.k) * dpr;
     const blob = (img, x, y, r, a) => { if (a <= .005) return; g.globalAlpha = Math.min(1, a); const R = r * T.k * dpr; g.drawImage(img, X(x) - R, Y(y) - R, R * 2, R * 2); };
     const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
     const HEAD = [255, 244, 230], MID = [255, 138, 61], TAIL = [185, 68, 110];
-    const trail = (s, len, w, a, hot = 0) => { const M = 28; g.lineCap = 'round'; let prev = pt(s);
-      for (let k = 1; k <= M; k++) { const ss = s - len * k / M; if (ss < 0) break; const q = pt(ss), t = k / M, c = t < .35 ? mix(HEAD, MID, t / .35) : mix(MID, TAIL, (t - .35) / .65);
-        const al = a * Math.pow(1 - t, 1.4); g.globalAlpha = al; g.strokeStyle = `rgb(${hot ? mix(c, HEAD, hot * .5) : c})`; g.lineWidth = Math.max(.6, w * (1 - t * .6)) * T.k * dpr;
-        g.beginPath(); g.moveTo(X(prev[0]), Y(prev[1])); g.lineTo(X(q[0]), Y(q[1])); g.stroke(); prev = q; } };
-    const S = { head: 0, comet: 0, heat: 0, live: 0, run: 0, sp: 0 };
+    const trail = (TT, s, len, w, a, hot = 0, wrapA = false) => { const M = 28; g.lineCap = 'round'; const S0 = s; let prev = at(TT, S0);
+      for (let k = 1; k <= M; k++) { let ss = S0 - len * k / M; if (ss < 0) { if (!wrapA) break; ss += TT.L; } const q = at(TT, ss), t = k / M, c = t < .35 ? mix(HEAD, MID, t / .35) : mix(MID, TAIL, (t - .35) / .65);
+        if (Math.hypot(q[0] - prev[0], q[1] - prev[1]) < 60) { g.globalAlpha = a * Math.pow(1 - t, 1.4); g.strokeStyle = `rgb(${hot ? mix(c, HEAD, hot * .5) : c})`; g.lineWidth = Math.max(.6, w * (1 - t * .6)) * T.k * dpr; g.beginPath(); g.moveTo(X(prev[0]), Y(prev[1])); g.lineTo(X(q[0]), Y(q[1])); g.stroke(); }
+        prev = q; } };
+    const S = { head: 0, comet: 0, heat: 0, live: 0, sp: 0, dock: 0, ign: 0 };
     let now = 0;
     const draw = () => {
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, fx.width, fx.height); g.globalCompositeOperation = 'lighter';
       const t = now / 1000;
-      /* Tessera core */
-      blob(SM, 600, 56, 120, .16 + .34 * S.live * (.8 + .2 * Math.sin(t * 3)));
-      blob(SO, 600, 56, 22, .25 + .55 * S.live);
-      /* ambient packets round the loop */
+      blob(SM, TP[0], TP[1], 110, .14 + .36 * S.live * (.8 + .2 * Math.sin(t * 3)) + .3 * S.dock);
+      blob(SO, TP[0], TP[1], 26, .22 + .55 * S.live + .4 * S.dock);
       const pk = [];
-      if (!RM) for (let i = 0; i < 3; i++) { const s = (t * 85 + i * LT / 3) % LT, fade = Math.min(1, s / 60, (LT - s) / 60); pk.push(s); trail(s, 70, 1.7, .75 * fade); blob(SW, ...pt(s).slice(0, 2), 7, .7 * fade); }
-      /* joints flash when light passes */
-      J.forEach(d => { let a = 0; pk.forEach(s => { const dd = s - d; if (dd > -4 && dd < 40) a = Math.max(a, 1 - Math.max(0, dd) / 40); }); if (S.comet) { const dd = S.head - d; if (dd > -4 && dd < 90) a = Math.max(a, 1.3 * (1 - Math.max(0, dd) / 90)); } if (a > 0) { const q = pt(d); blob(SO, q[0], q[1], 9, a * .9); } });
-      /* the mission comet (scroll) */
-      if (S.comet) { trail(S.head, 230, 2.6, S.comet, S.heat); const q = pt(S.head); blob(SO, q[0], q[1], 22 + 30 * S.heat, (.4 + .5 * S.heat) * S.comet); blob(SW, q[0], q[1], 4.5, .55 * S.comet); }
-      /* data link: packets falling to the ground station */
-      if (S.live) for (let i = 0; i < 4; i++) { const u = (t * .45 + i / 4) % 1, [x, y] = lkpt(u); blob(SO, x, y, 6, S.live * Math.sin(u * Math.PI)); blob(SW, x, y, 2.6, S.live * Math.sin(u * Math.PI)); }
-      if (S.live) blob(SO, GS[0], GS[1], 16, .5 * S.live * (.7 + .3 * Math.sin(t * 6)));
-      /* splashdown */
-      if (S.sp) blob(SO, 970, 418, 40, .5 * Math.sin(S.sp * Math.PI) + .15);
+      if (!RM) for (let i = 0; i < 3; i++) { const s = (t * 80 + i * LP.L / 3) % LP.L; pk.push(s); trail(LP, s, 70, 1.6, .7, 0, true); const q = at(LP, s); blob(SW, q[0], q[1], 5, .6); }
+      const cs = S.comet ? Math.min(S.head, LT) : -1;
+      J.forEach(d => { let a = 0; pk.forEach(s => { let dd = s - d; if (dd < -LP.L / 2) dd += LP.L; if (dd > -4 && dd < 40) a = Math.max(a, 1 - Math.max(0, dd) / 40); }); if (cs >= 0) { const dd = cs - d; if (dd > -4 && dd < 90) a = Math.max(a, 1.3 * (1 - Math.max(0, dd) / 90)); } if (a > 0) { const q = at(LP, d); blob(SO, q[0], q[1], 9, a * .9); } });
+      if (S.comet) { trail(RT, S.head, 220, 2.6, S.comet, S.heat); const q = at(RT, S.head); blob(SO, q[0], q[1], 20 + 30 * S.heat, (.38 + .5 * S.heat) * S.comet); blob(SW, q[0], q[1], 4.5, .55 * S.comet); }
+      if (S.ign) { blob(SO, IGN[0], IGN[1] - 4, 46, S.ign); blob(SW, IGN[0], IGN[1] - 4, 12, S.ign * .8); }
+      if (S.live) for (let i = 0; i < 4; i++) { const u = (t * .5 + i / 4) % 1, q = at(LK, u * LK.L); blob(SO, q[0], q[1], 6, S.live * Math.sin(u * Math.PI)); blob(SW, q[0], q[1], 2.6, S.live * Math.sin(u * Math.PI)); }
+      if (S.live) blob(SO, DISH[0], DISH[1], 18, .5 * S.live * (.7 + .3 * Math.sin(t * 6)));
+      if (S.sp) { blob(SO, SPL[0], SPL[1], 40, .45 * Math.sin(S.sp * Math.PI) + .1); const s = LT + (SLAB - LT) * sm(S.sp); trail(LP, s, 120, 2.4, 1); const q = at(LP, s); blob(SO, q[0], q[1], 16, .7); blob(SW, q[0], q[1], 4, .8); if (S.sp > .9) blob(SO, LAB[0], LAB[1], 26, (S.sp - .9) * 8); }
       g.globalAlpha = 1;
     };
     layout(); new ResizeObserver(layout).observe(wrap);
@@ -206,31 +204,30 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
     const M = id => $('#' + id);
     const set = p => {
       p = Math.round(p * 2000) / 2000; if (p === lastP) return; lastP = p;
-      /* phases: 0–.06 pad · .06–.40 ascent · .40–.48 dock · .48–.66 run · .66–.94 return · .94–1 splashdown */
+      /* phases: 0–.06 pad · .06–.40 ascent · .40–.48 dock · .48–.66 run · .66–.94 return · .94–1 splashdown + results to the lab */
       const up = sm(cl((p - .06) / .34)), dk = cl((p - .40) / .08), run = cl((p - .48) / .18), back = cl((p - .66) / .28), sp = cl((p - .94) / .06);
       let head, alt, vel, h, ph;
-      if (p < .40) { head = LA * up; alt = 400 * Math.pow(up, .85); vel = 7.66 * up; h = .15 * up; ph = up > 0 ? 'Ascent' : 'Standby'; }
-      else if (p < .66) { head = LA + 60 * dk; alt = 400; vel = 7.66; h = .15 + 6 * dk + 24 * 21 * run; ph = run > 0 ? 'On station' : 'Docking'; }
-      else { head = LB + (LT - LB) * sm(back); alt = 400 * Math.pow(1 - sm(back), 1.25); vel = Math.max(.01, 7.66 * (1 - Math.pow(sm(back), 3))); h = 6.15 + 24 * 21 + 1.5 * back; ph = sp > 0 ? 'Recovered' : back > .55 ? 'Re-entry' : 'Return'; }
+      if (p < .40) { head = (SD - 46) * up; alt = 400 * Math.pow(up, .85); vel = 7.66 * up; h = .15 * up; ph = up > 0 ? 'Ascent' : 'Standby'; }
+      else if (p < .66) { head = SD - 46 + 46 * sm(dk); alt = 400; vel = 7.66; h = .15 + 6 * dk + 24 * 21 * run; ph = run > 0 ? 'On station' : dk < 1 ? 'Docking' : 'Docked'; }
+      else { const bb = sm(back); head = SD + (LT - SD) * bb; alt = 400 * Math.pow(1 - bb, 1.25); vel = Math.max(.01, 7.66 * (1 - Math.pow(bb, 3))); h = 6.15 + 24 * 21 + 1.5 * back; ph = sp > 0 ? 'Recovered' : back > .55 ? 'Re-entry' : 'Return'; }
       if (sp > 0) vel = 0;
-      const heat = back > .45 && back < .97 ? Math.sin(cl((back - .45) / .52) * Math.PI) : 0;
+      const heat = back > .5 && back < .98 ? Math.sin(cl((back - .5) / .48) * Math.PI) : 0;
       const moving = (p > .06 && p < .40) || (p >= .40 && dk < 1) || (p >= .66 && back < 1);
-      const q = pt(Math.max(16, Math.min(head, LT - 30))); attr(thor, 'transform', `translate(${q[0].toFixed(1)} ${q[1].toFixed(1)}) rotate(${(q[2] * 180 / Math.PI).toFixed(1)})`);
-      css(thor, 'opacity', (p >= .40 && p < .66 && dk >= 1) || p < .06 ? '0' : '1');
+      const q = at(RT, Math.max(10, Math.min(head, LT - 6))); attr(thor, 'transform', `translate(${q[0].toFixed(1)} ${q[1].toFixed(1)}) rotate(${(q[2] * 180 / Math.PI).toFixed(1)}) scale(.9)`);
+      css(thor, 'opacity', p < .06 ? '0' : '1');
       css(prog, 'strokeDasharray', `${head.toFixed(1)} ${LT + 400}`);
-      Object.assign(S, { head, comet: moving ? 1 : sp > 0 ? 1 - sp : 0, heat, live: run > 0 && run < 1 ? Math.min(1, Math.sin(run * Math.PI) * 3) : 0, sp });
-      pulses.forEach((c, i) => { const k = run > 0 && run < 1 ? ((run * 5 + i * .5) % 1) : 0; attr(c, 'r', (26 + 50 * k).toFixed(1)); css(c, 'opacity', run > 0 && run < 1 ? ((1 - k) * .7).toFixed(2) : '0'); });
+      Object.assign(S, { head, comet: moving ? 1 : 0, heat, live: run > 0 && run < 1 ? Math.min(1, Math.sin(run * Math.PI) * 3) : 0, sp, dock: Math.sin(dk * Math.PI) * (p < .5 ? 1 : 0), ign: p > .03 && p < .12 ? Math.sin(cl((p - .03) / .09) * Math.PI) : 0 });
+      pulses.forEach((c, i) => { const k = run > 0 && run < 1 ? ((run * 5 + i * .5) % 1) : 0; attr(c, 'r', (40 + 60 * k).toFixed(1)); css(c, 'opacity', run > 0 && run < 1 ? ((1 - k) * .6).toFixed(2) : '0'); });
       css(link, 'opacity', run > 0 && run < 1 ? '1' : '0');
-      rips.forEach((c, i) => { const k = cl(sp * 1.4 - i * .2); attr(c, 'r', (6 + 56 * k).toFixed(1)); css(c, 'opacity', sp > 0 ? ((1 - k) * .9).toFixed(2) : '0'); });
+      rips.forEach((c, i) => { const k = cl(sp * 1.4 - i * .2); attr(c, 'r', (6 + 50 * k).toFixed(1)); css(c, 'opacity', sp > 0 ? ((1 - k) * .9).toFixed(2) : '0'); });
       txt(H.ph, ph); txt(H.t, met(h)); txt(H.a, `${Math.round(alt)} km`); txt(H.v, `${vel.toFixed(2)} km/s`);
       txt(H.d, run > 0 && run < 1 ? 'Live' : sp > 0 ? 'Results home' : 'Standby');
       tog(H.d, 'hot', run > 0 && run < 1); tog(H.ph, 'hot', heat > .2);
       const k = p < .06 ? -1 : p < .40 ? 0 : p < .48 ? 1 : p < .66 ? 2 : 3;
       steps.forEach((li, i) => tog(li, 'on', i <= k));
-      tog(M('kM1'), 'on', k === 0); tog(M('kM2'), 'on', k === 1 || k === 2); tog(M('kM3'), 'on', run > 0 && run < 1); tog(M('kM4'), 'on', k === 3 && back > .9);
+      tog(M('kM1'), 'on', k <= 0); tog(M('kM2'), 'on', k === 1 || k === 2); tog(M('kM3'), 'on', (run > 0 && run < 1) || sp > .85); tog(M('kM4'), 'on', k === 3 && back > .9);
       if (RM || !raf) draw();
     };
-    /* the light keeps moving while the section is on screen */
     let raf = 0;
     const tick = ts => { now = ts; draw(); raf = requestAnimationFrame(tick); };
     if (!RM) new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (!raf) raf = requestAnimationFrame(tick); } else { cancelAnimationFrame(raf); raf = 0; } }).observe(card);
