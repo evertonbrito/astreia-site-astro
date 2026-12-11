@@ -16,7 +16,17 @@ import { gsap, ScrollTrigger, $, $$, RM, whenReady, lenis } from './motion.js';
      holds while Tessera hands over to Thor, then picks the page's speed back up over 2D before it lets go */
   const D = 120;
   let hold = [0, 1];
-  if (card && !RM) gsap.matchMedia().add('(min-width:1101px) and (min-height:700px)', () => {
+  const navTop = () => { const n = $('.knav'), fr = parseFloat(getComputedStyle(n).top) || 14; return Math.round(n.getBoundingClientRect().height + fr * 2); };
+  const fits = () => card.offsetHeight <= innerHeight - navTop() - 12;
+  /* phones and tablets: when the card does not fit the screen it is not pinned, the tabs follow the scroll instead */
+  /* measured once fonts and images are in, so the fit test sees the card's real height */
+  const settled = new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true })).then(() => document.fonts && document.fonts.ready);
+  if (card && !RM) settled.then(() => { gsap.matchMedia().add('(max-width:1100px), (max-height:699px)', () => {
+    if (fits()) return pinPlatform();
+    const tr = ScrollTrigger.create({ trigger: card, start: 'top 60%', end: 'bottom 60%', onUpdate: x => { show(Math.min(b.length - 1, Math.floor(x.progress * b.length))); $('.kplist')?.style.setProperty('--p', x.progress.toFixed(3)); } });
+    return () => tr.kill();
+  }); ScrollTrigger.refresh(); });
+  function pinPlatform() {
     const top = () => { const n = $('.knav'), fr = parseFloat(getComputedStyle(n).top) || 14; return Math.round(n.getBoundingClientRect().height + fr * 2); };
     const H = () => Math.round(innerHeight * .9 * (b.length - 1));
     const tl = gsap.timeline({ defaults: { ease: 'none' } })
@@ -31,7 +41,8 @@ import { gsap, ScrollTrigger, $, $$, RM, whenReady, lenis } from './motion.js';
       onUpdate: s => { const p = Math.max(0, Math.min(1, (s.progress - hold[0]) / (hold[1] - hold[0]))); show(Math.min(b.length - 1, Math.round(p * (b.length - 1)))); $('.kplist').style.setProperty('--p', p.toFixed(3)); }
     });
     return () => { st && st.kill(); st = null; gsap.set(card, { y: 0 }); };
-  });
+  }
+  if (card && !RM) gsap.matchMedia().add('(min-width:1101px) and (min-height:700px)', pinPlatform);
   const go = i => { if (st && st.end > st.start) { const f = hold[0] + (hold[1] - hold[0]) * (i / Math.max(1, b.length - 1)), y = st.start + (st.end - st.start) * f; lenis ? lenis.scrollTo(y) : scrollTo({ top: y, behavior: 'smooth' }); } show(i); };
   b.forEach((x, i) => { x.addEventListener('click', () => go(i)); });
 }
@@ -287,13 +298,15 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
     if (RM) { set(.45); P = .45; bars(); draw(); }
     else new IntersectionObserver(([e]) => { e.isIntersecting ? start() : stop(); }, { threshold: .15 }).observe(card);
     /* big screens: the section settles in the centre for a moment (soft glide in and out), the mission restarts from launch */
-    if (!RM) gsap.matchMedia().add('(min-width:1101px) and (min-height:700px)', () => {
-      const D = 120, HOLD = () => Math.round(innerHeight * 1.1);
+    if (!RM) gsap.matchMedia().add('(min-width:0px)', () => {
+      const small = innerWidth < 1101 || innerHeight < 700;
+      if (small && $('#loop').offsetHeight > innerHeight - 90) return;
+      const D = small ? 70 : 120, HOLD = () => Math.round(innerHeight * (small ? .9 : 1.1));
       const top = () => { const n = $('.knav'), fr = parseFloat(getComputedStyle(n).top) || 14; return Math.round(n.getBoundingClientRect().height + fr * 2); };
       const tl = gsap.timeline({ defaults: { ease: 'none' } }).fromTo(card, { y: D }, { y: 0, ease: 'power1.out', duration: 2 * D }).to({}, { duration: HOLD() }).to(card, { y: -D, ease: 'power1.in', duration: 2 * D });
       const restart = () => { el = 0; };
       const st = ScrollTrigger.create({ trigger: '#loop', animation: tl, scrub: true, pin: '#loop', pinSpacing: true, refreshPriority: -2, invalidateOnRefresh: true,
-        start: () => 'top+=' + Math.round(parseFloat(getComputedStyle($('#loop')).paddingTop)) + ' ' + top() + 'px', end: () => '+=' + (HOLD() + 4 * D), onEnter: restart, onEnterBack: restart });
+        start: () => small ? 'center ' + Math.round((innerHeight + top()) / 2) + 'px' : 'top+=' + Math.round(parseFloat(getComputedStyle($('#loop')).paddingTop)) + ' ' + top() + 'px', end: () => '+=' + (HOLD() + 4 * D), onEnter: restart, onEnterBack: restart });
       return () => { st.kill(); tl.kill(); gsap.set(card, { y: 0 }); };
     });
   }
