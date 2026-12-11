@@ -63,6 +63,25 @@ $$('[data-k3tour]').forEach(t => {
   }));
 });
 
+/* V3 exploded view: shows assembled, opens once when it comes into view; a part (list or tag) isolates it, a second click returns to all */
+$$('[data-kxp]').forEach(x => {
+  const imgs = $$('[data-xk]', x), list = $$('.kxp-list [data-k]', x), desc = $('[data-xdesc]', x);
+  const marks = $$('[data-xl],[data-xd],[data-xt]', x);
+  let cur = '';
+  const show = k => imgs.forEach(im => im.classList.toggle('on', im.dataset.xk === k));
+  const pick = k => {
+    cur = cur === k ? '' : k;
+    show(cur || 'all'); x.classList.add('open'); x.classList.toggle('sel', !!cur);
+    list.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === cur)));
+    marks.forEach(m => m.classList.toggle('on', (m.dataset.xl || m.dataset.xd || m.dataset.xt) === cur));
+    if (desc) { desc.classList.add('swap'); setTimeout(() => { const b = list.find(b => b.dataset.k === cur); desc.textContent = b ? b.dataset.desc : desc.dataset.intro; desc.classList.remove('swap'); }, 200); }
+  };
+  list.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  $$('[data-xt]', x).forEach(b => b.addEventListener('click', () => pick(b.dataset.xt)));
+  const open = () => { if (x.classList.contains('open')) return; imgs.forEach(im => { im.loading = 'eager'; }); show('all'); x.classList.add('open'); };
+  if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { setTimeout(open, 600); io.disconnect(); } }), { threshold: .45 }); io.observe(x); } else open();
+});
+
 /* custom dropdown (V3 inner pages): replaces the native list, keeps the select for the form and validation */
 document.querySelectorAll('.k3sel').forEach((w) => {
   const s = w.querySelector('select'); if (!s || w.dataset.dd) return; w.dataset.dd = '1';

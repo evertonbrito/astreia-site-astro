@@ -206,13 +206,31 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
 
     <section class="kplat" id="explore">
       <div class="kpin k3tour" data-k3tour>
-        <div class="khead tight"><div><span class="brk dk">[ Explore {prod.name} ]</span><h2 class="kl2 dk">{prod.kind}<i>.</i></h2></div><span class="brk dk">{prod.code} · {prod.parts.length} parts</span></div>
+        <div class="khead tight"><div><span class="brk dk">[ Explore {prod.name} ]</span><h2 class="kl2 dk">{prod.kind}<i>.</i></h2></div><span class="brk dk">{prod.code} · {(prod.xp ? prod.xp.parts : prod.parts).length} parts</span></div>
+        {prod.xp ? (
+        <div class="kxp" data-kxp>
+          <div class="kxp-side">
+            <ol class="kxp-list">{prod.xp.parts.map(([k, t, d], i) => (
+              <li><button type="button" data-k={k} data-desc={d} aria-pressed="false"><span class="brk dk">{n2(i)}</span>{t}</button></li>))}</ol>
+            <p class="kxp-desc" data-xdesc data-intro={prod.xp.intro}>{prod.xp.intro}</p>
+          </div>
+          <figure class="kxp-stage" style={'aspect-ratio:' + prod.xp.w + '/' + prod.xp.h}>
+            <img src={prod.xp.base + 'as.webp'} alt={prod.name + ', assembled'} class="on" data-xk="as" decoding="async" />
+            <img src={prod.xp.base + 'all.webp'} alt={prod.name + ', exploded view'} data-xk="all" decoding="async" loading="lazy" />
+            {prod.xp.parts.map(([k, t]) => <img src={prod.xp.base + k + '.webp'} alt={prod.name + ', ' + t.toLowerCase()} data-xk={k} decoding="async" loading="lazy" />)}
+            <svg class="kxp-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{prod.xp.parts.map(([k, , , a, l]) => <polyline data-xl={k} points={a[0] + ',' + a[1] + ' ' + l[0] + ',' + (l[1] + (l[1] > a[1] ? -2.2 : 2.2)) + ' ' + l[0] + ',' + l[1]} />)}</svg>
+            {prod.xp.parts.map(([k, t, , a, l], i) => (<>
+              <i class="kxp-dot" data-xd={k} style={'left:' + a[0] + '%;top:' + a[1] + '%'}></i>
+              <button type="button" class="kxp-tag" data-xt={k} style={'left:' + l[0] + '%;top:' + l[1] + '%'}><span>{n2(i)}</span>{t}</button></>))}
+          </figure>
+        </div>) : (
         <div class="k3tg">
           <ol class="k3parts">{prod.parts.map(([t, d], i) => (
             <li><button type="button" class={i === 0 ? 'on' : ''} data-part={i} data-src={`${prod.base}${FRAMES[i]}.webp`} data-desc={d}><span class="brk dk">{n2(i)}</span>{t}</button></li>))}</ol>
           <div class="kpimg k3view"><img src={`${prod.base}${FRAMES[0]}.webp`} alt={`${prod.name}, ${prod.parts[0][0].toLowerCase()}`} data-view>{FRAMES.map(f => <link rel="prefetch" href={`${prod.base}${f}.webp`} />)}</div>
           <div class="k3pd"><span class="brk dk" data-pn>01 / {String(prod.parts.length).padStart(2, '0')}</span><h3 data-pt>{prod.parts[0][0]}</h3><p data-pdesc>{prod.parts[0][1]}</p></div>
         </div>
+        )}
       </div>
     </section>
 
