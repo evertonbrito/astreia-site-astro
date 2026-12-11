@@ -163,3 +163,11 @@
 .bk-bar{transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .3s}
 .bk-bar.hid{transform:translateY(110%);opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.bk-bar{transition:none}}
+
+/* fields read as active: white, a clear border, dark placeholder text, darker border on hover */
+.bk-opt,.bk-in,.bk .k3f.bk-f .k3sel,.bk-seg,.bk-price{background:#fff;box-shadow:inset 0 0 0 1px rgba(11,13,12,.22)}
+.bk-opt:hover,.bk-in:hover,.bk .k3f.bk-f .k3sel:hover,.bk-price:hover{box-shadow:inset 0 0 0 1px rgba(11,13,12,.5)}
+.bk-opt:has(input:checked){box-shadow:inset 0 0 0 1.5px #0B0D0C}
+.bk .k3f.bk-f:focus-within .k3sel,.bk .k3f.bk-f .k3sel.open,.bk-in:focus-within{box-shadow:inset 0 0 0 1.5px #0B0D0C}
+.bk-opt span,.bk-opt small,.bk .k3f.bk-f .k3sel,.bk-in input,.bk-in input::placeholder,.bk .k3f.bk-f .k3sel .ph{color:#0B0D0C}
+.bk-opt small,.bk .k3f.bk-f .k3sel[data-empty],.bk .k3f.bk-f select:invalid{color:rgba(11,13,12,.62)}
