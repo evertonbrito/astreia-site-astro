@@ -26,6 +26,12 @@ const steps = [
   ['Return', 'Back through the atmosphere.', 'Thor undocks with the results sealed inside and heads for Earth.', 'Re-entry'],
   ['Recover', 'Home.', 'Thor splashes down, and the results go back to your lab.', 'Re-entry'],
 ];
+const moments = [
+  ['Up', 'Up to orbit.', 'Thor rides a commercial rocket to low Earth orbit.', '/assets/o/thor.webp', 'RENDER · UP · Thor on the way to orbit · 4:3 · 2400×1800 · /assets/o/m-up.webp'],
+  ['Run', 'The lab goes to work.', 'Robots and AI run the experiment around the clock, with no crew.', '/assets/o/port.webp', 'RENDER · RUN · Tessera at work, docked · 4:3 · 2400×1800 · /assets/o/m-run.webp'],
+  ['Home', 'Home.', 'Thor splashes down, and the results go back to your lab.', '/assets/o/crystal.webp', 'RENDER · HOME · splashdown, results back in the lab · 4:3 · 2400×1800 · /assets/o/m-home.webp'],
+];
+const market = [['Market size', 'MARKET SIZE'], ['Demand', 'DEMAND'], ['Cost today', 'COST TODAY']];
 const platform = [
   { id: 'tessera', k: 'Tessera', tag: 'The lab', img: '/assets/o/port.webp', d: 'A lab that stays in orbit. Robots handle the work, AI runs the operation, and no one has to be on board.', specs: [['Crew', 'none'], ['Operation', '24/7'], ['Dock', 'universal']], link: 'Explore Tessera' },
   { id: 'thor', k: 'Thor', tag: 'The ride home', img: '/assets/o/thor.webp', d: 'A reusable vehicle that carries samples up, docks with Tessera and brings the results back to Earth.', specs: [['Payload', '50 kg'], ['Recovery', 'ocean'], ['Design', 'reusable']], link: 'Explore Thor' },
@@ -64,7 +70,7 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
 <!-- 1 HERO -->
 <section class="khero">
   <div class="khcard">
-    <img class="khbg" src="/assets/o/hero.webp" alt="Tessera above the Earth at sunrise" fetchpriority="high">
+    <video class="khbg" data-slot="VIDEO · HERO · 30–35 s · 15 cuts · 16:9 · 3840×2160 · /video/hero.mp4" poster="/assets/o/hero.webp" autoplay muted loop playsinline preload="auto" aria-label="Tessera above the Earth at sunrise"><source src="/video/hero.mp4" type="video/mp4"></video>
     <div class="khglow"></div>
     <div class="khin">
       <span class="brk">[ Orbital infrastructure ]</span>
@@ -104,31 +110,20 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
   <div class="khead tight"><h2 class="kxl" data-k>Up. Run. Home<i>.</i></h2><p class="khr1">Two vehicles, one loop. Thor makes the trip, Tessera does the work.</p></div>
 </section>
 <section class="kloop" id="loop">
-  <div class="klf">
-    <canvas id="l3d" aria-hidden="true"></canvas>
-    <div class="klshade"></div>
-    <div class="klui">
-      <div class="kltop">
-        <span class="brk light">[ The system — <b id="lnum">01</b> / 07 ]</span>
-        <dl class="ktele"><div><dt>Phase</dt><dd id="tPh">Ascent</dd></div><div><dt>Vehicle</dt><dd id="tVe">Thor</dd></div><div><dt>Payload</dt><dd id="tPa">Loaded</dd></div><div><dt>Crew</dt><dd>None</dd></div><div><dt>Data link</dt><dd id="tDa">Standby</dd></div></dl>
-      </div>
-      <div class="klsteps">
-        {steps.map(([k, t, d], i) => (
-          <article class={`klstep ${i === 0 ? 'on' : ''}`}>
-            <span class="sn">{i + 1}<i>.</i></span>
-            <div><span class="brk acc">{k}</span><h3>{t}</h3><p>{d}</p></div>
-          </article>
-        ))}
-      </div>
-      <ol class="klbar">{steps.map(([k], i) => <li><b><i></i></b><span>{String(i + 1).padStart(2, '0')} · {k}</span></li>)}</ol>
-    </div>
+  <div class="klf k3m">
+    <div class="k3mtop"><span class="brk light">[ The system — 03 moments ]</span><span class="brk light">Crew · none</span></div>
+    <div class="k3mg">{moments.map(([k, t, d, img, slot], i) => (
+      <article class="k3mi" data-k>
+        <figure class="k3mimg" data-slot={slot}><img src={img} alt="" loading="lazy"></figure>
+        <div class="k3mtx"><span class="sn">{i + 1}<i>.</i></span><div><span class="brk acc">{k}</span><h3>{t}</h3><p>{d}</p></div></div>
+      </article>))}</div>
   </div>
 </section>
 
 <!-- big line after the system -->
 <section class="ksec kmoment">
   <div class="kmg">
-    <figure class="kmimg"><div class="sky"></div><img class="cl" src="/assets/clouds2.webp" alt="" aria-hidden="true"><img class="thr" src="/assets/thor-reentry.webp" alt="Thor during re-entry"><span class="chip bl">07 / 07 · Recover</span></figure>
+    <figure class="kmimg"><div class="sky"></div><img class="cl" src="/assets/clouds2.webp" alt="" aria-hidden="true"><img class="thr" src="/assets/thor-reentry.webp" alt="Thor during re-entry"><span class="chip bl">03 / 03 · Home</span></figure>
     <div class="kmtx">
       <span class="brk">[ Home ]</span>
       <p class="kquote big" data-k>What goes up comes home<i>.</i></p>
@@ -161,6 +156,7 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
 <section class="ksec" id="evidence">
   <div class="khead"><div><span class="brk">[ Why orbit ]</span><h2 class="kl2" data-k>Gravity is a hidden constraint<i>.</i></h2></div>
   <p class="khr1">Take it away, and crystals, cells and materials can form in ways they don’t on Earth.</p></div>
+  <div class="kmkt"><span class="brk">[ The market ]</span>{market.map(([k, slot]) => <div class="kmkc" data-slot={`DATA PENDING · ${slot}`}><b>—</b><span class="brk">{k}</span></div>)}</div>
   <div class="ktable">
     <div class="ktr th"><span>Source</span><span>Finding</span><span>Field</span><span>Year</span></div>
     {evidence.map(([a, b, f, c, y]) => <div class="ktr" data-k><span><b>{a}</b><small>{b}</small></span><span>{f}</span><span>{c}</span><span>{y}</span></div>)}

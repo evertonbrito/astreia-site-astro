@@ -2,8 +2,6 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 gsap.registerPlugin(ScrollTrigger);
-import { initLoopVideo } from './loopvideo.js';
-initLoopVideo(); /* loop test: Line 3D vs rendered video */
 Object.assign(window, { gsap, ScrollTrigger }); /* loop3d.js uses the global gsap ticker */
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -64,7 +62,7 @@ if (!RM) {
     set('#tPh', PH[i]); set('#tVe', VE[i]); set('#tPa', PA[i]); set('#tDa', DA[i]); $('#tDa')?.classList.toggle('hot', i === 4 || i === 5);
   };
   show(0);
-  if (loopEl) {
+  if (loopEl && $('#l3d')) { /* the 7-step 3D loop, kept for restore; the home now shows three moments */
     ScrollTrigger.create({
       trigger: '#loop .klf', start: () => { const n = $('.knav'), fr = parseFloat(getComputedStyle(n).top) || 14; return 'top ' + Math.round(n.getBoundingClientRect().height + fr * 2) + 'px'; }, end: () => '+=' + innerHeight * 5, pin: loopEl, pinSpacing: true, scrub: .6, anticipatePin: 1,
       onUpdate: s => { const t = Math.min(6.999, s.progress * 7); window.__loopT = t; window.__loop3d && window.__loop3d.set(t); show(Math.floor(t)); bars.forEach((b, j) => gsap.set(b, { scaleX: Math.max(0, Math.min(1, t - j)) })); }
@@ -93,7 +91,7 @@ if (!RM) $$('.kpin, .kdark, .kfoot').forEach(el => gsap.fromTo(el, { scale: .95 
   document.addEventListener('click', () => $$('.kdd').forEach(x => x.classList.remove('open')));
   const groups = $$('.kdd'), KEY = { '#platform': 'products', '#mission': 'company', '#vision': 'company', '#team': 'company', '#updates': 'company' };
   ['#mission', '#loop', '#platform', '#evidence', '#work', '#vision', '#team', '#updates', '#join'].forEach(h => { const el = $(h); if (!el) return;
-    ScrollTrigger.create({ trigger: el, start: 'top 45%', end: h === '#loop' ? () => '+=' + (innerHeight * 5 + el.offsetHeight * .55) : 'bottom 45%',
+    ScrollTrigger.create({ trigger: el, start: 'top 45%', end: 'bottom 45%',
       onToggle: s => { if (!s.isActive) return; const k = KEY[h] || ''; groups.forEach(g => g.classList.toggle('on', g.dataset.nav === k)); } }); });
 }
 addEventListener('load', () => ScrollTrigger.refresh());
@@ -101,3 +99,6 @@ addEventListener('load', () => ScrollTrigger.refresh());
 /* the preloader hides the scrollbar; when it comes back the page gets narrower, so pinned frames measure again */
 { let cw = document.documentElement.clientWidth, tid;
   new ResizeObserver(() => { const w = document.documentElement.clientWidth; if (w === cw) return; cw = w; clearTimeout(tid); tid = setTimeout(() => ScrollTrigger.refresh(), 120); }).observe(document.documentElement); }
+
+/* ?slots shows what each provisional image or figure is waiting for */
+if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add('slots');
