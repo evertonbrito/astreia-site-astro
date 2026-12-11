@@ -8,7 +8,7 @@ r=36
 LX,LS=150,1.1; NOSE=G-146*LS-6
 TX,TY,TS=600,LEO,2.0
 YH=170               # horizontal run under Tessera
-SX,SS=1030,1.9; SY=G-4*SS; XR=SX-14*SS; YE=SY-2*SS-4
+SX,SS=1010,1.9; SY=G-4*SS; CX=SX-14*SS; CY=SY-5*SS-2; XR=1138; YE=G-4
 GX,GS=600,1.6; DISH=G-62*GS
 YB=466
 ROUTE=f'M{LX} {NOSE:.1f} V{YH+r} A{r} {r} 0 0 1 {LX+r} {YH} H{XR-r:.1f} A{r} {r} 0 0 1 {XR:.1f} {YH+r} V{YE:.1f}'
@@ -66,7 +66,7 @@ def nodes():
         if abs(x-GX)>40: pts.append((x,YB))
     return pts
 ND=''.join(f'<circle class="no" cx="{x:.1f}" cy="{y:.1f}" r="4.5" /><circle class="ni" cx="{x:.1f}" cy="{y:.1f}" r="1.75" />' for x,y in nodes())
-CAPS=''.join(f'<text x="{x:.0f}" y="{y:.0f}" text-anchor="{a}">{t}</text>' for x,y,t,a in [(LX-14,G+26,'LAUNCH · PAD 01','end'),(TX,TY+30*TS+18-2,'','middle'),(TX+252,TY+42,'TESSERA · LEO 400 KM','middle'),(GX+14,G+26,'GROUND STATION · LAB','start'),(XR+14,G+26,'RECOVERY · SPLASHDOWN','start'),(76,LEO-8,'LEO · 400 KM','start'),(1124,KAR-8,'KÁRMÁN · 100 KM','end')])
+CAPS=''.join(f'<text x="{x:.0f}" y="{y:.0f}" text-anchor="{a}">{t}</text>' for x,y,t,a in [(LX-14,G+26,'LAUNCH · PAD 01','end'),(TX,TY+30*TS+18-2,'','middle'),(TX+252,TY+42,'TESSERA · LEO 400 KM','middle'),(GX+14,G+26,'GROUND STATION · LAB','start'),(SX-50,G+26,'RECOVERY · SPLASHDOWN','start'),(76,LEO-8,'LEO · 400 KM','start'),(1124,KAR-8,'KÁRMÁN · 100 KM','end')])
 VBs=' '.join(map(str,VB))
 bg=f'''<svg class="kls kbg" viewBox="{VBs}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <defs>
@@ -97,17 +97,18 @@ fg=f'''<svg class="kls kfg" viewBox="{VBs}" preserveAspectRatio="xMidYMid meet" 
       <g transform="translate({TX} {TY})"><circle class="pulse" r="40" /><circle class="pulse p2" r="40" /></g>
       <g class="rip"><circle id="kR1" cx="{XR:.1f}" cy="{G}" r="0" /><circle id="kR2" cx="{XR:.1f}" cy="{G}" r="0" /><circle id="kR3" cx="{XR:.1f}" cy="{G}" r="0" /></g>
       {thor}
+      <g class="heli" id="kHeli"><path class="cab" id="kCab" d="M2 4 V4" /><g transform="scale(1.25)"><path class="hb" d="M-20 -2C-20 -10 -12 -14 -2 -14H10L16 -8V0H-14C-18 0 -20 -1 -20 -2Z" /><path class="hs" d="M16 -9L46 -7V-5L16 -2M44 -7L48 -16H50.5L49 -5M2 -14V-18M-12 7H14M-8 0V7M8 0V7M-12 7Q-16 7 -16 4" /><path class="hd" d="M-17 -5C-16 -10 -11 -12 -5 -12V-5ZM0 -12H8V-6H0ZM49 -11m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path class="rot" id="kRot" d="M-30 -19H34" /></g></g>
       <path id="kRoute" d="{ROUTE}" fill="none" stroke="none" />
       <path id="kLoop" d="{LOOP}" fill="none" stroke="none" />
     </svg>'''
 mk=[('kM1',LX+26,G-80,'Launch','Thor rides a commercial rocket to low Earth orbit.'),
     ('kM2',TX,TY,'Tessera','Our orbital platform. A universal dock receives Thor, and robots and AI run the experiment.'),
     ('kM3',GX+34,G-14,'Ground station','Data streams down while the experiment runs, and the results come back to your lab.'),
-    ('kM4',SX+86,SY-26,'Splashdown','Thor comes home and the results go back to your lab.'),
+    ('kM4',SX+70,SY-30,'Splashdown','Thor comes home and the results go back to your lab.'),
     ('kM5',1148,KAR,'Kármán line','100 km up, the accepted edge of space.'),
     ('kM6',52,LEO,'Low Earth orbit','Where Tessera flies, about 400 km up.')]
 mks=''.join(f'<button class="kmk" type="button" id="{i}" data-x="{x:.1f}" data-y="{y:.1f}" data-t="{t}" data-d="{d}" aria-label="{t}"><i></i></button>' for i,x,y,t,d in mk)
-block=f'''<div class="klsw sch" data-vb="{VBs}" data-t="{TX} {TY}" data-dock="{TX}" data-lab="{GX} {YB}" data-splash="{XR:.1f} {G}" data-ign="{LX} {G}" data-dish="{GX} {DISH:.1f}">
+block=f'''<div class="klsw sch" data-vb="{VBs}" data-t="{TX} {TY}" data-dock="{TX}" data-lab="{GX} {YB}" data-splash="{XR:.1f} {G}" data-cradle="{CX:.1f} {CY:.1f}" data-ign="{LX} {G}" data-dish="{GX} {DISH:.1f}">
     {bg}
     {fg}
     <canvas class="kfx" aria-hidden="true"></canvas>

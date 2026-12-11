@@ -86,7 +86,7 @@ def ship():
     o['structure']+=P('M4 -2V-14H24L27 -8V-2M8 -14V-19H20V-14')
     o['detail']+=''.join(R(x,-12,2.6,2.6) for x in range(7,22,4))
     o['structure']+=P('M14 -19V-30M9 -26H19M11 -30H17')                       # mast + radar
-    o['structure']+=P('M-4 -2V-10H2V-2')+P('M-2 -10V-14H1V-10')               # funnel
+    o['structure']+=P('M19 -14V-21H24V-14')                                   # funnel on the bridge roof
     # A-frame + cradle on aft deck
     o['structure']+=P('M-38 -2L-32 -24L-26 -2M-35 -13H-29M-32 -24L-20 -20')
     o['detail']+=P('M-20 -20V-10')

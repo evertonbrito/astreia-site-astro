@@ -141,7 +141,8 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
     const pulses = $$('.pulse', svg), rips = ['#kR1', '#kR2', '#kR3'].map(x => $(x)), steps = $$('.kl4 li');
     const H = { ph: $('#hPh'), t: $('#hT'), a: $('#hA'), v: $('#hV'), d: $('#hD') };
     const wrap = $('.klsw'), dv = k => wrap.dataset[k].split(' ').map(Number);
-    const VB = dv('vb'), TP = dv('t'), DOCKX = +wrap.dataset.dock, LAB = dv('lab'), SPL = dv('splash'), IGN = dv('ign'), DISH = dv('dish');
+    const lerpN = (a, b, t) => a + (b - a) * t, heli = $('#kHeli'), cabEl = $('#kCab'), rotEl = $('#kRot');
+    const CR = dv('cradle'), VB = dv('vb'), TP = dv('t'), DOCKX = +wrap.dataset.dock, LAB = dv('lab'), SPL = dv('splash'), IGN = dv('ign'), DISH = dv('dish');
     const cl = v => Math.max(0, Math.min(1, v)), sm = t => t * t * (3 - 2 * t);
     const pad = n => String(Math.floor(n)).padStart(2, '0');
     const met = h => h < 24 ? `T+ ${pad(h)}:${pad(h * 60 % 60)}:${pad(h * 3600 % 60)}` : `T+ ${pad(h / 24)}d ${pad(h % 24)}h`;
@@ -196,49 +197,67 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       if (S.ign) { blob(SO, IGN[0], IGN[1] - 4, 46, S.ign); blob(SW, IGN[0], IGN[1] - 4, 12, S.ign * .8); }
       if (S.live) for (let i = 0; i < 4; i++) { const u = (t * .5 + i / 4) % 1, q = at(LK, u * LK.L); blob(SO, q[0], q[1], 6, S.live * Math.sin(u * Math.PI)); blob(SW, q[0], q[1], 2.6, S.live * Math.sin(u * Math.PI)); }
       if (S.live) blob(SO, DISH[0], DISH[1], 18, .5 * S.live * (.7 + .3 * Math.sin(t * 6)));
-      if (S.sp) { blob(SO, SPL[0], SPL[1], 40, .45 * Math.sin(S.sp * Math.PI) + .1); const s = LT + (SLAB - LT) * sm(S.sp); trail(LP, s, 120, 2.4, 1); const q = at(LP, s); blob(SO, q[0], q[1], 16, .7); blob(SW, q[0], q[1], 4, .8); if (S.sp > .9) blob(SO, LAB[0], LAB[1], 26, (S.sp - .9) * 8); }
+      if (S.splash > 0 && S.splash < 1) blob(SO, SPL[0], SPL[1], 34, .5 * Math.sin(S.splash * Math.PI));
+      if (rotEl && heli.style.opacity === '1') rotEl.setAttribute('transform', `translate(2 0) scale(${Math.cos(now / 38).toFixed(2)} 1) translate(-2 0)`);
+      if (S.sp) { const s = LT + (SLAB - LT) * sm(S.sp); trail(LP, s, 120, 2.4, 1); const q = at(LP, s); blob(SO, q[0], q[1], 16, .7); blob(SW, q[0], q[1], 4, .8); if (S.sp > .9) blob(SO, LAB[0], LAB[1], 26, (S.sp - .9) * 8); }
       g.globalAlpha = 1;
     };
     layout(); new ResizeObserver(layout).observe(wrap);
     let lastP = -1;
     const M = id => $('#' + id);
     const set = p => {
-      p = Math.round(p * 2000) / 2000; if (p === lastP) return; lastP = p;
-      /* phases: 0–.06 pad · .06–.40 ascent · .40–.48 dock · .48–.66 run · .66–.94 return · .94–1 splashdown + results to the lab */
-      const up = sm(cl((p - .06) / .34)), dk = cl((p - .40) / .08), run = cl((p - .48) / .18), back = cl((p - .66) / .28), sp = cl((p - .94) / .06);
-      let head, alt, vel, h, ph;
-      if (p < .40) { head = (SD - 46) * up; alt = 400 * Math.pow(up, .85); vel = 7.66 * up; h = .15 * up; ph = up > 0 ? 'Ascent' : 'Standby'; }
-      else if (p < .66) { head = SD - 46 + 46 * sm(dk); alt = 400; vel = 7.66; h = .15 + 6 * dk + 24 * 21 * run; ph = run > 0 ? 'On station' : dk < 1 ? 'Docking' : 'Docked'; }
-      else { const bb = sm(back); head = SD + (LT - SD) * bb; alt = 400 * Math.pow(1 - bb, 1.25); vel = Math.max(.01, 7.66 * (1 - Math.pow(bb, 3))); h = 6.15 + 24 * 21 + 1.5 * back; ph = sp > 0 ? 'Recovered' : back > .55 ? 'Re-entry' : 'Return'; }
-      if (sp > 0) vel = 0;
+      p = Math.round(p * 4000) / 4000; if (p === lastP) return; lastP = p;
+      /* phases: pad · ascent · dock · run · return · splash · helicopter lift to the ship · results to the lab */
+      const A0 = .04, A1 = .30, D1 = .37, R1 = .53, B1 = .72, S1 = .75, H1 = .92;
+      const up = sm(cl((p - A0) / (A1 - A0))), dk = cl((p - A1) / (D1 - A1)), run = cl((p - D1) / (R1 - D1)), back = cl((p - R1) / (B1 - R1)), spl = cl((p - B1) / (S1 - B1)), he = cl((p - S1) / (H1 - S1)), lab = cl((p - H1) / (1 - H1));
+      let head, alt, vel, h, ph, tx, ty, ta = null;
+      if (p < A1) { head = (SD - 46) * up; alt = 400 * Math.pow(up, .85); vel = 7.66 * up; h = .15 * up; ph = up > 0 ? 'Ascent' : 'Standby'; }
+      else if (p < R1) { head = SD - 46 + 46 * sm(dk); alt = 400; vel = 7.66; h = .15 + 6 * dk + 24 * 21 * run; ph = run > 0 ? 'On station' : dk < 1 ? 'Docking' : 'Docked'; }
+      else { const bb = sm(back); head = SD + (LT - SD) * bb; alt = 400 * Math.pow(1 - bb, 1.25); vel = Math.max(0, 7.66 * (1 - Math.pow(bb, 3))); h = 6.15 + 24 * 21 + 1.5 * back; ph = p > S1 ? 'Recovery' : back > .55 ? 'Re-entry' : 'Return'; }
       const heat = back > .5 && back < .98 ? Math.sin(cl((back - .5) / .48) * Math.PI) : 0;
-      const moving = (p > .06 && p < .40) || (p >= .40 && dk < 1) || (p >= .66 && back < 1);
-      const q = at(RT, Math.max(10, Math.min(head, LT - 6))); attr(thor, 'transform', `translate(${q[0].toFixed(1)} ${q[1].toFixed(1)}) rotate(${(q[2] * 180 / Math.PI).toFixed(1)}) scale(.9)`);
-      css(thor, 'opacity', p < .06 ? '0' : '1');
+      const moving = (p > A0 && p < A1) || (p >= A1 && dk < 1) || (p >= R1 && back < 1);
+      /* Thor: along the route, then floating, then on the hook, then in the cradle */
+      const q = at(RT, Math.max(10, Math.min(head, LT - 6)));
+      tx = q[0]; ty = q[1]; let rot = q[2] * 180 / Math.PI;
+      const HV = SPL[1] - 92, fl = SPL[1] - 5;
+      let hx = 1290, hy = 150, cab = 0, hOn = 0;
+      if (p >= B1) { const t = sm(cl(spl * 1.6)); rot = rot + (0 - rot) * t; ty = lerpN(ty, fl, t); tx = SPL[0]; }
+      if (p >= S1) {
+        const a = cl(he / .24), b2 = cl((he - .24) / .16), c = cl((he - .40) / .18), d = cl((he - .58) / .26), e = cl((he - .84) / .16);
+        hOn = 1; hx = lerpN(1290, SPL[0], sm(a)); hy = lerpN(150, HV, sm(a)) + Math.sin(now / 420) * 1.2;
+        rot = 0; tx = SPL[0]; ty = fl;
+        if (b2 > 0) cab = (fl - 8 - hy) * sm(b2);
+        if (c > 0) { ty = lerpN(fl, hy + 34, sm(c)); cab = ty - 8 - hy; }
+        if (d > 0) { hx = lerpN(SPL[0], CR[0], sm(d)); tx = hx; ty = hy + 34; cab = 26; }
+        if (e > 0) { hx = CR[0]; tx = CR[0]; ty = lerpN(hy + 34, CR[1], sm(e)); cab = ty - 8 - hy; }
+        if (p >= H1) { const x = sm(lab); hx = lerpN(CR[0], 1300, x); hy = lerpN(HV, 120, x); tx = CR[0]; ty = CR[1]; cab = Math.max(0, (CR[1] - 8 - HV) * (1 - x * 3)); }
+      }
+      attr(thor, 'transform', `translate(${tx.toFixed(1)} ${ty.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(.9)`);
+      css(thor, 'opacity', p < A0 ? '0' : '1');
+      attr(heli, 'transform', `translate(${hx.toFixed(1)} ${hy.toFixed(1)})`); css(heli, 'opacity', hOn ? '1' : '0');
+      attr(cabEl, 'd', `M2 4 V${(4 + Math.max(0, cab)).toFixed(1)}`);
       css(prog, 'strokeDasharray', `${head.toFixed(1)} ${LT + 400}`);
-      Object.assign(S, { head, comet: moving ? 1 : 0, heat, live: run > 0 && run < 1 ? Math.min(1, Math.sin(run * Math.PI) * 3) : 0, sp, dock: Math.sin(dk * Math.PI) * (p < .5 ? 1 : 0), ign: p > .03 && p < .12 ? Math.sin(cl((p - .03) / .09) * Math.PI) : 0 });
+      Object.assign(S, { head, comet: moving ? 1 : 0, heat, live: run > 0 && run < 1 ? Math.min(1, Math.sin(run * Math.PI) * 3) : 0, sp: lab, splash: spl, dock: Math.sin(dk * Math.PI) * (p < D1 + .02 ? 1 : 0), ign: p > .02 && p < .1 ? Math.sin(cl((p - .02) / .08) * Math.PI) : 0 });
       pulses.forEach((c, i) => { const k = run > 0 && run < 1 ? ((run * 5 + i * .5) % 1) : 0; attr(c, 'r', (40 + 60 * k).toFixed(1)); css(c, 'opacity', run > 0 && run < 1 ? ((1 - k) * .6).toFixed(2) : '0'); });
       css(link, 'opacity', run > 0 && run < 1 ? '1' : '0');
-      rips.forEach((c, i) => { const k = cl(sp * 1.4 - i * .2); attr(c, 'r', (6 + 50 * k).toFixed(1)); css(c, 'opacity', sp > 0 ? ((1 - k) * .9).toFixed(2) : '0'); });
+      rips.forEach((c, i) => { const k = cl(spl * 1.2 - i * .2 + (p > S1 ? he * 2 : 0)); attr(c, 'r', (6 + 50 * Math.min(1, k)).toFixed(1)); css(c, 'opacity', p >= B1 && he < .5 ? ((1 - Math.min(1, k)) * .9).toFixed(2) : '0'); });
       txt(H.ph, ph); txt(H.t, met(h)); txt(H.a, `${Math.round(alt)} km`); txt(H.v, `${vel.toFixed(2)} km/s`);
-      txt(H.d, run > 0 && run < 1 ? 'Live' : sp > 0 ? 'Results home' : 'Standby');
-      tog(H.d, 'hot', run > 0 && run < 1); tog(H.ph, 'hot', heat > .2);
-      const k = p < .06 ? -1 : p < .40 ? 0 : p < .48 ? 1 : p < .66 ? 2 : 3;
+      const k = p < A0 ? -1 : p < A1 ? 0 : p < D1 ? 1 : p < R1 ? 2 : 3;
       steps.forEach((li, i) => tog(li, 'on', i <= k));
-      tog(M('kM1'), 'on', k <= 0); tog(M('kM2'), 'on', k === 1 || k === 2); tog(M('kM3'), 'on', (run > 0 && run < 1) || sp > .85); tog(M('kM4'), 'on', k === 3 && back > .9);
+      tog(M('kM1'), 'on', k <= 0); tog(M('kM2'), 'on', k === 1 || k === 2); tog(M('kM3'), 'on', (run > 0 && run < 1) || p > H1); tog(M('kM4'), 'on', p > B1 && p <= H1);
       if (RM || !raf) draw();
     };
     /* automatic: the mission plays on a loop while the section is on screen; the steps jump to a phase */
-    const DUR = 15000, STARTS = [.06, .40, .48, .66, 1], play = $('.kplay', card);
+    const DUR = 18000, STARTS = [.04, .30, .37, .53, 1], play = $('.kplay', card);
     let raf = 0, el = 0, last = 0, paused = false, P = 0;
-    const phaseOf = p => p < .40 ? 0 : p < .48 ? 1 : p < .66 ? 2 : 3;
+    const phaseOf = p => p < .30 ? 0 : p < .37 ? 1 : p < .53 ? 2 : 3;
     const bars = () => { const i = phaseOf(P), a = i ? STARTS[i] : 0, b = STARTS[i + 1]; steps.forEach((li, j) => li.style.setProperty('--sp', j < i ? 1 : j > i ? 0 : cl((P - a) / (b - a)).toFixed(3))); };
     const tick = ts => { now = ts; if (!paused) { el += Math.min(64, ts - (last || ts)); P = (el % DUR) / DUR; set(P); bars(); } last = ts; draw(); raf = requestAnimationFrame(tick); };
     const start = () => { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } }, stop = () => { cancelAnimationFrame(raf); raf = 0; };
     steps.forEach((li, i) => { li.tabIndex = 0; li.setAttribute('role', 'button'); const go = () => { el = (i ? STARTS[i] : 0) * DUR + 1; P = el / DUR; set(P); bars(); if (paused || !raf) draw(); }; li.addEventListener('click', go); li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
     if (play) play.addEventListener('click', () => { paused = !paused; play.classList.toggle('off', paused); play.setAttribute('aria-label', paused ? 'Play mission' : 'Pause mission'); });
     set(0);
-    if (RM) { set(.55); P = .55; bars(); draw(); }
+    if (RM) { set(.45); P = .45; bars(); draw(); }
     else new IntersectionObserver(([e]) => { e.isIntersecting ? start() : stop(); }, { threshold: .15 }).observe(card);
     /* big screens: the section settles in the centre for a moment (soft glide in and out), the mission restarts from launch */
     if (!RM) gsap.matchMedia().add('(min-width:1101px) and (min-height:700px)', () => {

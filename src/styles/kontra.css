@@ -734,3 +734,9 @@ html body #evidence{padding-top:clamp(104px,12vw,190px)!important}
 .kbtns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .kbtns.c{justify-content:center}
 .kcta .kbtns{margin-top:8px}
+.kls .heli{opacity:0}
+.kls .heli .hb{fill:#0B0C0E;stroke:rgba(241,241,236,.9);stroke-width:1.1;vector-effect:non-scaling-stroke}
+.kls .heli .hs{fill:none;stroke:rgba(241,241,236,.75);stroke-width:1;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.kls .heli .hd{fill:none;stroke:rgba(241,241,236,.35);stroke-width:1;vector-effect:non-scaling-stroke}
+.kls .heli .rot{stroke:rgba(241,241,236,.85);stroke-width:1.4;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.kls .heli .cab{stroke:var(--or);stroke-width:1;stroke-dasharray:2 2;vector-effect:non-scaling-stroke}
