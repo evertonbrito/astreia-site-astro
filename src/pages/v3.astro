@@ -14,7 +14,7 @@ const JOIN = '/v3/contact';
 const backers = [
   ['/assets/b-onshape-outline.png', 'Onshape Startup Program', 104],
   ['/assets/b-nvidia2.png', 'NVIDIA Inception Program', 118],
-  ['/assets/b-aws2.png', 'AWS Startup Programs', 118],
+  ['/assets/b-aws.png', 'AWS Startup Programs', 118],
   ['/assets/b-nucleate2.png', 'Nucleate', 140],
 ];
 const steps = [
@@ -26,10 +26,14 @@ const steps = [
   ['Return', 'Back through the atmosphere.', 'Thor undocks with the results sealed inside and heads for Earth.', 'Re-entry'],
   ['Recover', 'Home.', 'Thor splashes down, and the results go back to your lab.', 'Re-entry'],
 ];
-const market = [['Market size', 'MARKET SIZE'], ['Demand', 'DEMAND'], ['Cost today', 'COST TODAY']];
+const market = [
+  ['$6B', 'In-space manufacturing market expected by 2034, up from $1.5B in 2025.', 'Fortune Business Insights, 2026'],
+  ['90 h', 'Crew time per year NASA first set aside for commercial work on the ISS.', 'NASA, 2019'],
+  ['$130k', 'Price of one hour of ISS crew time at NASA’s full-value rate.', 'NASA, 2021'],
+];
 const platform = [
-  { id: 'tessera', k: 'Tessera', tag: 'The lab', img: '/assets/o/port.webp', d: 'A lab that stays in orbit. Robots handle the work, AI runs the operation, and no one has to be on board.', specs: [['Crew', 'none'], ['Operation', '24/7'], ['Dock', 'universal']], link: 'Explore Tessera' },
-  { id: 'thor', k: 'Thor', tag: 'The ride home', img: '/assets/o/thor.webp', d: 'A reusable vehicle that carries samples up, docks with Tessera and brings the results back to Earth.', specs: [['Payload', '50 kg'], ['Recovery', 'ocean'], ['Design', 'reusable']], link: 'Explore Thor' },
+  { id: 'tessera', k: 'Tessera', tag: 'The lab', img: '/assets/tessera.webp', d: 'A lab that stays in orbit. Robots handle the work, AI runs the operation, and no one has to be on board.', specs: [['Crew', 'none'], ['Operation', '24/7'], ['Dock', 'universal']], link: 'Explore Tessera' },
+  { id: 'thor', k: 'Thor', tag: 'The ride home', img: '/assets/o/thor-cut.webp', d: 'A reusable vehicle that carries samples up, docks with Tessera and brings the results back to Earth.', specs: [['Payload', '50 kg'], ['Recovery', 'ocean'], ['Design', 'reusable']], link: 'Explore Thor' },
 ];
 const evidence = [
   ['Paulson et al.', 'Crystals 15, 825', 'Small, needle-like crystals on Earth. Larger, thicker crystals in orbit.', 'Crystal growth', '2025'],
@@ -45,7 +49,7 @@ const vision = [
   ['Two', 'Tessera-2', 'Two modules, docked and working together.', '/assets/t2.webp'],
   ['Many', 'Tessera-3', 'A full station, built module by module.', '/assets/t3.webp'],
 ];
-const updates = [{ title: 'Building the Infrastructure in Low Earth Orbit to Revolutionize Life on Earth', date: 'October 19, 2026', img: '/assets/o/port.webp' }];
+const updates = [{ title: 'Building the Infrastructure in Low Earth Orbit to Revolutionize Life on Earth', date: 'October 19, 2026', img: '/assets/tessera.webp' }];
 const faqs = [
   ['What is Astreia building?', 'A place to work in orbit. Tessera is an autonomous lab, and Thor is the vehicle that goes up and comes back.'],
   ['How do samples get up and back?', 'Thor rides up on a commercial rocket and docks with Tessera. When the work is done, it returns through the atmosphere and splashes down in the ocean.'],
@@ -135,7 +139,7 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
 <section class="ksec" id="evidence">
   <div class="khead"><div><span class="brk">[ Why orbit ]</span><h2 class="kl2" data-k>Gravity is a hidden constraint<i>.</i></h2></div>
   <p class="khr1">Take it away, and crystals, cells and materials can form in ways they don’t on Earth.</p></div>
-  <div class="kmkt"><span class="brk">[ The market ]</span>{market.map(([k, slot]) => <div class="kmkc" data-slot={`DATA PENDING · ${slot}`}><b>—</b><span class="brk">{k}</span></div>)}</div>
+  <div class="kmkt"><span class="brk">[ The market ]</span>{market.map(([n, d, src]) => <div class="kmkc"><b>{n}</b><p>{d}</p><span class="brk">{src}</span></div>)}</div>
   <div class="ktable">
     <div class="ktr th"><span>Source</span><span>Finding</span><span>Field</span><span>Year</span></div>
     {evidence.map(([a, b, f, c, y]) => <div class="ktr" data-k><span><b>{a}</b><small>{b}</small></span><span>{f}</span><span>{c}</span><span>{y}</span></div>)}
@@ -176,7 +180,7 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
   <div class="kdark">
     <div class="kdh"><span class="brk light">[ The team ]</span><h2 class="kl2" data-k>Builders who’ve shipped hypersonic experiments, heavy-lift drones, robotics and AI<i>.</i></h2></div>
     <div class="kdg">
-      <figure class="kpol"><div class="kpolimg"><img src="/assets/tessera-wire.webp" alt="Technical drawing of Tessera" loading="lazy"></div><figcaption>Gabriel Leal · Artur Ulsenheimer</figcaption><span class="brk">Founders</span></figure>
+      <figure class="kpol"><div class="kpols"><div class="kpolimg"><img src="/inner/company/gabriel-leal-960.webp" alt="Gabriel Leal" loading="lazy"><span>Gabriel</span></div><div class="kpolimg"><img src="/inner/company/artur-ulsenheimer-960.webp" alt="Artur Ulsenheimer" loading="lazy"><span>Artur</span></div></div><figcaption>Gabriel Leal · Artur Ulsenheimer</figcaption><span class="brk">Founders</span></figure>
     </div>
     <div class="kdbot three">
       <div><span class="brk light">Founders</span><h3>Gabriel Leal · Artur Ulsenheimer</h3><p>Gabriel built autonomous aircraft at Psyche Aerospace. Artur tests materials at extreme temperatures at Ohio State.</p></div>

@@ -138,8 +138,11 @@ i{font-style:normal}
 .kstats div:nth-child(2) b::after{content:""}
 .kstats span{font:400 11px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fmut)}
 .kpol{border-radius:14px;background:var(--ink2);padding:clamp(20px,2vw,32px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
-.kpolimg{width:min(100%,380px);aspect-ratio:1;background:var(--bone);border-radius:6px;padding:12px 12px 0;box-shadow:0 20px 50px rgba(0,0,0,.5);transform:rotate(-2deg);overflow:hidden}
-.kpolimg img{width:150%;max-width:none;margin:-10% -25%;mix-blend-mode:multiply;transform:rotate(-10deg)}
+.kpols{display:flex;justify-content:center;align-items:center;width:100%;padding:8px 0 4px}
+.kpolimg{width:min(46%,250px);background:var(--bone);border-radius:4px;padding:10px 10px 0;box-shadow:0 22px 50px rgba(0,0,0,.55);transform:rotate(-4deg);display:flex;flex-direction:column}
+.kpolimg+.kpolimg{transform:rotate(3.5deg) translateY(14px);margin-left:-5%}
+.kpolimg img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 18%;border-radius:2px;filter:saturate(.9)}
+.kpolimg span{display:block;padding:10px 2px 12px;font:400 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
 .kpol figcaption{font:300 22px/1.2 var(--disp);letter-spacing:-.02em;margin-top:10px}
 .kpol .brk{color:var(--fmut)}
 .kdbot{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
@@ -457,8 +460,10 @@ html,body{overflow-x:clip}
 .kmkt>.brk{align-self:start;padding:18px 18px 0 0}
 .kmkc{display:flex;flex-direction:column;justify-content:space-between;gap:18px;min-height:150px;padding:20px;border-radius:12px;background:var(--bone2)}
 .kmkc b{font:300 clamp(44px,4.6vw,76px)/.9 var(--disp);letter-spacing:-.05em}
+.kmkc p{font-size:14px;line-height:1.45;color:rgba(11,13,12,.7);max-width:24em}
+.kmkc .brk{margin-top:auto}
 @media(max-width:900px){.kmkt{grid-template-columns:1fr 1fr 1fr}.kmkt>.brk{grid-column:1/-1;padding:0}}
-@media(max-width:560px){.kmkt{gap:8px}.kmkc{min-height:104px;padding:14px;gap:12px}.kmkc b{font-size:36px}.kmkc .brk{font-size:10px!important}}
+@media(max-width:560px){.kmkt{grid-template-columns:1fr}.kmkc{min-height:0}}
 @media(max-width:600px){.k3mtop .brk:last-child{display:none}}
 
 /* ?slots: label every provisional asset with what it is waiting for */
@@ -466,3 +471,13 @@ html.slots [data-slot]{outline:1.5px dashed var(--or);outline-offset:-1.5px}
 html.slots figure[data-slot]::after,html.slots .kmkc[data-slot]::after{content:attr(data-slot);position:absolute;left:10px;right:10px;bottom:10px;z-index:3;padding:7px 9px;border-radius:6px;background:rgba(11,13,12,.82);color:#F1F1EC;font:400 10px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase}
 html.slots .kmkc{position:relative}
 html.slots .khcard:has(video[data-slot])::after{content:attr(data-slot);content:"VIDEO · HERO · 30–35 s · 15 cuts · 16:9 · 3840×2160 · /video/hero.mp4";position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:5;padding:7px 9px;border-radius:6px;background:rgba(229,96,42,.92);color:#0B0D0C;font:400 10px/1.4 var(--mono);letter-spacing:.08em}
+
+/* products: the vehicles float on the orange card, no backdrop */
+.kplat .kpimg{background:none;overflow:visible;border-radius:0}
+.kplat .kpimg::after{content:"";position:absolute;left:18%;right:18%;bottom:4%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(70,22,4,.42),rgba(70,22,4,0));filter:blur(6px);transition:opacity .7s var(--ease)}
+.kplat .kpimg img{object-fit:contain;padding:4% 0 14%;filter:drop-shadow(0 26px 30px rgba(70,22,4,.38)) drop-shadow(0 6px 10px rgba(70,22,4,.25));transform:translateY(18px) scale(.96)}
+.kplat .kpimg img.on{transform:none;animation:kfloat 7s ease-in-out .8s infinite}
+.kplat .kpimg img[src*="tessera"]{width:150%;left:-25%;right:auto;padding:0 0 8%}
+@keyframes kfloat{0%,100%{translate:0 0}50%{translate:0 -10px}}
+@media(prefers-reduced-motion:reduce){.kplat .kpimg img.on{animation:none}}
+@media(max-width:900px){.kplat .kpimg img[src*="tessera"]{width:112%;left:-6%;padding:0 0 10%}}
