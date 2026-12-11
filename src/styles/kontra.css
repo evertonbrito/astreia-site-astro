@@ -785,3 +785,36 @@ html body #evidence .ktable{margin-top:clamp(48px,5vw,80px)}
   .kstn,.kstflash{display:none}
   .kstr{display:none}
 }
+/* produtos: espaço e Terra no lugar do laranja (linguagem do vídeo do hero) */
+html body #platform .kpin{position:relative;isolation:isolate;overflow:hidden;color:var(--fg);box-shadow:none;
+  background:
+    radial-gradient(70% 38% at 50% 104%,rgba(255,150,90,.20),rgba(229,96,42,0) 70%),
+    linear-gradient(90deg,rgba(3,4,5,0) 52%,rgba(3,4,5,.62) 78%,rgba(3,4,5,.7) 100%),
+    linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.15) 100%),
+    url(/assets/earth-limb.webp) center calc(100% + 70px)/max(1700px,140%) auto no-repeat,
+    radial-gradient(1px 1px at 12% 18%,rgba(241,241,236,.55),transparent 60%),
+    radial-gradient(1px 1px at 28% 42%,rgba(241,241,236,.35),transparent 60%),
+    radial-gradient(1px 1px at 47% 12%,rgba(241,241,236,.45),transparent 60%),
+    radial-gradient(1px 1px at 66% 30%,rgba(241,241,236,.3),transparent 60%),
+    radial-gradient(1px 1px at 82% 16%,rgba(241,241,236,.5),transparent 60%),
+    radial-gradient(1px 1px at 91% 48%,rgba(241,241,236,.3),transparent 60%),
+    radial-gradient(1px 1px at 7% 58%,rgba(241,241,236,.35),transparent 60%),
+    radial-gradient(1.2px 1.2px at 58% 52%,rgba(241,241,236,.4),transparent 60%),
+    #030405}
+html body #platform .brk.dk{color:var(--fmut)}
+html body #platform .kl2.dk,html body #platform .kptitle{color:var(--fg)}
+html body #platform .kl2.dk i,html body #platform .kpin .kxl i{color:var(--or)}
+html body #platform .kptrack{background:rgba(241,241,236,.14)}
+html body #platform .kptrack i{background:var(--or)}
+html body #platform .kplist button{color:rgba(241,241,236,.32)}
+html body #platform .kplist button:hover{color:rgba(241,241,236,.7)}
+html body #platform .kplist button.on{color:var(--fg)}
+html body #platform .kplist button.on .kpk::after{color:var(--or)}
+html body #platform .kptx p{color:rgba(241,241,236,.72)}
+html body #platform .kspecs div{border-color:rgba(241,241,236,.14);background:rgba(241,241,236,.03)}
+html body #platform .kspecs dt{color:var(--fmut)}
+html body #platform .kpm{border-top-color:rgba(241,241,236,.14);color:var(--fmut)}
+html body #platform .kbtn.dark{background:var(--bone);color:var(--ink);box-shadow:inset 0 1px 0 #fff}
+html body #platform .kbtn.dark b{background:var(--or);color:var(--ink)}
+html body #platform .kplat .kpimg img,html body #platform .kpimg img{filter:drop-shadow(0 30px 50px rgba(0,0,0,.6)) drop-shadow(0 0 40px rgba(120,160,255,.06))}
+@media(max-width:1100px){html body #platform .kpin{background-position:0 0,0 0,0 0,center calc(100% + 20px),0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0}}
