@@ -186,8 +186,8 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
     const draw = () => {
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, fx.width, fx.height); g.globalCompositeOperation = 'lighter';
       const t = now / 1000;
-      blob(SM, TP[0], TP[1], 110, .14 + .36 * S.live * (.8 + .2 * Math.sin(t * 3)) + .3 * S.dock);
-      blob(SO, TP[0], TP[1], 26, .22 + .55 * S.live + .4 * S.dock);
+      blob(SM, TP[0], TP[1], 60, .22 * S.live * (.8 + .2 * Math.sin(t * 3)) + .15 * S.dock);
+      blob(SO, TP[0], TP[1], 22, .35 * S.live + .25 * S.dock);
       const pk = [];
       if (!RM) for (let i = 0; i < 3; i++) { const s = (t * 80 + i * LP.L / 3) % LP.L; pk.push(s); trail(LP, s, 70, 1.6, .7, 0, true); const q = at(LP, s); blob(SW, q[0], q[1], 5, .6); }
       const cs = S.comet ? Math.min(S.head, LT) : -1;

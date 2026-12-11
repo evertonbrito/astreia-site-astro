@@ -702,3 +702,6 @@ html.slots .knext [data-slot]{outline:1.5px dashed var(--or);outline-offset:4px}
 .ktip{border-radius:8px;background:#17181B;box-shadow:inset 0 0 0 1px rgba(241,241,236,.1),0 12px 30px -12px rgba(0,0,0,.7)}
 .klhud{border-radius:8px;background:rgba(20,21,24,.85);box-shadow:inset 0 0 0 1px rgba(241,241,236,.08)}
 @media(max-width:760px){.klsw.sch .kls .cap{display:none}}
+/* sem luz de fundo */
+.klsw.sch::after{content:none}
+#loop .klf.kline{background:#0B0C0E}
