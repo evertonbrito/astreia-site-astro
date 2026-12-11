@@ -1941,3 +1941,7 @@ body::after{animation:none!important}
 .fqv1 .fq p{margin:-8px 0 0 68px;padding-bottom:26px;max-width:42em;opacity:.7;font-size:17px;line-height:1.55}
 #faq.fqv1 .head .t-h1{font-size:var(--t-d1)!important;line-height:1;letter-spacing:-.025em}
 @media(max-width:900px){.fqv1 .fq summary{grid-template-columns:36px 1fr 18px}.fqv1 .fq p{margin-left:48px}}
+/* FAQ ends with the same inner space as the other sections */
+@media (max-width:767px){html body #faq.fqv1{padding-bottom:clamp(158px,calc(144.6px + 3.439vw),171px)!important}}
+@media (min-width:768px) and (max-width:1023px){html body #faq.fqv1{padding-bottom:clamp(171px,calc(155.6px + 2.000vw),176px)!important}}
+@media (min-width:1024px){html body #faq.fqv1{padding-bottom:clamp(176px,calc(43.0px + 13.000vw),230px)!important}}
