@@ -118,11 +118,15 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
 <!-- 4 TESSERA · 5 THOR: orange card ("Services.") -->
 <section class="kplat" id="platform">
   <div class="kpin">
-    <span class="brk dk">[ Products ]</span>
+    <div class="kphead"><span class="brk dk">[ Products ]</span><span class="brk dk kpcount"><b>01</b> / 02</span></div>
     <h2 class="kl2 dk" data-k>Two vehicles, one loop<i>.</i></h2>
     <div class="kpg">
       <ol class="kplist" role="tablist" style="--p:0"><span class="kptrack" aria-hidden="true"><i></i></span>{platform.map((p, i) => <li id={p.id}><button role="tab" class={i === 0 ? 'on' : ''} data-i={i}><span class="kpn">{String(i + 1).padStart(2, '0')}</span><span class="kpk">{p.k}</span><span class="kpt">{p.tag}</span></button></li>)}</ol>
-      <div class="kpimg">{platform.map((p, i) => <img src={p.img} alt={p.k} class={i === 0 ? 'on' : ''} loading="lazy">)}</div>
+      <div class="kpimg">
+        <div class="kpbig" aria-hidden="true">{platform.map((p, i) => <span class={i === 0 ? 'on' : ''}>{p.k}</span>)}</div>
+        <svg class="kporb" viewBox="0 0 600 340" aria-hidden="true"><ellipse cx="300" cy="170" rx="286" ry="112" /><ellipse class="d" cx="300" cy="170" rx="226" ry="80" /><path d="M300 30v24M300 286v24M6 170h24M570 170h24" /><circle cx="586" cy="170" r="3.5" /></svg>
+        {platform.map((p, i) => <img src={p.img} alt={p.k} class={i === 0 ? 'on' : ''} loading="lazy">)}
+      </div>
       <div class="kptx">{platform.map((p, i) => (
         <div class={`kpi ${i === 0 ? 'on' : ''}`}>
           <span class="brk dk">{String(i + 1).padStart(2, '0')} — {p.tag}</span>
