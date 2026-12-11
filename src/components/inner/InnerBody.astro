@@ -1,5 +1,5 @@
 ---
-/* Inner pages · one structure, three looks. `v` picks the label and button style; the version's CSS does the rest. */
+/* Inner pages: one structure, three looks. v picks the label and button style, each version CSS does the rest. */
 import { about, signature, vision, team, article, status, products, FRAMES, contact, linkify } from '../../content/inner.js';
 interface Props { page: string; v: 'v1' | 'v2' | 'v3'; base: string }
 const { page, v, base } = Astro.props;
@@ -8,7 +8,7 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8M6.5 2
 const lbl = (t: string) => v === 'v3' ? `<span class="ip-lbl brk">[ ${t} ]</span>` : v === 'v2' ? `<span class="ip-lbl lbl"><i class="sq"></i>${t}</span>` : `<span class="ip-lbl t-label">${t}</span>`;
 const btn = (t: string, href: string, kind = '') => `<a class="ip-btn ${kind}" href="${href}"><span>${t}</span><b>${arrow}</b></a>`;
 const prod = page === 'tessera' || page === 'thor' ? products[page as 'tessera' | 'thor'] : null;
-const sel = (label: string, opts: string[], id: string, req = true) => `<label class="ip-f" for="${id}"><span>${label}</span><span class="ip-sel"><select id="${id}" name="${label}"${req ? ' required' : ''}><option value="">${contact.select}</option>${opts.map(o => `<option>${o}</option>`).join('')}</select></span></label>`;
+const sel = (label: string, opts: string[], id: string, req = true) => `<label class="ip-f" for="${id}"><span>${label}</span><span class="ip-sel"><select id="${id}" name="${label}"${req ? ' required' : ''}><option value="">${contact.select}</option>${opts.map(o => '<option>' + o + '</option>').join('')}</select></span></label>`;
 const inp = (label: string, type: string, ph: string, id: string) => `<label class="ip-f" for="${id}"><span>${label}</span><input id="${id}" type="${type}" name="${label}" placeholder="${ph}"></label>`;
 ---
 <main class={`ip ip-${v} ip-page-${page}`} id="top">
