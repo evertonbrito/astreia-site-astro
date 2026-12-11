@@ -431,14 +431,24 @@ html,body{overflow-x:clip}
   .kfg2>div:first-child{grid-column:1/-1}
   .kfg2 .kfc:last-child{grid-column:1/-1}
 }
-/* team card: title on the left, the polaroid on the right, the three facts under both */
-@media(min-width:901px){
-  #team .kdark{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);column-gap:14px}
-  #team .kdh{grid-column:1;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:16px;margin-bottom:14px}
-  #team .kdg{grid-column:2;grid-template-columns:1fr;margin-bottom:14px}
-  #team .kdbot{grid-column:1/-1}
-  #team .kbtn{grid-column:1/-1;justify-self:start}
-}
+/* team: words left, two matching portraits right, two facts under both */
+.kt2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px clamp(24px,4vw,72px)}
+.kt2h{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(18px,2vw,28px);padding:clamp(4px,1vw,12px) 0}
+.kt2h .kl2{max-width:14em;font-size:clamp(32px,3.6vw,60px);line-height:1}
+.kt2h .kbtn{margin-top:auto}
+.kt2p{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.kt2f{display:flex;flex-direction:column;gap:16px}
+.kt2img{aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:var(--ink2)}
+.kt2img img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;filter:grayscale(1) contrast(1.08) brightness(.95);transition:filter .8s var(--ease),transform 1.2s var(--ease)}
+.kt2f:hover .kt2img img{filter:grayscale(0) contrast(1) brightness(1);transform:scale(1.03)}
+.kt2f figcaption{display:flex;flex-direction:column;gap:8px}
+.kt2f figcaption b{font:300 clamp(22px,1.9vw,30px)/1.05 var(--disp);letter-spacing:-.03em}
+.kt2f figcaption p{color:var(--fmut);font-size:14px;line-height:1.5}
+.kt2b{grid-column:1/-1;margin-top:clamp(14px,2vw,28px)}
+@media(max-width:900px){.kt2{grid-template-columns:1fr}.kt2h .kbtn{margin-top:4px}}
+@media(max-width:560px){.kt2h .kbtn.light{display:inline-flex}}
+@media(max-width:480px){.kt2p{gap:10px}.kt2f figcaption p{font-size:13px}}
+
 
 /* ---------- Dec 11 meeting: three moments instead of the 7-step pin; market strip; provisional slots ---------- */
 .klf.k3m{height:auto;min-height:0;padding:clamp(20px,2.2vw,32px);display:flex;flex-direction:column;gap:clamp(22px,2.4vw,36px)}
@@ -477,8 +487,8 @@ html.slots .khcard:has(video[data-slot])::after{content:attr(data-slot);content:
 .kplat .kpimg::after{content:"";position:absolute;left:18%;right:18%;bottom:4%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(70,22,4,.42),rgba(70,22,4,0));filter:blur(6px);transition:opacity .7s var(--ease)}
 .kplat .kpimg img{object-fit:contain;padding:4% 0 14%;filter:drop-shadow(0 26px 30px rgba(70,22,4,.38)) drop-shadow(0 6px 10px rgba(70,22,4,.25));transform:translateY(18px) scale(.96)}
 .kplat .kpimg img.on{transform:none;animation:kfloat 7s ease-in-out .8s infinite}
-.kplat .kpimg img[src*="tessera"]{width:178%;left:-42%;right:auto;padding:0 0 6%}
-.kplat .kpimg:has(img.on[src*="tessera"])::after{bottom:16%;left:8%;right:8%}
+.kplat .kpimg img[src*="tessera"]{width:150%;left:-25%;right:auto;padding:0 0 12%}
+.kplat .kpimg:has(img.on[src*="tessera"])::after{bottom:12%;left:22%;right:22%}
 @keyframes kfloat{0%,100%{translate:0 0}50%{translate:0 -10px}}
 @media(prefers-reduced-motion:reduce){.kplat .kpimg img.on{animation:none}}
 @media(max-width:900px){.kplat .kpimg img[src*="tessera"]{width:104%;left:-2%;padding:0 0 6%}.kplat .kpimg:has(img.on[src*="tessera"])::after{bottom:20%}}
