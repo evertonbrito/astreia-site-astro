@@ -260,7 +260,7 @@ i{font-style:normal}
 /* loop: our real-time 3D system inside a V3 frame */
 .kloophead{padding-bottom:0}
 .kloop{padding:0 var(--fr)}
-.klf{position:relative;height:calc(100svh - 72px - var(--fr) * 2);min-height:600px;border-radius:var(--r);overflow:hidden;background:#000;color:var(--fg)}
+.klf{position:relative;height:calc(100svh - 58px - var(--fr) * 3);min-height:600px;border-radius:var(--r);overflow:hidden;background:#000;color:var(--fg)}
 #l3d{position:absolute;inset:0;width:100%;height:100%;display:block}
 .klshade{position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 50% at 100% 100%,rgba(229,96,42,.22) 0%,rgba(229,96,42,0) 70%),linear-gradient(90deg,rgba(0,0,0,.8) 0%,rgba(0,0,0,.3) 36%,rgba(0,0,0,0) 56%),linear-gradient(0deg,rgba(0,0,0,.7) 0%,rgba(0,0,0,0) 26%)}
 .klui{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(20px,2.2vw,32px);pointer-events:none}
