@@ -1,29 +1,33 @@
 ---
 /* V3 · Book your mission: the Tessera configurator, in the V3 identity. A preview: nothing is charged or sent. */
 import Kontra from '../../layouts/Kontra.astro';
-import KNav from '../../components/kontra/KNav.astro';
-import KFoot from '../../components/kontra/KFoot.astro';
 import '../../styles/k3inner.css';
 import '../../styles/kbook.css';
 const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4v5H4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>`;
 const missions = ['Mission 1 · June 2028 (target)', 'Mission 2 · December 2028 (target)', 'Mission 3 · December 2029 (target)'];
+const FR = ['000', '028', '056', '084', '112', '140', '168'];
+const STAGE = ['Tessera-1', 'Primary structure', 'Solar arrays', 'Array drive', 'Access doors', 'Payload cassettes', 'Cassette carrier'];
 const payloads = ['Bioink', 'Retinal film', 'Tissue scaffold', 'Liver organoid', 'Crystallization sample'];
 const datasets = ['Cell culture', 'Crystal growth', 'Tissue morphology'];
 const sel = (label: string, ph: string, opts: string[], id: string) => '<label class="k3f bk-f" for="' + id + '"><span>' + label + '</span><span class="k3sel"><select id="' + id + '" name="' + id + '"><option value="">' + ph + '</option>' + opts.map(o => '<option>' + o + '</option>').join('') + '</select></span></label>';
 const num = (label: string, unit: string, id: string, hint = '') => '<label class="bk-num" for="' + id + '"><span>' + label + '</span><span class="bk-in"><button type="button" class="bk-step" data-step="-1" data-for="' + id + '" aria-label="Less">−</button><input id="' + id + '" type="number" min="0" step="1" inputmode="numeric" placeholder="0"><em>' + unit + '</em><button type="button" class="bk-step" data-step="1" data-for="' + id + '" aria-label="More">+</button></span>' + (hint ? '<small>' + hint + '</small>' : '') + '</label>';
 ---
 <Kontra title="Book your mission · Astreia" description="Configure a Tessera mission: fly a payload or reserve an orbital dataset." loader={false}>
-  <KNav path="/book" />
+  <header class="bk-top">
+    <a class="bk-logo" href="/v3" aria-label="Astreia, home"><img src="/assets/logo.svg" alt="Astreia" width="86" height="30"></a>
+    <div class="bk-topr"><a class="kbtn dark bk-back" href="/v3"><b class="bk-bk" aria-hidden="true">←</b>Back</a></div>
+  </header>
   <main class="bk" id="top">
-    <aside class="bk-art">
-      <div class="bk-card">
+    <aside class="bk-stage" data-stage>
+      <div class="bk-frames">{FR.map((f, i) => <img src={`/inner/tessera/tour/desktop/${f}.webp`} alt={i === 0 ? 'Tessera, the orbital lab, illustrative render' : ''} class={i === 0 ? 'on' : ''} loading={i < 2 ? 'eager' : 'lazy'} />)}</div>
+      <div class="bk-shade"></div>
+      <div class="bk-sin">
         <span class="brk light">[ Tessera-1 · LEO 400 km ]</span>
-        <h1 class="bk-name">Tessera<i>.</i></h1>
-        <img src="/assets/o/tessera-new.webp" alt="Tessera, the orbital lab, illustrative render" fetchpriority="high">
-        <dl class="bk-sum">
-          <div><dt>Reservation</dt><dd data-s="type">Payload flight</dd></div>
-          <div><dt>Mission</dt><dd data-s="mission">To be chosen</dd></div>
-          <div><dt>Return</dt><dd data-s="ret">—</dd></div>
+        <div class="bk-fly"><span class="brk light" data-stagename>Scroll to fly</span><i><b data-flybar></b></i></div>
+        <dl class="bk-specs">
+          <div><dt>400<small>km</small></dt><dd>Low Earth orbit</dd></div>
+          <div><dt>24/7</dt><dd>Autonomous lab</dd></div>
+          <div><dt>Thor</dt><dd>Optional sample return</dd></div>
         </dl>
       </div>
     </aside>
@@ -96,18 +100,17 @@ const num = (label: string, unit: string, id: string, hint = '') => '<label clas
         <p class="bk-small">Zelle is unavailable in this checkout.</p>
       </section>
       <p class="bk-small bk-prev">Preview: reservations open soon. Nothing is charged here.</p>
+  <div class="bk-bar" role="region" aria-label="Reservation summary">
+        <div class="bk-bl"><strong data-s="mission2">Choose a mission</strong><span data-s="type2">Payload flight</span></div>
+        <div class="bk-br">
+          <div class="bk-dep"><strong>$500</strong><span>Due today</span><span>Estimated total <b data-p="total2">—</b></span></div>
+          <button type="button" class="kbtn acc big" data-reserve>Reserve now <b set:html={arrow}></b></button>
+        </div>
+        <p class="bk-toast" data-toast hidden>Reservations open soon. Our team will reach out to confirm your slot.</p>
+      </div>
     </form>
   </main>
 
-  <div class="bk-bar" role="region" aria-label="Reservation summary">
-    <div class="bk-bl"><strong data-s="mission2">Choose a mission</strong><span data-s="type2">Payload flight</span></div>
-    <div class="bk-br">
-      <div class="bk-dep"><strong>$500</strong><span>Deposit today</span><span>Est. total <b data-p="total2">—</b></span></div>
-      <button type="button" class="kbtn acc big" data-reserve>Reserve now <b set:html={arrow}></b></button>
-    </div>
-    <p class="bk-toast" data-toast hidden>Reservations open soon. Our team will reach out to confirm your slot.</p>
-  </div>
-  <KFoot />
 </Kontra>
 <script src="../../scripts/inner.js"></script>
 <script>
@@ -117,7 +120,7 @@ const num = (label: string, unit: string, id: string, hint = '') => '<label clas
   const usd = (n: number) => '$' + Math.round(n).toLocaleString('en-US');
   const v = (id: string) => Math.max(0, parseFloat((document.getElementById(id) as HTMLInputElement)?.value || '0') || 0);
   const radio = (n: string) => (f.querySelector(`input[name="${n}"]:checked`) as HTMLInputElement)?.value;
-  const set = (k: string, t: string) => $$(`[data-s="${k}"],[data-s="${k}2"]`).forEach(e => (e.textContent = t));
+  const set = (k: string, t: string) => $$('[data-s="' + k + '2"]').forEach(e => (e.textContent = t));
   const update = () => {
     const type = radio('type'), thor = radio('ret') === 'thor';
     $$('[data-mode]').forEach(s => { s.hidden = s.dataset.mode !== type; });
@@ -125,8 +128,6 @@ const num = (label: string, unit: string, id: string, hint = '') => '<label clas
     const mission = (document.getElementById('bk-mission') as HTMLSelectElement).value;
     set('type', type === 'payload' ? 'Payload flight' : 'Research data');
     set('mission', mission || 'Choose a mission');
-    ($('[data-s="mission"]') as HTMLElement).textContent = mission ? mission.replace(' (target)', '') : 'To be chosen';
-    ($('[data-s="ret"]') as HTMLElement).textContent = type === 'payload' ? (thor ? 'With Thor' : 'No return') : '—';
     let total = 0;
     if (type === 'payload') total = v('bk-up') * 5000 + (thor ? v('bk-down') * 5000 : 0) + v('bk-hours') * 1000;
     else total = v('bk-dhours') * 1000;
@@ -139,4 +140,12 @@ const num = (label: string, unit: string, id: string, hint = '') => '<label clas
   $$('.bk-step').forEach(b => b.addEventListener('click', () => { const i = document.getElementById(b.dataset.for || '') as HTMLInputElement; i.value = String(Math.max(0, (parseFloat(i.value) || 0) + Number(b.dataset.step))); update(); }));
   ($('[data-reserve]') as HTMLElement).addEventListener('click', () => { const t = $('[data-toast]') as HTMLElement; t.hidden = false; clearTimeout((t as any)._t); (t as any)._t = setTimeout(() => (t.hidden = true), 4200); });
   update();
+  /* the stage flies into Tessera as you go down the form */
+  const imgs = $$('.bk-frames img'), name = $('[data-stagename]') as HTMLElement, bar = $('[data-flybar]') as HTMLElement;
+  const NAMES = ['Scroll to fly', 'Primary structure', 'Solar arrays', 'Array drive', 'Access doors', 'Payload cassettes', 'Cassette carrier'];
+  let cur = 0;
+  const fly = () => { const max = document.documentElement.scrollHeight - innerHeight, p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+    const i = Math.min(imgs.length - 1, Math.floor(p * imgs.length * .999)); bar.style.transform = 'scaleX(' + p.toFixed(3) + ')';
+    if (i !== cur) { imgs[cur].classList.remove('on'); imgs[i].classList.add('on'); cur = i; name.textContent = NAMES[i]; } };
+  addEventListener('scroll', fly, { passive: true }); fly();
 </script>
