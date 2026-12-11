@@ -249,3 +249,8 @@
 .k3person .k3links,.k3advc .k3links{border-color:rgba(11,13,12,.14)}
 .k3person .k3links a,.k3advc .k3links a{color:var(--ink)}
 .k3person figure,.k3advc figure{background:#DADAD5}
+
+/* product hero video: fills the card like the home hero; a soft shade under the title keeps it legible */
+.k3hcard.prod .khbg.khvid{object-fit:cover;object-position:50% 45%;padding:0;inset:0;width:100%;height:100%;max-width:none}
+.k3hcard.prod:has(.khvid)::after{content:"";position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,0));pointer-events:none;z-index:1}
+.k3hcard.prod:has(.khvid) .k3hin{position:relative;z-index:2}

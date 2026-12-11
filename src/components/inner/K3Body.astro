@@ -193,7 +193,9 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
   <Fragment>
     <section class="k3hero">
       <div class="k3hcard prod">
-        <img class="khbg" src={prod.hero} alt={`${prod.name}, ${prod.kind.toLowerCase()}`} fetchpriority="high">
+        {prod.video
+          ? <video class="khbg khvid" src={prod.video} poster={prod.poster} autoplay muted loop playsinline preload="auto" aria-label={`${prod.name}, ${prod.kind.toLowerCase()}, illustrative render`}></video>
+          : <img class="khbg" src={prod.hero} alt={`${prod.name}, ${prod.kind.toLowerCase()}`} fetchpriority="high">}
         <div class="khglow"></div>
         <div class="k3hin">
           <span class="brk light">[ {prod.kind} ]</span>
