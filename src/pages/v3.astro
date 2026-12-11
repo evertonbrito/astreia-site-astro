@@ -26,11 +26,6 @@ const steps = [
   ['Return', 'Back through the atmosphere.', 'Thor undocks with the results sealed inside and heads for Earth.', 'Re-entry'],
   ['Recover', 'Home.', 'Thor splashes down, and the results go back to your lab.', 'Re-entry'],
 ];
-const moments = [
-  ['Up', 'Up to orbit.', 'Thor rides a commercial rocket to low Earth orbit.', '/assets/o/thor.webp', 'RENDER · UP · Thor on the way to orbit · 4:3 · 2400×1800 · /assets/o/m-up.webp'],
-  ['Run', 'The lab goes to work.', 'Robots and AI run the experiment around the clock, with no crew.', '/assets/o/port.webp', 'RENDER · RUN · Tessera at work, docked · 4:3 · 2400×1800 · /assets/o/m-run.webp'],
-  ['Home', 'Home.', 'Thor splashes down, and the results go back to your lab.', '/assets/o/crystal.webp', 'RENDER · HOME · splashdown, results back in the lab · 4:3 · 2400×1800 · /assets/o/m-home.webp'],
-];
 const market = [['Market size', 'MARKET SIZE'], ['Demand', 'DEMAND'], ['Cost today', 'COST TODAY']];
 const platform = [
   { id: 'tessera', k: 'Tessera', tag: 'The lab', img: '/assets/o/port.webp', d: 'A lab that stays in orbit. Robots handle the work, AI runs the operation, and no one has to be on board.', specs: [['Crew', 'none'], ['Operation', '24/7'], ['Dock', 'universal']], link: 'Explore Tessera' },
@@ -78,10 +73,10 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
         <h1 class="khtitle" aria-label="Orbit, For All Mankind"><span class="ln"><span>Orbit, for all</span></span><span class="ln"><span>mankind<i>.</i></span></span></h1>
         <div class="khside">
           <p>We’re building the first autonomous lab station in orbit, with a ride home.</p>
-          <a class="kbtn dark" href="#loop">See how it works <b set:html={arrow}></b></a>
+          <a class="kbtn dark" href="#platform">See how it works <b set:html={arrow}></b></a>
         </div>
       </div>
-      <div class="khbar"><a href="#loop">The system</a><a href="#platform">Products</a><a href="#vision">Vision</a><span>LEO · 400 km</span><span class="sc">(Scroll to explore ↓)</span></div>
+      <div class="khbar"><a href="#evidence">Why orbit</a><a href="#platform">Products</a><a href="#vision">Vision</a><span>LEO · 400 km</span><span class="sc">(Scroll to explore ↓)</span></div>
     </div>
     <span class="khmark" set:html={star}></span>
   </div>
@@ -104,28 +99,12 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
   </div>
 </section>
 
-<!-- LOOP: the real-time 3D loop from our system, in a V3 frame -->
-<section class="ksec kloophead">
-  <span class="brk">[ The system ]</span>
-  <div class="khead tight"><h2 class="kxl" data-k>Up. Run. Home<i>.</i></h2><p class="khr1">Two vehicles, one loop. Thor makes the trip, Tessera does the work.</p></div>
-</section>
-<section class="kloop" id="loop">
-  <div class="klf k3m">
-    <div class="k3mtop"><span class="brk light">[ The system — 03 moments ]</span><span class="brk light">Crew · none</span></div>
-    <div class="k3mg">{moments.map(([k, t, d, img, slot], i) => (
-      <article class="k3mi" data-k>
-        <figure class="k3mimg" data-slot={slot}><img src={slot.split(' · ').pop()} data-fallback={img} onerror="this.onerror=null;this.src=this.dataset.fallback" alt="" loading="lazy"></figure>
-        <div class="k3mtx"><span class="sn">{i + 1}<i>.</i></span><div><span class="brk acc">{k}</span><h3>{t}</h3><p>{d}</p></div></div>
-      </article>))}</div>
-  </div>
-</section>
-
 <!-- big line after the system -->
 <section class="ksec kmoment">
   <div class="kmg">
-    <figure class="kmimg"><div class="sky"></div><img class="cl" src="/assets/clouds2.webp" alt="" aria-hidden="true"><img class="thr" src="/assets/thor-reentry.webp" alt="Thor during re-entry"><span class="chip bl">03 / 03 · Home</span></figure>
+    <figure class="kmimg"><div class="sky"></div><img class="cl" src="/assets/clouds2.webp" alt="" aria-hidden="true"><img class="thr" src="/assets/thor-reentry.webp" alt="Thor during re-entry"><span class="chip bl">Thor · Re-entry</span></figure>
     <div class="kmtx">
-      <span class="brk">[ Home ]</span>
+      <span class="brk">[ The loop ]</span>
       <p class="kquote big" data-k>What goes up comes home<i>.</i></p>
       <div class="kmby"><b>Thor</b><span class="brk">Splashes down, and the results go back to your lab</span></div>
     </div>
