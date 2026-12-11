@@ -62,3 +62,42 @@ $$('[data-k3tour]').forEach(t => {
     if (view) { view.classList.add('swap'); setTimeout(() => { view.src = b.dataset.src; view.alt = name; const done = () => view.classList.remove('swap'); view.complete ? done() : (view.onload = done); }, 200); }
   }));
 });
+
+/* custom dropdown (V3 inner pages): replaces the native list, keeps the select for the form and validation */
+document.querySelectorAll('.k3sel').forEach((w) => {
+  const s = w.querySelector('select'); if (!s || w.dataset.dd) return; w.dataset.dd = '1';
+  w.classList.add('dd');
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'dd-btn'; btn.id = s.id + '-btn';
+  btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
+  const val = document.createElement('span'); val.className = 'dd-val'; btn.append(val);
+  const list = document.createElement('ul'); list.className = 'dd-list'; list.setAttribute('role', 'listbox'); list.tabIndex = -1; list.hidden = true;
+  const opts = [...s.options].filter((o) => o.value !== '');
+  opts.forEach((o, i) => { const li = document.createElement('li'); li.setAttribute('role', 'option'); li.dataset.v = o.value; li.id = s.id + '-o' + i;
+    li.innerHTML = '<i>' + String(i + 1).padStart(2, '0') + '</i><span></span><b></b>'; li.querySelector('span').textContent = o.textContent; list.append(li); });
+  s.classList.add('dd-native'); s.tabIndex = -1; s.setAttribute('aria-hidden', 'true');
+  w.prepend(btn); w.append(list);
+  const lab = w.closest('label'); if (lab) lab.setAttribute('for', btn.id);
+  const items = [...list.children]; let act = -1;
+  const paint = () => { const o = s.selectedOptions[0]; const has = o && o.value !== ''; val.textContent = has ? o.textContent : (s.options[0] ? s.options[0].textContent : ''); btn.classList.toggle('ph', !has);
+    items.forEach((li) => li.setAttribute('aria-selected', li.dataset.v === s.value ? 'true' : 'false')); };
+  const hi = (i) => { act = Math.max(0, Math.min(items.length - 1, i)); items.forEach((li, j) => li.classList.toggle('on', j === act)); list.setAttribute('aria-activedescendant', items[act].id); items[act].scrollIntoView({ block: 'nearest' }); };
+  const open = () => { if (!list.hidden) return; list.hidden = false; w.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); hi(Math.max(0, items.findIndex((li) => li.dataset.v === s.value))); requestAnimationFrame(() => list.classList.add('in')); list.focus({ preventScroll: true }); };
+  const close = (focus = true) => { if (list.hidden) return; list.classList.remove('in'); w.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); list.hidden = true; if (focus) btn.focus({ preventScroll: true }); };
+  const pick = (i) => { s.value = items[i].dataset.v; s.dispatchEvent(new Event('change', { bubbles: true })); btn.classList.remove('err'); paint(); close(); };
+  btn.addEventListener('click', (e) => { e.preventDefault(); list.hidden ? open() : close(); });
+  btn.addEventListener('keydown', (e) => { if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) { e.preventDefault(); open(); } });
+  list.addEventListener('click', (e) => { e.preventDefault(); const li = e.target.closest('li'); if (li) pick(items.indexOf(li)); });
+  list.addEventListener('mousemove', (e) => { const li = e.target.closest('li'); if (li && items.indexOf(li) !== act) hi(items.indexOf(li)); });
+  let typed = '', tt = 0;
+  list.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); hi(act + 1); } else if (e.key === 'ArrowUp') { e.preventDefault(); hi(act - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); hi(0); } else if (e.key === 'End') { e.preventDefault(); hi(items.length - 1); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(act); } else if (e.key === 'Escape') { e.preventDefault(); close(); } else if (e.key === 'Tab') close(false);
+    else if (e.key.length === 1) { clearTimeout(tt); typed += e.key.toLowerCase(); tt = setTimeout(() => { typed = ''; }, 600); const i = items.findIndex((li) => li.textContent.slice(2).trim().toLowerCase().startsWith(typed)); if (i >= 0) hi(i); }
+  });
+  list.addEventListener('focusout', (e) => { if (!w.contains(e.relatedTarget)) close(false); });
+  document.addEventListener('pointerdown', (e) => { if (!w.contains(e.target)) close(false); });
+  s.addEventListener('invalid', () => { btn.classList.add('err'); });
+  s.addEventListener('change', paint);
+  paint();
+});

@@ -730,3 +730,7 @@ html.slots .knext [data-slot]{outline:1.5px dashed var(--or);outline-offset:4px}
 /* respiro: loop agora sem pin */
 html body .kloophead{padding-bottom:clamp(56px,6vw,104px)}
 html body #evidence{padding-top:clamp(104px,12vw,190px)!important}
+/* grupos de botões */
+.kbtns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.kbtns.c{justify-content:center}
+.kcta .kbtns{margin-top:8px}

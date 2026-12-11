@@ -11,6 +11,7 @@ const products = [['Thor', '#thor'], ['Tessera', '#tessera']];
 const company = [['About us', '#mission'], ['Team', '#team'], ['Vision', '#vision'], ['Updates', '#updates']];
 const versions = [['V1', '/anterior'], ['V2', '/'], ['V3', '/v3']];
 const JOIN = '/v3/contact';
+const BOOK = 'https://checkout.astreia.space/checkout/';
 const backers = [
   ['/assets/b-onshape-outline.png', 'Onshape Startup Program', 104],
   ['/assets/b-nvidia2.png', 'NVIDIA Inception Program', 118],
@@ -85,7 +86,7 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
         <h1 class="khtitle" aria-label="Orbit, For All Mankind"><span class="ln"><span>Orbit, for all</span></span><span class="ln"><span>mankind<i>.</i></span></span></h1>
         <div class="khside">
           <p>We’re building the first autonomous lab station in orbit, with a ride home.</p>
-          <a class="kbtn dark" href="#platform">See how it works <b set:html={arrow}></b></a>
+          <div class="kbtns"><a class="kbtn acc" href={BOOK}>Book your mission <b set:html={arrow}></b></a><a class="kbtn dark" href="#platform">See how it works <b set:html={arrow}></b></a></div>
         </div>
       </div>
       <div class="khbar"><a href="#platform">Products</a><a href="#loop">How it works</a><a href="#vision">Vision</a><span>LEO · 400 km</span><span class="sc">(Scroll to explore ↓)</span></div>
@@ -231,7 +232,7 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
   <span class="brk">[ Join the mission ]</span>
   <h2 class="kcxl"><span>There’s a place for you</span><span class="g">on this mission<i>.</i></span></h2>
   <p class="kctap">Whether you want to fly, build, partner or invest, we’d like to hear from you.</p>
-  <a class="kbtn dark big" href={JOIN}>Join the mission <b set:html={arrow}></b></a>
+  <div class="kbtns c"><a class="kbtn acc big" href={BOOK}>Book your mission <b set:html={arrow}></b></a><a class="kbtn dark big" href={JOIN}>Join the mission <b set:html={arrow}></b></a></div>
 </section>
 
 </main>
