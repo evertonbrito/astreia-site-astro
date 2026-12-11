@@ -12,7 +12,7 @@ const whenReady = fn => window.__astreiaReady ? fn() : addEventListener('astreia
 
 /* smooth scroll + anchors */
 let lenis = null;
-if (!RM) { lenis = new Lenis({ lerp: .085, smoothWheel: true, wheelMultiplier: .9 }); lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); if (!window.__astreiaReady) { lenis.stop(); whenReady(() => lenis.start()); } }
+if (!RM) { lenis = new Lenis({ lerp: .075, smoothWheel: true, wheelMultiplier: .85, touchMultiplier: 1.1 }); lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); if (!window.__astreiaReady) { lenis.stop(); whenReady(() => lenis.start()); } }
 $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
   const id = a.getAttribute('href'), el = id === '#top' ? document.body : $(id); if (!el) return;
   e.preventDefault(); lenis ? lenis.scrollTo(el, { offset: id === '#top' ? 0 : -80 }) : el.scrollIntoView({ behavior: 'smooth' });
@@ -27,7 +27,7 @@ if (!RM) {
   gsap.from('.khtitle .ln>span', { yPercent: 110, duration: 1.4, ease: 'expo.out', stagger: .1, delay: .1 });
   gsap.from('.khin>.brk, .khside, .khbar, .khmark', { opacity: 0, y: 18, duration: 1.1, ease: 'expo.out', stagger: .08, delay: .5 });
   gsap.fromTo('.khbg', { scale: 1.12 }, { scale: 1, duration: 2.4, ease: 'expo.out' });
-  gsap.to('.khbg', { yPercent: 10, ease: 'none', scrollTrigger: { trigger: '.khero', start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.to('.khbg', { yPercent: 10, ease: 'none', scrollTrigger: { trigger: '.khero', start: 'top top', end: 'bottom top', scrub: .6 } });
   gsap.to('.khmark', { rotate: 180, ease: 'none', scrollTrigger: { trigger: '.khero', start: 'top top', end: 'bottom top', scrub: true } });
 }
 });
@@ -41,15 +41,27 @@ if (!RM) {
   /* the card holds still while the page scrolls: Tessera first, then Thor, both ways */
   let st = null;
   const card = $('#platform .kpin');
-  if (card && !RM) gsap.matchMedia().add('(min-width:901px) and (min-height:700px)', () => {
+  /* no hard stop: the card is caught D px early, glides to rest over 2D of scroll (its speed falls from the page's to zero),
+     holds while Tessera hands over to Thor, then picks the page's speed back up over 2D before it lets go */
+  const D = 120;
+  let hold = [0, 1];
+  if (card && !RM) gsap.matchMedia().add('(min-width:1101px) and (min-height:700px)', () => {
     const top = () => { const n = $('.knav'), fr = parseFloat(getComputedStyle(n).top) || 14; return Math.round(n.getBoundingClientRect().height + fr * 2); };
+    const H = () => Math.round(innerHeight * .9 * (b.length - 1));
+    const tl = gsap.timeline({ defaults: { ease: 'none' } })
+      .fromTo(card, { y: D }, { y: 0, ease: 'power1.out', duration: 2 * D })
+      .to({}, { duration: H() })
+      .to(card, { y: -D, ease: 'power1.in', duration: 2 * D });
     st = ScrollTrigger.create({
-      trigger: '#platform', start: () => 'top+=' + Math.round(parseFloat(getComputedStyle($('#platform')).paddingTop)) + ' ' + top() + 'px', /* section padding, not the card box: the card is still scaling in when this is measured */ end: () => '+=' + Math.round(innerHeight * .9 * (b.length - 1)), pin: '#platform', pinSpacing: true, anticipatePin: 1, refreshPriority: -1,
-      onUpdate: s => { show(Math.min(b.length - 1, Math.round(s.progress * (b.length - 1)))); $('.kplist').style.setProperty('--p', s.progress.toFixed(3)); }
+      trigger: '#platform', animation: tl, scrub: true, invalidateOnRefresh: true,
+      start: () => 'top+=' + Math.round(parseFloat(getComputedStyle($('#platform')).paddingTop)) + ' ' + top() + 'px', /* section padding, not the card box: the card is still scaling in when this is measured */
+      end: () => '+=' + (H() + 4 * D), pin: '#platform', pinSpacing: true, refreshPriority: -1,
+      onRefresh: s => { const L = H() + 4 * D; hold = [2 * D / L, (2 * D + H()) / L]; },
+      onUpdate: s => { const p = Math.max(0, Math.min(1, (s.progress - hold[0]) / (hold[1] - hold[0]))); show(Math.min(b.length - 1, Math.round(p * (b.length - 1)))); $('.kplist').style.setProperty('--p', p.toFixed(3)); }
     });
-    return () => { st && st.kill(); st = null; };
+    return () => { st && st.kill(); st = null; gsap.set(card, { y: 0 }); };
   });
-  const go = i => { if (st && st.end > st.start) { const y = st.start + (st.end - st.start) * (i / Math.max(1, b.length - 1)); lenis ? lenis.scrollTo(y) : scrollTo({ top: y, behavior: 'smooth' }); } show(i); };
+  const go = i => { if (st && st.end > st.start) { const f = hold[0] + (hold[1] - hold[0]) * (i / Math.max(1, b.length - 1)), y = st.start + (st.end - st.start) * f; lenis ? lenis.scrollTo(y) : scrollTo({ top: y, behavior: 'smooth' }); } show(i); };
   b.forEach((x, i) => { x.addEventListener('click', () => go(i)); });
 }
 
@@ -95,7 +107,7 @@ $$('[data-k]').forEach(el => {
   if (RM) return;
   gsap.fromTo(el, { opacity: 0, y: 26 }, { opacity: 1, y: 0, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 96%', end: 'top 72%', scrub: .6 } });
 });
-if (!RM) $$('.kpin, .kdark, .kfoot').forEach(el => gsap.fromTo(el, { scale: .95 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 60%', scrub: true } }));
+if (!RM) $$('.kpin, .kdark, .kfoot').forEach(el => gsap.fromTo(el, { scale: .95 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 55%', scrub: .8 } }));
 
 /* menu: dropdowns (hover, focus, tap) and the active group */
 {

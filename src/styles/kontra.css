@@ -494,7 +494,7 @@ html.slots .khcard:has(video[data-slot])::after{content:attr(data-slot);content:
 @keyframes kfloat{0%,100%{translate:0 0}50%{translate:0 -10px}}
 @media(prefers-reduced-motion:reduce){.kplat .kpimg img.on{animation:none}}
 /* the pinned products card fills the screen under the nav, same edge top and bottom */
-@media(min-width:901px) and (min-height:700px){
+@media(min-width:1101px) and (min-height:700px){
   .kplat .kpin{min-height:calc(100svh - 58px - var(--fr) * 3);display:flex;flex-direction:column}
   .kplat .kpg{flex:1}
 }
@@ -521,3 +521,4 @@ html.slots .khcard:has(video[data-slot])::after{content:attr(data-slot);content:
 @media(max-width:1100px){.kplat .kpg{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.kplat .kptx{grid-column:1/-1}}
 @media(max-width:900px){.kplat .kpg{grid-template-columns:1fr}.kplat .kpl{order:-2}.kplat .kptx{order:-1}}
 .kplat .kptitle{grid-area:1/1}.kplat .kpi{grid-area:2/1}
+@media(min-width:1101px) and (min-height:700px){html body #platform{margin-top:-120px}} /* the card glides in 120px low (kontra.js D), so the gap above reads the same */
