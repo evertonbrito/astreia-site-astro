@@ -1,0 +1,142 @@
+---
+/* V3 · Book your mission: the Tessera configurator, in the V3 identity. A preview: nothing is charged or sent. */
+import Kontra from '../../layouts/Kontra.astro';
+import KNav from '../../components/kontra/KNav.astro';
+import KFoot from '../../components/kontra/KFoot.astro';
+import '../../styles/k3inner.css';
+import '../../styles/kbook.css';
+const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4v5H4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>`;
+const missions = ['Mission 1 · June 2028 (target)', 'Mission 2 · December 2028 (target)', 'Mission 3 · December 2029 (target)'];
+const payloads = ['Bioink', 'Retinal film', 'Tissue scaffold', 'Liver organoid', 'Crystallization sample'];
+const datasets = ['Cell culture', 'Crystal growth', 'Tissue morphology'];
+const sel = (label: string, ph: string, opts: string[], id: string) => '<label class="k3f bk-f" for="' + id + '"><span>' + label + '</span><span class="k3sel"><select id="' + id + '" name="' + id + '"><option value="">' + ph + '</option>' + opts.map(o => '<option>' + o + '</option>').join('') + '</select></span></label>';
+const num = (label: string, unit: string, id: string, hint = '') => '<label class="bk-num" for="' + id + '"><span>' + label + '</span><span class="bk-in"><button type="button" class="bk-step" data-step="-1" data-for="' + id + '" aria-label="Less">−</button><input id="' + id + '" type="number" min="0" step="1" inputmode="numeric" placeholder="0"><em>' + unit + '</em><button type="button" class="bk-step" data-step="1" data-for="' + id + '" aria-label="More">+</button></span>' + (hint ? '<small>' + hint + '</small>' : '') + '</label>';
+---
+<Kontra title="Book your mission · Astreia" description="Configure a Tessera mission: fly a payload or reserve an orbital dataset." loader={false}>
+  <KNav path="/book" />
+  <main class="bk" id="top">
+    <aside class="bk-art">
+      <div class="bk-card">
+        <span class="brk light">[ Tessera-1 · LEO 400 km ]</span>
+        <h1 class="bk-name">Tessera<i>.</i></h1>
+        <img src="/assets/o/tessera-new.webp" alt="Tessera, the orbital lab, illustrative render" fetchpriority="high">
+        <dl class="bk-sum">
+          <div><dt>Reservation</dt><dd data-s="type">Payload flight</dd></div>
+          <div><dt>Mission</dt><dd data-s="mission">To be chosen</dd></div>
+          <div><dt>Return</dt><dd data-s="ret">—</dd></div>
+        </dl>
+      </div>
+    </aside>
+
+    <form class="bk-form" data-bk novalidate>
+      <header class="bk-head">
+        <span class="brk">[ Book your mission ]</span>
+        <h2 class="kl2">Configure your mission<i>.</i></h2>
+        <p>Fly a payload on Tessera or reserve orbital research data.</p>
+      </header>
+
+      <section class="bk-step-s">
+        <h3><b>01</b>Reservation type</h3>
+        <div class="bk-opts" role="radiogroup" aria-label="Reservation type">
+          <label class="bk-opt"><input type="radio" name="type" value="payload" checked><span><strong>Payload flight</strong><em>Send a sample to Tessera</em></span><i></i></label>
+          <label class="bk-opt"><input type="radio" name="type" value="dataset"><span><strong>AI dataset</strong><em>Choose an orbital dataset</em></span><i></i></label>
+        </div>
+      </section>
+
+      <section class="bk-step-s">
+        <h3><b>02</b>Mission window</h3>
+        <Fragment set:html={sel('Mission', 'Choose a mission', missions, 'bk-mission')} />
+      </section>
+
+      <section class="bk-step-s" data-mode="payload">
+        <h3><b>03</b>Payload</h3>
+        <Fragment set:html={sel('Payload type', 'What are you sending?', payloads, 'bk-payload')} />
+        <a class="bk-ask" href="/v3/contact">Ask about another payload</a>
+        <div class="bk-opts two" role="radiogroup" aria-label="Sample return">
+          <label class="bk-opt"><input type="radio" name="ret" value="thor"><span><strong>Return samples with Thor</strong><em>Your payload comes back to your lab</em></span><i></i></label>
+          <label class="bk-opt"><input type="radio" name="ret" value="none" checked><span><strong>No sample return</strong><em>Data only, results stay in orbit</em></span><i></i></label>
+        </div>
+        <div class="bk-nums">
+          <Fragment set:html={num('Lab time', 'hr', 'bk-hours')} />
+          <Fragment set:html={num('Upmass', 'kg', 'bk-up')} />
+          <div data-thor hidden><Fragment set:html={num('Downmass', 'kg', 'bk-down')} /></div>
+        </div>
+        <p class="bk-rate">$5,000/kg each way · $1,000 per lab hour</p>
+      </section>
+
+      <section class="bk-step-s" data-mode="dataset" hidden>
+        <h3><b>03</b>Dataset</h3>
+        <Fragment set:html={sel('Dataset focus', 'What data do you need?', datasets, 'bk-focus')} />
+        <div class="bk-nums one"><Fragment set:html={num('Lab hours covered', 'hr', 'bk-dhours', 'Hours of orbital research represented in your dataset.')} /></div>
+        <p class="bk-rate">$1,000 per lab hour used to generate the dataset.</p>
+      </section>
+
+      <section class="bk-step-s">
+        <h3><b>04</b>Payment</h3>
+        <p class="bk-lbl">Pay the remaining balance by</p>
+        <div class="bk-seg" role="radiogroup" aria-label="Remaining balance">
+          <label><input type="radio" name="bal" value="card" checked><span>Same card</span></label>
+          <label><input type="radio" name="bal" value="bank"><span>Bank transfer</span></label>
+        </div>
+        <details class="bk-price">
+          <summary>Show pricing details</summary>
+          <dl>
+            <div><dt>Estimated total</dt><dd data-p="total">—</dd></div>
+            <div><dt>Before tax</dt><dd data-p="pre">—</dd></div>
+            <div><dt>Due today</dt><dd>$500</dd></div>
+            <div class="note"><dt>Reservation deposit, applied to your total.</dt><dd></dd></div>
+            <div><dt>Remaining balance</dt><dd data-p="rem">—</dd></div>
+          </dl>
+        </details>
+        <p class="bk-lbl">Pay with</p>
+        <div class="bk-seg">
+          <label><input type="radio" name="pay" value="card" checked><span>Card</span></label>
+          <label class="off"><input type="radio" name="pay" value="zelle" disabled><span>Zelle</span></label>
+        </div>
+        <p class="bk-small">Zelle is unavailable in this checkout.</p>
+      </section>
+      <p class="bk-small bk-prev">Preview: reservations open soon. Nothing is charged here.</p>
+    </form>
+  </main>
+
+  <div class="bk-bar" role="region" aria-label="Reservation summary">
+    <div class="bk-bl"><strong data-s="mission2">Choose a mission</strong><span data-s="type2">Payload flight</span></div>
+    <div class="bk-br">
+      <div class="bk-dep"><strong>$500</strong><span>Deposit today</span><span>Est. total <b data-p="total2">—</b></span></div>
+      <button type="button" class="kbtn acc big" data-reserve>Reserve now <b set:html={arrow}></b></button>
+    </div>
+    <p class="bk-toast" data-toast hidden>Reservations open soon. Our team will reach out to confirm your slot.</p>
+  </div>
+  <KFoot />
+</Kontra>
+<script src="../../scripts/inner.js"></script>
+<script>
+  const $ = (s: string, r: ParentNode = document) => r.querySelector(s) as HTMLElement | null;
+  const $$ = (s: string, r: ParentNode = document) => [...r.querySelectorAll(s)] as HTMLElement[];
+  const f = $('[data-bk]') as HTMLFormElement;
+  const usd = (n: number) => '$' + Math.round(n).toLocaleString('en-US');
+  const v = (id: string) => Math.max(0, parseFloat((document.getElementById(id) as HTMLInputElement)?.value || '0') || 0);
+  const radio = (n: string) => (f.querySelector(`input[name="${n}"]:checked`) as HTMLInputElement)?.value;
+  const set = (k: string, t: string) => $$(`[data-s="${k}"],[data-s="${k}2"]`).forEach(e => (e.textContent = t));
+  const update = () => {
+    const type = radio('type'), thor = radio('ret') === 'thor';
+    $$('[data-mode]').forEach(s => { s.hidden = s.dataset.mode !== type; });
+    ($('[data-thor]') as HTMLElement).hidden = !thor;
+    const mission = (document.getElementById('bk-mission') as HTMLSelectElement).value;
+    set('type', type === 'payload' ? 'Payload flight' : 'Research data');
+    set('mission', mission || 'Choose a mission');
+    ($('[data-s="mission"]') as HTMLElement).textContent = mission ? mission.replace(' (target)', '') : 'To be chosen';
+    ($('[data-s="ret"]') as HTMLElement).textContent = type === 'payload' ? (thor ? 'With Thor' : 'No return') : '—';
+    let total = 0;
+    if (type === 'payload') total = v('bk-up') * 5000 + (thor ? v('bk-down') * 5000 : 0) + v('bk-hours') * 1000;
+    else total = v('bk-dhours') * 1000;
+    const ok = total > 0 && !!mission;
+    $$('[data-p="total"],[data-p="total2"]').forEach(e => (e.textContent = ok ? usd(total) : '—'));
+    ($('[data-p="pre"]') as HTMLElement).textContent = ok ? usd(total) : '—';
+    ($('[data-p="rem"]') as HTMLElement).textContent = ok ? usd(Math.max(0, total - 500)) : '—';
+  };
+  f.addEventListener('input', update); f.addEventListener('change', update);
+  $$('.bk-step').forEach(b => b.addEventListener('click', () => { const i = document.getElementById(b.dataset.for || '') as HTMLInputElement; i.value = String(Math.max(0, (parseFloat(i.value) || 0) + Number(b.dataset.step))); update(); }));
+  ($('[data-reserve]') as HTMLElement).addEventListener('click', () => { const t = $('[data-toast]') as HTMLElement; t.hidden = false; clearTimeout((t as any)._t); (t as any)._t = setTimeout(() => (t.hidden = true), 4200); });
+  update();
+</script>

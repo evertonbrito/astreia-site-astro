@@ -8,7 +8,7 @@ const L = (s: string) => linkify(s, base);
 const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4v5H4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>`;
 const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 12 28 18.8 40 20 C28 21.2 21.2 28 20 40 C18.8 28 12 21.2 0 20 C12 18.8 18.8 12 20 0Z" fill="currentColor"/></svg>`;
 const n2 = (i: number) => String(i + 1).padStart(2, '0');
-const BOOK = 'https://checkout.astreia.space/checkout/';
+const BOOK = '/v3/book';
 const prod = page === 'tessera' || page === 'thor' ? products[page as 'tessera' | 'thor'] : null;
 const opt = (o: string) => '<option>' + o + '</option>';
 const sel = (label: string, opts: string[], id: string) => '<label class="k3f" for="' + id + '"><span>' + label + '</span><span class="k3sel"><select id="' + id + '" name="' + label + '" required><option value="">' + contact.select + '</option>' + opts.map(opt).join('') + '</select></span></label>';

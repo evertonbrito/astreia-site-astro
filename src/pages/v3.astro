@@ -11,7 +11,7 @@ const products = [['Thor', '#thor'], ['Tessera', '#tessera']];
 const company = [['About us', '#mission'], ['Team', '#team'], ['Vision', '#vision'], ['Updates', '#updates']];
 const versions = [['V1', '/anterior'], ['V2', '/'], ['V3', '/v3']];
 const JOIN = '/v3/contact';
-const BOOK = 'https://checkout.astreia.space/checkout/';
+const BOOK = '/v3/book';
 const backers = [
   ['/assets/b-onshape-outline.png', 'Onshape Startup Program', 104],
   ['/assets/b-nvidia2.png', 'NVIDIA Inception Program', 118],
@@ -201,9 +201,16 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
     <div><span class="brk">[ The vision ]</span><h2 class="kl2" data-k>It starts with one module<i>.</i></h2></div>
     <div class="khr"><p>Each Tessera docks to the next. One becomes two, and two become a station that keeps growing.</p><a class="kbtn dark" href="/v3/vision">Read our vision <b set:html={arrow}></b></a></div>
   </div>
-  <div class="kvis">{vision.map(([k, n, d, img]) => (
-    <figure class="kv" data-k><img src={img} alt={`${n}, illustrative render`} loading="lazy"><div class="kcshade"></div><span class="chip tl">{k}</span><figcaption><h3>{n}</h3><span>{d}</span></figcaption></figure>
-  ))}</div>
+  <div class="kst" data-kst><div class="kstin">
+    <div class="kstf">
+      {vision.map(([k, n, d, img], i) => (
+        <figure class="kss" data-i={i}><img src={img} alt={`${n}, illustrative render`} loading="lazy"><figcaption><span class="brk light">{`0${i + 1} · ${k}`}</span><h3>{n}<i>.</i></h3><p>{d}</p></figcaption></figure>
+      ))}
+      <div class="kstflash" aria-hidden="true"></div>
+      <div class="kstn" aria-hidden="true"><span class="brk light">Stage</span><b>01</b></div>
+    </div>
+    <ol class="kstr">{vision.map(([k, n], i) => <li class={i === 0 ? 'on' : ''}><b>0{i + 1}</b><span>{n}</span><em>{['One module', 'Two modules', 'A full station'][i]}</em></li>)}</ol>
+  </div></div>
   <div class="knext" data-k><span class="brk">[ Next ]</span><p class="kl2">First flight<i>.</i></p><span class="brk" data-slot="NEXT MILESTONE · confirm name and date">Date to be announced</span></div>
 </section>
 
