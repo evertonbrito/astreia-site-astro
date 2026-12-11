@@ -93,8 +93,12 @@ const num = (label: string, unit: string, id: string, hint = '') => '<label clas
   <div class="bk-bar" role="region" aria-label="Reservation summary">
         <div class="bk-bl"><strong data-s="mission2">Choose a mission</strong><span data-s="type2">Payload flight</span></div>
         <div class="bk-br">
-          <div class="bk-dep"><strong>$500</strong><span>Due today</span><span>Estimated total <b data-p="total2">—</b></span></div>
-          <button type="button" class="kbtn acc big" data-reserve>Reserve now <b set:html={arrow}></b></button>
+          <div class="bk-dep">
+            <button type="button" class="bk-amt" data-openprice aria-label="Show pricing details">$500<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
+            <span>Deposit today</span>
+            <span>Est. total <b data-p="total2">—</b></span>
+          </div>
+          <button type="button" class="kbtn acc" data-reserve>Reserve now <b set:html={arrow}></b></button>
         </div>
         <p class="bk-toast" data-toast hidden>Reservations open soon. Our team will reach out to confirm your slot.</p>
       </div>
@@ -130,9 +134,10 @@ const num = (label: string, unit: string, id: string, hint = '') => '<label clas
   $$('.bk-step').forEach(b => b.addEventListener('click', () => { const i = document.getElementById(b.dataset.for || '') as HTMLInputElement; i.value = String(Math.max(0, (parseFloat(i.value) || 0) + Number(b.dataset.step))); update(); }));
   ($('[data-reserve]') as HTMLElement).addEventListener('click', () => { const t = $('[data-toast]') as HTMLElement; t.hidden = false; clearTimeout((t as any)._t); (t as any)._t = setTimeout(() => (t.hidden = true), 4200); });
   update();
+  ($('[data-openprice]') as HTMLElement).addEventListener('click', () => { const d = $('.bk-price') as HTMLDetailsElement; d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
   const bkBar = $('.bk-bar') as HTMLElement; let bkT = 0;
   addEventListener('scroll', () => {
-    const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 140;
+    const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 40;
     bkBar.classList.toggle('hid', !end); clearTimeout(bkT);
     bkT = window.setTimeout(() => bkBar.classList.remove('hid'), 700);
   }, { passive: true });
