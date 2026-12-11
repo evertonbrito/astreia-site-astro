@@ -584,3 +584,10 @@ html.slots .khcard:has(video[data-slot])::after{content:attr(data-slot);content:
 html.slots .knext [data-slot]{outline:1.5px dashed var(--or);outline-offset:4px}
 @media(min-width:1101px) and (min-height:700px){html body #loop{margin-top:-120px}}
 @media(max-width:760px){.klf.kline{overflow:hidden}.kls{width:143%;max-width:none;margin-left:-21.5%}.kls .ruler{display:none}}
+/* loop em duas camadas: fundo fixo pintado uma vez, traçado animado por cima */
+.klsw{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+.klsw>.kls{grid-area:1/1;height:100%;transform:translateZ(0)}
+.klsw>.kls.kbg{pointer-events:none}
+.klhud{contain:layout paint;font-variant-numeric:tabular-nums}
+.kl4{contain:layout paint}
+.kls .earth ellipse,.kls .earth circle{stroke:url(#kEarthS)}

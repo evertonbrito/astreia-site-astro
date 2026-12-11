@@ -129,7 +129,7 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
 
 /* the loop in line: the section holds while the whole mission plays on the scroll (glides in and out, no hard stop) */
 {
-  const svg = $('.kls'), card = $('#loop .kline');
+  const svg = $('.kls.kfg'), card = $('#loop .kline');
   if (svg && card) {
     const t1 = $('#kT1'), t2 = $('#kT2'), thor = $('#kThor'), halo = $('.halo', thor), link = $('#kLink'), mk = $('#kMk');
     const pulses = $$('.pulse', svg), rips = ['#kR1', '#kR2', '#kR3'].map(x => $(x)), steps = $$('.kl4 li');
@@ -140,28 +140,37 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
     const yAlt = km => 1560 - (1200 + 274 * km / 400);
     const pad = n => String(Math.floor(n)).padStart(2, '0');
     const met = h => h < 24 ? `T+ ${pad(h)}:${pad(h * 60 % 60)}:${pad(h * 3600 % 60)}` : `T+ ${pad(h / 24)}d ${pad(h % 24)}h`;
-    const place = (path, len, at) => { const p0 = path.getPointAtLength(Math.max(0, Math.min(len, at))), p1 = path.getPointAtLength(Math.max(0, Math.min(len, at + 1))); const ang = Math.atan2(p1.y - p0.y, p1.x - p0.x) * 180 / Math.PI; thor.setAttribute('transform', `translate(${p0.x} ${p0.y}) rotate(${ang}) scale(1.5)`); };
+    /* path sampled once: no SVG geometry queries while scrolling */
+    const lut = (path, len, n = 240) => Array.from({ length: n + 1 }, (_, i) => { const q = path.getPointAtLength(len * i / n); return [q.x, q.y]; });
+    const P1 = lut(t1, L1), P2 = lut(t2, L2);
+    const attr = (el, k, v) => { if (el['_' + k] !== v) { el['_' + k] = v; el.setAttribute(k, v); } };
+    const css = (el, k, v) => { if (el['_s' + k] !== v) { el['_s' + k] = v; el.style[k] = v; } };
+    const txt = (el, v) => { if (el._t !== v) { el._t = v; el.textContent = v; } };
+    const tog = (el, c, on) => { if (el['_c' + c] !== on) { el['_c' + c] = on; el.classList.toggle(c, on); } };
+    const place = (P, len, at) => { const n = P.length - 1, f = Math.max(0, Math.min(1, at / len)) * n, i = Math.min(n - 1, Math.floor(f)), r = f - i, a = P[i], b = P[i + 1]; const x = a[0] + (b[0] - a[0]) * r, y = a[1] + (b[1] - a[1]) * r, ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI; attr(thor, 'transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)}) scale(1.5)`); };
+    let lastP = -1;
     const set = p => {
+      p = Math.round(p * 2000) / 2000; if (p === lastP) return; lastP = p;
       /* phases: 0–.06 pad · .06–.40 ascent · .40–.48 dock · .48–.66 run · .66–.94 return · .94–1 splashdown */
       const up = sm(cl((p - .06) / .34)), dk = cl((p - .40) / .08), run = cl((p - .48) / .18), back = cl((p - .66) / .28), sp = cl((p - .94) / .06);
-      t1.style.strokeDashoffset = L1 * (1 - up); t2.style.strokeDashoffset = L2 * (1 - sm(back));
+      css(t1, 'strokeDashoffset', (L1 * (1 - up)).toFixed(1)); css(t2, 'strokeDashoffset', (L2 * (1 - sm(back))).toFixed(1));
       let alt, vel, h, ph;
-      if (p < .40) { place(t1, L1, L1 * up); alt = 400 * Math.pow(up, .85); vel = 7.66 * up; h = .15 * up; ph = up > 0 ? 'Ascent' : 'Standby'; }
-      else if (p < .66) { const x = 570 + 60 * dk; thor.setAttribute('transform', `translate(${x} 88) scale(1.5)`); alt = 400; vel = 7.66; h = .15 + 6 * dk + 24 * 21 * run; ph = run > 0 ? 'On station' : 'Docking'; }
-      else { place(t2, L2, L2 * sm(back)); alt = 400 * Math.pow(1 - sm(back), 1.25); vel = Math.max(.01, 7.66 * (1 - Math.pow(sm(back), 3))); h = 6.15 + 24 * 21 + 1.5 * back; ph = sp > 0 ? 'Recovered' : back > .55 ? 'Re-entry' : 'Return'; }
+      if (p < .40) { place(P1, L1, L1 * up); alt = 400 * Math.pow(up, .85); vel = 7.66 * up; h = .15 * up; ph = up > 0 ? 'Ascent' : 'Standby'; }
+      else if (p < .66) { const x = 570 + 60 * dk; attr(thor, 'transform', `translate(${x.toFixed(1)} 88) scale(1.5)`); alt = 400; vel = 7.66; h = .15 + 6 * dk + 24 * 21 * run; ph = run > 0 ? 'On station' : 'Docking'; }
+      else { place(P2, L2, L2 * sm(back)); alt = 400 * Math.pow(1 - sm(back), 1.25); vel = Math.max(.01, 7.66 * (1 - Math.pow(sm(back), 3))); h = 6.15 + 24 * 21 + 1.5 * back; ph = sp > 0 ? 'Recovered' : back > .55 ? 'Re-entry' : 'Return'; }
       if (sp > 0) vel = 0;
       const heat = back > .45 && back < .97 ? Math.sin(cl((back - .45) / .52) * Math.PI) : 0;
-      halo.style.opacity = (heat * .55).toFixed(2);
-      thor.style.opacity = p < .40 ? 1 : p < .66 ? (dk < 1 ? 1 : .0) : 1;
-      pulses.forEach((c, i) => { const k = run > 0 && run < 1 ? ((run * 5 + i * .5) % 1) : 0; c.setAttribute('r', 22 + 38 * k); c.style.opacity = run > 0 && run < 1 ? (1 - k) * .8 : 0; });
-      link.style.opacity = run > 0 && run < 1 ? 1 : 0; link.style.strokeDashoffset = -run * 400;
-      rips.forEach((c, i) => { const k = cl(sp * 1.4 - i * .2); c.setAttribute('r', 6 + 46 * k); c.style.opacity = sp > 0 ? (1 - k) * .9 : 0; });
-      mk.setAttribute('transform', `translate(0 ${yAlt(alt).toFixed(1)})`);
-      H.ph.textContent = ph; H.t.textContent = met(h); H.a.textContent = `${Math.round(alt)} km`; H.v.textContent = `${vel.toFixed(2)} km/s`;
-      H.d.textContent = run > 0 && run < 1 ? 'Live' : sp > 0 ? 'Results home' : 'Standby';
-      H.d.classList.toggle('hot', run > 0 && run < 1); H.ph.classList.toggle('hot', heat > .2);
+      css(halo, 'opacity', (heat * .55).toFixed(2));
+      css(thor, 'opacity', p >= .40 && p < .66 && dk >= 1 ? '0' : '1');
+      pulses.forEach((c, i) => { const k = run > 0 && run < 1 ? ((run * 5 + i * .5) % 1) : 0; attr(c, 'r', (22 + 38 * k).toFixed(1)); css(c, 'opacity', run > 0 && run < 1 ? ((1 - k) * .8).toFixed(2) : '0'); });
+      css(link, 'opacity', run > 0 && run < 1 ? '1' : '0'); css(link, 'strokeDashoffset', (-run * 400).toFixed(0));
+      rips.forEach((c, i) => { const k = cl(sp * 1.4 - i * .2); attr(c, 'r', (6 + 46 * k).toFixed(1)); css(c, 'opacity', sp > 0 ? ((1 - k) * .9).toFixed(2) : '0'); });
+      attr(mk, 'transform', `translate(0 ${yAlt(alt).toFixed(1)})`);
+      txt(H.ph, ph); txt(H.t, met(h)); txt(H.a, `${Math.round(alt)} km`); txt(H.v, `${vel.toFixed(2)} km/s`);
+      txt(H.d, run > 0 && run < 1 ? 'Live' : sp > 0 ? 'Results home' : 'Standby');
+      tog(H.d, 'hot', run > 0 && run < 1); tog(H.ph, 'hot', heat > .2);
       const k = p < .06 ? -1 : p < .40 ? 0 : p < .48 ? 1 : p < .66 ? 2 : 3;
-      steps.forEach((li, i) => li.classList.toggle('on', i <= k));
+      steps.forEach((li, i) => tog(li, 'on', i <= k));
     };
     set(0);
     if (RM) set(1);
