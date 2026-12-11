@@ -198,7 +198,7 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
         <div class="k3hin">
           <span class="brk light">[ {prod.kind} ]</span>
           <div class="k3hrow end"><h1 class="k3title huge">{prod.name}<i>.</i></h1>
-            <div class="khside"><p>{prod.cta.p}</p><div class="kbtns"><a class="kbtn acc" href={BOOK}>Book your mission <b set:html={arrow}></b></a><a class="kbtn light" href="#explore">Explore {prod.name} <b set:html={arrow}></b></a></div></div></div>
+            <div class="khside"><p>{prod.cta.p}</p><div class="kbtns"><a class="kbtn acc" href={BOOK}>Book your mission <b set:html={arrow}></b></a><a class="ktl" href="#explore">Explore {prod.name}</a></div></div></div>
           <div class="k3bar"><span>{prod.code}</span><span>{prod.tag}</span><span>In development</span><span class="sc">(Scroll to explore ↓)</span></div>
         </div>
       </div>
