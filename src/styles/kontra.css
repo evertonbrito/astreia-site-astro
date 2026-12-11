@@ -679,3 +679,4 @@ html.slots .knext [data-slot]{outline:1.5px dashed var(--or);outline-offset:4px}
 .kls .chip .cr{fill:none;stroke:rgba(255,178,122,.75);stroke-width:1;vector-effect:non-scaling-stroke}
 .kls .prog{stroke:rgba(255,138,61,.75);stroke-width:1.5}
 .kls .link{stroke:#FF8A3D;stroke-width:1.5;stroke-dasharray:none}
+.kls .t.fillg *{stroke:none!important}
