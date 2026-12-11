@@ -881,3 +881,7 @@ html body #join{position:relative;overflow:hidden}
 .kvx-station .kvearth{bottom:auto;top:62%;left:-8%;width:116%;opacity:.7;-webkit-mask-image:linear-gradient(to bottom,#000 10%,transparent 75%);mask-image:linear-gradient(to bottom,#000 10%,transparent 75%)}
 @media(max-width:700px){.kvx-station .kvst{height:auto;aspect-ratio:4/3.4}.kvx-station .kvearth{top:66%}}
 .kvx-station .kvearth{top:56%;-webkit-mask-image:linear-gradient(to bottom,#000 8%,transparent 58%);mask-image:linear-gradient(to bottom,#000 8%,transparent 58%)}
+/* masked words for the inner page titles (same rise as the home headlines) */
+.k3title .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.06em;margin-bottom:-.06em}
+.k3title .w>span{display:inline-block;will-change:transform}
+.k3title .kdot{display:inline-block}

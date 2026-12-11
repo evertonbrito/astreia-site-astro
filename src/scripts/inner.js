@@ -1,3 +1,4 @@
+import './motion.js';
 /* Inner pages · menus, reveals, product tour, contact form structure, UTC clock. No sending: the form is a preview. */
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
@@ -11,12 +12,7 @@ burger?.addEventListener('click', () => { const o = burger.getAttribute('aria-ex
 const nav = $('#nav.nav');
 if (nav && !nav.classList.contains('dark')) { const solid = () => nav.classList.toggle('solid', scrollY > 20 || true); solid(); }
 
-/* reveals, both directions */
-const io = new IntersectionObserver(es => es.forEach(e => {
-  if (e.isIntersecting) e.target.classList.add('in');
-  else if (e.boundingClientRect.top > 0) e.target.classList.remove('in');
-}), { rootMargin: '0px 0px -8% 0px' });
-$$('[data-ip]').forEach(el => io.observe(el));
+/* reveals: handled by motion.js, the same scroll-tied reveal as the home */
 
 /* product tour: each part swaps the view */
 $$('[data-tour]').forEach(t => {
@@ -65,18 +61,18 @@ $$('[data-k3tour]').forEach(t => {
 
 /* V3 exploded view: shows assembled, opens once when it comes into view; a part (list or tag) isolates it, a second click returns to all */
 $$('[data-kxp]').forEach(x => {
-  const imgs = $$('[data-xk]', x), list = $$('.kxp-list [data-k]', x), desc = $('[data-xdesc]', x);
+  const imgs = $$('[data-xk]', x), list = $$('.kxp-list [data-xpk]', x), desc = $('[data-xdesc]', x);
   const marks = $$('[data-xl],[data-xd],[data-xt]', x);
   let cur = '';
   const show = k => imgs.forEach(im => im.classList.toggle('on', im.dataset.xk === k));
   const pick = k => {
     cur = cur === k ? '' : k;
     show(cur || 'all'); x.classList.add('open'); x.classList.toggle('sel', !!cur);
-    list.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === cur)));
+    list.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.xpk === cur)));
     marks.forEach(m => m.classList.toggle('on', (m.dataset.xl || m.dataset.xd || m.dataset.xt) === cur));
-    if (desc) { desc.classList.add('swap'); setTimeout(() => { const b = list.find(b => b.dataset.k === cur); desc.textContent = b ? b.dataset.desc : desc.dataset.intro; desc.classList.remove('swap'); }, 200); }
+    if (desc) { desc.classList.add('swap'); setTimeout(() => { const b = list.find(b => b.dataset.xpk === cur); desc.textContent = b ? b.dataset.desc : desc.dataset.intro; desc.classList.remove('swap'); }, 200); }
   };
-  list.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  list.forEach(b => b.addEventListener('click', () => pick(b.dataset.xpk)));
   $$('[data-xt]', x).forEach(b => b.addEventListener('click', () => pick(b.dataset.xt)));
   const open = () => { if (x.classList.contains('open')) return; imgs.forEach(im => { im.loading = 'eager'; }); show('all'); x.classList.add('open'); };
   if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { setTimeout(open, 600); io.disconnect(); } }), { threshold: .45 }); io.observe(x); } else open();

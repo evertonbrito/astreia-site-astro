@@ -213,7 +213,7 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
         <div class="kxp" data-kxp>
           <div class="kxp-side">
             <ol class="kxp-list">{prod.xp.parts.map(([k, t, d], i) => (
-              <li><button type="button" data-k={k} data-desc={d} aria-pressed="false"><span class="brk dk">{n2(i)}</span>{t}</button></li>))}</ol>
+              <li><button type="button" data-xpk={k} data-desc={d} aria-pressed="false"><span class="brk dk">{n2(i)}</span>{t}</button></li>))}</ol>
             <p class="kxp-desc" data-xdesc data-intro={prod.xp.intro}>{prod.xp.intro}</p>
           </div>
           <figure class="kxp-stage" style={'aspect-ratio:' + prod.xp.w + '/' + prod.xp.h}>

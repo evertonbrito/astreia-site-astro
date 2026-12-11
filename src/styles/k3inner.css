@@ -1,8 +1,5 @@
 /* V3 inner pages · built from the V3 home pieces: framed hero card, bone sections, dark and orange cards. */
 .k3{display:block;padding-bottom:clamp(88px,10vw,150px)}
-.k3 [data-ip]{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
-.k3 [data-ip].in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){.k3 [data-ip]{opacity:1;transform:none;transition:none}}
 
 /* hero: the home hero card, a little shorter */
 .k3hero{padding:var(--fr);padding-top:calc(58px + var(--fr) * 2)}
