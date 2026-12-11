@@ -791,11 +791,7 @@ html body #platform{margin-left:0;margin-right:0;max-width:none;padding:0 var(--
 #team p{max-width:60ch}
 /* touch targets: links keep their look, the hit area grows */
 .tlink,.foot a,.mnav a{padding-block:10px;margin-block:-10px}
-/* very large screens: the page stops widening at 1600px and centres, so cards and sections share one edge */
-@media(min-width:1680px){
-  body{padding-inline:calc((100vw - 1600px)/2)}
-  .nav{padding-inline:calc((100vw - 1600px)/2 + var(--frame) + 10px)}
-}
+/* very large screens: frames keep the same edge as top and bottom; content inside stops at 1600px */
 /* ---------- small screens (Dec 10 audit) ---------- */
 @media(max-width:480px){
   .htitle{font-size:clamp(38px,13.2vw,54px)}

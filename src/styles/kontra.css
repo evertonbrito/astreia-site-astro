@@ -416,11 +416,7 @@ html,body{overflow-x:clip}
 #loop p:not(.brk):not([class*="tele"]),#platform p{font-size:16px}
 /* touch targets */
 .khbar a,.kfoot a,.kfc a,.kfbot a{padding-block:10px;margin-block:-10px}
-/* very large screens: the page stops widening at 1680px and centres */
-@media(min-width:1760px){
-  body{padding-inline:calc((100vw - 1680px)/2)}
-  .knav{left:calc((100vw - 1680px)/2 + var(--fr));right:calc((100vw - 1680px)/2 + var(--fr))}
-}
+/* very large screens: the frames keep the same edge as top and bottom; the content inside each section stops at 1680px */
 /* ---------- small screens (Dec 10 audit) ---------- */
 @media(max-width:700px){
   /* hero copy stays readable over the photo */
