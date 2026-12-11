@@ -21,15 +21,6 @@ const num = (label: string, unit: string, id: string, hint = '') => '<label clas
     <aside class="bk-stage" data-stage>
       <div class="bk-frames">{FR.map((f, i) => <img src={'/assets/book/t' + f + '.webp'} alt={i === 0 ? 'Tessera, the orbital lab, illustrative render' : ''} class={i === 0 ? 'on' : ''} loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />)}</div>
       <div class="bk-shade"></div>
-      <div class="bk-sin">
-        <span class="brk light">[ Tessera-1 · LEO 400 km ]</span>
-        <div class="bk-fly"><span class="brk light" data-stagename>Scroll to fly</span><i><b data-flybar></b></i></div>
-        <dl class="bk-specs">
-          <div><dt>400<small>km</small></dt><dd>Low Earth orbit</dd></div>
-          <div><dt>24/7</dt><dd>Autonomous lab</dd></div>
-          <div><dt>Thor</dt><dd>Optional sample return</dd></div>
-        </dl>
-      </div>
     </aside>
 
     <form class="bk-form" data-bk novalidate>
@@ -141,12 +132,11 @@ const num = (label: string, unit: string, id: string, hint = '') => '<label clas
   ($('[data-reserve]') as HTMLElement).addEventListener('click', () => { const t = $('[data-toast]') as HTMLElement; t.hidden = false; clearTimeout((t as any)._t); (t as any)._t = setTimeout(() => (t.hidden = true), 4200); });
   update();
   /* the stage flies into Tessera as you go down the form */
-  const imgs = $$('.bk-frames img'), name = $('[data-stagename]') as HTMLElement, bar = $('[data-flybar]') as HTMLElement;
+  const imgs = $$('.bk-frames img');
   let cur = 0;
   const fly = () => { const max = document.documentElement.scrollHeight - innerHeight, p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
     const i = Math.round(p * (imgs.length - 1));
-    imgs.forEach((im, k) => { im.style.opacity = k === i ? '1' : '0'; });
-    bar.style.transform = 'scaleX(' + p.toFixed(3) + ')'; name.textContent = p > .02 ? 'Tessera-1 · Orbital lab' : 'Scroll to fly'; };
+    imgs.forEach((im, k) => { im.style.opacity = k === i ? '1' : '0'; }); };
   addEventListener('load', () => imgs.forEach(im => { im.loading = 'eager'; }));
   addEventListener('scroll', fly, { passive: true }); fly();
 </script>

@@ -134,7 +134,7 @@
 .bk-stage{background:#F6F6F4;color:var(--ink)}
 .bk-shade{display:none}
 .bk-frames{position:absolute;inset:0}
-.bk-frames img{object-fit:contain;padding:110px 6% 200px;opacity:0;transform:none;transition:none}
+.bk-frames img{object-fit:contain;padding:90px 6% 90px;opacity:0;transform:none;transition:none}
 .bk-frames img.on{opacity:1}
 .bk-sin .brk.light{color:var(--mut)}
 .bk-fly i{background:rgba(11,13,12,.15)}
