@@ -482,13 +482,14 @@ html.slots figure[data-slot]::after,html.slots .kmkc[data-slot]::after{content:a
 html.slots .kmkc{position:relative}
 html.slots .khcard:has(video[data-slot])::after{content:attr(data-slot);content:"VIDEO · HERO · 30–35 s · 15 cuts · 16:9 · 3840×2160 · /video/hero.mp4";position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:5;padding:7px 9px;border-radius:6px;background:rgba(229,96,42,.92);color:#0B0D0C;font:400 10px/1.4 var(--mono);letter-spacing:.08em}
 
-/* products: the vehicles float on the orange card, no backdrop */
-.kplat .kpimg{background:none;overflow:visible;border-radius:0}
-.kplat .kpimg::after{content:"";position:absolute;left:18%;right:18%;bottom:4%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(70,22,4,.42),rgba(70,22,4,0));filter:blur(6px);transition:opacity .7s var(--ease)}
-.kplat .kpimg img{object-fit:contain;padding:4% 0 14%;filter:drop-shadow(0 26px 30px rgba(70,22,4,.38)) drop-shadow(0 6px 10px rgba(70,22,4,.25));transform:translateY(18px) scale(.96)}
+/* products: the vehicles float on the orange card, big, centred on the text, no floor */
+.kplat .kpg{grid-template-columns:minmax(0,.62fr) minmax(0,1.55fr) minmax(0,.85fr);align-items:center}
+.kplat .kplist{align-self:start}
+.kplat .kpimg{background:none;overflow:visible;border-radius:0;aspect-ratio:2/1.15}
+.kplat .kpimg img{object-fit:contain;padding:0;filter:drop-shadow(0 30px 40px rgba(70,22,4,.32)) drop-shadow(0 8px 14px rgba(70,22,4,.2));transform:translateY(18px) scale(.96)}
 .kplat .kpimg img.on{transform:none;animation:kfloat 7s ease-in-out .8s infinite}
-.kplat .kpimg img[src*="tessera"]{width:150%;left:-25%;right:auto;padding:0 0 12%}
-.kplat .kpimg:has(img.on[src*="tessera"])::after{bottom:12%;left:22%;right:22%}
+.kplat .kpimg img[src*="tessera"]{width:112%;left:-6%}
+@media(max-width:1100px){.kplat .kpg{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}.kplat .kptx{grid-column:1/-1}}
+@media(max-width:900px){.kplat .kpg{grid-template-columns:1fr}.kplat .kpimg{aspect-ratio:16/10}.kplat .kpimg img[src*="tessera"]{width:100%;left:0}}
 @keyframes kfloat{0%,100%{translate:0 0}50%{translate:0 -10px}}
 @media(prefers-reduced-motion:reduce){.kplat .kpimg img.on{animation:none}}
-@media(max-width:900px){.kplat .kpimg img[src*="tessera"]{width:104%;left:-2%;padding:0 0 6%}.kplat .kpimg:has(img.on[src*="tessera"])::after{bottom:20%}}
