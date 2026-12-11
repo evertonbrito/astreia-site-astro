@@ -139,4 +139,10 @@ const num = (label: string, unit: string, id: string, hint = '') => '<label clas
     imgs.forEach((im, k) => { im.style.opacity = k === i ? '1' : '0'; }); };
   addEventListener('load', () => imgs.forEach(im => { im.loading = 'eager'; }));
   addEventListener('scroll', fly, { passive: true }); fly();
+  const bkBar = $('.bk-bar') as HTMLElement; let bkT = 0;
+  addEventListener('scroll', () => {
+    const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 140;
+    bkBar.classList.toggle('hid', !end); clearTimeout(bkT);
+    bkT = window.setTimeout(() => bkBar.classList.remove('hid'), 700);
+  }, { passive: true });
 </script>
