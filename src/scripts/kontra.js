@@ -155,8 +155,8 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
     const J = $$('.nd .no', wrap.querySelector('.kbg')).map(c => near(LP, +c.getAttribute('cx'), +c.getAttribute('cy')));
     const attr = (el, k, v) => { if (el['_' + k] !== v) { el['_' + k] = v; el.setAttribute(k, v); } };
     const css = (el, k, v) => { if (el['_s' + k] !== v) { el['_s' + k] = v; el.style[k] = v; } };
-    const txt = (el, v) => { if (el._t !== v) { el._t = v; el.textContent = v; } };
-    const tog = (el, c, on) => { if (el['_c' + c] !== on) { el['_c' + c] = on; el.classList.toggle(c, on); } };
+    const txt = (el, v) => { if (el && el._t !== v) { el._t = v; el.textContent = v; } };
+    const tog = (el, c, on) => { if (el && el['_c' + c] !== on) { el['_c' + c] = on; el.classList.toggle(c, on); } };
     prog.style.strokeDasharray = `0 ${LT + 400}`;
     const T = { k: 1, ox: 0, oy: 0 };
     const mks = $$('.kmk', wrap), tip = $('.ktip', wrap);
