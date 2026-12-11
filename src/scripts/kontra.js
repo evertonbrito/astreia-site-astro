@@ -126,3 +126,22 @@ addEventListener('load', () => ScrollTrigger.refresh());
 
 /* ?slots shows what each provisional image or figure is waiting for */
 if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add('slots');
+
+/* the loop in line: the orange route draws itself with the scroll, Thor rides it, the four steps light up in turn */
+{
+  const svg = $('.kls');
+  if (svg) {
+    const tr = $('.trace', svg), th = $('.thor', svg), steps = $$('.kl4 li');
+    const L = tr.getTotalLength();
+    tr.style.strokeDasharray = L; tr.style.strokeDashoffset = L;
+    const set = p => {
+      tr.style.strokeDashoffset = L * (1 - p);
+      const pt = tr.getPointAtLength(Math.max(.01, L * p)); th.setAttribute('cx', pt.x); th.setAttribute('cy', pt.y);
+      const k = p < .02 ? -1 : p < .45 ? 0 : p < .52 ? 1 : p < .6 ? 2 : 3;
+      steps.forEach((li, i) => li.classList.toggle('on', i <= k));
+    };
+    set(0);
+    if (RM) set(1);
+    else ScrollTrigger.create({ trigger: '#loop .kline', start: 'top 75%', end: 'bottom 55%', scrub: .8, onUpdate: s => set(s.progress) });
+  }
+}

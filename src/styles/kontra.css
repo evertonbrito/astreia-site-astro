@@ -522,3 +522,40 @@ html.slots .khcard:has(video[data-slot])::after{content:attr(data-slot);content:
 @media(max-width:900px){.kplat .kpg{grid-template-columns:1fr}.kplat .kpl{order:-2}.kplat .kptx{order:-1}}
 .kplat .kptitle{grid-area:1/1}.kplat .kpi{grid-area:2/1}
 @media(min-width:1101px) and (min-height:700px){html body #platform{margin-top:-120px}} /* the card glides in 120px low (kontra.js D), so the gap above reads the same */
+
+/* ---------- Dec 11 · structure after Antares: proof rows, differentiators, the loop in line, next ---------- */
+.kproof{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:clamp(48px,6vw,96px);border-top:1px solid var(--line)}
+.kproof div{display:flex;flex-direction:column;gap:12px;padding:18px clamp(12px,1.4vw,20px) 0 0}
+.kproof div+div{padding-left:clamp(12px,1.4vw,20px);border-left:1px solid var(--line)}
+.kproof dd{margin:0;font:300 clamp(17px,1.3vw,21px)/1.3 var(--disp);letter-spacing:-.015em}
+@media(max-width:900px){.kproof{grid-template-columns:1fr 1fr;row-gap:22px}.kproof div:nth-child(3){padding-left:0;border-left:0}}
+@media(max-width:520px){.kproof{grid-template-columns:1fr}.kproof div+div{padding-left:0;border-left:0}}
+
+.kedge{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(32px,4vw,56px);border-top:1px solid var(--line)}
+.kedge li{display:flex;flex-direction:column;gap:10px;padding:18px clamp(12px,1.4vw,20px) 0 0}
+.kedge li+li{padding-left:clamp(12px,1.4vw,20px);border-left:1px solid var(--line)}
+.kedge b{font:300 clamp(22px,2vw,32px)/1.1 var(--disp);letter-spacing:-.03em}
+.kedge li>span:last-child{font-size:15px;line-height:1.5;color:var(--mut);max-width:24em}
+@media(max-width:760px){.kedge{grid-template-columns:1fr}.kedge li+li{padding-left:0;border-left:0}}
+.klf.kline{height:auto;min-height:0;padding:clamp(20px,2.4vw,36px);display:flex;flex-direction:column;gap:clamp(18px,2vw,30px)}
+.kls{width:100%;height:auto;display:block;overflow:visible}
+.kls .g{fill:none;stroke:rgba(241,241,236,.22);stroke-width:1;vector-effect:non-scaling-stroke}
+.kls .g.d{stroke-dasharray:2 6;stroke:rgba(241,241,236,.16)}
+.kls .route{fill:none;stroke:rgba(241,241,236,.3);stroke-width:1;stroke-dasharray:4 6;vector-effect:non-scaling-stroke}
+.kls .trace{fill:none;stroke:var(--or);stroke-width:2;stroke-linecap:round}
+.kls .tess rect,.kls .tess path{fill:none;stroke:rgba(241,241,236,.85);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.kls .tess .f{stroke:rgba(241,241,236,.35)}
+.kls .pt circle{fill:var(--ink);stroke:rgba(241,241,236,.6);stroke-width:1.2}
+.kls .lb text{fill:var(--fmut);font:400 11px var(--mono);letter-spacing:.12em;text-anchor:middle}
+.kls .thor{fill:var(--or)}
+.kl4{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.6vw,24px);border-top:1px solid var(--fline);padding-top:18px}
+.kl4 li{display:flex;flex-direction:column;gap:10px;opacity:.38;transition:opacity .5s var(--ease)}
+.kl4 li.on{opacity:1}
+.kl4 li.on .brk{color:var(--or)}
+.kl4 p{font-size:15px;line-height:1.5;color:var(--fg);max-width:22em}
+@media(max-width:760px){.kl4{grid-template-columns:1fr 1fr;row-gap:20px}.kls .lb text{font-size:16px}}
+
+.knext{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;align-items:baseline;gap:24px;flex-wrap:wrap;margin-top:clamp(40px,5vw,72px);padding-top:24px;border-top:1px solid var(--line)}
+.knext .kl2{margin:0}
+@media(max-width:760px){.knext{grid-template-columns:1fr;gap:12px}}
+html.slots .knext [data-slot]{outline:1.5px dashed var(--or);outline-offset:4px}

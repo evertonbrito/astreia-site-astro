@@ -26,6 +26,14 @@ const steps = [
   ['Return', 'Back through the atmosphere.', 'Thor undocks with the results sealed inside and heads for Earth.', 'Re-entry'],
   ['Recover', 'Home.', 'Thor splashes down, and the results go back to your lab.', 'Re-entry'],
 ];
+const proof = [
+  ['Recognition', 'NASA Human Lander Challenge, Best Prototype 2025'],
+  ['Backed by', 'NVIDIA Inception, AWS Startups, Onshape, Nucleate'],
+  ['Advisors', 'A former NASA astronaut, a former DARPA program manager, a hypersonics professor'],
+  ['Status', 'Tessera and Thor are in development'],
+];
+const edge = [['01', 'No crew on board', 'Robots and AI run the lab around the clock.'], ['02', 'Results come home', 'Thor brings the samples back to Earth.'], ['03', 'Built to repeat', 'A reusable loop, flight after flight.']];
+const how = [['01', 'Up', 'Thor rides a commercial rocket to low Earth orbit.'], ['02', 'Dock', 'A universal dock connects Thor to Tessera.'], ['03', 'Run', 'Robots and AI run the experiment, with no crew.'], ['04', 'Home', 'Thor splashes down and the results go back to your lab.']];
 const market = [
   ['$6B', 'In-space manufacturing market expected by 2034, up from $1.5B in 2025.', 'Fortune Business Insights, 2026'],
   ['90 h', 'Crew time per year NASA first set aside for commercial work on the ISS.', 'NASA, 2019'],
@@ -80,7 +88,7 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
           <a class="kbtn dark" href="#platform">See how it works <b set:html={arrow}></b></a>
         </div>
       </div>
-      <div class="khbar"><a href="#evidence">Why orbit</a><a href="#platform">Products</a><a href="#vision">Vision</a><span>LEO · 400 km</span><span class="sc">(Scroll to explore ↓)</span></div>
+      <div class="khbar"><a href="#platform">Products</a><a href="#loop">How it works</a><a href="#vision">Vision</a><span>LEO · 400 km</span><span class="sc">(Scroll to explore ↓)</span></div>
     </div>
     <span class="khmark" set:html={star}></span>
   </div>
@@ -101,18 +109,7 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
     <p class="kmsub">Astreia is building a lab that runs around the clock and a vehicle that brings the results home.</p>
     <a class="kbtn acc" href="/v3/about-us">About Astreia <b set:html={arrow}></b></a>
   </div>
-</section>
-
-<!-- big line after the system -->
-<section class="ksec kmoment">
-  <div class="kmg">
-    <figure class="kmimg"><div class="sky"></div><img class="cl" src="/assets/clouds2.webp" alt="" aria-hidden="true"><img class="thr" src="/assets/thor-reentry.webp" alt="Thor during re-entry"><span class="chip bl">Thor · Re-entry</span></figure>
-    <div class="kmtx">
-      <span class="brk">[ The loop ]</span>
-      <p class="kquote big" data-k>What goes up comes home<i>.</i></p>
-      <div class="kmby"><b>Thor</b><span class="brk">Splashes down, and the results go back to your lab</span></div>
-    </div>
-  </div>
+  <dl class="kproof" data-k>{proof.map(([k, v]) => <div><dt class="brk">{k}</dt><dd>{v}</dd></div>)}</dl>
 </section>
 
 <!-- 4 TESSERA · 5 THOR: orange card ("Services.") -->
@@ -136,6 +133,30 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
   </div>
 </section>
 
+
+<!-- 4 HOW IT WORKS: the loop as a line drawing that draws itself with the scroll -->
+<section class="ksec kloophead">
+  <span class="brk">[ How it works ]</span>
+  <div class="khead tight"><h2 class="kxl" data-k>Up. Run. Home<i>.</i></h2><p class="khr1">Two vehicles, one loop. Thor makes the trip, Tessera does the work.</p></div>
+  <ol class="kedge" data-k>{edge.map(([n, k, d]) => <li><span class="brk">{n}</span><b>{k}</b><span>{d}</span></li>)}</ol>
+</section>
+<section class="kloop" id="loop">
+  <div class="klf kline">
+    <svg class="kls" viewBox="0 0 1200 470" aria-hidden="true">
+      <path class="g" d="M-20 470 A1150 1150 0 0 1 1220 470" />
+      <path class="g d" d="M-20 440 A1180 1180 0 0 1 1220 440" />
+      <path class="g d" d="M40 250 A980 980 0 0 1 1160 250" />
+      <path class="route" d="M250 404 C 300 250, 430 132, 575 118 M625 118 C 770 132, 900 250, 950 404" />
+      <path class="trace" d="M250 404 C 300 250, 430 132, 575 118 M625 118 C 770 132, 900 250, 950 404" />
+      <g class="tess" transform="translate(600 112) scale(1.5)"><rect x="-26" y="-13" width="52" height="26" rx="4" /><path d="M-26 0h-70M26 0h70" /><rect x="-96" y="-18" width="58" height="36" /><rect x="38" y="-18" width="58" height="36" /><path d="M-96 -6h58M-96 6h58M38 -6h58M38 6h58M-77 -18v36M-58 -18v36M57 -18v36M76 -18v36" class="f" /></g>
+      <g class="pt"><circle cx="250" cy="404" r="5" /><circle cx="575" cy="118" r="5" /><circle cx="625" cy="118" r="5" /><circle cx="950" cy="404" r="5" /></g>
+      <g class="lb"><text x="250" y="436">LAUNCH</text><text x="600" y="76">TESSERA · LEO 400 KM</text><text x="950" y="436">SPLASHDOWN</text></g>
+      <circle class="thor" r="7" cx="250" cy="404" />
+    </svg>
+    <ol class="kl4">{how.map(([n, k, d]) => <li><span class="brk light">{n} · {k}</span><p>{d}</p></li>)}</ol>
+  </div>
+</section>
+
 <!-- 6 APPLICATIONS: why orbit (evidence) + one lab, many fields -->
 <section class="ksec" id="evidence">
   <div class="khead"><div><span class="brk">[ Why orbit ]</span><h2 class="kl2" data-k>Gravity is a hidden constraint<i>.</i></h2></div>
@@ -148,23 +169,6 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
   <span class="brk sub2">Crystals: Paulson et al., Crystals 15, 825 (2025). Cells: Mozneb et al., npj Microgravity 10, 97 (2024). Flight studies, not Astreia hardware</span>
 </section>
 
-<section class="ksec" id="work">
-  <div class="khead">
-    <div><span class="brk">[ Applications ]</span><h2 class="kxl" data-k>One lab. Many fields<i>.</i></h2></div>
-    <div class="khr"><a class="kbtn dark" href="/v3/contact?booking=astreia#contactForm">Fly a payload <b set:html={arrow}></b></a></div>
-  </div>
-  <div class="kgrid">
-    {work.map(w => (
-      <article class={`kcard ${w.wide ? 'wide' : ''}`} data-k>
-        <img src={w.img} alt={w.alt} loading="lazy">
-        <div class="kcshade"></div>
-        <span class="chip tl">{w.tag}</span><span class="chip tr">{w.n}</span>
-        <div class="kcb"><span class="brk light">{w.ex}</span><h3>{w.name}</h3></div>
-      </article>
-    ))}
-  </div>
-</section>
-
 <!-- 7 VISION -->
 <section class="ksec" id="vision">
   <div class="khead">
@@ -174,6 +178,7 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
   <div class="kvis">{vision.map(([k, n, d, img]) => (
     <figure class="kv" data-k><img src={img} alt={`${n}, illustrative render`} loading="lazy"><div class="kcshade"></div><span class="chip tl">{k}</span><figcaption><h3>{n}</h3><span>{d}</span></figcaption></figure>
   ))}</div>
+  <div class="knext" data-k><span class="brk">[ Next ]</span><p class="kl2">First flight<i>.</i></p><span class="brk" data-slot="NEXT MILESTONE · confirm name and date">Date to be announced</span></div>
 </section>
 
 <!-- 8 TEAM: dark card -->
@@ -194,24 +199,6 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
       <div><span class="brk light">Recognition</span><h3>NASA Human Lander Challenge</h3><p>Best Prototype, 2025. Awarded to Artur’s team for autonomous cryogenic propellant transfer.</p></div>
       <div><span class="brk light">Advisors</span><h3>NASA · DARPA · Hypersonics</h3><p>Dr. Larry DeLucas, former astronaut. Dr. Gordon Roesler, former DARPA program manager. Dr. Iain Boyd, hypersonic reentry.</p></div>
     </div>
-  </div>
-</section>
-
-<!-- 9 UPDATES -->
-<section class="ksec" id="updates">
-  <div class="khead"><div><span class="brk">[ Updates ]</span><h2 class="kl2" data-k>Latest from Astreia<i>.</i></h2></div><div class="khr"><a class="kbtn dark" href="/v3/updates">All updates <b set:html={arrow}></b></a></div></div>
-  {updates.map(u => (
-    <a class="kpost" href="/v3/updates/building-the-infrastructure" data-k><div class="kpimg2"><img src={u.img} alt="" loading="lazy"></div><div class="kptx2"><span class="brk">{u.date}</span><h3>{u.title}</h3><span class="kread">Read the post <b set:html={arrow}></b></span></div></a>
-  ))}
-</section>
-
-<!-- FAQ -->
-<section class="ksec kfaq">
-  <div class="kfg">
-    <div><span class="brk">[ FAQ ]</span><h2 class="kl2" data-k>Questions, answered<i>.</i></h2><a class="kbtn acc" href={JOIN}>Ask a question <b set:html={arrow}></b></a></div>
-    <div class="kq">{faqs.map(([q, a], i) => (
-      <details class="kqi" open={i === 0}><summary><span class="n">{String(i + 1).padStart(2, '0')}</span><span class="q">{q}</span><i></i></summary><p>{a}</p></details>
-    ))}</div>
   </div>
 </section>
 
