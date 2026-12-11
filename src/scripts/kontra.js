@@ -125,44 +125,54 @@ addEventListener('load', () => ScrollTrigger.refresh());
   new ResizeObserver(() => { const w = document.documentElement.clientWidth; if (w === cw) return; cw = w; clearTimeout(tid); tid = setTimeout(() => ScrollTrigger.refresh(), 120); }).observe(document.documentElement); }
 
 /* ?slots shows what each provisional image or figure is waiting for */
-/* vision: one frame, the station grows as you scroll (desktop pins it in the centre with a soft glide) */
+/* vision: the station assembles on the plate, module by module, as you scroll (desktop pins it in the centre) */
 {
-  const st = $('[data-kst]');
-  if (st && !RM) {
-    const inner = $('.kstin', st), figs = $$('.kss', st), imgs = figs.map(f => $('img', f)), lis = $$('.kstr li', st), num = $('.kstn b', st), flash = $('.kstflash', st), rail = $('.kstr', st);
-    const cl = v => Math.max(0, Math.min(1, v)), sm = t => t * t * (3 - 2 * t), n = figs.length;
+  const st = $('[data-kasm]');
+  if (st) {
+    const inner = $('.kstin', st), mods = $$('.mw', st), hubs = $$('.hw', st), lis = $$('.kasr li', st), cnt = $('[data-count]', st);
+    const cl = v => Math.max(0, Math.min(1, v)), sm = t => t * t * (3 - 2 * t), eo = t => 1 - Math.pow(1 - t, 3);
+    /* when each module arrives: [start, end] in progress; hubs flash as their module docks */
+    const W = [[0, .12], [.24, .40], [.50, .58], [.60, .68], [.70, .78], [.80, .88], [.89, .97]];
+    const HUB = { kh1: 1, kh2: 2, kh3: 5 };
+    const STG = [0, .24, .50, 1];
     let last = -1;
     const render = p => {
       p = Math.round(p * 1000) / 1000; if (p === last) return; last = p;
-      const s = p * (n - 1); let fl = 0;
-      figs.forEach((f, i) => {
-        const fade = i === 0 ? 1 : sm(cl((s - (i - 1) - .38) / .24));
-        f.style.opacity = fade.toFixed(3);
-        imgs[i].style.transform = `scale(${(1.1 - .1 * cl((s - i + 1) / 1.6)).toFixed(4)})`;
-        if (i > 0 && fade > 0 && fade < 1) fl = Math.max(fl, Math.sin(fade * Math.PI));
+      let docked = 0;
+      mods.forEach((m, i) => {
+        const [a, b] = W[i], t = cl((p - a) / (b - a)), e = eo(t), dx = +m.dataset.dx, dy = +m.dataset.dy, x = +m.dataset.x, y = +m.dataset.y, r = +m.dataset.a, D = 520;
+        m.setAttribute('transform', `translate(${(x + dx * D * (1 - e)).toFixed(1)} ${(y + dy * D * (1 - e)).toFixed(1)}) rotate(${r})`);
+        m.style.opacity = i === 0 ? (.2 + .8 * e).toFixed(3) : Math.min(1, t * 3).toFixed(3);
+        if (t >= 1) docked++;
       });
-      flash.style.opacity = (fl * .9).toFixed(3);
-      const cur = Math.min(n - 1, Math.floor(s + .5));
-      num.textContent = String(cur + 1).padStart(2, '0');
-      lis.forEach((li, i) => li.classList.toggle('on', i <= cur));
-      rail.style.setProperty('--p', p.toFixed(3));
+      hubs.forEach(h => {
+        const i = HUB[h.dataset.h], [a, b] = W[i], t = cl((p - b + .02) / .06);
+        h.style.opacity = t.toFixed(3);
+        const f = $('.fl', h), k = cl((p - b + .01) / .08);
+        f.setAttribute('r', (16 + 40 * k).toFixed(1)); f.style.opacity = (k > 0 && k < 1 ? (1 - k) * .9 : 0).toFixed(3);
+      });
+      cnt.textContent = String(Math.max(1, docked)).padStart(2, '0');
+      const k = p < STG[1] ? 0 : p < STG[2] ? 1 : 2;
+      lis.forEach((li, i) => { li.classList.toggle('on', i <= k); li.style.setProperty('--sp', i < k ? 1 : i > k ? 0 : cl((p - STG[i]) / (STG[i + 1] - STG[i])).toFixed(3)); });
     };
-    render(0);
-    gsap.matchMedia().add('(min-width:1101px) and (min-height:700px)', () => {
-      const D = 100, HOLD = () => Math.round(innerHeight * 1.6);
-      const top = () => { const nv = $('.knav'), fr = parseFloat(getComputedStyle(nv).top) || 14; return Math.round(nv.getBoundingClientRect().height + fr * 2); };
-      const tl = gsap.timeline({ defaults: { ease: 'none' } }).fromTo(inner, { y: D }, { y: 0, ease: 'power1.out', duration: 2 * D }).to({}, { duration: HOLD() }).to(inner, { y: -D, ease: 'power1.in', duration: 2 * D });
-      let hold = [0, 1];
-      const tr = ScrollTrigger.create({ trigger: st, animation: tl, scrub: true, pin: st, pinSpacing: true, refreshPriority: -3, invalidateOnRefresh: true,
-        start: () => `center ${Math.round((innerHeight + top()) / 2)}px`, end: () => '+=' + (HOLD() + 4 * D),
-        onRefresh: () => { const L = HOLD() + 4 * D; hold = [2 * D / L, (2 * D + HOLD()) / L]; },
-        onUpdate: x => render(cl((x.progress - hold[0]) / (hold[1] - hold[0]))) });
-      return () => { tr.kill(); tl.kill(); gsap.set(inner, { y: 0 }); };
-    });
-    gsap.matchMedia().add('(min-width:761px) and ((max-width:1100px) or (max-height:699px))', () => {
-      const tr = ScrollTrigger.create({ trigger: st, start: 'top 70%', end: 'bottom 30%', scrub: .6, onUpdate: x => render(x.progress) });
-      return () => tr.kill();
-    });
+    render(RM ? 1 : 0);
+    if (!RM) {
+      gsap.matchMedia().add('(min-width:1101px) and (min-height:700px)', () => {
+        const D = 100, HOLD = () => Math.round(innerHeight * 2);
+        const top = () => { const nv = $('.knav'), fr = parseFloat(getComputedStyle(nv).top) || 14; return Math.round(nv.getBoundingClientRect().height + fr * 2); };
+        const tl = gsap.timeline({ defaults: { ease: 'none' } }).fromTo(inner, { y: D }, { y: 0, ease: 'power1.out', duration: 2 * D }).to({}, { duration: HOLD() }).to(inner, { y: -D, ease: 'power1.in', duration: 2 * D });
+        let hold = [0, 1];
+        const tr = ScrollTrigger.create({ trigger: st, animation: tl, scrub: true, pin: st, pinSpacing: true, refreshPriority: -3, invalidateOnRefresh: true,
+          start: () => `center ${Math.round((innerHeight + top()) / 2)}px`, end: () => '+=' + (HOLD() + 4 * D),
+          onRefresh: () => { const L = HOLD() + 4 * D; hold = [2 * D / L, (2 * D + HOLD()) / L]; },
+          onUpdate: x => render(cl((x.progress - hold[0]) / (hold[1] - hold[0]))) });
+        return () => { tr.kill(); tl.kill(); gsap.set(inner, { y: 0 }); };
+      });
+      gsap.matchMedia().add('(max-width:1100px), (max-height:699px)', () => {
+        const tr = ScrollTrigger.create({ trigger: st, start: 'top 75%', end: 'bottom 35%', scrub: .6, onUpdate: x => render(x.progress) });
+        return () => tr.kill();
+      });
+    }
   }
 }
 

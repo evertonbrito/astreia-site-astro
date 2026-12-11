@@ -818,3 +818,37 @@ html body #platform .kbtn.dark{background:var(--bone);color:var(--ink);box-shado
 html body #platform .kbtn.dark b{background:var(--or);color:var(--ink)}
 html body #platform .kplat .kpimg img,html body #platform .kpimg img{filter:drop-shadow(0 30px 50px rgba(0,0,0,.6)) drop-shadow(0 0 40px rgba(120,160,255,.06))}
 @media(max-width:1100px){html body #platform .kpin{background-position:0 0,0 0,0 0,center calc(100% + 20px),0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0}}
+/* visão: a estação se monta na prancha */
+.kasf{position:relative;display:flex;flex-direction:column;border-radius:var(--r);background:#0B0C0E;color:var(--fg);padding:clamp(20px,2.4vw,36px);overflow:hidden}
+.kasf::before{content:"";position:absolute;inset:clamp(12px,1.4vw,20px);pointer-events:none;
+  background:linear-gradient(rgba(241,241,236,.28),rgba(241,241,236,.28)) left top/14px 1px no-repeat,linear-gradient(rgba(241,241,236,.28),rgba(241,241,236,.28)) left top/1px 14px no-repeat,
+    linear-gradient(rgba(241,241,236,.28),rgba(241,241,236,.28)) right top/14px 1px no-repeat,linear-gradient(rgba(241,241,236,.28),rgba(241,241,236,.28)) right top/1px 14px no-repeat}
+.kasl{position:relative;z-index:2}
+.kasc{position:absolute;top:clamp(20px,2.4vw,36px);right:clamp(20px,2.4vw,36px);z-index:2;display:flex;align-items:baseline;gap:12px}
+.kasc b{font:400 clamp(22px,2vw,30px)/1 var(--mono);letter-spacing:.04em;color:var(--fg);font-variant-numeric:tabular-nums}
+.kasv{display:block;width:100%;height:auto;margin:clamp(6px,1vw,14px) 0}
+.kasv .earth path{fill:none;vector-effect:non-scaling-stroke}
+.kasv .earth .lb{stroke:rgba(241,241,236,.5);stroke-width:1.3}
+.kasv .earth .at{stroke:rgba(241,241,236,.14);stroke-width:1;stroke-dasharray:3 5}
+.kasv .ax{stroke:rgba(241,241,236,.14);stroke-width:.8;stroke-dasharray:26 6 3 6;vector-effect:non-scaling-stroke}
+.kasv .mod path,.kasv .mod rect{vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.kasv .mod .bd{stroke:rgba(241,241,236,.82);stroke-width:1.2}
+.kasv .mod .fc{fill:none;stroke:rgba(241,241,236,.24);stroke-width:.8}
+.kasv .mod .rg{stroke:#E5602A;stroke-width:1.1}
+.kasv .mod .rgl{fill:none;stroke:rgba(229,96,42,.55);stroke-width:.8}
+.kasv .mod .pt{stroke:rgba(241,241,236,.6);stroke-width:1}
+.kasv .mod .arr rect{fill:#0B0C0E;stroke:rgba(241,241,236,.5);stroke-width:.9}
+.kasv .mod .arr path{fill:none;stroke:rgba(241,241,236,.45);stroke-width:.9}
+.kasv .mod .arr .cl{stroke:rgba(241,241,236,.18);stroke-width:.7}
+.kasv .hub .he{fill:none;stroke:#FFD2A8;stroke-opacity:.8;stroke-width:1;vector-effect:non-scaling-stroke}
+.kasv .hub .fl{fill:none;stroke:#FF8A3D;stroke-width:1.2;opacity:0;vector-effect:non-scaling-stroke}
+.kasv .mw,.kasv .hw{will-change:transform,opacity}
+.kasr{list-style:none;margin:0;padding:18px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,28px);border-top:1px solid var(--fline);position:relative;z-index:2}
+.kasr li{position:relative;display:flex;flex-direction:column;gap:8px;opacity:.32;transition:opacity .5s var(--ease)}
+.kasr li::before{content:"";position:absolute;left:0;right:0;top:-19px;height:1px;background:var(--or);transform-origin:0 50%;transform:scaleX(var(--sp,0))}
+.kasr li.on{opacity:1}
+.kasr li.on .brk{color:var(--or)}
+.kasr h3{margin:0;font:300 clamp(22px,2vw,32px)/1.05 var(--disp);letter-spacing:-.03em}
+.kasr h3 i{color:var(--or);font-style:normal}
+.kasr p{margin:0;font-size:14.5px;line-height:1.45;color:rgba(241,241,236,.66)}
+@media(max-width:760px){.kasr{grid-template-columns:1fr;gap:16px}.kasr li::before{top:-9px}.kasc b{font-size:18px}}
