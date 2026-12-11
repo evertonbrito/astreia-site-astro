@@ -175,6 +175,13 @@ export const products = {
     cta: { h: 'Reserve a slot on Tessera.', p: 'Bring your research to orbit. Talk to our team about a place for your payload aboard Tessera.', b: 'Reserve a slot', q: 'tessera' } },
   thor: { name: 'Thor', code: 'THOR XR-1', tag: 'ORBIT TO EARTH', kind: 'Orbital return vehicle', hero: '/inner/thor/hero-frontal.webp', base: '/inner/thor/tour/desktop/',
     parts: [['Docking system', 'The forward interface at the nose of Thor.'], ['Avionics', 'The electronics assembly inside the forward section.'], ['Cold gas tank', 'The tank and its integration within the central structure.'], ['Ballistic parachute', 'The parachute pack, positioned ahead of the payload bay.'], ['Payload bay', 'The return compartment and the frame surrounding the payload.'], ['Control surface', 'The aft surfaces and their connection to the body.']],
+    xp: { base: '/inner/thor/xp/', w: 1223, h: 612, intro: 'Five sections, nose to tail. Choose one to isolate it.',
+      parts: [
+        ['nose', 'Nose and docking', 'The forward interface where Thor docks with Tessera.', [9.2, 28.8], [9.5, 9]],
+        ['forward', 'Avionics section', 'The electronics assembly inside the forward section.', [25.3, 36.7], [24, 64]],
+        ['centre', 'Tank and parachute', 'The cold gas tank and the ballistic parachute pack, ahead of the payload bay.', [42.6, 45.1], [42, 20]],
+        ['bay', 'Payload bay', 'The return compartment and the frame surrounding the payload.', [62.9, 55.4], [62, 84]],
+        ['aft', 'Aft section', 'The aft body and its control surfaces.', [85.4, 67], [86, 40]]] },
     cta: { h: 'Book a flight with Thor.', p: 'Your payload. Its journey home. Talk to our team about planning your return from orbit.', b: 'Book a flight', q: 'thor' } },
 };
 export const FRAMES = ['028', '056', '084', '112', '140', '168'];
