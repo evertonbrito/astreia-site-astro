@@ -49,3 +49,16 @@ if (form) {
 /* footer UTC clock */
 const clocks = [$('#futc'), $('#kutc')].filter(Boolean);
 if (clocks.length) { const tick = () => { const t = new Date().toISOString().slice(11, 19); clocks.forEach(c => { c.textContent = c.id === 'kutc' ? `UTC ${t}` : t; }); }; tick(); setInterval(tick, 1000); }
+
+/* V3 product tour: one part is always shown; the view, name and description follow it */
+$$('[data-k3tour]').forEach(t => {
+  const view = $('[data-view]', t), pt = $('[data-pt]', t), pd = $('[data-pdesc]', t), pn = $('[data-pn]', t), bs = $$('[data-part]', t);
+  const total = String(bs.length).padStart(2, '0');
+  bs.forEach((b, i) => b.addEventListener('click', () => {
+    if (b.classList.contains('on')) return;
+    bs.forEach(x => x.classList.toggle('on', x === b));
+    const name = b.lastChild.textContent.trim();
+    if (pt) pt.textContent = name; if (pd) pd.textContent = b.dataset.desc; if (pn) pn.textContent = `${String(i + 1).padStart(2, '0')} / ${total}`;
+    if (view) { view.classList.add('swap'); setTimeout(() => { view.src = b.dataset.src; view.alt = name; const done = () => view.classList.remove('swap'); view.complete ? done() : (view.onload = done); }, 200); }
+  }));
+});

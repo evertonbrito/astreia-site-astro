@@ -2,15 +2,15 @@
 import Kontra from '../../../layouts/Kontra.astro';
 import KNav from '../../../components/kontra/KNav.astro';
 import KFoot from '../../../components/kontra/KFoot.astro';
-import InnerBody from '../../../components/inner/InnerBody.astro';
+import K3Body from '../../../components/inner/K3Body.astro';
 import { meta, article } from '../../../content/inner.js';
-import '../../../styles/inner.css';
+import '../../../styles/k3inner.css';
 export function getStaticPaths() { return [{ params: { slug: article.slug } }]; }
 const m = meta.article;
 ---
 <Kontra title={m.title} description={m.description} loader={false}>
   <KNav path={`/updates/${article.slug}`} />
-  <InnerBody page="article" v="v3" base="/v3" />
+  <K3Body page="article" />
   <KFoot />
 </Kontra>
 <script src="../../../scripts/inner.js"></script>

@@ -1,0 +1,232 @@
+---
+/* V3 inner pages: the same content as the live site, drawn with the V3 home pieces (framed dark hero, cards, orange tour card). */
+import { about, signature, vision, team, article, status, products, FRAMES, contact, linkify } from '../../content/inner.js';
+interface Props { page: string }
+const { page } = Astro.props;
+const base = '/v3';
+const L = (s: string) => linkify(s, base);
+const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4v5H4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>`;
+const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 12 28 18.8 40 20 C28 21.2 21.2 28 20 40 C18.8 28 12 21.2 0 20 C12 18.8 18.8 12 20 0Z" fill="currentColor"/></svg>`;
+const n2 = (i: number) => String(i + 1).padStart(2, '0');
+const prod = page === 'tessera' || page === 'thor' ? products[page as 'tessera' | 'thor'] : null;
+const opt = (o: string) => '<option>' + o + '</option>';
+const sel = (label: string, opts: string[], id: string) => '<label class="k3f" for="' + id + '"><span>' + label + '</span><span class="k3sel"><select id="' + id + '" name="' + label + '" required><option value="">' + contact.select + '</option>' + opts.map(opt).join('') + '</select></span></label>';
+const inp = (label: string, type: string, ph: string, id: string) => '<label class="k3f" for="' + id + '"><span>' + label + '</span><input id="' + id + '" type="' + type + '" name="' + label + '" placeholder="' + ph + '"></label>';
+const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#' + s.id]);
+---
+<main class="k3" id="top">
+
+{page === 'about-us' && (
+  <Fragment>
+    <section class="k3hero">
+      <div class="k3hcard">
+        <img class="khbg" src="/assets/earth-limb.webp" alt="" fetchpriority="high">
+        <div class="khglow"></div>
+        <div class="k3hin">
+          <span class="brk light">[ {about.label} ]</span>
+          <div class="k3hrow">
+            <h1 class="k3title nc">{about.intro.lines.map((l, i) => <span class="ln">{l}{i === about.intro.lines.length - 1 && <i>.</i>}</span>)}</h1>
+          </div>
+          <div class="k3bar">{aboutBar.map(([t, h]) => <a href={h}>{t}</a>)}<span class="sc">(Scroll to explore ↓)</span></div>
+        </div>
+        <span class="khmark" set:html={star}></span>
+      </div>
+    </section>
+
+    <section class="k3sec k3story" data-ip>
+      <span class="brk">[ The story ]</span>
+      <div class="k3storyin">
+        {about.intro.body.map(p => <p class="kbig">{p}</p>)}
+        <p class="kbig"><em>{about.intro.close}</em></p>
+      </div>
+    </section>
+
+    {about.sections.map((s, i) => (
+      <section class="k3sec k3row" id={s.id} data-ip>
+        <div class="k3rh"><span class="brk">[ {n2(i)} ]</span><h2 class="k3h2">{s.h}</h2></div>
+        <div class="k3prose">
+          {s.lead && <p class="kbig">{s.lead}</p>}
+          {s.terms && <dl class="k3terms">{s.terms.map(([k, t]) => <div><dt class="brk acc">{k}</dt><dd>{t}</dd></div>)}</dl>}
+          {s.p.map(p => typeof p === 'string' ? <p set:html={L(p)} /> : <blockquote class="k3quote">{p.quote}</blockquote>)}
+        </div>
+      </section>
+    ))}
+
+    <section class="k3sec" data-ip>
+      <div class="kdark k3sign">
+        <figure class="k3signfig"><img src={signature.photo} alt={signature.alt} loading="lazy"></figure>
+        <div class="k3signtx"><span class="brk light">[ Signed ]</span><img class="k3signature" src={signature.sign} alt={`${signature.name} signature`} loading="lazy"><p><b>{signature.name}</b><span class="brk light">{signature.role}</span></p>
+          <a class="kbtn light" href={`${base}/vision`}>Read the manifest <b set:html={arrow}></b></a></div>
+      </div>
+    </section>
+  </Fragment>
+)}
+
+{page === 'vision' && (
+  <Fragment>
+    <section class="k3hero">
+      <div class="k3hcard">
+        <img class="khbg" src="/assets/clouds.webp" alt="" fetchpriority="high">
+        <div class="khglow"></div>
+        <div class="k3hin">
+          <span class="brk light">[ {vision.label} ]</span>
+          <div class="k3hrow"><h1 class="k3title">{vision.h}<i>.</i></h1></div>
+          <div class="k3bar"><span>Astreia Space Corporation</span><span>San Jose, California</span><span>Orbit, for all mankind</span><span class="sc">(Scroll to read ↓)</span></div>
+        </div>
+        <span class="khmark" set:html={star}></span>
+      </div>
+    </section>
+    <section class="k3sec k3manifest" data-ip>
+      <span class="brk">[ Manifest ]</span>
+      <div class="k3read">{vision.p.map((p, i) => typeof p === 'string' ? <p class={i === 0 ? 'kbig' : ''}>{p}</p> : <blockquote class="k3quote">{p.quote}</blockquote>)}</div>
+    </section>
+    <section class="k3sec" data-ip>
+      <div class="kdark k3sign">
+        <figure class="k3signfig"><img src={signature.photo} alt={signature.alt} loading="lazy"></figure>
+        <div class="k3signtx"><span class="brk light">[ Signed ]</span><img class="k3signature" src={signature.sign} alt={`${signature.name} signature`} loading="lazy"><p><b>{signature.name}</b><span class="brk light">{signature.role}</span></p>
+          <a class="kbtn light" href={`${base}/about-us`}>About Astreia <b set:html={arrow}></b></a></div>
+      </div>
+    </section>
+  </Fragment>
+)}
+
+{page === 'team' && (
+  <Fragment>
+    <section class="k3hero short">
+      <div class="k3hcard">
+        <img class="khbg" src="/assets/clouds2.webp" alt="" fetchpriority="high">
+        <div class="khglow"></div>
+        <div class="k3hin">
+          <span class="brk light">[ {team.label} ]</span>
+          <div class="k3hrow"><h1 class="k3title">{team.h.replace(/\.$/, '')}<i>.</i></h1></div>
+          <div class="k3bar"><a href="#leadership">Leadership</a><a href="#alumni">Alumni from</a><a href="#advisors">Advisors</a><span class="sc">(Scroll to explore ↓)</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="k3sec" id="leadership" data-ip>
+      <div class="khead"><div><span class="brk">[ 01 ]</span><h2 class="kl2">Leadership<i>.</i></h2></div></div>
+      <div class="k3lead">{team.leadership.map(m => (
+        <article class="kdark k3person">
+          <figure><img src={m.photo} alt={m.name} loading="lazy"></figure>
+          <div class="k3pt"><span class="brk acc">{m.role}</span><h3>{m.name}</h3><p>{m.bio}</p>
+            <div class="k3links"><a href={`mailto:${m.email}`}>Email: {m.email}</a>{m.links.map(([t, u]) => <a href={u} target="_blank" rel="noopener">{t} ↗</a>)}</div></div>
+        </article>))}</div>
+    </section>
+
+    <section class="k3sec" id="alumni" data-ip>
+      <div class="khead"><div><span class="brk">[ 02 ]</span><h2 class="kl2">Alumni from<i>.</i></h2></div></div>
+      <ul class="k3alumni">{team.alumni.map(([org, logo, who]) => (
+        <li><span class="k3logo"><img src={logo} alt={org} loading="lazy"></span><b>{org}</b>{who.map(w => <span class="brk">{w}</span>)}</li>))}</ul>
+    </section>
+
+    <section class="k3sec" id="advisors" data-ip>
+      <div class="khead"><div><span class="brk">[ 03 ]</span><h2 class="kl2">Advisors<i>.</i></h2></div></div>
+      <div class="k3adv">{team.advisors.map(m => (
+        <article class="kdark k3advc">
+          <figure><img src={m.photo} alt={m.name} loading="lazy"></figure>
+          <div class="k3pt"><span class="brk acc">{m.role}</span><h3>{m.name}</h3><p>{m.bio}</p>
+            <div class="k3links">{m.links.map(([t, u]) => <a href={u} target="_blank" rel="noopener">{t} ↗</a>)}</div></div>
+        </article>))}</div>
+    </section>
+  </Fragment>
+)}
+
+{page === 'updates' && (
+  <Fragment>
+    <section class="k3sec k3top">
+      <div class="khead"><div><span class="brk">[ Updates ]</span><h1 class="kl2 k3h1">Latest from Astreia<i>.</i></h1></div><div class="khr"><a class="kbtn dark" href={`${base}/contact`}>Join the mission <b set:html={arrow}></b></a></div></div>
+      <a class="kpost" href={`${base}/updates/${article.slug}`} data-ip><div class="kpimg2"><img src={article.thumb} alt={article.alt}></div><div class="kptx2"><span class="brk">[ {article.tag} ] · {article.date}</span><h3>{article.title}</h3><span class="kread">Read the post <b set:html={arrow}></b></span></div></a>
+    </section>
+  </Fragment>
+)}
+
+{page === 'article' && (
+  <article>
+    <section class="k3hero art">
+      <div class="k3hcard">
+        <img class="khbg" src={article.img} alt={article.alt} fetchpriority="high">
+        <div class="k3shade"></div>
+        <div class="k3hin">
+          <a class="kbtn light k3back" href={`${base}/updates`}>All updates <b set:html={arrow}></b></a>
+          <div class="k3artt"><span class="brk light">[ {article.tag} ] · {article.date} · {article.updated}</span><h1 class="k3arth1">{article.title}</h1></div>
+        </div>
+      </div>
+    </section>
+    <section class="k3sec k3article" data-ip>
+      <div class="k3read">
+        <p class="kbig">{article.lead}</p>
+        {article.body.map(p => typeof p === 'string' ? <p set:html={L(p)} /> : <h2 class="k3h2">{p.h}</h2>)}
+      </div>
+    </section>
+    <section class="k3sec" data-ip>
+      <div class="kdark k3band"><div><span class="brk light">[ Join the mission ]</span><h2 class="kl2">Bring your research to orbit<i>.</i></h2></div><a class="kbtn light big" href={`${base}/contact`}>Talk to the team <b set:html={arrow}></b></a></div>
+    </section>
+  </article>
+)}
+
+{page === 'contact' && (
+  <section class="k3hero k3contact">
+    <div class="kdark k3cgrid">
+      <div class="k3ctx">
+        <span class="brk light">[ {contact.label} ]</span>
+        <h1 class="k3title">{contact.h}<i>.</i></h1>
+        <p set:html={L(contact.intro)} />
+        <span class="khmark" set:html={star}></span>
+      </div>
+      <form class="k3form" id="contactForm" action="#" novalidate data-ipform>
+        <Fragment set:html={contact.base.map(([l, t, ph], i) => inp(l, t, ph, `cf-b${i}`)).join('')} />
+        <Fragment set:html={sel(contact.intentLabel, contact.intents.map(x => x.l), 'cf-intent')} />
+        {contact.intents.map((x, j) => (
+          <div class="ip-branch" data-intent={x.l} hidden>
+            <Fragment set:html={x.fields.map(([l, t, ph], i) => Array.isArray(t) ? sel(l, t, `cf-${j}-${i}`) : inp(l, t, ph || '', `cf-${j}-${i}`)).join('')} />
+          </div>))}
+        <label class="k3f" for="cf-msg" hidden data-msg><span>{contact.message}</span><textarea id="cf-msg" name="Message" rows="4"></textarea></label>
+        <button type="submit" class="kbtn acc big k3submit">{contact.submit} <b set:html={arrow}></b></button>
+      </form>
+    </div>
+  </section>
+)}
+
+{prod && (
+  <Fragment>
+    <section class="k3hero">
+      <div class="k3hcard prod">
+        <img class="khbg" src={prod.hero} alt={`${prod.name}, ${prod.kind.toLowerCase()}`} fetchpriority="high">
+        <div class="khglow"></div>
+        <div class="k3hin">
+          <span class="brk light">[ {prod.kind} ]</span>
+          <div class="k3hrow end"><h1 class="k3title huge">{prod.name}<i>.</i></h1>
+            <div class="khside"><p>{prod.cta.p}</p><a class="kbtn light" href="#explore">Explore {prod.name} <b set:html={arrow}></b></a></div></div>
+          <div class="k3bar"><span>{prod.code}</span><span>{prod.tag}</span><span>In development</span><span class="sc">(Scroll to explore ↓)</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="kplat" id="explore">
+      <div class="kpin k3tour" data-k3tour>
+        <div class="khead tight"><div><span class="brk dk">[ Explore {prod.name} ]</span><h2 class="kl2 dk">{prod.kind}<i>.</i></h2></div><span class="brk dk">{prod.code} · {prod.parts.length} parts</span></div>
+        <div class="k3tg">
+          <ol class="k3parts">{prod.parts.map(([t, d], i) => (
+            <li><button type="button" class={i === 0 ? 'on' : ''} data-part={i} data-src={`${prod.base}${FRAMES[i]}.webp`} data-desc={d}><span class="brk dk">{n2(i)}</span>{t}</button></li>))}</ol>
+          <div class="kpimg k3view"><img src={`${prod.base}${FRAMES[0]}.webp`} alt={`${prod.name}, ${prod.parts[0][0].toLowerCase()}`} data-view>{FRAMES.map(f => <link rel="prefetch" href={`${prod.base}${f}.webp`} />)}</div>
+          <div class="k3pd"><span class="brk dk" data-pn>01 / {String(prod.parts.length).padStart(2, '0')}</span><h3 data-pt>{prod.parts[0][0]}</h3><p data-pdesc>{prod.parts[0][1]}</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="k3sec k3row k3status" data-ip>
+      <div class="k3rh"><span class="brk">[ Status ]</span><h2 class="k3h2">{status.h}</h2></div>
+      <div class="k3prose"><p class="kbig">{status.p}</p><p set:html={L(status.link)} /></div>
+    </section>
+
+    <section class="ksec kcta" data-ip>
+      <span class="brk">[ {prod.code} ]</span>
+      <h2 class="kcxl"><span>{prod.cta.h.replace(/\.$/, '')}<i>.</i></span></h2>
+      <p class="kctap">{prod.cta.p}</p>
+      <a class="kbtn dark big" href={`${base}/contact?booking=${prod.cta.q}#contactForm`}>{prod.cta.b} <b set:html={arrow}></b></a>
+    </section>
+  </Fragment>
+)}
+
+</main>

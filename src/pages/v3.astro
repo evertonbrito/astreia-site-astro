@@ -10,7 +10,7 @@ import word from '../../public/assets/logo-word.svg?raw';
 const products = [['Thor', '#thor'], ['Tessera', '#tessera']];
 const company = [['About us', '#mission'], ['Team', '#team'], ['Vision', '#vision'], ['Updates', '#updates']];
 const versions = [['V1', '/anterior'], ['V2', '/'], ['V3', '/v3']];
-const JOIN = 'mailto:contact@astreia.space';
+const JOIN = '/v3/contact';
 const backers = [
   ['/assets/b-onshape-outline.png', 'Onshape Startup Program', 104],
   ['/assets/b-nvidia2.png', 'NVIDIA Inception Program', 118],
@@ -94,7 +94,7 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
   <div class="kintro">
     <p class="kbig" data-k>For decades, space was a place to visit: a few crews, a few hours of lab time, months of waiting for samples. <em>We’re making space a place to work.</em></p>
     <p class="kmsub">Astreia is building a lab that runs around the clock and a vehicle that brings the results home.</p>
-    <a class="kbtn acc" href="#team">About Astreia <b set:html={arrow}></b></a>
+    <a class="kbtn acc" href="/v3/about-us">About Astreia <b set:html={arrow}></b></a>
   </div>
 </section>
 
@@ -150,7 +150,7 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
           <span class="brk dk">{String(i + 1).padStart(2, '0')} — {p.tag}</span>
           <p>{p.d}</p>
           <dl class="kspecs">{p.specs.map(([k, x]) => <div><dt>{k}</dt><dd>{x}</dd></div>)}</dl>
-          <div class="kpm"><span>In development</span><a class="kbtn dark" href={`#${p.id}`}>{p.link} <b set:html={arrow}></b></a></div>
+          <div class="kpm"><span>In development</span><a class="kbtn dark" href={`/v3/${p.id}`}>{p.link} <b set:html={arrow}></b></a></div>
         </div>
       ))}</div>
     </div>
@@ -171,7 +171,7 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
 <section class="ksec" id="work">
   <div class="khead">
     <div><span class="brk">[ Applications ]</span><h2 class="kxl" data-k>One lab. Many fields<i>.</i></h2></div>
-    <div class="khr"><a class="kbtn dark" href="#join">Fly a payload <b set:html={arrow}></b></a></div>
+    <div class="khr"><a class="kbtn dark" href="/v3/contact?booking=astreia#contactForm">Fly a payload <b set:html={arrow}></b></a></div>
   </div>
   <div class="kgrid">
     {work.map(w => (
@@ -189,7 +189,7 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
 <section class="ksec" id="vision">
   <div class="khead">
     <div><span class="brk">[ The vision ]</span><h2 class="kl2" data-k>It starts with one module<i>.</i></h2></div>
-    <div class="khr"><p>Each Tessera docks to the next. One becomes two, and two become a station that keeps growing.</p><a class="kbtn dark" href="#vision">Read our vision <b set:html={arrow}></b></a></div>
+    <div class="khr"><p>Each Tessera docks to the next. One becomes two, and two become a station that keeps growing.</p><a class="kbtn dark" href="/v3/vision">Read our vision <b set:html={arrow}></b></a></div>
   </div>
   <div class="kvis">{vision.map(([k, n, d, img]) => (
     <figure class="kv" data-k><img src={img} alt={`${n}, illustrative render`} loading="lazy"><div class="kcshade"></div><span class="chip tl">{k}</span><figcaption><h3>{n}</h3><span>{d}</span></figcaption></figure>
@@ -214,9 +214,9 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
 
 <!-- 9 UPDATES -->
 <section class="ksec" id="updates">
-  <div class="khead"><div><span class="brk">[ Updates ]</span><h2 class="kl2" data-k>Latest from Astreia<i>.</i></h2></div><div class="khr"><a class="kbtn dark" href="#updates">All updates <b set:html={arrow}></b></a></div></div>
+  <div class="khead"><div><span class="brk">[ Updates ]</span><h2 class="kl2" data-k>Latest from Astreia<i>.</i></h2></div><div class="khr"><a class="kbtn dark" href="/v3/updates">All updates <b set:html={arrow}></b></a></div></div>
   {updates.map(u => (
-    <a class="kpost" href="#updates" data-k><div class="kpimg2"><img src={u.img} alt="" loading="lazy"></div><div class="kptx2"><span class="brk">{u.date}</span><h3>{u.title}</h3><span class="kread">Read the post <b set:html={arrow}></b></span></div></a>
+    <a class="kpost" href="/v3/updates/building-the-infrastructure" data-k><div class="kpimg2"><img src={u.img} alt="" loading="lazy"></div><div class="kptx2"><span class="brk">{u.date}</span><h3>{u.title}</h3><span class="kread">Read the post <b set:html={arrow}></b></span></div></a>
   ))}
 </section>
 
