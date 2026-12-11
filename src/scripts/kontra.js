@@ -35,7 +35,7 @@ if (!RM) {
 /* platform tabs */
 {
   const b = $$('.kplist button'), im = $$('.kpimg img'), tx = $$('.kpi');
-  const show = i => { b.forEach((x, j) => x.classList.toggle('on', i === j)); im.forEach((x, j) => x.classList.toggle('on', i === j)); tx.forEach((x, j) => x.classList.toggle('on', i === j)); };
+  const show = i => { if (!st) $('.kplist')?.style.setProperty('--p', b.length > 1 ? i / (b.length - 1) : 0); b.forEach((x, j) => x.classList.toggle('on', i === j)); im.forEach((x, j) => x.classList.toggle('on', i === j)); tx.forEach((x, j) => x.classList.toggle('on', i === j)); };
   const byId = id => { const i = b.findIndex(x => x.parentElement.id === id); if (i > -1) show(i); };
   $$('a[href="#thor"], a[href="#tessera"]').forEach(a => a.addEventListener('click', () => byId(a.getAttribute('href').slice(1))));
   /* the card holds still while the page scrolls: Tessera first, then Thor, both ways */
@@ -45,7 +45,7 @@ if (!RM) {
     const top = () => { const n = $('.knav'), fr = parseFloat(getComputedStyle(n).top) || 14; return Math.round(n.getBoundingClientRect().height + fr * 2); };
     st = ScrollTrigger.create({
       trigger: '#platform', start: () => 'top+=' + Math.round(parseFloat(getComputedStyle($('#platform')).paddingTop)) + ' ' + top() + 'px', /* section padding, not the card box: the card is still scaling in when this is measured */ end: () => '+=' + Math.round(innerHeight * .9 * (b.length - 1)), pin: '#platform', pinSpacing: true, anticipatePin: 1, refreshPriority: -1,
-      onUpdate: s => show(Math.min(b.length - 1, Math.round(s.progress * (b.length - 1))))
+      onUpdate: s => { show(Math.min(b.length - 1, Math.round(s.progress * (b.length - 1)))); $('.kplist').style.setProperty('--p', s.progress.toFixed(3)); }
     });
     return () => { st && st.kill(); st = null; };
   });

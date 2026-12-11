@@ -33,7 +33,7 @@ const market = [
 ];
 const platform = [
   { id: 'tessera', k: 'Tessera', tag: 'The lab', img: '/assets/o/tessera-new.webp', d: 'A lab that stays in orbit. Robots handle the work, AI runs the operation, and no one has to be on board.', specs: [['Crew', 'none'], ['Operation', '24/7'], ['Dock', 'universal']], link: 'Explore Tessera' },
-  { id: 'thor', k: 'Thor', tag: 'The ride home', img: '/assets/o/thor-cut.webp', d: 'A reusable vehicle that carries samples up, docks with Tessera and brings the results back to Earth.', specs: [['Payload', '50 kg'], ['Recovery', 'ocean'], ['Design', 'reusable']], link: 'Explore Thor' },
+  { id: 'thor', k: 'Thor', tag: 'The ride home', img: '/assets/o/thor-new.webp', d: 'A reusable vehicle that carries samples up, docks with Tessera and brings the results back to Earth.', specs: [['Payload', '50 kg'], ['Recovery', 'ocean'], ['Design', 'reusable']], link: 'Explore Thor' },
 ];
 const evidence = [
   ['Paulson et al.', 'Crystals 15, 825', 'Small, needle-like crystals on Earth. Larger, thicker crystals in orbit.', 'Crystal growth', '2025'],
@@ -121,7 +121,7 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
     <span class="brk dk">[ Products ]</span>
     <h2 class="kl2 dk" data-k>Two vehicles, one loop<i>.</i></h2>
     <div class="kpg">
-      <ol class="kplist" role="tablist">{platform.map((p, i) => <li id={p.id}><button role="tab" class={i === 0 ? 'on' : ''} data-i={i}><span class="dash">—</span>{p.k}</button></li>)}</ol>
+      <ol class="kplist" role="tablist" style="--p:0"><span class="kptrack" aria-hidden="true"><i></i></span>{platform.map((p, i) => <li id={p.id}><button role="tab" class={i === 0 ? 'on' : ''} data-i={i}><span class="kpn">{String(i + 1).padStart(2, '0')}</span><span class="kpk">{p.k}</span><span class="kpt">{p.tag}</span></button></li>)}</ol>
       <div class="kpimg">{platform.map((p, i) => <img src={p.img} alt={p.k} class={i === 0 ? 'on' : ''} loading="lazy">)}</div>
       <div class="kptx">{platform.map((p, i) => (
         <div class={`kpi ${i === 0 ? 'on' : ''}`}>
