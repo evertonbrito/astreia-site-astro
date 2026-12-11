@@ -13,41 +13,46 @@ def tr(d,x,y,r=0,s=1): return {k:f'<g transform="translate({x} {y}) rotate({r}) 
 
 # ---------------- launch site: pad, tower, rocket ----------------
 def launch():
+    # Starship on the launch mount, with the "chopsticks" tower
     o={'fill':'','outline':'','structure':'','detail':'','hatch':'','axes':''}
-    # pad deck + flame trench
-    o['fill']+=P('M-58 0H40V7H-58Z',fill=F)
-    o['hatch']+=P('M-58 0H-14V7H-58ZM14 0H40V7H14Z',fill='url(#kHatch)')
-    o['structure']+=P('M-58 0H40M-58 7H40M-14 0V7M14 0V7M-14 7Q0 13 14 7')
-    # launch mount
-    o['structure']+=P('M-11 0V-6H11V0M-11 -6L-8 -9H8L11 -6')
-    o['detail']+=P('M-7 -6V0M0 -6V0M7 -6V0')
-    # rocket: body radius 5.2
-    r=5.2; s1=-9; s1t=-92; s2t=-120; ft=-146
-    body=f'M{-r} {s1}V{s2t}H{r}V{s1}Z'
-    o['fill']+=P(body,fill=F)
-    q=r+1.4
-    o['fill']+=P(f'M{-r} {s2t}L{-q} {s2t-3}V{s2t-12}C{-q} {ft+6} -2.4 {ft} 0 {ft}C2.4 {ft} {q} {ft+6} {q} {s2t-12}V{s2t-3}L{r} {s2t}Z',fill=F)
-    o['outline']+=P(f'M{-r} {s1}V{s2t}M{r} {s1}V{s2t}M{-r} {s1}H{r}')
-    o['outline']+=P(f'M{-r} {s2t}L{-q} {s2t-3}V{s2t-12}C{-q} {ft+6} -2.4 {ft} 0 {ft}C2.4 {ft} {q} {ft+6} {q} {s2t-12}V{s2t-3}L{r} {s2t}')
-    o['structure']+=P(f'M{-q} {s2t-12}H{q}')
-    o['structure']+=P(f'M{-r} {s1t}H{r}M{-r} {s1t-4}H{r}M{-r} {s1+10}H{r}')   # interstage + engine skirt
-    o['detail']+=P(f'M0 {s2t}V{ft+2}')                                         # fairing seam
-    o['detail']+=P(f'M{r-1.6} {s1+10}V{s1t}')                                  # raceway
-    o['structure']+=P(f'M{-r-.2} {s1-1}L{-r-1.6} {s1-3}V{s1-30}L{-r-.2} {s1-32}M{r+.2} {s1-1}L{r+1.6} {s1-3}V{s1-30}L{r+.2} {s1-32}')  # folded legs
-    o['structure']+=P(f'M{-r} {s1t+6}h-3.6v-5h3.6M{r} {s1t+6}h3.6v-5h-3.6')    # grid fins
-    o['detail']+=P(f'M{-r-3.6} {s1t+3.5}h3.6M{r} {s1t+3.5}h3.6')
-    o['detail']+=''.join(P(f'M{-r} {y}H{r}') for y in (-40,-66))               # tank domes (panel lines)
-    # tower (left), lattice 9 wide
-    tx0,tx1,tt=-36,-27,-158
+    # ground + mount (table on six legs)
+    o['fill']+=P('M-64 0H44V7H-64Z',fill=F)
+    o['hatch']+=P('M-64 0H44V7H-64Z',fill='url(#kHatch)')
+    o['structure']+=P('M-64 0H44M-64 7H44')
+    o['fill']+=P('M-15 -20H15V-14H-15Z',fill=F)
+    o['structure']+=P('M-15 -20H15V-14H-15ZM-13 -14L-15 0M-7 -14L-8 0M-1 -14V0M7 -14L8 0M13 -14L15 0')
+    o['detail']+=P('M-15 -17H15M-11 -14L-4 0M4 0L11 -14')
+    r=6.6; b0=-20; b1=-128; s1=-214
+    # Super Heavy booster: long stainless body, engine skirt, grid fins near the top
+    o['fill']+=P(f'M{-r} {b0}V{b1}H{r}V{b0}Z',fill=F)
+    o['outline']+=P(f'M{-r} {b0}V{b1}M{r} {b0}V{b1}M{-r} {b0}H{r}')
+    o['structure']+=P(f'M{-r} {b0-5}H{r}M{-r} {b1+16}H{r}')
+    o['detail']+=''.join(P(f'M{-r} {y}H{r}') for y in range(b0-14,b1+14,-9))
+    o['structure']+=P(f'M{-r} {b1+6}h-4v-7h4M{r} {b1+6}h4v-7h-4')
+    o['detail']+=P(f'M{-r-4} {b1+2.5}h4M{r} {b1+2.5}h4')
+    # hot-stage ring
+    o['fill']+=P(f'M{-r} {b1}V{b1-5}H{r}V{b1}Z',fill=F)
+    o['hatch']+=P(f'M{-r} {b1}V{b1-5}H{r}V{b1}Z',fill='url(#kHatch)')
+    o['structure']+=P(f'M{-r} {b1}H{r}M{-r} {b1-5}H{r}')
+    # Starship: same diameter, ogive nose, heat-shield line, aft and forward flaps tight to the hull
+    t0=b1-5; nb=s1+20
+    o['fill']+=P(f'M{-r} {t0}V{nb}C{-r} {s1+7} -2.6 {s1} 0 {s1}C2.6 {s1} {r} {s1+7} {r} {nb}V{t0}Z',fill=F)
+    o['outline']+=P(f'M{-r} {t0}V{nb}C{-r} {s1+7} -2.6 {s1} 0 {s1}C2.6 {s1} {r} {s1+7} {r} {nb}V{t0}')
+    o['detail']+=''.join(P(f'M{-r} {y}H{r}') for y in range(t0-9,nb,-9))
+    o['detail']+=P(f'M{-r+1.8} {t0}V{nb+2}')
+    o['structure']+=P(f'M{-r} {t0-3}L{-r-3.6} {t0-6}V{t0-20}L{-r} {t0-23}M{r} {t0-3}L{r+3.6} {t0-6}V{t0-20}L{r} {t0-23}')
+    o['structure']+=P(f'M{-r} {nb+4}L{-r-2.4} {nb+2}V{nb-6}L{-r} {nb-8}M{r} {nb+4}L{r+2.4} {nb+2}V{nb-6}L{r} {nb-8}')
+    # tower ("chopsticks"): lattice, carriage and two straight arms reaching the booster
+    tx0,tx1,tt=-42,-31,-246
     o['structure']+=P(f'M{tx0} 0V{tt}M{tx1} 0V{tt}M{tx0} {tt}H{tx1}')
-    o['detail']+=''.join(P(f'M{tx0} {-y}L{tx1} {-y-9}M{tx1} {-y}L{tx0} {-y-9}M{tx0} {-y}H{tx1}') for y in range(0,158,9))
-    o['structure']+=P(f'M{(tx0+tx1)/2} {tt}V{tt-16}')                          # lightning mast
-    # access arms: crew arm to fairing base, umbilicals
-    for y,l in ((s2t+4,1),(s1t-10,0),(-52,0)):
-        o['structure']+=P(f'M{tx1} {y-3}H{-r-1.2}M{tx1} {y+1}H{-r-1.2}' if l else f'M{tx1} {y}L{-r} {y+6}')
-        if l: o['detail']+=''.join(P(f'M{x} {y-3}L{x+3} {y+1}') for x in range(-27,-8,4))
-    # centre line of rocket
-    o['axes']+=P(f'M0 10V{ft-10}',cls='ctr')
+    o['detail']+=''.join(P(f'M{tx0} {-y}L{tx1} {-y-11}M{tx1} {-y}L{tx0} {-y-11}M{tx0} {-y}H{tx1}') for y in range(0,246,11))
+    o['structure']+=P(f'M{(tx0+tx1)/2} {tt}V{tt-14}')
+    ch=b1+14
+    o['fill']+=P(f'M{tx1} {ch-6}H{tx1+5}V{ch+8}H{tx1}Z',fill=F)
+    o['structure']+=P(f'M{tx1} {ch-6}H{tx1+5}V{ch+8}H{tx1}M{tx1+5} {ch-2}H{-r-1}M{tx1+5} {ch+4}H{-r-1}')
+    qd=t0-40
+    o['structure']+=P(f'M{tx1} {qd}H{-r-1}M{tx1} {qd+4}H{-r-1}')
+    o['axes']+=P(f'M0 10V{s1-12}',cls='ctr')
     return o
 
 # ---------------- ground station: building, pedestal, dish ----------------

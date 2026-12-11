@@ -5,7 +5,7 @@ G=430                 # ground
 LEO=92; KAR=G-(G-LEO)/4
 r=36
 # launch / tessera / station / ship anchors
-LX,LS=150,1.1; NOSE=G-146*LS-6
+LX,LS=150,.9; NOSE=G-214*LS-6
 TX,TY,TS=600,LEO,2.0
 YH=170               # horizontal run under Tessera
 SX,SS=1010,1.9; SY=G-4*SS; CX=SX-14*SS; CY=SY-5*SS-2; XR=1138; YE=G-4
@@ -101,7 +101,7 @@ fg=f'''<svg class="kls kfg" viewBox="{VBs}" preserveAspectRatio="xMidYMid meet" 
       <path id="kRoute" d="{ROUTE}" fill="none" stroke="none" />
       <path id="kLoop" d="{LOOP}" fill="none" stroke="none" />
     </svg>'''
-mk=[('kM1',LX+26,G-80,'Launch','Thor rides a commercial rocket to low Earth orbit.'),
+mk=[('kM1',LX+28,G-96,'Launch','Thor rides a commercial rocket to low Earth orbit.'),
     ('kM2',TX,TY,'Tessera','Our orbital platform. A universal dock receives Thor, and robots and AI run the experiment.'),
     ('kM3',GX+34,G-14,'Ground station','Data streams down while the experiment runs, and the results come back to your lab.'),
     ('kM4',SX+70,SY-30,'Splashdown','Thor comes home and the results go back to your lab.'),

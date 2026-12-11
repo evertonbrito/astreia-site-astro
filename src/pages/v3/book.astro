@@ -5,7 +5,7 @@ import '../../styles/k3inner.css';
 import '../../styles/kbook.css';
 const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4v5H4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>`;
 const missions = ['Mission 1 · June 2028 (target)', 'Mission 2 · December 2028 (target)', 'Mission 3 · December 2029 (target)'];
-const FR = ['000', '028', '056', '084', '112', '140', '168'];
+const FR = Array.from({ length: 12 }, (_, i) => String(i).padStart(2, '0'));
 const STAGE = ['Tessera-1', 'Primary structure', 'Solar arrays', 'Array drive', 'Access doors', 'Payload cassettes', 'Cassette carrier'];
 const payloads = ['Bioink', 'Retinal film', 'Tissue scaffold', 'Liver organoid', 'Crystallization sample'];
 const datasets = ['Cell culture', 'Crystal growth', 'Tissue morphology'];
@@ -19,7 +19,7 @@ const num = (label: string, unit: string, id: string, hint = '') => '<label clas
   </header>
   <main class="bk" id="top">
     <aside class="bk-stage" data-stage>
-      <div class="bk-frames">{FR.map((f, i) => <img src={`/inner/tessera/tour/desktop/${f}.webp`} alt={i === 0 ? 'Tessera, the orbital lab, illustrative render' : ''} class={i === 0 ? 'on' : ''} loading={i < 2 ? 'eager' : 'lazy'} />)}</div>
+      <div class="bk-frames">{FR.map((f, i) => <img src={'/assets/book/t' + f + '.webp'} alt={i === 0 ? 'Tessera, the orbital lab, illustrative render' : ''} class={i === 0 ? 'on' : ''} loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />)}</div>
       <div class="bk-shade"></div>
       <div class="bk-sin">
         <span class="brk light">[ Tessera-1 · LEO 400 km ]</span>
@@ -142,10 +142,11 @@ const num = (label: string, unit: string, id: string, hint = '') => '<label clas
   update();
   /* the stage flies into Tessera as you go down the form */
   const imgs = $$('.bk-frames img'), name = $('[data-stagename]') as HTMLElement, bar = $('[data-flybar]') as HTMLElement;
-  const NAMES = ['Scroll to fly', 'Primary structure', 'Solar arrays', 'Array drive', 'Access doors', 'Payload cassettes', 'Cassette carrier'];
   let cur = 0;
   const fly = () => { const max = document.documentElement.scrollHeight - innerHeight, p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
-    const i = Math.min(imgs.length - 1, Math.floor(p * imgs.length * .999)); bar.style.transform = 'scaleX(' + p.toFixed(3) + ')';
-    if (i !== cur) { imgs[cur].classList.remove('on'); imgs[i].classList.add('on'); cur = i; name.textContent = NAMES[i]; } };
+    const i = Math.round(p * (imgs.length - 1));
+    imgs.forEach((im, k) => { im.style.opacity = k === i ? '1' : '0'; });
+    bar.style.transform = 'scaleX(' + p.toFixed(3) + ')'; name.textContent = p > .02 ? 'Tessera-1 · Orbital lab' : 'Scroll to fly'; };
+  addEventListener('load', () => imgs.forEach(im => { im.loading = 'eager'; }));
   addEventListener('scroll', fly, { passive: true }); fly();
 </script>

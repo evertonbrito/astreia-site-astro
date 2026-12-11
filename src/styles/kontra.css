@@ -853,7 +853,7 @@ html body #platform .kplat .kpimg img,html body #platform .kpimg img{filter:drop
 .kasr p{margin:0;font-size:14.5px;line-height:1.45;color:rgba(241,241,236,.66)}
 @media(max-width:760px){.kasr{grid-template-columns:1fr;gap:16px}.kasr li::before{top:-9px}.kasc b{font-size:18px}}
 /* chamado final: nascer do sol (horizonte, brilho, estrela) e o título sobe palavra por palavra */
-html body #join{position:relative;overflow:hidden;padding-bottom:clamp(200px,22vw,340px)}
+html body #join{position:relative;overflow:hidden}
 #join>*:not(.kdawn){position:relative;z-index:1}
 .kdawn{position:absolute;left:0;right:0;bottom:0;height:clamp(200px,22vw,340px);pointer-events:none;z-index:0}
 .kdarc{position:absolute;inset:0;width:100%;height:100%;overflow:visible}

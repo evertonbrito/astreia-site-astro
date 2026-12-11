@@ -176,7 +176,7 @@ addEventListener('load', () => ScrollTrigger.refresh());
   }
 }
 
-/* final call: a sunrise on the horizon, the headline rises word by word (both ways) */
+/* final call: the headline rises word by word (both ways) */
 {
   const sec = $('#join'), h = sec && $('.kcxl', sec);
   if (sec && h && !RM) {
@@ -189,15 +189,11 @@ addEventListener('load', () => ScrollTrigger.refresh());
       });
     });
     const words = $$('.w > span', h), dot = $('.kdot', h), rest = [$('.kctap', sec), $('.kbtns', sec), $('.brk', sec)].filter(Boolean);
-    const arcs = $$('.kdarc path', sec), glow = $('.kdglow', sec), star = $('.kdstar', sec);
     const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: sec, start: 'top 82%', end: 'bottom 92%', scrub: .8 } });
     tl.fromTo(rest[2] || {}, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .3 }, 0)
       .fromTo(words, { yPercent: 108 }, { yPercent: 0, ease: 'power3.out', duration: .5, stagger: .045 }, .05)
       .fromTo(dot, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, ease: 'back.out(3)', duration: .2 }, '>-0.1')
-      .fromTo(rest.slice(0, 2), { opacity: 0, y: 22 }, { opacity: 1, y: 0, ease: 'power2.out', duration: .35, stagger: .08 }, '<')
-      .fromTo(arcs, { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: 'power2.inOut', duration: .7, stagger: .06 }, .25)
-      .fromTo(glow, { opacity: 0, scale: .55 }, { opacity: 1, scale: 1, ease: 'power2.out', duration: .7 }, .45)
-      .fromTo(star, { opacity: 0, yPercent: 40, rotation: -40 }, { opacity: 1, yPercent: -50, rotation: 0, ease: 'power2.out', duration: .6 }, .6);
+      .fromTo(rest.slice(0, 2), { opacity: 0, y: 22 }, { opacity: 1, y: 0, ease: 'power2.out', duration: .35, stagger: .08 }, '<');
   }
 }
 
