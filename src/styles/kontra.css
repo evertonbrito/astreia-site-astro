@@ -513,12 +513,11 @@ html.slots .khcard:has(video[data-slot])::after{content:attr(data-slot);content:
 .kplat .kplist button:hover{color:rgba(11,13,12,.7)}
 @media(max-width:900px){.kplat .kplist{flex-direction:row;gap:28px;padding-left:0}.kplat .kptrack{display:none}.kplat .kplist .kpk{font-size:clamp(34px,9vw,48px)}}
 
-/* products: the headline sits in the left column with the list, the vehicle gets the full height */
-.kplat .kpg{margin-top:0;grid-template-columns:minmax(0,.9fr) minmax(0,1.5fr) minmax(0,.85fr)}
-.kplat .kpl{align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;gap:clamp(32px,4vw,64px)}
-.kplat .kplh{display:flex;flex-direction:column;gap:clamp(14px,1.4vw,20px)}
-.kplat .kplh .kl2{font-size:clamp(40px,4.2vw,80px);line-height:.95;max-width:7em}
-.kplat .kpl .kplist{align-self:auto}
+/* products: names top left, the headline on top of the text column, the vehicle gets the full height */
+.kplat .kpg{margin-top:0;grid-template-columns:minmax(0,.7fr) minmax(0,1.5fr) minmax(0,.95fr)}
+.kplat .kpl{align-self:start;display:flex;flex-direction:column;gap:clamp(22px,2.4vw,36px)}
 .kplat .kplist .kpk{font-size:clamp(34px,3.4vw,60px)}
+.kplat .kptitle{font-size:clamp(40px,4vw,76px);line-height:.95;margin-bottom:clamp(24px,2.6vw,40px)}
 @media(max-width:1100px){.kplat .kpg{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.kplat .kptx{grid-column:1/-1}}
-@media(max-width:900px){.kplat .kpg{grid-template-columns:1fr}.kplat .kpl{gap:28px}}
+@media(max-width:900px){.kplat .kpg{grid-template-columns:1fr}.kplat .kpl{order:-2}.kplat .kptx{order:-1}}
+.kplat .kptitle{grid-area:1/1}.kplat .kpi{grid-area:2/1}
