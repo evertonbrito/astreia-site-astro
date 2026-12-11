@@ -15,7 +15,7 @@ def samp(B,n=600):
 def at(B,d):
     pts,L=samp(B);i=min(range(len(L)),key=lambda k:abs(L[k]-d));a=pts[max(0,i-1)];b=pts[min(len(pts)-1,i+1)]
     tx,ty=b[0]-a[0],b[1]-a[1];m=math.hypot(tx,ty);return pts[i],(tx/m,ty/m),L[-1]
-STEP,SKIP=58,30
+STEP,SKIP=96,40
 def joints(B):
     _,L=samp(B);out=[];d=SKIP
     while d<L[-1]-SKIP: out.append(d);d+=STEP
@@ -35,10 +35,11 @@ def g(x,a,body,sc=1): return f'<g transform="translate({x} {ay(1200,x):.1f}) rot
 def tessera():
     st=[];de=[];ax=[];ha=[]
     oc=lambda r:' '.join(f'{r*math.cos(math.radians(22.5+45*k)):.2f},{r*math.sin(math.radians(22.5+45*k)):.2f}' for k in range(8))
-    st.append(f'<polygon points="{oc(17)}" fill="#000" />')
-    de.append(f'<polygon points="{oc(14.5)}" />')
-    st.append('<circle r="11" fill="#000" />');de.append('<circle r="8.4" /><circle r="5" /><circle r="1.6" />')
-    de.append(''.join(f'<path d="M{8.4*math.cos(math.radians(a)):.2f} {8.4*math.sin(math.radians(a)):.2f}L{11*math.cos(math.radians(a)):.2f} {11*math.sin(math.radians(a)):.2f}" />' for a in range(0,360,20)))
+    global CHIP
+    CHIP=(f'<polygon points="{oc(17)}" fill="url(#kChip)" />'
+      f'<polygon class="ce" points="{oc(17)}" /><polygon class="ci" points="{oc(14.5)}" />'
+      '<circle r="10.5" fill="#1A0D06" /><circle class="cr" r="8" /><circle class="cr" r="4.6" /><circle r="1.8" fill="#FFB27A" />'
+      +''.join(f'<path class="cr" d="M{8*math.cos(math.radians(a)):.2f} {8*math.sin(math.radians(a)):.2f}L{10.5*math.cos(math.radians(a)):.2f} {10.5*math.sin(math.radians(a)):.2f}" />' for a in range(0,360,30)))
     for sg in(-1,1):
         x0=17*sg;x1=34*sg
         st.append(f'<path d="M{x0} -2.2H{x1}M{x0} 2.2H{x1}M{x1} -6V6" />')
@@ -75,6 +76,9 @@ gs_de=('<path d="M-8.4 -6H8.4M-6.6 -13H6.6M-4.8 -20H4.8M-8.4 -6L6.6 -13L-4.8 -20
 sh_st=('<path d="M18 -2H70L64 7H24Z" fill="#000" /><path d="M30 -2V-12H50V-2M36 -12V-20H44V-12M40 -20V-28" />')
 sh_de=('<path d="M24 3H66M33 -7H47M52 -2L60 -12" />'+''.join(f'<path d="M{x} {y} q4 -2.6 8 0 t8 0 t8 0" />' for x,y in [(-36,-3),(-28,3),(-42,9),(-6,9),(70,4),(78,-2)]))
 xL,xG,xS=230,780,970;aL,aG,aS=tang(xL),tang(xG),tang(xS)
+GSY=ay(1200,xG)-50
+LINKPTS=[(600,96),(600,176),(600+(GSY-46-176),GSY-46),(782,GSY-46),(782,GSY-8)]
+LINK='M'+' L'.join(f'{x:.1f} {y:.1f}' for x,y in LINKPTS)
 rnd=random.Random(7);st_=[]
 while len(st_)<110:
     x=rnd.uniform(VB[0]-20,VB[0]+VB[2]+20);y=rnd.uniform(VB[1]-10,430)
@@ -99,26 +103,28 @@ def tubeoff(off):
     return 'M'+' L'.join(f'{x:.2f} {y:.2f}' for x,y in out)
 TUBE=tubeoff(6)+tubeoff(-6)
 cap=''.join(flange(B,d,10.5)[0] for B,d in ((B1,3),(B2,samp(B2)[1][-1]-3)))
-nd=''.join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2.4" fill="#000" />' for x,y in nodes)
+nd=''.join(f'<circle class="no" cx="{x:.1f}" cy="{y:.1f}" r="4.5" /><circle class="ni" cx="{x:.1f}" cy="{y:.1f}" r="1.75" />' for x,y in nodes+LINKPTS[1:4]+[(230,418.5),(970,418.5)])
 VBs=' '.join(map(str,VB))
 bg=f'''<svg class="kls kbg" viewBox="{VBs}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <defs>
         <clipPath id="kEarth"><circle cx="600" cy="1560" r="1188" /></clipPath>
         <clipPath id="kView"><rect x="-600" y="-400" width="2400" height="{VB[1]+VB[3]+400}" /></clipPath>
         <linearGradient id="kEarthS" gradientUnits="userSpaceOnUse" x1="0" y1="370" x2="0" y2="{VB[1]+VB[3]}"><stop offset="0" stop-color="#F1F1EC" /><stop offset="1" stop-color="#F1F1EC" stop-opacity="0" /></linearGradient>
+        <linearGradient id="kChip" x1="0" y1="-1" x2="0" y2="1"><stop offset="0" stop-color="#FFB869" /><stop offset=".55" stop-color="#F07A35" /><stop offset="1" stop-color="#D9561F" /></linearGradient>
         <pattern id="kHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" /></pattern>
       </defs>
       {stars}
       <g class="t detail">{earth}<path d="{arc(1222)}" /></g>
       <g class="t hatch"><g clip-path="url(#kView)">{crust}</g></g>
       <g class="t axes"><path class="ctr" d="{arc(1268.5)}" /></g>
-      <g class="t structure"><path class="hid" d="{arc(1474)}" /><path class="tw" d="{TUBE}" /><path d="{''.join(fl)}" /><path class="cap" d="{cap}" /></g>
-      <g class="t structure nodes">{nd}</g>
+      <g class="t structure"><path class="hid" d="{arc(1474)}" /></g>
+      <g class="trc"><path class="gr" d="{ROUTE}" /><path class="gr" d="{LINK}" /><path class="tn" d="{ROUTE}" /><path class="tn lk" d="{LINK}" /></g>
+      <g class="nd">{nd}</g>
       <g class="t outline"><path d="{arc(1200)}" /></g>
       <g class="t hatch">{g(xL,aL,'<g transform="translate(-30 0)">'+pad_ha+'</g>')}</g>
       <g class="t structure">{g(xL,aL,'<g transform="translate(-30 0)">'+pad_st+'</g>')}{g(xG,aG,gs_st)}{g(xS,aS,sh_st)}</g>
       <g class="t detail">{g(xL,aL,'<g transform="translate(-30 0)">'+pad_de+'</g>')}{g(xG,aG,gs_de)}{g(xS,aS,sh_de)}</g>
-      <g transform="translate(600 {TY}) scale({TS})"><g class="t axes">{tx}</g><g class="t hatch">{th}</g><g class="t structure">{ts}</g><g class="t detail">{td}</g></g>
+      <g transform="translate(600 {TY}) scale({TS})"><g class="t axes">{tx}</g><g class="t hatch">{th}</g><g class="t structure">{ts}</g><g class="t detail">{td}</g><g class="chip">{CHIP}</g></g>
     </svg>'''
 thor=('<g class="thor" id="kThor">'
  '<path class="hull" d="M34 0 C 22 -2.1, 7 -6.1, -7 -6.3 C -19 -6.4, -27 -5.2, -32 -4.4 L -32 4.4 C -27 5.2, -19 6.4, -7 6.3 C 7 6.1, 22 2.1, 34 0Z" />'
@@ -127,7 +133,7 @@ thor=('<g class="thor" id="kThor">'
  '<path class="hot" d="M14 -3.6 12 3.6" /></g>')
 fg=f'''<svg class="kls kfg" viewBox="{VBs}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <path class="prog" id="kProg" d="{ROUTE}" />
-      <path class="link" id="kLink" d="M600 112 L {xG+2} {ay(1200,xG)-50:.1f}" />
+      <path class="link" id="kLink" d="{LINK}" />
       <g transform="translate(600 {TY})"><circle class="pulse" r="40" /><circle class="pulse p2" r="40" /></g>
       <g class="rip"><circle id="kR1" cx="970" cy="418.5" r="0" /><circle id="kR2" cx="970" cy="418.5" r="0" /><circle id="kR3" cx="970" cy="418.5" r="0" /></g>
       {thor}
@@ -143,7 +149,7 @@ mk=[('kM1',*L1,'Launch','Thor rides a commercial rocket to low Earth orbit.'),
     ('kM5',1030,ay(1268.5,1030),'Kármán line','100 km up, the accepted edge of space.'),
     ('kM6',990,ay(1474,990),'Low Earth orbit','Where Tessera flies, about 400 km up.')]
 mks=''.join(f'<button class="kmk" type="button" id="{i}" data-x="{x:.1f}" data-y="{y:.1f}" data-t="{t}" data-d="{d}" aria-label="{t}"><i></i></button>' for i,x,y,t,d in mk)
-block=f'''<div class="klsw" data-vb="{VBs}" data-gs="{xG+2} {ay(1200,xG)-50:.1f}">
+block=f'''<div class="klsw" data-vb="{VBs}" data-gs="782 {GSY-8:.1f}">
     {bg}
     {fg}
     <canvas class="kfx" aria-hidden="true"></canvas>

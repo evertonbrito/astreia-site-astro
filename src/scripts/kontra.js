@@ -149,7 +149,8 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
     const N = 900, P = Array.from({ length: N + 1 }, (_, i) => { const q = route.getPointAtLength(LT * i / N); return [q.x, q.y]; });
     const pt = s => { const f = cl(s / LT) * N, i = Math.min(N - 1, Math.floor(f)), r = f - i, a = P[i], b = P[i + 1]; return [a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r, Math.atan2(b[1] - a[1], b[0] - a[0])]; };
     /* joints along the tube (same rule as the drawing): light up as light passes */
-    const J = []; for (let d = 30; d < LA - 30; d += 58) J.push(d); { const L2 = LT - LB; for (let d = 30; d < L2 - 30; d += 58) J.push(LB + d); }
+    const J = []; for (let d = 40; d < LA - 40; d += 96) J.push(d); { const L2 = LT - LB; for (let d = 40; d < L2 - 40; d += 96) J.push(LB + d); }
+    const lkEl = $('#kLink'), LKL = lkEl.getTotalLength(), LK = Array.from({ length: 201 }, (_, i) => { const q = lkEl.getPointAtLength(LKL * i / 200); return [q.x, q.y]; }), lkpt = u => { const f = cl(u) * 200, i = Math.min(199, Math.floor(f)), r = f - i; return [LK[i][0] + (LK[i + 1][0] - LK[i][0]) * r, LK[i][1] + (LK[i + 1][1] - LK[i][1]) * r]; };
     const attr = (el, k, v) => { if (el['_' + k] !== v) { el['_' + k] = v; el.setAttribute(k, v); } };
     const css = (el, k, v) => { if (el['_s' + k] !== v) { el['_s' + k] = v; el.style[k] = v; } };
     const txt = (el, v) => { if (el._t !== v) { el._t = v; el.textContent = v; } };
@@ -194,7 +195,7 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       /* the mission comet (scroll) */
       if (S.comet) { trail(S.head, 230, 2.6, S.comet, S.heat); const q = pt(S.head); blob(SO, q[0], q[1], 22 + 30 * S.heat, (.4 + .5 * S.heat) * S.comet); blob(SW, q[0], q[1], 4.5, .55 * S.comet); }
       /* data link: packets falling to the ground station */
-      if (S.live) for (let i = 0; i < 4; i++) { const u = (t * .55 + i / 4) % 1, x = 600 + (GS[0] - 600) * u, y = 112 + (GS[1] - 112) * u; blob(SO, x, y, 6, S.live * Math.sin(u * Math.PI)); blob(SW, x, y, 2.6, S.live * Math.sin(u * Math.PI)); }
+      if (S.live) for (let i = 0; i < 4; i++) { const u = (t * .45 + i / 4) % 1, [x, y] = lkpt(u); blob(SO, x, y, 6, S.live * Math.sin(u * Math.PI)); blob(SW, x, y, 2.6, S.live * Math.sin(u * Math.PI)); }
       if (S.live) blob(SO, GS[0], GS[1], 16, .5 * S.live * (.7 + .3 * Math.sin(t * 6)));
       /* splashdown */
       if (S.sp) blob(SO, 970, 418, 40, .5 * Math.sin(S.sp * Math.PI) + .15);

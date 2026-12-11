@@ -667,3 +667,15 @@ html.slots .knext [data-slot]{outline:1.5px dashed var(--or);outline-offset:4px}
 /* menu: preto sólido no topo; vidro com desfoque só depois de rolar por cima das seções */
 .knav{background:#0B0D0C;backdrop-filter:none;-webkit-backdrop-filter:none;transition:background .45s var(--ease),box-shadow .45s var(--ease),backdrop-filter .45s var(--ease)}
 .knav.scr{background:rgba(11,13,12,.8);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 10px 30px -12px rgba(0,0,0,.45),inset 0 0 0 1px rgba(241,241,236,.06)}
+/* construção 21st: trilha em 3 camadas, nós, chip */
+.kls .trc path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.kls .trc .gr{stroke:#17191D;stroke-width:6}
+.kls .trc .tn{stroke:rgba(229,96,42,.3);stroke-width:1.5}
+.kls .trc .tn.lk{stroke:rgba(229,96,42,.2)}
+.kls .nd .no{fill:#0C0D10;stroke:#2B2E35;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.kls .nd .ni{fill:#E5602A;fill-opacity:.75}
+.kls .chip .ce{fill:none;stroke:#FFD2A8;stroke-opacity:.8;stroke-width:1;vector-effect:non-scaling-stroke}
+.kls .chip .ci{fill:none;stroke:rgba(60,20,5,.45);stroke-width:1;vector-effect:non-scaling-stroke}
+.kls .chip .cr{fill:none;stroke:rgba(255,178,122,.75);stroke-width:1;vector-effect:non-scaling-stroke}
+.kls .prog{stroke:rgba(255,138,61,.75);stroke-width:1.5}
+.kls .link{stroke:#FF8A3D;stroke-width:1.5;stroke-dasharray:none}
