@@ -1,0 +1,19 @@
+---
+interface Props { base?: string; home?: boolean; path?: string }
+const { base = '/v3', home = false, path = '' } = Astro.props;
+const products = [['Thor', `${base}/thor`], ['Tessera', `${base}/tessera`]];
+const company = [['About us', `${base}/about-us`], ['Team', `${base}/team`], ['Vision', `${base}/vision`], ['Updates', `${base}/updates`]];
+const versions = [['V1', `/anterior${path}`], ['V2', path || '/'], ['V3', `/v3${path}`]];
+const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4v5H4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>`;
+---
+<header class="knav" id="knav">
+  <a class="kbrand" href={home ? '#top' : `${base}`} aria-label="Astreia, home"><img src="/assets/logo.svg" alt="Astreia" width="86" height="30"></a>
+  <nav class="klinks" aria-label="Main">
+    <div class="kdd" data-nav="products"><button type="button" aria-haspopup="true">Products <i></i></button><div class="kddm">{products.map(([l, h]) => <a href={h}>{l}</a>)}</div></div>
+    <div class="kdd" data-nav="company"><button type="button" aria-haspopup="true">Company <i></i></button><div class="kddm">{company.map(([l, h]) => <a href={h}>{l}</a>)}</div></div>
+  </nav>
+  <div class="kright">
+    <div class="vsw" aria-label="Site versions">{versions.map(([l, h]) => <a href={h} class={l === 'V3' ? 'on' : ''}>{l}</a>)}</div>
+    <a class="kbtn light" href={`${base}/contact`}>Join the mission <b set:html={arrow}></b></a>
+  </div>
+</header>

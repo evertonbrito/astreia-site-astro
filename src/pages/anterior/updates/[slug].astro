@@ -1,0 +1,18 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Nav from '../../../components/Nav.astro';
+import Footer from '../../../components/Footer.astro';
+import V1Versions from '../../../components/inner/V1Versions.astro';
+import InnerBody from '../../../components/inner/InnerBody.astro';
+import { meta, article } from '../../../content/inner.js';
+import '../../../styles/inner.css';
+export function getStaticPaths() { return [{ params: { slug: article.slug } }]; }
+const m = meta.article;
+---
+<Base title={m.title} description={m.description}>
+  <Nav />
+  <InnerBody page="article" v="v1" base="/anterior" />
+  <Footer />
+  <V1Versions path={`/updates/${article.slug}`} />
+</Base>
+<script src="../../../scripts/inner.js"></script>

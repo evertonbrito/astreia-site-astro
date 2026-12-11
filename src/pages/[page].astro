@@ -1,0 +1,18 @@
+---
+/* V2 inner pages */
+import Orbit from '../layouts/Orbit.astro';
+import ONav from '../components/orbit/ONav.astro';
+import OFoot from '../components/orbit/OFoot.astro';
+import InnerBody from '../components/inner/InnerBody.astro';
+import { PAGES, meta } from '../content/inner.js';
+import '../styles/inner.css';
+export function getStaticPaths() { return PAGES.map(page => ({ params: { page } })); }
+const { page } = Astro.params;
+const m = meta[page];
+---
+<Orbit title={m.title} description={m.description} loader={false}>
+  <ONav path={`/${page}`} />
+  <InnerBody page={page} v="v2" base="" />
+  <OFoot />
+</Orbit>
+<script src="../scripts/inner.js"></script>

@@ -1,0 +1,18 @@
+---
+/* V2 header: pill nav with Products / Company menus, version switch, Join the mission. */
+interface Props { base?: string; home?: boolean; path?: string }
+const { base = '', home = false, path = '' } = Astro.props;
+const products = [['Thor', `${base}/thor`], ['Tessera', `${base}/tessera`]];
+const company = [['About us', `${base}/about-us`], ['Team', `${base}/team`], ['Vision', `${base}/vision`], ['Updates', `${base}/updates`]];
+---
+<header class="nav" id="nav">
+  <a class="brand" href={home ? '#top' : `${base}/`} aria-label="Astreia, home"><img src="/assets/logo.svg" alt="Astreia" width="92" height="32"></a>
+  <nav class="pill" aria-label="Main">
+    <a href={home ? '#top' : `${base}/`} class={home ? 'on' : ''} data-nav="top">Home</a>
+    <div class="dd" data-nav="products"><button type="button" aria-haspopup="true">Products <i></i></button><div class="ddm">{products.map(([l, h]) => <a href={h}>{l}</a>)}</div></div>
+    <div class="dd" data-nav="company"><button type="button" aria-haspopup="true">Company <i></i></button><div class="ddm">{company.map(([l, h]) => <a href={h}>{l}</a>)}</div></div>
+  </nav>
+  <div class="nr"><div class="vsw" aria-label="Site versions"><a href={`/anterior${path}`}>V1</a><a href={path || '/'} class="on">V2</a><a href={`/v3${path}`}>V3</a></div><a class="btn light" href={`${base}/contact`}><i></i>Join the mission</a></div>
+  <button class="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+</header>
+<div class="mnav" id="mnav"><span class="mh">Products</span>{products.map(([l, h]) => <a href={h}>{l}</a>)}<span class="mh">Company</span>{company.map(([l, h]) => <a href={h}>{l}</a>)}<a href={`${base}/contact`}>Join the mission</a><a class="mv" href={`/anterior${path}`}>V1 · Original</a><a class="mv" href={`/v3${path}`}>V3 · Contrast</a></div>

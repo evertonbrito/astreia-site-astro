@@ -1,0 +1,10 @@
+---
+/* V1 floating version switch, keeping the current page */
+interface Props { path?: string }
+const { path = '' } = Astro.props;
+const a = (on: boolean) => `padding:9px 11px;border-radius:8px;${on ? 'background:#E5602A;color:#0B0D0C' : 'color:#F1F1EC'};text-decoration:none`;
+---
+<nav class="v1vers" aria-label="Site versions" style="position:fixed;right:20px;bottom:20px;z-index:9999;display:flex;align-items:center;gap:4px;padding:5px;border-radius:12px;background:rgba(11,13,12,.9);border:1px solid rgba(241,241,236,.16);backdrop-filter:blur(12px);font:500 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase">
+  <span style="padding:0 8px;color:rgba(241,241,236,.5)">Versions</span>
+  <a href={`/anterior${path}`} style={a(true)}>V1</a><a href={path || '/'} style={a(false)}>V2</a><a href={`/v3${path}`} style={a(false)}>V3</a>
+</nav>

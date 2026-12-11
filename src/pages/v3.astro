@@ -1,5 +1,7 @@
 ---
 import FootMeta from '../components/FootMeta.astro';
+import KNav from '../components/kontra/KNav.astro';
+import KFoot from '../components/kontra/KFoot.astro';
 /* V3 — structure after the Kontra template; Astreia content, type and colours.
    Copy: "Astreia: estrutura da nova home" (Dec 10, 2026). Pages that do not exist yet point to their section here. */
 import Kontra from '../layouts/Kontra.astro';
@@ -55,17 +57,7 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
 ---
 <Kontra title="Astreia — Orbit, For All Mankind (V3)" description="Astreia is building the first autonomous lab station in orbit, with a ride home.">
 
-<header class="knav" id="knav">
-  <a class="kbrand" href="#top" aria-label="Astreia, home"><img src="/assets/logo.svg" alt="Astreia" width="86" height="30"></a>
-  <nav class="klinks" aria-label="Main">
-    <div class="kdd" data-nav="products"><button type="button" aria-haspopup="true">Products <i></i></button><div class="kddm">{products.map(([l, h]) => <a href={h}>{l}</a>)}</div></div>
-    <div class="kdd" data-nav="company"><button type="button" aria-haspopup="true">Company <i></i></button><div class="kddm">{company.map(([l, h]) => <a href={h}>{l}</a>)}</div></div>
-  </nav>
-  <div class="kright">
-    <div class="vsw" aria-label="Site versions">{versions.map(([l, h]) => <a href={h} class={l === 'V3' ? 'on' : ''}>{l}</a>)}</div>
-    <a class="kbtn light" href="#join">Join the mission <b set:html={arrow}></b></a>
-  </div>
-</header>
+<KNav home />
 
 <main id="top">
 
@@ -248,16 +240,7 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
 
 </main>
 
-<footer class="kfoot">
-  <div class="kfg2">
-    <div><h3>We’re building the place to work in orbit, and the ride home.</h3><a href="mailto:contact@astreia.space">contact@astreia.space</a><FootMeta /></div>
-    <div class="kfc"><span class="brk light">Products</span>{products.map(([l, h]) => <a href={h}>{l}</a>)}</div>
-    <div class="kfc"><span class="brk light">Company</span>{company.map(([l, h]) => <a href={h}>{l}</a>)}</div>
-    <div class="kfc"><span class="brk light">Status</span><span class="fst"><i></i>Tessera and Thor are in development.</span><span class="fnote2">Images are illustrative.</span><span class="utc" id="kutc">UTC 00:00:00</span><span class="brk light" style="margin-top:14px">Versions</span><a href="/anterior">V1 · Original</a><a href="/">V2 · Orbit</a><a href="/v3">V3 · Contrast</a></div>
-  </div>
-  <div class="kfword" aria-hidden="true" set:html={word}></div>
-  <div class="kfbot"><span>© 2026 Astreia Space Corporation</span><span>Orbit, For All Mankind</span><span>LEO · 400 km</span></div>
-</footer>
+<KFoot />
 
 <script src="../scripts/kontra.js"></script>
 </Kontra>

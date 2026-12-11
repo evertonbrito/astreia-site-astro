@@ -1,0 +1,16 @@
+---
+import Orbit from '../../layouts/Orbit.astro';
+import ONav from '../../components/orbit/ONav.astro';
+import OFoot from '../../components/orbit/OFoot.astro';
+import InnerBody from '../../components/inner/InnerBody.astro';
+import { meta, article } from '../../content/inner.js';
+import '../../styles/inner.css';
+export function getStaticPaths() { return [{ params: { slug: article.slug } }]; }
+const m = meta.article;
+---
+<Orbit title={m.title} description={m.description} loader={false}>
+  <ONav path={`/updates/${article.slug}`} />
+  <InnerBody page="article" v="v2" base="" />
+  <OFoot />
+</Orbit>
+<script src="../../scripts/inner.js"></script>

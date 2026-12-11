@@ -1,11 +1,12 @@
 ---
 import FootMeta from './FootMeta.astro';
+const B = '/anterior';
 ---
 <footer class="dark" data-theme="dark">
   <div class="wrap g">
     <div class="brand"><img src="/assets/logo.svg" alt="Astreia"><p class="t-small" style="max-width:40ch">We’re building the place to work in orbit, and the ride home.</p><span class="fstat"><i></i>Tessera and Thor are in development</span><p class="t-small" style="opacity:.6;margin-top:8px">Images are illustrative.</p><FootMeta /></div>
-    <div class="col"><div class="t-label">Products</div><ul><li><a href="#thor">Thor</a></li><li><a href="#products">Tessera</a></li></ul></div>
-    <div class="col"><div class="t-label">Company</div><ul><li><a href="#why">About us</a></li><li><a href="#company">Team</a></li><li><a href="#access">Vision</a></li><li><a href="#updates">Updates</a></li><li><a href="mailto:contact@astreia.space">contact@astreia.space</a></li></ul></div>
+    <div class="col"><div class="t-label">Products</div><ul><li><a href={`${B}/thor`}>Thor</a></li><li><a href={`${B}/tessera`}>Tessera</a></li></ul></div>
+    <div class="col"><div class="t-label">Company</div><ul><li><a href={`${B}/about-us`}>About us</a></li><li><a href={`${B}/team`}>Team</a></li><li><a href={`${B}/vision`}>Vision</a></li><li><a href={`${B}/updates`}>Updates</a></li><li><a href="mailto:contact@astreia.space">contact@astreia.space</a></li></ul></div>
     <div class="clk"><div class="t-label">UTC</div><p class="t-h3" id="futc" style="margin-top:var(--s3);font-variant-numeric:tabular-nums">--:--:--</p></div>
     <div class="base"><span class="t-mono">© 2026 Astreia Space Corporation</span><span class="t-mono">Orbit, for all mankind</span></div>
   </div>

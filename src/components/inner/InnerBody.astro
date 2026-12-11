@@ -1,0 +1,160 @@
+---
+/* Inner pages · one structure, three looks. `v` picks the label and button style; the version's CSS does the rest. */
+import { about, signature, vision, team, article, status, products, FRAMES, contact, linkify } from '../../content/inner.js';
+interface Props { page: string; v: 'v1' | 'v2' | 'v3'; base: string }
+const { page, v, base } = Astro.props;
+const L = (s: string) => linkify(s, base);
+const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>`;
+const lbl = (t: string) => v === 'v3' ? `<span class="ip-lbl brk">[ ${t} ]</span>` : v === 'v2' ? `<span class="ip-lbl lbl"><i class="sq"></i>${t}</span>` : `<span class="ip-lbl t-label">${t}</span>`;
+const btn = (t: string, href: string, kind = '') => `<a class="ip-btn ${kind}" href="${href}"><span>${t}</span><b>${arrow}</b></a>`;
+const prod = page === 'tessera' || page === 'thor' ? products[page as 'tessera' | 'thor'] : null;
+const sel = (label: string, opts: string[], id: string, req = true) => `<label class="ip-f" for="${id}"><span>${label}</span><span class="ip-sel"><select id="${id}" name="${label}"${req ? ' required' : ''}><option value="">${contact.select}</option>${opts.map(o => `<option>${o}</option>`).join('')}</select></span></label>`;
+const inp = (label: string, type: string, ph: string, id: string) => `<label class="ip-f" for="${id}"><span>${label}</span><input id="${id}" type="${type}" name="${label}" placeholder="${ph}"></label>`;
+---
+<main class={`ip ip-${v} ip-page-${page}`} id="top">
+
+{(page === 'about-us' || page === 'vision') && (
+  <>
+    <header class="ip-head ip-wrap">
+      <Fragment set:html={lbl(page === 'about-us' ? about.label : vision.label)} />
+      {page === 'about-us'
+        ? <h1 class="ip-h1">{about.intro.lines.map(l => <span class="ln">{l}</span>)}</h1>
+        : <h1 class="ip-h1">{vision.h}</h1>}
+    </header>
+    {page === 'about-us' && (
+      <section class="ip-wrap ip-intro" data-ip>
+        {about.intro.body.map(p => <p class="ip-lead">{p}</p>)}
+        <p class="ip-big">{about.intro.close}</p>
+      </section>
+    )}
+    {page === 'about-us' && about.sections.map((s, i) => (
+      <section class="ip-wrap ip-sec" id={s.id} data-ip>
+        <div class="ip-sech"><span class="ip-n">{String(i + 1).padStart(2, '0')}</span><h2 class="ip-h2">{s.h}</h2></div>
+        <div class="ip-prose">
+          {s.lead && <p class="ip-big">{s.lead}</p>}
+          {s.terms && <dl class="ip-terms">{s.terms.map(([k, t]) => <div><dt>{k}</dt><dd>{t}</dd></div>)}</dl>}
+          {s.p.map(p => typeof p === 'string' ? <p set:html={L(p)} /> : <blockquote class="ip-quote">{p.quote}</blockquote>)}
+        </div>
+      </section>
+    ))}
+    {page === 'vision' && (
+      <section class="ip-wrap ip-sec ip-manifest" data-ip>
+        <div class="ip-sech"><span class="ip-n">01</span></div>
+        <div class="ip-prose">{vision.p.map(p => typeof p === 'string' ? <p>{p}</p> : <blockquote class="ip-quote">{p.quote}</blockquote>)}</div>
+      </section>
+    )}
+    <section class="ip-wrap ip-sign" data-ip>
+      <figure class="ip-signfig"><img src={signature.photo} alt={signature.alt} loading="lazy"></figure>
+      <div class="ip-signtx"><img class="ip-signature" src={signature.sign} alt="" loading="lazy"><p><b>{signature.name}</b> <span>{signature.role}</span></p></div>
+    </section>
+  </>
+)}
+
+{page === 'team' && (
+  <>
+    <header class="ip-head ip-wrap"><Fragment set:html={lbl(team.label)} /><h1 class="ip-h1">{team.h}</h1></header>
+    <section class="ip-wrap ip-sec ip-teamsec" data-ip>
+      <div class="ip-sech"><span class="ip-n">01</span><h2 class="ip-h2">Leadership</h2></div>
+      <div class="ip-people two">{team.leadership.map(m => (
+        <article class="ip-person">
+          <img src={m.photo} alt={m.name} loading="lazy">
+          <div class="ip-pt"><h3>{m.name}</h3><span class="ip-role">{m.role}</span><p>{m.bio}</p>
+            <div class="ip-links"><a href={`mailto:${m.email}`}>Email: {m.email}</a>{m.links.map(([t, u]) => <a href={u} target="_blank" rel="noopener">{t} ↗</a>)}</div></div>
+        </article>))}</div>
+    </section>
+    <section class="ip-wrap ip-sec ip-teamsec" data-ip>
+      <div class="ip-sech"><span class="ip-n">02</span><h2 class="ip-h2">Alumni from</h2></div>
+      <ul class="ip-alumni">{team.alumni.map(([org, logo, who]) => (
+        <li><span class="ip-logo"><img src={logo} alt={org} loading="lazy"></span><b>{org}</b>{who.map(w => <span>{w}</span>)}</li>))}</ul>
+    </section>
+    <section class="ip-wrap ip-sec ip-teamsec" data-ip>
+      <div class="ip-sech"><span class="ip-n">03</span><h2 class="ip-h2">Advisors</h2></div>
+      <div class="ip-people three">{team.advisors.map(m => (
+        <article class="ip-person">
+          <img src={m.photo} alt={m.name} loading="lazy">
+          <div class="ip-pt"><h3>{m.name}</h3><span class="ip-role">{m.role}</span><p>{m.bio}</p>
+            <div class="ip-links">{m.links.map(([t, u]) => <a href={u} target="_blank" rel="noopener">{t} ↗</a>)}</div></div>
+        </article>))}</div>
+    </section>
+  </>
+)}
+
+{page === 'updates' && (
+  <>
+    <header class="ip-head ip-wrap ip-headrow"><div><Fragment set:html={lbl('Updates')} /><h1 class="ip-h1">Updates</h1></div><Fragment set:html={btn('Join the mission', `${base}/contact`, 'acc')} /></header>
+    <section class="ip-wrap ip-posts" data-ip>
+      <a class="ip-post" href={`${base}/updates/${article.slug}`}>
+        <span class="ip-pimg"><img src={article.thumb} alt={article.alt} loading="lazy"></span>
+        <span class="ip-ptx"><span class="ip-tag">[{article.tag}]</span><span class="ip-ptitle">{article.title}</span><span class="ip-pmeta"><span>{article.date}</span><span class="ip-more">Read more <b set:html={arrow} /></span></span></span>
+      </a>
+    </section>
+  </>
+)}
+
+{page === 'article' && (
+  <article class="ip-article">
+    <header class="ip-head ip-wrap ip-arthead">
+      <a class="ip-back" href={`${base}/updates`}><b set:html={arrow} />All updates</a>
+      <span class="ip-tag">[{article.tag}]</span>
+      <h1 class="ip-h1 ip-arth1">{article.title}</h1>
+      <p class="ip-date"><span>{article.date}</span><span>{article.updated}</span></p>
+    </header>
+    <figure class="ip-wrap ip-artfig" data-ip><img src={article.img} alt={article.alt}></figure>
+    <div class="ip-wrap ip-artbody" data-ip>
+      <p class="ip-big">{article.lead}</p>
+      {article.body.map(p => typeof p === 'string' ? <p set:html={L(p)} /> : <h2 class="ip-h2">{p.h}</h2>)}
+    </div>
+  </article>
+)}
+
+{page === 'contact' && (
+  <section class="ip-wrap ip-contact">
+    <div class="ip-ctx">
+      <Fragment set:html={lbl(contact.label)} />
+      <h1 class="ip-h1">{contact.h}</h1>
+      <p class="ip-lead" set:html={L(contact.intro)} />
+    </div>
+    <form class="ip-form" id="contactForm" action="#" novalidate data-ipform>
+      <Fragment set:html={contact.base.map(([l, t, ph], i) => inp(l, t, ph, `cf-b${i}`)).join('')} />
+      <Fragment set:html={sel(contact.intentLabel, contact.intents.map(x => x.l), 'cf-intent')} />
+      {contact.intents.map((x, j) => (
+        <div class="ip-branch" data-intent={x.l} hidden>
+          <Fragment set:html={x.fields.map(([l, t, ph], i) => Array.isArray(t) ? sel(l, t, `cf-${j}-${i}`) : inp(l, t, ph || '', `cf-${j}-${i}`)).join('')} />
+        </div>))}
+      <label class="ip-f ip-msg" for="cf-msg" hidden data-msg><span>{contact.message}</span><textarea id="cf-msg" name="Message" rows="5"></textarea></label>
+      <button type="submit" class="ip-btn acc ip-submit"><span>{contact.submit}</span><b set:html={arrow} /></button>
+    </form>
+  </section>
+)}
+
+{prod && (
+  <>
+    <header class="ip-phero">
+      <img class="ip-pbg" src={prod.hero} alt="" fetchpriority="high">
+      <div class="ip-wrap ip-pin">
+        <h1 class="ip-pname">{prod.name.toUpperCase()}</h1>
+        <p class="ip-pcode"><span>{prod.code}</span><span>{prod.tag}</span></p>
+        <a class="ip-scroll" href="#explore">Scroll to explore <b set:html={arrow} /></a>
+      </div>
+    </header>
+    <section class="ip-wrap ip-tour" id="explore" data-ip data-tour>
+      <div class="ip-tourhead"><Fragment set:html={lbl(prod.name)} /><h2 class="ip-h2">{prod.kind}</h2></div>
+      <div class="ip-tourgrid">
+        <div class="ip-view"><img src={`${prod.base}000.webp`} alt={`${prod.name}, ${prod.kind.toLowerCase()}`} data-view>{FRAMES.map(f => <link rel="prefetch" href={`${prod.base}${f}.webp`} />)}</div>
+        <ol class="ip-parts">{prod.parts.map(([t, d], i) => (
+          <li><button type="button" data-part={i} data-src={`${prod.base}${FRAMES[i]}.webp`} aria-expanded="false"><span class="ip-n">{String(i + 1).padStart(2, '0')}</span><span class="ip-pt2">{t}</span><i aria-hidden="true"></i></button><p>{d}</p></li>))}</ol>
+      </div>
+    </section>
+    <section class="ip-wrap ip-status" data-ip>
+      <Fragment set:html={lbl(status.h)} />
+      <p>{status.p}</p><p set:html={L(status.link)} />
+    </section>
+    <section class="ip-wrap ip-cta" data-ip>
+      <h2 class="ip-h1">{prod.cta.h}</h2>
+      <p class="ip-lead">{prod.cta.p}</p>
+      <Fragment set:html={btn(prod.cta.b, `${base}/contact?booking=${prod.cta.q}#contactForm`, 'acc')} />
+    </section>
+  </>
+)}
+
+</main>

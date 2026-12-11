@@ -1,0 +1,20 @@
+---
+/* V1 inner pages */
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import V1Versions from '../../components/inner/V1Versions.astro';
+import InnerBody from '../../components/inner/InnerBody.astro';
+import { PAGES, meta } from '../../content/inner.js';
+import '../../styles/inner.css';
+export function getStaticPaths() { return PAGES.map(page => ({ params: { page } })); }
+const { page } = Astro.params;
+const m = meta[page];
+---
+<Base title={m.title} description={m.description}>
+  <Nav />
+  <InnerBody page={page} v="v1" base="/anterior" />
+  <Footer />
+  <V1Versions path={`/${page}`} />
+</Base>
+<script src="../../scripts/inner.js"></script>

@@ -1,8 +1,8 @@
 ---
 import Preloader from '../components/Preloader.astro';
 import '../styles/kontra.css';
-interface Props { title: string; description: string }
-const { title, description } = Astro.props;
+interface Props { title: string; description: string; loader?: boolean }
+const { title, description, loader = true } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -21,7 +21,7 @@ const { title, description } = Astro.props;
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,200..400&family=Inter+Tight:wght@300;400;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
 </head>
 <body>
-  <Preloader />
+  {loader && <Preloader />}
   <slot />
 </body>
 </html>

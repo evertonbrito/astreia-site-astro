@@ -1,5 +1,7 @@
 ---
 import FootMeta from '../components/FootMeta.astro';
+import ONav from '../components/orbit/ONav.astro';
+import OFoot from '../components/orbit/OFoot.astro';
 import Orbit from '../layouts/Orbit.astro';
 import word from '../../public/assets/logo-word.svg?raw';
 
@@ -79,17 +81,7 @@ const tessGlyph = `<g class="tg"><circle r="30" class="thalo"/><g transform="rot
 ---
 <Orbit title="Astreia — Orbit, For All Mankind" description="Astreia is building the first autonomous lab station in orbit, with a ride home.">
 
-<header class="nav" id="nav">
-  <a class="brand" href="#top" aria-label="Astreia, home"><img src="/assets/logo.svg" alt="Astreia" width="92" height="32"></a>
-  <nav class="pill" aria-label="Main">
-    <a href="#top" class="on" data-nav="top">Home</a>
-    <div class="dd" data-nav="products"><button type="button" aria-haspopup="true">Products <i></i></button><div class="ddm">{products.map(([l, h]) => <a href={h}>{l}</a>)}</div></div>
-    <div class="dd" data-nav="company"><button type="button" aria-haspopup="true">Company <i></i></button><div class="ddm">{company.map(([l, h]) => <a href={h}>{l}</a>)}</div></div>
-  </nav>
-  <div class="nr"><div class="vsw" aria-label="Site versions"><a href="/anterior">V1</a><a href="/" class="on">V2</a><a href="/v3">V3</a></div><a class="btn light" href="#join"><i></i>Join the mission</a></div>
-  <button class="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
-</header>
-<div class="mnav" id="mnav"><span class="mh">Products</span>{products.map(([l, h]) => <a href={h}>{l}</a>)}<span class="mh">Company</span>{company.map(([l, h]) => <a href={h}>{l}</a>)}<a href="#join">Join the mission</a><a class="mv" href="/anterior">V1 · Original</a><a class="mv" href="/v3">V3 · Contrast</a></div>
+<ONav home />
 
 <main id="top">
 
@@ -369,22 +361,7 @@ const tessGlyph = `<g class="tg"><circle r="30" class="thalo"/><g transform="rot
 
 </main>
 
-<footer class="foot">
-  <div class="fg">
-    <div class="fbrand">
-      <img src="/assets/logo.svg" alt="Astreia" width="104" height="36">
-      <p class="ftag">We’re building the place to work in orbit, and the ride home.</p>
-      <FootMeta />
-    </div>
-    <div class="fcol"><span class="lbl">Products</span>{products.map(([l, h]) => <a href={h}>{l}</a>)}</div>
-    <div class="fcol"><span class="lbl">Company</span>{company.map(([l, h]) => <a href={h}>{l}</a>)}</div>
-    <div class="fcol fc"><span class="lbl">Contact</span><a class="mail" href="mailto:contact@astreia.space">contact@astreia.space</a>
-      <span class="lbl" style="margin-top:28px">Status</span><span class="fstat"><i></i>Tessera and Thor are in development.</span><span class="mut fnote">Images are illustrative.</span>
-      <span class="lbl" style="margin-top:28px">UTC</span><span class="futc" id="futc">00:00:00</span></div>
-  </div>
-  <div class="fbot"><span>© 2026 Astreia Space Corporation</span><span class="lbl">Orbit, For All Mankind</span></div>
-  <div class="fword" aria-hidden="true" set:html={word}></div>
-</footer>
+<OFoot />
 
 <script src="../scripts/orbit.js"></script>
 </Orbit>
