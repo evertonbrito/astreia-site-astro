@@ -240,5 +240,15 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
     set(0);
     if (RM) { set(.55); P = .55; bars(); draw(); }
     else new IntersectionObserver(([e]) => { e.isIntersecting ? start() : stop(); }, { threshold: .15 }).observe(card);
+    /* big screens: the section settles in the centre for a moment (soft glide in and out), the mission restarts from launch */
+    if (!RM) gsap.matchMedia().add('(min-width:1101px) and (min-height:700px)', () => {
+      const D = 120, HOLD = () => Math.round(innerHeight * 1.1);
+      const top = () => { const n = $('.knav'), fr = parseFloat(getComputedStyle(n).top) || 14; return Math.round(n.getBoundingClientRect().height + fr * 2); };
+      const tl = gsap.timeline({ defaults: { ease: 'none' } }).fromTo(card, { y: D }, { y: 0, ease: 'power1.out', duration: 2 * D }).to({}, { duration: HOLD() }).to(card, { y: -D, ease: 'power1.in', duration: 2 * D });
+      const restart = () => { el = 0; };
+      const st = ScrollTrigger.create({ trigger: '#loop', animation: tl, scrub: true, pin: '#loop', pinSpacing: true, refreshPriority: -2, invalidateOnRefresh: true,
+        start: () => 'top+=' + Math.round(parseFloat(getComputedStyle($('#loop')).paddingTop)) + ' ' + top() + 'px', end: () => '+=' + (HOLD() + 4 * D), onEnter: restart, onEnterBack: restart });
+      return () => { st.kill(); tl.kill(); gsap.set(card, { y: 0 }); };
+    });
   }
 }

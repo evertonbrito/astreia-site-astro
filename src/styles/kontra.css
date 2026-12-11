@@ -706,7 +706,6 @@ html.slots .knext [data-slot]{outline:1.5px dashed var(--or);outline-offset:4px}
 .klsw.sch::after{content:none}
 #loop .klf.kline{background:#0B0C0E}
 /* automático: sem pin, passos clicáveis com barra de progresso, pausa */
-@media(min-width:1101px) and (min-height:700px){html body #loop{margin-top:0}}
 .kl4 li{position:relative;cursor:pointer;outline:0}
 .kl4 li::before{content:"";position:absolute;left:0;right:0;top:-18px;height:1px;background:var(--or);transform-origin:0 50%;transform:scaleX(var(--sp,0))}
 .kl4 li:hover{opacity:.75}.kl4 li.on:hover{opacity:1}
@@ -728,3 +727,6 @@ html.slots .knext [data-slot]{outline:1.5px dashed var(--or);outline-offset:4px}
 .kmk.on i::before,.kmk.on i::after{background:var(--or)}
 @keyframes korb{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.kmk i::after{animation:none!important}}
+/* respiro: loop agora sem pin */
+html body .kloophead{padding-bottom:clamp(56px,6vw,104px)}
+html body #evidence{padding-top:clamp(104px,12vw,190px)!important}
