@@ -97,3 +97,7 @@ if (!RM) $$('.kpin, .kdark, .kfoot').forEach(el => gsap.fromTo(el, { scale: .95 
       onToggle: s => { if (!s.isActive) return; const k = KEY[h] || ''; groups.forEach(g => g.classList.toggle('on', g.dataset.nav === k)); } }); });
 }
 addEventListener('load', () => ScrollTrigger.refresh());
+
+/* the preloader hides the scrollbar; when it comes back the page gets narrower, so pinned frames measure again */
+{ let cw = document.documentElement.clientWidth, tid;
+  new ResizeObserver(() => { const w = document.documentElement.clientWidth; if (w === cw) return; cw = w; clearTimeout(tid); tid = setTimeout(() => ScrollTrigger.refresh(), 120); }).observe(document.documentElement); }
