@@ -864,3 +864,20 @@ html body #join{position:relative;overflow:hidden}
 .kcxl .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.06em;margin-bottom:-.06em}
 .kcxl .w>span{display:inline-block;will-change:transform}
 .kcxl i.kdot{display:inline-block;transform-origin:50% 80%}
+
+/* vision: rendered Tessera, one module, two, then a station. Tabs advance on their own while the section is visible */
+.kvx-station .kvst{position:relative;aspect-ratio:16/8.2;margin:clamp(8px,1vw,16px) calc(-1 * clamp(20px,2.4vw,36px)) 0;overflow:hidden}
+.kvx-station .kvearth{position:absolute;left:-10%;right:-10%;bottom:-62%;width:120%;max-width:none;opacity:.55;pointer-events:none;-webkit-mask-image:linear-gradient(to top,#000 30%,transparent 78%);mask-image:linear-gradient(to top,#000 30%,transparent 78%)}
+.kvx-station .kvimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:scale(.97);transition:opacity .9s var(--ease),transform 1.4s var(--ease)}
+.kvx-station .kvimg.on{opacity:1;transform:none}
+.kvx-station .kasr li{padding:0}
+.kvx-station .kasr button{all:unset;display:flex;flex-direction:column;gap:8px;cursor:pointer;width:100%}
+.kvx-station .kasr button:focus-visible{outline:1px solid var(--or);outline-offset:6px}
+.kvx-station .kasr li:not(.on):hover{opacity:.6}
+.kvx-station .kasr li.on::before{transition:transform var(--dur,6s) linear}
+@media(max-width:700px){.kvx-station .kvst{aspect-ratio:4/3}.kvx-station .kvimg{object-fit:cover;transform:scale(1.25)}.kvx-station .kvimg.on{transform:scale(1.18)}}
+@media(prefers-reduced-motion:reduce){.kvx-station .kvimg{transition:opacity .3s}.kvx-station .kasr li.on::before{transition:none}}
+.kvx-station .kvst{aspect-ratio:auto;height:clamp(300px,54vh,580px)}
+.kvx-station .kvearth{bottom:auto;top:62%;left:-8%;width:116%;opacity:.7;-webkit-mask-image:linear-gradient(to bottom,#000 10%,transparent 75%);mask-image:linear-gradient(to bottom,#000 10%,transparent 75%)}
+@media(max-width:700px){.kvx-station .kvst{height:auto;aspect-ratio:4/3.4}.kvx-station .kvearth{top:66%}}
+.kvx-station .kvearth{top:56%;-webkit-mask-image:linear-gradient(to bottom,#000 8%,transparent 58%);mask-image:linear-gradient(to bottom,#000 8%,transparent 58%)}

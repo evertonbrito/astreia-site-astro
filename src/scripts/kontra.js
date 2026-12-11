@@ -125,6 +125,24 @@ addEventListener('load', () => ScrollTrigger.refresh());
   new ResizeObserver(() => { const w = document.documentElement.clientWidth; if (w === cw) return; cw = w; clearTimeout(tid); tid = setTimeout(() => ScrollTrigger.refresh(), 120); }).observe(document.documentElement); }
 
 /* ?slots shows what each provisional image or figure is waiting for */
+/* vision (renders): one module, two, a station. Advances every 6 s while visible; a tab click jumps there */
+{
+  const st = $('[data-kvis]');
+  if (st) {
+    const imgs = $$('.kvimg', st), lis = $$('.kasr li', st), cnt = $('[data-count]', st), DUR = 6000;
+    let cur = 0, tid = 0, on = false;
+    const go = i => {
+      cur = (i + lis.length) % lis.length;
+      imgs.forEach((im, k) => im.classList.toggle('on', k === cur));
+      lis.forEach((li, k) => { li.classList.toggle('on', k === cur); li.style.setProperty('--sp', '0'); });
+      if (cnt) cnt.textContent = imgs[cur].dataset.n;
+      clearTimeout(tid);
+      if (on) { const li = lis[cur]; li.style.setProperty('--dur', DUR + 'ms'); requestAnimationFrame(() => requestAnimationFrame(() => li.style.setProperty('--sp', '1'))); tid = setTimeout(() => go(cur + 1), DUR); }
+    };
+    lis.forEach((li, k) => $('button', li).addEventListener('click', () => go(k)));
+    new IntersectionObserver(es => es.forEach(e => { on = e.isIntersecting; if (on) { imgs.forEach(im => { im.loading = 'eager'; }); go(cur); } else clearTimeout(tid); }), { threshold: .35 }).observe(st);
+  }
+}
 /* vision: the station assembles on the plate, module by module, as you scroll (desktop pins it in the centre) */
 {
   const st = $('[data-kasm]');
