@@ -127,21 +127,61 @@ addEventListener('load', () => ScrollTrigger.refresh());
 /* ?slots shows what each provisional image or figure is waiting for */
 if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add('slots');
 
-/* the loop in line: the orange route draws itself with the scroll, Thor rides it, the four steps light up in turn */
+/* the loop in line: the section holds while the whole mission plays on the scroll (glides in and out, no hard stop) */
 {
-  const svg = $('.kls');
-  if (svg) {
-    const tr = $('.trace', svg), th = $('.thor', svg), steps = $$('.kl4 li');
-    const L = tr.getTotalLength();
-    tr.style.strokeDasharray = L; tr.style.strokeDashoffset = L;
+  const svg = $('.kls'), card = $('#loop .kline');
+  if (svg && card) {
+    const t1 = $('#kT1'), t2 = $('#kT2'), thor = $('#kThor'), halo = $('.halo', thor), link = $('#kLink'), mk = $('#kMk');
+    const pulses = $$('.pulse', svg), rips = ['#kR1', '#kR2', '#kR3'].map(x => $(x)), steps = $$('.kl4 li');
+    const H = { ph: $('#hPh'), t: $('#hT'), a: $('#hA'), v: $('#hV'), d: $('#hD') };
+    const L1 = t1.getTotalLength(), L2 = t2.getTotalLength();
+    [t1, t2].forEach((t, i) => { const L = i ? L2 : L1; t.style.strokeDasharray = L; t.style.strokeDashoffset = L; });
+    const cl = v => Math.max(0, Math.min(1, v)), sm = t => t * t * (3 - 2 * t);
+    const yAlt = km => 1560 - (1200 + 274 * km / 400);
+    const pad = n => String(Math.floor(n)).padStart(2, '0');
+    const met = h => h < 24 ? `T+ ${pad(h)}:${pad(h * 60 % 60)}:${pad(h * 3600 % 60)}` : `T+ ${pad(h / 24)}d ${pad(h % 24)}h`;
+    const place = (path, len, at) => { const p0 = path.getPointAtLength(Math.max(0, Math.min(len, at))), p1 = path.getPointAtLength(Math.max(0, Math.min(len, at + 1))); const ang = Math.atan2(p1.y - p0.y, p1.x - p0.x) * 180 / Math.PI; thor.setAttribute('transform', `translate(${p0.x} ${p0.y}) rotate(${ang}) scale(1.5)`); };
     const set = p => {
-      tr.style.strokeDashoffset = L * (1 - p);
-      const pt = tr.getPointAtLength(Math.max(.01, L * p)); th.setAttribute('cx', pt.x); th.setAttribute('cy', pt.y);
-      const k = p < .02 ? -1 : p < .45 ? 0 : p < .52 ? 1 : p < .6 ? 2 : 3;
+      /* phases: 0–.06 pad · .06–.40 ascent · .40–.48 dock · .48–.66 run · .66–.94 return · .94–1 splashdown */
+      const up = sm(cl((p - .06) / .34)), dk = cl((p - .40) / .08), run = cl((p - .48) / .18), back = cl((p - .66) / .28), sp = cl((p - .94) / .06);
+      t1.style.strokeDashoffset = L1 * (1 - up); t2.style.strokeDashoffset = L2 * (1 - sm(back));
+      let alt, vel, h, ph;
+      if (p < .40) { place(t1, L1, L1 * up); alt = 400 * Math.pow(up, .85); vel = 7.66 * up; h = .15 * up; ph = up > 0 ? 'Ascent' : 'Standby'; }
+      else if (p < .66) { const x = 570 + 60 * dk; thor.setAttribute('transform', `translate(${x} 88) scale(1.5)`); alt = 400; vel = 7.66; h = .15 + 6 * dk + 24 * 21 * run; ph = run > 0 ? 'On station' : 'Docking'; }
+      else { place(t2, L2, L2 * sm(back)); alt = 400 * Math.pow(1 - sm(back), 1.25); vel = Math.max(.01, 7.66 * (1 - Math.pow(sm(back), 3))); h = 6.15 + 24 * 21 + 1.5 * back; ph = sp > 0 ? 'Recovered' : back > .55 ? 'Re-entry' : 'Return'; }
+      if (sp > 0) vel = 0;
+      const heat = back > .45 && back < .97 ? Math.sin(cl((back - .45) / .52) * Math.PI) : 0;
+      halo.style.opacity = (heat * .55).toFixed(2);
+      thor.style.opacity = p < .40 ? 1 : p < .66 ? (dk < 1 ? 1 : .0) : 1;
+      pulses.forEach((c, i) => { const k = run > 0 && run < 1 ? ((run * 5 + i * .5) % 1) : 0; c.setAttribute('r', 22 + 38 * k); c.style.opacity = run > 0 && run < 1 ? (1 - k) * .8 : 0; });
+      link.style.opacity = run > 0 && run < 1 ? 1 : 0; link.style.strokeDashoffset = -run * 400;
+      rips.forEach((c, i) => { const k = cl(sp * 1.4 - i * .2); c.setAttribute('r', 6 + 46 * k); c.style.opacity = sp > 0 ? (1 - k) * .9 : 0; });
+      mk.setAttribute('transform', `translate(0 ${yAlt(alt).toFixed(1)})`);
+      H.ph.textContent = ph; H.t.textContent = met(h); H.a.textContent = `${Math.round(alt)} km`; H.v.textContent = `${vel.toFixed(2)} km/s`;
+      H.d.textContent = run > 0 && run < 1 ? 'Live' : sp > 0 ? 'Results home' : 'Standby';
+      H.d.classList.toggle('hot', run > 0 && run < 1); H.ph.classList.toggle('hot', heat > .2);
+      const k = p < .06 ? -1 : p < .40 ? 0 : p < .48 ? 1 : p < .66 ? 2 : 3;
       steps.forEach((li, i) => li.classList.toggle('on', i <= k));
     };
     set(0);
     if (RM) set(1);
-    else ScrollTrigger.create({ trigger: '#loop .kline', start: 'top 75%', end: 'bottom 55%', scrub: .8, onUpdate: s => set(s.progress) });
+    else {
+      const D = 120;
+      gsap.matchMedia().add({ big: '(min-width:1101px) and (min-height:700px)', small: '(max-width:1100px), (max-height:699px)' }, ctx => {
+        if (ctx.conditions.small) { const st = ScrollTrigger.create({ trigger: card, start: 'top 75%', end: 'bottom 45%', scrub: .8, onUpdate: s => set(s.progress) }); return () => st.kill(); }
+        const top = () => { const n = $('.knav'), fr = parseFloat(getComputedStyle(n).top) || 14; return Math.round(n.getBoundingClientRect().height + fr * 2); };
+        const HOLD = () => Math.round(innerHeight * 2.4);
+        const tl = gsap.timeline({ defaults: { ease: 'none' } }).fromTo(card, { y: D }, { y: 0, ease: 'power1.out', duration: 2 * D }).to({}, { duration: HOLD() }).to(card, { y: -D, ease: 'power1.in', duration: 2 * D });
+        let hold = [0, 1];
+        const st = ScrollTrigger.create({
+          trigger: '#loop', animation: tl, scrub: true, pin: '#loop', pinSpacing: true, refreshPriority: -2, invalidateOnRefresh: true,
+          start: () => 'top+=' + Math.round(parseFloat(getComputedStyle($('#loop')).paddingTop)) + ' ' + top() + 'px',
+          end: () => '+=' + (HOLD() + 4 * D),
+          onRefresh: () => { const L = HOLD() + 4 * D; hold = [2 * D / L, (2 * D + HOLD()) / L]; },
+          onUpdate: s => set(cl((s.progress - hold[0]) / (hold[1] - hold[0])))
+        });
+        return () => { st.kill(); tl.kill(); gsap.set(card, { y: 0 }); };
+      });
+    }
   }
 }

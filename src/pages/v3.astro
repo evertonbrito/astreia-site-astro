@@ -142,16 +142,48 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
 </section>
 <section class="kloop" id="loop">
   <div class="klf kline">
-    <svg class="kls" viewBox="0 0 1200 470" aria-hidden="true">
-      <path class="g" d="M-20 470 A1150 1150 0 0 1 1220 470" />
-      <path class="g d" d="M-20 440 A1180 1180 0 0 1 1220 440" />
-      <path class="g d" d="M40 250 A980 980 0 0 1 1160 250" />
-      <path class="route" d="M250 404 C 300 250, 430 132, 575 118 M625 118 C 770 132, 900 250, 950 404" />
-      <path class="trace" d="M250 404 C 300 250, 430 132, 575 118 M625 118 C 770 132, 900 250, 950 404" />
-      <g class="tess" transform="translate(600 112) scale(1.5)"><rect x="-26" y="-13" width="52" height="26" rx="4" /><path d="M-26 0h-70M26 0h70" /><rect x="-96" y="-18" width="58" height="36" /><rect x="38" y="-18" width="58" height="36" /><path d="M-96 -6h58M-96 6h58M38 -6h58M38 6h58M-77 -18v36M-58 -18v36M57 -18v36M76 -18v36" class="f" /></g>
-      <g class="pt"><circle cx="250" cy="404" r="5" /><circle cx="575" cy="118" r="5" /><circle cx="625" cy="118" r="5" /><circle cx="950" cy="404" r="5" /></g>
-      <g class="lb"><text x="250" y="436">LAUNCH</text><text x="600" y="76">TESSERA · LEO 400 KM</text><text x="950" y="436">SPLASHDOWN</text></g>
-      <circle class="thor" r="7" cx="250" cy="404" />
+    <div class="klhud" aria-hidden="true">
+      <div><span>Mission</span><b id="hPh">Standby</b></div>
+      <div><span>MET</span><b id="hT">T+ 00:00:00</b></div>
+      <div><span>Altitude</span><b id="hA">0 km</b></div>
+      <div><span>Velocity</span><b id="hV">0.00 km/s</b></div>
+      <div><span>Data link</span><b id="hD">Standby</b></div>
+    </div>
+    <svg class="kls" viewBox="0 0 1200 440" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <defs>
+        <clipPath id="kEarth"><circle cx="600" cy="1560" r="1200" /></clipPath>
+        <linearGradient id="kFadeG" x1="0" y1="0" x2="0" y2="1"><stop offset=".9" stop-color="#fff" /><stop offset="1" stop-color="#000" /></linearGradient>
+        <mask id="kView" maskUnits="userSpaceOnUse" x="-600" y="-400" width="2400" height="840"><rect x="-600" y="-400" width="2400" height="840" fill="url(#kFadeG)" /></mask>
+        <linearGradient id="kHeat" gradientUnits="userSpaceOnUse" x1="700" y1="120" x2="970" y2="418"><stop offset="0" stop-color="#E5602A" /><stop offset=".55" stop-color="#FF8A3D" /><stop offset="1" stop-color="#FFE2C2" /></linearGradient>
+        <pattern id="kDots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" /></pattern>
+      </defs>
+      <rect class="dots" x="-600" y="-400" width="2400" height="1400" fill="url(#kDots)" />
+      <g mask="url(#kView)"><g class="earth" clip-path="url(#kEarth)"><ellipse cx="600" cy="1560" rx="216" ry="1200" /><ellipse cx="600" cy="1560" rx="504" ry="1200" /><ellipse cx="600" cy="1560" rx="792" ry="1200" /><ellipse cx="600" cy="1560" rx="1056" ry="1200" /><circle cx="600" cy="1560" r="1174" /><circle cx="600" cy="1560" r="1130" /><circle cx="600" cy="1560" r="1070" /></g></g>
+      <path class="limb" d="M-100 585.3 A1200 1200 0 0 1 1300 585.3" />
+      <path class="g d" d="M-100 563.2 A1218 1218 0 0 1 1300 563.2" />
+      <path class="g d" d="M-100 543.8 A1234 1234 0 0 1 1300 543.8" />
+      <path class="karman" d="M-100 502.1 A1268.5 1268.5 0 0 1 1300 502.1" />
+      <text class="lb l" x="1015" y="283.5">KÁRMÁN LINE · 100 KM</text>
+      <path class="orbit" d="M-100 262.8 A1474 1474 0 0 1 1300 262.8" />
+      <text class="lb l" x="1015" y="108.0">LEO · 400 KM</text>
+      <g class="ruler"><path d="M34 360.0h14" /><text x="56" y="364.0">0</text><path d="M34 342.9h7" /><path d="M34 325.8h7" /><path d="M34 308.6h7" /><path d="M34 291.5h14" /><text x="56" y="295.5">100</text><path d="M34 274.4h7" /><path d="M34 257.2h7" /><path d="M34 240.1h7" /><path d="M34 223.0h14" /><text x="56" y="227.0">200</text><path d="M34 205.9h7" /><path d="M34 188.8h7" /><path d="M34 171.6h7" /><path d="M34 154.5h14" /><text x="56" y="158.5">300</text><path d="M34 137.4h7" /><path d="M34 120.2h7" /><path d="M34 103.1h7" /><path d="M34 86.0h14" /><text x="56" y="90.0">400</text><path d="M34 360.0V86.0" /><text x="34" y="74.0">ALT KM</text><path class="mk" id="kMk" d="M28 0l-6 -4v8z" /></g>
+      <path class="route" d="M230 418 C 260 260, 420 100, 570 88 M630 88 C 780 100, 940 260, 970 418" />
+      <path class="trace" id="kT1" d="M230 418 C 260 260, 420 100, 570 88" />
+      <path class="trace heat" id="kT2" d="M630 88 C 780 100, 940 260, 970 418" />
+      <path class="link" id="kLink" d="M600 92 L 780 373.6" />
+      <g class="gs" transform="translate(780 373.6)"><path d="M-7 6 L0 -6 L7 6Z" /><text class="lb" x="0" y="24">GROUND</text></g>
+      <g class="tess" transform="translate(600 86)">
+        <path d="M-24 -11h48v22h-48z" /><path d="M-24 -11l-4 4v14l4 4M24 -11l4 4v14l-4 4" />
+        <path d="M-28 0h-16M28 0h16" /><path d="M-104 -16h60v32h-60zM44 -16h60v32h-60z" />
+        <path class="f" d="M-89 -16v32M-74 -16v32M-59 -16v32M59 -16v32M74 -16v32M89 -16v32M-104 0h60M44 0h60" />
+        <path d="M-8 -11v-16h22v16" class="f" />
+        <circle class="pulse" r="30" /><circle class="pulse p2" r="30" />
+      </g>
+      <text class="lb" x="600" y="44">TESSERA · LEO 400 KM</text>
+      <g class="pt"><circle cx="230" cy="418" r="4.5" /><circle cx="570" cy="88" r="4" /><circle cx="630" cy="88" r="4" /><circle cx="970" cy="418" r="4.5" /></g>
+      <g class="rip"><circle id="kR1" cx="970" cy="418" r="0" /><circle id="kR2" cx="970" cy="418" r="0" /><circle id="kR3" cx="970" cy="418" r="0" /></g>
+      <text class="lb" x="230" y="436">LAUNCH</text><text class="lb" x="970" y="436">SPLASHDOWN</text>
+      <g class="thor" id="kThor"><circle class="halo" r="16" /><path d="M-15 0 C -7 -5.5, 7 -5.5, 15 -1.5 L 17 0 L 15 1.5 C 7 5.5, -7 5.5, -15 0Z" /><path class="f" d="M-6 -4v8M4 -4.5v9" /></g>
     </svg>
     <ol class="kl4">{how.map(([n, k, d]) => <li><span class="brk light">{n} · {k}</span><p>{d}</p></li>)}</ol>
   </div>
