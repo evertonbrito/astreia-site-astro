@@ -27,6 +27,7 @@ import { gsap, ScrollTrigger, $, $$, RM, whenReady, lenis } from './motion.js';
     return () => tr.kill();
   }); ScrollTrigger.refresh(); });
   function pinPlatform() {
+    const D = innerWidth < 701 ? 50 : 120; /* phones: a shorter glide, the card settles almost at once */
     const top = () => { const n = $('.knav'), fr = parseFloat(getComputedStyle(n).top) || 14; return Math.round(n.getBoundingClientRect().height + fr * 2); };
     const H = () => Math.round(innerHeight * .9 * (b.length - 1));
     const tl = gsap.timeline({ defaults: { ease: 'none' } })
@@ -281,7 +282,7 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       rips.forEach((c, i) => { const k = cl(spl * 1.2 - i * .2 + (p > S1 ? he * 2 : 0)); attr(c, 'r', (6 + 50 * Math.min(1, k)).toFixed(1)); css(c, 'opacity', p >= B1 && he < .5 ? ((1 - Math.min(1, k)) * .9).toFixed(2) : '0'); });
       txt(H.ph, ph); txt(H.t, met(h)); txt(H.a, `${Math.round(alt)} km`); txt(H.v, `${vel.toFixed(2)} km/s`);
       const k = p < A0 ? -1 : p < A1 ? 0 : p < D1 ? 1 : p < R1 ? 2 : 3;
-      steps.forEach((li, i) => tog(li, 'on', i <= k));
+      steps.forEach((li, i) => { tog(li, 'on', i <= k); tog(li, 'cur', i === Math.max(0, k)); });
       tog(M('kM1'), 'on', k <= 0); tog(M('kM2'), 'on', k === 1 || k === 2); tog(M('kM3'), 'on', (run > 0 && run < 1) || p > H1); tog(M('kM4'), 'on', p > B1 && p <= H1);
       if (RM || !raf) draw();
     };

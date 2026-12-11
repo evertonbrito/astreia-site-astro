@@ -888,3 +888,22 @@ html body #join{position:relative;overflow:hidden}
 /* phones: the products card is a little shorter so it fits under the menu and can hold in place like on desktop */
 @media(max-width:700px){html body #platform .kpimg{aspect-ratio:16/8.2}html body #platform .kptitle{margin-top:4px}html body #platform .kpg{gap:14px}}
 @media(min-width:701px) and (max-width:1100px){html body #platform .kpimg{aspect-ratio:16/8.6}}
+/* phones: a compact products card that fits the visible screen (Safari bars included), so it can hold in place */
+@media(max-width:700px){
+  html body #platform .kptitle{display:none}                 /* the line is repeated in "How it works" right below */
+  html body #platform .kpi>.brk{display:none}                /* same words as the active tab */
+  html body #platform .kpimg{aspect-ratio:auto;height:clamp(120px,19svh,170px)}
+  html body #platform .kpi p{font-size:15px;line-height:1.5}
+  html body #platform .kpg{gap:12px}
+  html body #platform .kpin{padding-top:16px;padding-bottom:16px}
+}
+/* phones: the four steps sit on one row of labels with their progress bars; only the current step's description shows below */
+@media(max-width:760px){
+  .kl4{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:10px;row-gap:14px;padding-top:16px}
+  .kl4 li{display:contents}
+  .kl4 li .brk{position:relative;grid-row:1;font-size:10px;letter-spacing:.1em;white-space:nowrap;opacity:.38;transition:opacity .4s var(--ease),color .4s}
+  .kl4 li.on .brk{opacity:1}
+  .kl4 li .brk::before{content:"";position:absolute;left:0;right:0;top:-16px;height:1px;background:var(--or);transform-origin:0 50%;transform:scaleX(var(--sp,0))}
+  .kl4 li p{grid-row:2;grid-column:1/-1;max-width:none;font-size:16px;opacity:0;transform:translateY(6px);transition:opacity .45s var(--ease),transform .45s var(--ease);pointer-events:none}
+  .kl4 li.cur p{opacity:1;transform:none}
+}
