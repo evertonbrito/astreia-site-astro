@@ -131,100 +131,143 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
 {
   const svg = $('.kls.kfg'), card = $('#loop .kline');
   if (svg && card) {
-    const route = $('#kRoute'), prog = $('#kProg'), thor = $('#kThor'), link = $('#kLink');
-    const pulses = $$('.pulse', svg), rips = ['#kR1', '#kR2', '#kR3'].map(x => $(x)), steps = $$('.kl4 li');
+    const route = $('#kRoute'), steps = $$('.kl4 li');
     const H = { ph: $('#hPh'), t: $('#hT'), a: $('#hA'), v: $('#hV'), d: $('#hD') };
-    const wrap = $('.klsw'), VB = wrap.dataset.vb.split(' ').map(Number), GS = wrap.dataset.gs.split(' ').map(Number);
+    const wrap = $('.klsw'), bgSvg = $('.kls.kbg', wrap), VB = wrap.dataset.vb.split(' ').map(Number), GS = wrap.dataset.gs.split(' ').map(Number);
     const LT = route.getTotalLength(), LA = (() => { let lo = 0, hi = LT; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; route.getPointAtLength(m).x < 570 ? lo = m : hi = m; } return lo; })(), LB = LA + 60;
-    const cl = v => Math.max(0, Math.min(1, v)), sm = t => t * t * (3 - 2 * t);
+    const cl = v => Math.max(0, Math.min(1, v)), sm = t => t * t * (3 - 2 * t), lerp = (a, b, t) => a + (b - a) * t;
     const pad = n => String(Math.floor(n)).padStart(2, '0');
     const met = h => h < 24 ? `T+ ${pad(h)}:${pad(h * 60 % 60)}:${pad(h * 3600 % 60)}` : `T+ ${pad(h / 24)}d ${pad(h % 24)}h`;
     /* route sampled once: no SVG geometry queries while scrolling */
     const N = 900, P = Array.from({ length: N + 1 }, (_, i) => { const q = route.getPointAtLength(LT * i / N); return [q.x, q.y]; });
     const pt = s => { const f = cl(s / LT) * N, i = Math.min(N - 1, Math.floor(f)), r = f - i, a = P[i], b = P[i + 1]; return [a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r, Math.atan2(b[1] - a[1], b[0] - a[0])]; };
-    /* joints along the tube (same rule as the drawing): light up as light passes */
     const J = []; for (let d = 30; d < LA - 30; d += 58) J.push(d); { const L2 = LT - LB; for (let d = 30; d < L2 - 30; d += 58) J.push(LB + d); }
-    const attr = (el, k, v) => { if (el['_' + k] !== v) { el['_' + k] = v; el.setAttribute(k, v); } };
-    const css = (el, k, v) => { if (el['_s' + k] !== v) { el['_s' + k] = v; el.style[k] = v; } };
     const txt = (el, v) => { if (el._t !== v) { el._t = v; el.textContent = v; } };
     const tog = (el, c, on) => { if (el['_c' + c] !== on) { el['_c' + c] = on; el.classList.toggle(c, on); } };
-    prog.style.strokeDasharray = `0 ${LT + 400}`;
-    /* viewBox → pixels in the wrapper */
-    const T = { k: 1, ox: 0, oy: 0 };
+    /* vector parts drawn live */
+    const P2 = d => new Path2D(d);
+    const thorP = $$('#kThor path').map(e => ({ p: P2(e.getAttribute('d')), c: e.getAttribute('class') }));
+    const routeP = P2(route.getAttribute('d')), linkP = P2($('#kLink').getAttribute('d'));
+    /* camera: centre (x, y) in drawing units and zoom; the plate is painted once and the camera crops it */
+    const scene = $('.kscene', wrap), sg = scene.getContext('2d'), fx = $('.kfx', wrap), g = fx.getContext('2d');
+    const V = { W: 1, H: 1, k: 1, dpr: 1 }, CAM = { x: VB[0] + VB[2] / 2, y: VB[1] + VB[3] / 2, z: 1 };
+    let plate = null, PR = null;
     const mks = $$('.kmk', wrap), tip = $('.ktip', wrap);
-    const fx = $('.kfx', wrap), g = fx.getContext('2d'); let dpr = 1;
-    const layout = () => { const w = svg.clientWidth, h = svg.clientHeight; T.k = Math.min(w / VB[2], h / VB[3]); T.ox = (wrap.clientWidth - w) / 2 + (w - VB[2] * T.k) / 2 - VB[0] * T.k; T.oy = (h - VB[3] * T.k) / 2 - VB[1] * T.k;
-      mks.forEach(m => { m._x = T.ox + m.dataset.x * T.k; m._y = T.oy + m.dataset.y * T.k; m.style.transform = `translate(${m._x.toFixed(1)}px,${m._y.toFixed(1)}px)`; m.hidden = m._x < 12 || m._x > wrap.clientWidth - 12; });
-      dpr = Math.min(devicePixelRatio || 1, 1.75); fx.width = Math.round(wrap.clientWidth * dpr); fx.height = Math.round(wrap.clientHeight * dpr); draw(); };
+    const sx = x => (x - CAM.x) * V.k * CAM.z + V.W / 2, sy = y => (y - CAM.y) * V.k * CAM.z + V.H / 2;
+    const paint = () => {
+      const R = PR; if (!R) return;
+      const u = 1 / (V.k * 1.55);
+      const st = `*{vector-effect:none!important}.t :is(path,rect,polygon,circle,ellipse){stroke-width:${u}px;stroke-linejoin:round;stroke-linecap:round}.t :is(path,rect,polygon,circle,ellipse):not([fill]){fill:none}.t.outline *{stroke:rgba(241,241,236,.6)}.t.structure *{stroke:rgba(241,241,236,.4)}.t.detail *{stroke:rgba(241,241,236,.22)}.t.axes *{stroke:rgba(241,241,236,.24)}.t [fill^="url"]{stroke:none!important}.t.structure .tube{stroke-width:12px;stroke:rgba(241,241,236,.32)}.t.structure .tin{stroke-width:10px;stroke:#000}.hid{stroke-dasharray:6 5}.ctr{stroke-dasharray:26 6 3 6}pattern path{stroke:rgba(241,241,236,.15);stroke-width:${u * .8}px}.stars circle{fill:#F1F1EC}.earth :is(ellipse,circle){stroke:url(#kEarthS)!important;opacity:.18}.t.nodes circle{stroke:rgba(241,241,236,.5)}`;
+      const c = bgSvg.cloneNode(true); c.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); c.setAttribute('viewBox', `${R.x} ${R.y} ${R.w} ${R.h}`); c.setAttribute('width', R.pw); c.setAttribute('height', R.ph); c.removeAttribute('class'); c.setAttribute('preserveAspectRatio', 'none');
+      const s = document.createElementNS('http://www.w3.org/2000/svg', 'style'); s.textContent = st; c.insertBefore(s, c.firstChild);
+      const img = new Image(), id = (paint.n = (paint.n || 0) + 1);
+      img.onload = () => { if (id !== paint.n) return; const off = document.createElement('canvas'); off.width = R.pw; off.height = R.ph; off.getContext('2d').drawImage(img, 0, 0, R.pw, R.ph); off.className = 'kplate'; off.style.width = R.pw / V.pd + 'px'; off.style.height = R.ph / V.pd + 'px'; if (plate) plate.c.remove(); wrap.insertBefore(off, scene); plate = { c: off, R }; wrap.classList.add('cam'); dirty = true; draw(); };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(c));
+    };
+    const layout = () => {
+      V.W = wrap.clientWidth; V.H = wrap.clientHeight; V.k = Math.min(V.W / VB[2], V.H / VB[3]); V.dpr = Math.min(devicePixelRatio || 1, 1.5); V.pd = Math.min(devicePixelRatio || 1, 2);
+      for (const cv of [scene, fx]) { cv.width = Math.round(V.W * V.dpr); cv.height = Math.round(V.H * V.dpr); }
+      /* plate region = what the wide shot shows; resolution enough for the closest shot */
+      const w = V.W / V.k, h = V.H / V.k, x = VB[0] + VB[2] / 2 - w / 2, y = VB[1] + VB[3] / 2 - h / 2;
+      let Z = 2.6; const px = (z) => w * V.k * z * V.pd * h * V.k * z * V.pd; while (Z > 1.2 && px(Z) > 14e6) Z -= .1;
+      PR = { x, y, w, h, pw: Math.round(w * V.k * Z * V.pd), ph: Math.round(h * V.k * Z * V.pd) };
+      dirty = true; paint(); draw();
+    };
     let open = null;
-    const show = m => { open = m; $('b', tip).textContent = m.dataset.t; $('span', tip).textContent = m.dataset.d; tip.classList.add('on'); const tw = tip.offsetWidth, th = tip.offsetHeight, W = wrap.clientWidth; let x = m._x + 18, y = m._y - th / 2; if (x + tw > W - 8) x = m._x - 18 - tw; x = Math.max(4, Math.min(W - tw - 4, x)); if (x < m._x + 12 && x + tw > m._x - 12) y = m._y + 18; else y = Math.max(4, Math.min(wrap.clientHeight - th - 4, y)); tip.style.transform = `translate(${x.toFixed(0)}px,${y.toFixed(0)}px)`; };
+    const place = () => { mks.forEach(m => { m._x = sx(+m.dataset.x); m._y = sy(+m.dataset.y); const off = m._x < 12 || m._x > V.W - 12 || m._y < 12 || m._y > V.H - 12; if (m._off !== off) { m._off = off; m.hidden = off; if (off && open === m) hide(); } m.style.transform = `translate(${m._x.toFixed(1)}px,${m._y.toFixed(1)}px)`; }); if (open) posTip(open); };
+    const posTip = m => { const tw = tip.offsetWidth, th = tip.offsetHeight, W = V.W; let x = m._x + 18, y; if (x + tw > W - 8) x = m._x - 18 - tw; x = Math.max(4, Math.min(W - tw - 4, x)); if (x < m._x + 12 && x + tw > m._x - 12) y = m._y + 18; else y = m._y - th / 2; y = Math.max(4, Math.min(V.H - th - 4, y)); tip.style.transform = `translate(${x.toFixed(0)}px,${y.toFixed(0)}px)`; };
+    const show = m => { open = m; $('b', tip).textContent = m.dataset.t; $('span', tip).textContent = m.dataset.d; tip.classList.add('on'); posTip(m); };
     const hide = () => { open = null; tip.classList.remove('on'); };
     mks.forEach(m => { m.addEventListener('mouseenter', () => show(m)); m.addEventListener('mouseleave', hide); m.addEventListener('focus', () => { m._f = performance.now(); show(m); }); m.addEventListener('blur', hide); m.addEventListener('click', e => { e.stopPropagation(); if (open === m && performance.now() - (m._f || 0) > 350) hide(); else show(m); }); });
     document.addEventListener('click', e => { if (open && !wrap.contains(e.target)) hide(); });
-    /* light: drawn on a canvas with additive blending (bloom on the dark plate) */
+    /* light sprites (additive) */
     const sprite = (c0, c1) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, c0); gr.addColorStop(.25, c1); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); return c; };
     const SO = sprite('rgba(255,190,140,1)', 'rgba(229,96,42,.45)'), SW = sprite('rgba(255,255,255,1)', 'rgba(255,220,190,.35)'), SM = sprite('rgba(229,96,42,.9)', 'rgba(185,68,110,.25)');
-    const X = x => (T.ox + x * T.k) * dpr, Y = y => (T.oy + y * T.k) * dpr;
-    const blob = (img, x, y, r, a) => { if (a <= .005) return; g.globalAlpha = Math.min(1, a); const R = r * T.k * dpr; g.drawImage(img, X(x) - R, Y(y) - R, R * 2, R * 2); };
+    const blob = (img, x, y, r, a) => { if (a <= .005) return; g.globalAlpha = Math.min(1, a); const R = r * V.k * CAM.z * V.dpr; g.drawImage(img, sx(x) * V.dpr - R, sy(y) * V.dpr - R, R * 2, R * 2); };
     const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
     const HEAD = [255, 244, 230], MID = [255, 138, 61], TAIL = [185, 68, 110];
-    const trail = (s, len, w, a, hot = 0) => { const M = 28; g.lineCap = 'round'; let prev = pt(s);
+    const trail = (s, len, w, a, hot = 0) => { const M = 30; g.lineCap = 'round'; let prev = pt(s); const zz = V.k * CAM.z * V.dpr;
       for (let k = 1; k <= M; k++) { const ss = s - len * k / M; if (ss < 0) break; const q = pt(ss), t = k / M, c = t < .35 ? mix(HEAD, MID, t / .35) : mix(MID, TAIL, (t - .35) / .65);
-        const al = a * Math.pow(1 - t, 1.4); g.globalAlpha = al; g.strokeStyle = `rgb(${hot ? mix(c, HEAD, hot * .5) : c})`; g.lineWidth = Math.max(.6, w * (1 - t * .6)) * T.k * dpr;
-        g.beginPath(); g.moveTo(X(prev[0]), Y(prev[1])); g.lineTo(X(q[0]), Y(q[1])); g.stroke(); prev = q; } };
-    const S = { head: 0, comet: 0, heat: 0, live: 0, run: 0, sp: 0 };
+        g.globalAlpha = a * Math.pow(1 - t, 1.4); g.strokeStyle = `rgb(${hot ? mix(c, HEAD, hot * .5) : c})`; g.lineWidth = Math.max(.7, w * (1 - t * .6) * Math.sqrt(CAM.z)) * V.dpr;
+        g.beginPath(); g.moveTo(sx(prev[0]) * V.dpr, sy(prev[1]) * V.dpr); g.lineTo(sx(q[0]) * V.dpr, sy(q[1]) * V.dpr); g.stroke(); prev = q; } };
+    const S = { p: 0, head: 0, thor: null, thorA: 0, comet: 0, heat: 0, live: 0, run: 0, sp: 0 };
     let now = 0;
+    let dirty = true;
     const draw = () => {
+      const D = V.dpr, zk = V.k * CAM.z;
+      if (dirty || S.live) { dirty = false; drawScene(D, zk); } drawLight();
+      place();
+    };
+    const drawScene = (D, zk) => {
+      /* plate */
+      sg.setTransform(1, 0, 0, 1, 0, 0); sg.clearRect(0, 0, scene.width, scene.height);
+      if (plate) { const R = plate.R, Z = R.pw / (R.w * V.k * V.pd); plate.c.style.transform = `translate(${sx(R.x).toFixed(2)}px,${sy(R.y).toFixed(2)}px) scale(${(CAM.z / Z).toFixed(5)})`; }
+      /* live vectors, in drawing units */
+      sg.setTransform(zk * D, 0, 0, zk * D, (V.W / 2 - CAM.x * zk) * D, (V.H / 2 - CAM.y * zk) * D);
+      const hair = 1 / zk;
+      sg.lineCap = 'round'; sg.lineJoin = 'round';
+      if (S.head > 0) { sg.setLineDash([S.head, LT + 400]); sg.strokeStyle = 'rgba(229,96,42,.5)'; sg.lineWidth = 1.3 * hair; sg.stroke(routeP); sg.setLineDash([]); }
+      if (S.live) { sg.setLineDash([3, 7]); sg.lineDashOffset = -now / 40; sg.strokeStyle = `rgba(229,96,42,${.6 * S.live})`; sg.lineWidth = hair; sg.stroke(linkP); sg.setLineDash([]); sg.lineDashOffset = 0;
+        for (let i = 0; i < 2; i++) { const k = (S.run * 5 + i * .5) % 1; sg.globalAlpha = (1 - k) * .7 * S.live; sg.strokeStyle = '#E5602A'; sg.beginPath(); sg.arc(600, 86, 26 + 50 * k, 0, 7); sg.stroke(); } sg.globalAlpha = 1; }
+      if (S.sp) for (let i = 0; i < 3; i++) { const k = cl(S.sp * 1.4 - i * .2); sg.globalAlpha = (1 - k) * .9; sg.strokeStyle = 'rgba(241,241,236,.55)'; sg.lineWidth = hair; sg.beginPath(); sg.ellipse(970, 418.5, 6 + 56 * k, (6 + 56 * k) * .32, .31, 0, 7); sg.stroke(); }
+      sg.globalAlpha = 1;
+      if (S.thor && S.thorA > .01) { const [x, y, a] = S.thor; sg.save(); sg.globalAlpha = S.thorA; sg.translate(x, y); sg.rotate(a); sg.scale(.8, .8); const hw = hair / .8;
+        thorP.forEach(o => { if (o.c === 'hull') { sg.fillStyle = '#0B0B0B'; sg.fill(o.p); sg.strokeStyle = 'rgba(241,241,236,.92)'; sg.lineWidth = hw * 1.1; sg.stroke(o.p); } else if (o.c === 'sh') { sg.fillStyle = 'rgba(201,162,126,.32)'; sg.fill(o.p); sg.strokeStyle = 'rgba(241,241,236,.6)'; sg.lineWidth = hw; sg.stroke(o.p); } else { sg.strokeStyle = o.c === 'hot' ? '#E5602A' : 'rgba(241,241,236,.38)'; sg.lineWidth = hw; sg.stroke(o.p); } }); sg.restore(); }
+    };
+    const drawLight = () => {
+      /* light */
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, fx.width, fx.height); g.globalCompositeOperation = 'lighter';
       const t = now / 1000;
-      /* Tessera core */
-      blob(SM, 600, 86, 120, .16 + .34 * S.live * (.8 + .2 * Math.sin(t * 3)));
-      blob(SO, 600, 86, 22, .25 + .55 * S.live);
-      /* ambient packets round the loop */
+      blob(SM, 600, 86, 120, .14 + .36 * S.live * (.8 + .2 * Math.sin(t * 3)) + .3 * S.dock);
+      blob(SO, 600, 86, 22, .22 + .58 * S.live + .4 * S.dock);
       const pk = [];
-      if (!RM) for (let i = 0; i < 3; i++) { const s = (t * 85 + i * LT / 3) % LT, fade = Math.min(1, s / 60, (LT - s) / 60); pk.push(s); trail(s, 70, 1.7, .75 * fade); blob(SW, ...pt(s).slice(0, 2), 7, .7 * fade); }
-      /* joints flash when light passes */
+      if (!RM) for (let i = 0; i < 3; i++) { const s = (t * 85 + i * LT / 3) % LT, fade = Math.min(1, s / 60, (LT - s) / 60); pk.push(s); trail(s, 70, 1.6, .7 * fade); const q = pt(s); blob(SW, q[0], q[1], 6, .65 * fade); }
       J.forEach(d => { let a = 0; pk.forEach(s => { const dd = s - d; if (dd > -4 && dd < 40) a = Math.max(a, 1 - Math.max(0, dd) / 40); }); if (S.comet) { const dd = S.head - d; if (dd > -4 && dd < 90) a = Math.max(a, 1.3 * (1 - Math.max(0, dd) / 90)); } if (a > 0) { const q = pt(d); blob(SO, q[0], q[1], 9, a * .9); } });
-      /* the mission comet (scroll) */
-      if (S.comet) { trail(S.head, 230, 2.6, S.comet, S.heat); const q = pt(S.head); blob(SO, q[0], q[1], 22 + 30 * S.heat, (.4 + .5 * S.heat) * S.comet); blob(SW, q[0], q[1], 4.5, .55 * S.comet); }
-      /* data link: packets falling to the ground station */
+      if (S.comet) { trail(S.head, 230, 2.6, S.comet, S.heat); const q = pt(S.head); blob(SO, q[0], q[1], 20 + 30 * S.heat, (.38 + .5 * S.heat) * S.comet); blob(SW, q[0], q[1], 4, .5 * S.comet); }
+      if (S.ign) { blob(SO, 212, 360, 40, S.ign); blob(SW, 212, 360, 10, S.ign * .8); }
       if (S.live) for (let i = 0; i < 4; i++) { const u = (t * .55 + i / 4) % 1, x = 600 + (GS[0] - 600) * u, y = 112 + (GS[1] - 112) * u; blob(SO, x, y, 6, S.live * Math.sin(u * Math.PI)); blob(SW, x, y, 2.6, S.live * Math.sin(u * Math.PI)); }
       if (S.live) blob(SO, GS[0], GS[1], 16, .5 * S.live * (.7 + .3 * Math.sin(t * 6)));
-      /* splashdown */
-      if (S.sp) blob(SO, 970, 418, 40, .5 * Math.sin(S.sp * Math.PI) + .15);
+      if (S.sp) blob(SO, 970, 418, 40, .5 * Math.sin(S.sp * Math.PI) + .12);
       g.globalAlpha = 1;
     };
-    layout(); new ResizeObserver(layout).observe(wrap);
+    /* camera script along the mission: [p, x, y, zoom] */
+    const KEYS = [[0, 214, 352, 2.5], [.06, 222, 340, 2.25], [.4, 548, 104, 2.2], [.47, 598, 104, 2.75], [.52, 600, 112, 2.6], [.62, 668, 210, 1.3], [.66, 640, 200, 1.2], [.94, 960, 395, 2.2], [.975, 972, 398, 2.35], [1, 600, 229, 1]];
+    const keyCam = p => { let i = 0; while (i < KEYS.length - 2 && p > KEYS[i + 1][0]) i++; const a = KEYS[i], b = KEYS[i + 1], t = sm(cl((p - a[0]) / (b[0] - a[0]))); return [lerp(a[1], b[1], t), lerp(a[2], b[2], t), Math.exp(lerp(Math.log(a[3]), Math.log(b[3]), t))]; };
+    const camFor = (p, th) => {
+      let [x, y, z] = keyCam(p);
+      /* ride along with Thor on the way up and on the way down */
+      const fu = Math.sin(cl((p - .06) / .34) * Math.PI), fd = Math.sin(cl((p - .66) / .28) * Math.PI);
+      const f = Math.max(fu, fd) * .85; if (th && f > 0) { x = lerp(x, th[0], f); y = lerp(y, th[1], f); z = lerp(z, 1.55, f); }
+      if (RM) return [VB[0] + VB[2] / 2, VB[1] + VB[3] / 2, 1];
+      return [x, y, z];
+    };
+    const clampCam = () => { const vw = V.W / (V.k * CAM.z), vh = V.H / (V.k * CAM.z), R = PR || { x: VB[0], y: VB[1], w: VB[2], h: VB[3] }; CAM.x = Math.max(R.x + vw / 2, Math.min(R.x + R.w - vw / 2, CAM.x)); CAM.y = Math.max(R.y + vh / 2, Math.min(R.y + R.h - vh / 2, CAM.y)); };
     let lastP = -1;
     const M = id => $('#' + id);
     const set = p => {
-      p = Math.round(p * 2000) / 2000; if (p === lastP) return; lastP = p;
+      p = Math.round(p * 4000) / 4000; if (p === lastP) return; lastP = p;
       /* phases: 0–.06 pad · .06–.40 ascent · .40–.48 dock · .48–.66 run · .66–.94 return · .94–1 splashdown */
       const up = sm(cl((p - .06) / .34)), dk = cl((p - .40) / .08), run = cl((p - .48) / .18), back = cl((p - .66) / .28), sp = cl((p - .94) / .06);
-      let head, alt, vel, h, ph;
-      if (p < .40) { head = LA * up; alt = 400 * Math.pow(up, .85); vel = 7.66 * up; h = .15 * up; ph = up > 0 ? 'Ascent' : 'Standby'; }
-      else if (p < .66) { head = LA + 60 * dk; alt = 400; vel = 7.66; h = .15 + 6 * dk + 24 * 21 * run; ph = run > 0 ? 'On station' : 'Docking'; }
-      else { head = LB + (LT - LB) * sm(back); alt = 400 * Math.pow(1 - sm(back), 1.25); vel = Math.max(.01, 7.66 * (1 - Math.pow(sm(back), 3))); h = 6.15 + 24 * 21 + 1.5 * back; ph = sp > 0 ? 'Recovered' : back > .55 ? 'Re-entry' : 'Return'; }
+      let head, alt, vel, h, ph, thorS, thorA = 1;
+      if (p < .40) { head = (LA - 46) * up; thorS = Math.max(18, head); thorA = p < .06 ? 0 : cl((p - .06) / .02); alt = 400 * Math.pow(up, .85); vel = 7.66 * up; h = .15 * up; ph = up > 0 ? 'Ascent' : 'Standby'; }
+      else if (p < .66) { head = LA - 46 + 24 * sm(dk); thorS = head; alt = 400; vel = 7.66; h = .15 + 6 * dk + 24 * 21 * run; ph = run > 0 ? 'On station' : dk < 1 ? 'Docking' : 'Docked'; thorA = 1 - cl((p - .64) / .02); }
+      else { const bb = sm(back); head = LB + 18 + (LT - LB - 18) * bb; thorS = Math.min(head, LT - 30); thorA = cl((p - .66) / .02); alt = 400 * Math.pow(1 - bb, 1.25); vel = Math.max(.01, 7.66 * (1 - Math.pow(bb, 3))); h = 6.15 + 24 * 21 + 1.5 * back; ph = sp > 0 ? 'Recovered' : back > .55 ? 'Re-entry' : 'Return'; }
       if (sp > 0) vel = 0;
       const heat = back > .45 && back < .97 ? Math.sin(cl((back - .45) / .52) * Math.PI) : 0;
       const moving = (p > .06 && p < .40) || (p >= .40 && dk < 1) || (p >= .66 && back < 1);
-      const q = pt(Math.max(16, Math.min(head, LT - 30))); attr(thor, 'transform', `translate(${q[0].toFixed(1)} ${q[1].toFixed(1)}) rotate(${(q[2] * 180 / Math.PI).toFixed(1)})`);
-      css(thor, 'opacity', (p >= .40 && p < .66 && dk >= 1) || p < .06 ? '0' : '1');
-      css(prog, 'strokeDasharray', `${head.toFixed(1)} ${LT + 400}`);
-      Object.assign(S, { head, comet: moving ? 1 : sp > 0 ? 1 - sp : 0, heat, live: run > 0 && run < 1 ? Math.min(1, Math.sin(run * Math.PI) * 3) : 0, sp });
-      pulses.forEach((c, i) => { const k = run > 0 && run < 1 ? ((run * 5 + i * .5) % 1) : 0; attr(c, 'r', (26 + 50 * k).toFixed(1)); css(c, 'opacity', run > 0 && run < 1 ? ((1 - k) * .7).toFixed(2) : '0'); });
-      css(link, 'opacity', run > 0 && run < 1 ? '1' : '0');
-      rips.forEach((c, i) => { const k = cl(sp * 1.4 - i * .2); attr(c, 'r', (6 + 56 * k).toFixed(1)); css(c, 'opacity', sp > 0 ? ((1 - k) * .9).toFixed(2) : '0'); });
+      const th = pt(thorS);
+      Object.assign(S, { p, head: p < .06 ? 0 : head, thor: th, thorA, comet: moving ? 1 : sp > 0 ? 1 - sp : 0, heat, run, live: run > 0 && run < 1 ? Math.min(1, Math.sin(run * Math.PI) * 3) : 0, sp, dock: Math.sin(dk * Math.PI) * (p < .5 ? 1 : 0), ign: p > .04 && p < .12 ? Math.sin(cl((p - .04) / .08) * Math.PI) : 0 });
+      const [cx, cy, cz] = camFor(p, th); CAM.x = cx; CAM.y = cy; CAM.z = cz; clampCam(); dirty = true;
       txt(H.ph, ph); txt(H.t, met(h)); txt(H.a, `${Math.round(alt)} km`); txt(H.v, `${vel.toFixed(2)} km/s`);
       txt(H.d, run > 0 && run < 1 ? 'Live' : sp > 0 ? 'Results home' : 'Standby');
       tog(H.d, 'hot', run > 0 && run < 1); tog(H.ph, 'hot', heat > .2);
       const k = p < .06 ? -1 : p < .40 ? 0 : p < .48 ? 1 : p < .66 ? 2 : 3;
       steps.forEach((li, i) => tog(li, 'on', i <= k));
-      tog(M('kM1'), 'on', k === 0); tog(M('kM2'), 'on', k === 1 || k === 2); tog(M('kM3'), 'on', run > 0 && run < 1); tog(M('kM4'), 'on', k === 3 && back > .9);
+      tog(M('kM1'), 'on', k <= 0); tog(M('kM2'), 'on', k === 1 || k === 2); tog(M('kM3'), 'on', run > 0 && run < 1); tog(M('kM4'), 'on', k === 3 && back > .9);
       if (RM || !raf) draw();
     };
-    /* the light keeps moving while the section is on screen */
     let raf = 0;
+    layout(); new ResizeObserver(() => { layout(); lastP = -1; set(S.p); }).observe(wrap);
     const tick = ts => { now = ts; draw(); raf = requestAnimationFrame(tick); };
     if (!RM) new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (!raf) raf = requestAnimationFrame(tick); } else { cancelAnimationFrame(raf); raf = 0; } }).observe(card);
     set(0);

@@ -129,6 +129,7 @@ mks=''.join(f'<button class="kmk" type="button" id="{i}" data-x="{x:.1f}" data-y
 block=f'''<div class="klsw" data-vb="{VBs}" data-gs="{xG+2} {ay(1200,xG)-50:.1f}">
     {bg}
     {fg}
+    <canvas class="kscene" aria-hidden="true"></canvas>
     <canvas class="kfx" aria-hidden="true"></canvas>
     <div class="kmks">{mks}<div class="ktip" role="tooltip"><b></b><span></span></div></div>
     </div>
