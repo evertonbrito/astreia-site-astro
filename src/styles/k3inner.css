@@ -240,3 +240,12 @@
 @media(max-width:700px){
   .k3hcard.prod .khbg[src*="tessera"]{inset:auto;top:64px;left:-38%;width:176%;max-width:none;height:auto;padding:0;object-fit:contain}
 }
+/* hero card fills the first screen: the gap under it matches the side margins */
+@media(min-width:701px){.k3hero:not(.short):not(.art) .k3hcard{height:calc(100svh - 58px - var(--fr) * 3);max-height:none}}
+/* team cards: light grey, dark type, same family as the product panel */
+.k3person.kdark,.k3advc.kdark{background:#E7E7E3;color:var(--ink);box-shadow:none}
+.k3person .k3pt h3,.k3advc .k3pt h3{color:var(--ink)}
+.k3person .k3pt p,.k3advc .k3pt p{color:rgba(11,13,12,.68)}
+.k3person .k3links,.k3advc .k3links{border-color:rgba(11,13,12,.14)}
+.k3person .k3links a,.k3advc .k3links a{color:var(--ink)}
+.k3person figure,.k3advc figure{background:#DADAD5}

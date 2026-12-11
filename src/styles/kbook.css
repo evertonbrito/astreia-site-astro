@@ -193,3 +193,8 @@
   .bk .bk-br{flex:1;justify-content:space-between}
   .bk .bk-bar .kbtn{flex:none}
 }
+/* desktop: the stage is fixed to the viewport, so it never ends above the summary bar */
+@media(min-width:1001px){
+  .bk .bk-stage{position:fixed;top:0;left:0;bottom:0;width:calc(100% - var(--colw));height:auto;z-index:0}
+  .bk .bk-form{grid-column:2;position:relative;z-index:1}
+}
