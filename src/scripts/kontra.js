@@ -38,7 +38,19 @@ if (!RM) {
   const show = i => { b.forEach((x, j) => x.classList.toggle('on', i === j)); im.forEach((x, j) => x.classList.toggle('on', i === j)); tx.forEach((x, j) => x.classList.toggle('on', i === j)); };
   const byId = id => { const i = b.findIndex(x => x.parentElement.id === id); if (i > -1) show(i); };
   $$('a[href="#thor"], a[href="#tessera"]').forEach(a => a.addEventListener('click', () => byId(a.getAttribute('href').slice(1))));
-  b.forEach((x, i) => { x.addEventListener('click', () => show(i)); x.addEventListener('mouseenter', () => matchMedia('(hover:hover)').matches && show(i)); });
+  /* the card holds still while the page scrolls: Tessera first, then Thor, both ways */
+  let st = null;
+  const card = $('#platform .kpin');
+  if (card && !RM) gsap.matchMedia().add('(min-width:901px) and (min-height:700px)', () => {
+    const top = () => { const n = $('.knav'), fr = parseFloat(getComputedStyle(n).top) || 14; return Math.round(n.getBoundingClientRect().height + fr * 2); };
+    st = ScrollTrigger.create({
+      trigger: card, start: () => 'top ' + top() + 'px', end: () => '+=' + Math.round(innerHeight * .9 * (b.length - 1)), pin: '#platform', pinSpacing: true, anticipatePin: 1, refreshPriority: -1,
+      onUpdate: s => show(Math.min(b.length - 1, Math.round(s.progress * (b.length - 1))))
+    });
+    return () => { st && st.kill(); st = null; };
+  });
+  const go = i => { if (st && st.end > st.start) { const y = st.start + (st.end - st.start) * (i / Math.max(1, b.length - 1)); lenis ? lenis.scrollTo(y) : scrollTo({ top: y, behavior: 'smooth' }); } show(i); };
+  b.forEach((x, i) => { x.addEventListener('click', () => go(i)); });
 }
 
 /* the loop: pinned frame drives our real-time 3D (loop3d.js) through 7 steps, both ways */
