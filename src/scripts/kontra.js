@@ -35,29 +35,19 @@ if (!RM) {
 /* platform tabs */
 {
   const b = $$('.kplist button'), im = $$('.kpimg img'), tx = $$('.kpi');
-  const big = $$('.kpbig span'), cnt = $('.kpcount b');
-  const show = i => { if (!st) $('.kplist')?.style.setProperty('--p', b.length > 1 ? i / (b.length - 1) : 0); big.forEach((x, j) => x.classList.toggle('on', i === j)); if (cnt) cnt.textContent = String(i + 1).padStart(2, '0'); b.forEach((x, j) => x.classList.toggle('on', i === j)); im.forEach((x, j) => x.classList.toggle('on', i === j)); tx.forEach((x, j) => x.classList.toggle('on', i === j)); };
+  const show = i => { if (!st) $('.kplist')?.style.setProperty('--p', b.length > 1 ? i / (b.length - 1) : 0); b.forEach((x, j) => x.classList.toggle('on', i === j)); im.forEach((x, j) => x.classList.toggle('on', i === j)); tx.forEach((x, j) => x.classList.toggle('on', i === j)); };
   const byId = id => { const i = b.findIndex(x => x.parentElement.id === id); if (i > -1) show(i); };
   $$('a[href="#thor"], a[href="#tessera"]').forEach(a => a.addEventListener('click', () => byId(a.getAttribute('href').slice(1))));
   /* the card holds still while the page scrolls: Tessera first, then Thor, both ways */
   let st = null;
   const card = $('#platform .kpin');
-  /* the vehicles travel with the scroll: Tessera leaves up and left, Thor arrives from the right */
-  const cl = v => Math.max(0, Math.min(1, v)), ease = t => t * t * (3 - 2 * t);
-  const fly = p => {
-    if (im.length < 2) return;
-    const a = ease(cl(p * 1.8)), c = ease(cl((p - .35) * 1.6));
-    gsap.set(im[0], { xPercent: -38 * a, yPercent: -14 * a, rotation: -9 * a, scale: 1 - .12 * a, opacity: 1 - a });
-    gsap.set(im[1], { xPercent: 34 * (1 - c), yPercent: 16 * (1 - c), rotation: 11 * (1 - c), scale: .9 + .1 * c, opacity: c });
-  };
   if (card && !RM) gsap.matchMedia().add('(min-width:901px) and (min-height:700px)', () => {
     const top = () => { const n = $('.knav'), fr = parseFloat(getComputedStyle(n).top) || 14; return Math.round(n.getBoundingClientRect().height + fr * 2); };
     st = ScrollTrigger.create({
       trigger: '#platform', start: () => 'top+=' + Math.round(parseFloat(getComputedStyle($('#platform')).paddingTop)) + ' ' + top() + 'px', /* section padding, not the card box: the card is still scaling in when this is measured */ end: () => '+=' + Math.round(innerHeight * .9 * (b.length - 1)), pin: '#platform', pinSpacing: true, anticipatePin: 1, refreshPriority: -1,
-      onUpdate: s => { show(Math.min(b.length - 1, Math.round(s.progress * (b.length - 1)))); $('.kplist').style.setProperty('--p', s.progress.toFixed(3)); fly(s.progress); }
+      onUpdate: s => { show(Math.min(b.length - 1, Math.round(s.progress * (b.length - 1)))); $('.kplist').style.setProperty('--p', s.progress.toFixed(3)); }
     });
-    card.classList.add('scrub'); fly(st.progress);
-    return () => { st && st.kill(); st = null; card.classList.remove('scrub'); gsap.set(im, { clearProps: 'all' }); };
+    return () => { st && st.kill(); st = null; };
   });
   const go = i => { if (st && st.end > st.start) { const y = st.start + (st.end - st.start) * (i / Math.max(1, b.length - 1)); lenis ? lenis.scrollTo(y) : scrollTo({ top: y, behavior: 'smooth' }); } show(i); };
   b.forEach((x, i) => { x.addEventListener('click', () => go(i)); });
