@@ -55,8 +55,8 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
     <section class="k3sec" data-ip>
       <div class="kdark k3sign">
         <figure class="k3signfig"><img src={signature.photo} alt={signature.alt} loading="lazy"></figure>
-        <div class="k3signtx"><span class="brk light">[ Signed ]</span><img class="k3signature" src={signature.sign} alt={`${signature.name} signature`} loading="lazy"><p><b>{signature.name}</b><span class="brk light">{signature.role}</span></p>
-          <a class="kbtn light" href={`${base}/vision`}>Read the manifest <b set:html={arrow}></b></a></div>
+        <div class="k3signtx"><span class="brk light">[ Signed ]</span><img class="k3signature" src={signature.sign} alt={`${signature.name} signature`} loading="lazy"><div class="k3signfoot"><p><b>{signature.name}</b><span class="brk light">{signature.role}</span></p>
+          <a class="kbtn light" href={`${base}/vision`}>Read the manifest <b set:html={arrow}></b></a></div></div>
       </div>
     </section>
   </Fragment>
@@ -83,8 +83,8 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
     <section class="k3sec" data-ip>
       <div class="kdark k3sign">
         <figure class="k3signfig"><img src={signature.photo} alt={signature.alt} loading="lazy"></figure>
-        <div class="k3signtx"><span class="brk light">[ Signed ]</span><img class="k3signature" src={signature.sign} alt={`${signature.name} signature`} loading="lazy"><p><b>{signature.name}</b><span class="brk light">{signature.role}</span></p>
-          <a class="kbtn light" href={`${base}/about-us`}>About Astreia <b set:html={arrow}></b></a></div>
+        <div class="k3signtx"><span class="brk light">[ Signed ]</span><img class="k3signature" src={signature.sign} alt={`${signature.name} signature`} loading="lazy"><div class="k3signfoot"><p><b>{signature.name}</b><span class="brk light">{signature.role}</span></p>
+          <a class="kbtn light" href={`${base}/about-us`}>About Astreia <b set:html={arrow}></b></a></div></div>
       </div>
     </section>
   </Fragment>
