@@ -49,13 +49,15 @@ def tessera():
             st.append(f'<rect x="{xa}" y="-15" width="19" height="30" fill="#000" />')
             de.append(''.join(f'<path d="M{xa+i*19/5:.2f} -15V15" />' for i in range(1,5))+''.join(f'<path d="M{xa} {-15+j*30/6:.1f}H{xb}" />' for j in range(1,6)))
             if k: hx=(a-3 if sg>0 else -(a-3)); st.append(f'<path d="M{hx-1.5*sg:.1f} -4V4M{hx-1.5*sg:.1f} 0H{hx:.1f}" />')
-    ha.append('<path d="M-5 17L-11 40H7L5 17Z" fill="url(#kHatch)" />')
-    st.append('<path d="M-5 17L-11 40H7L5 17" /><path d="M-8 29H6" />')
-    st.append('<path d="M-6 -17V-27H8V-17M-2 -27V-33M4 -27V-31" />')
-    ax.append('<path d="M-130 0H130M0 -40V50" />')
+    ha.append('<path d="M-5 -17L-10 -34H6L5 -17Z" fill="url(#kHatch)" />')
+    st.append('<path d="M-5 -17L-10 -34H6L5 -17" /><path d="M-7.5 -26H5.5" />')
+    st.append('<path d="M-6 16V30H6V16" fill="#000" /><path d="M-8 23H8M-8 30H8" />')
+    de.append('<path d="M-3 16V30M3 16V30" />')
+    ax.append('<path d="M-132 0H132M0 -42V36" />')
     return ''.join(ha),''.join(st),''.join(de),''.join(ax)
 th,ts,td,tx=tessera()
-TS=1.45
+TS=1.3
+TY=56
 # ---------- launch site: tower + rocket ----------
 pad_st=('<path d="M-46 0H34V6H-46Z" fill="#000" /><path d="M-30 0V-118M-18 0V-118M-30 -118H-18" />'
  '<path d="M-18 -98H-6M-18 -70H-6M-18 -42H-6" />'
@@ -79,9 +81,24 @@ while len(st_)<110:
     if y<ay(1258,x)-8: st_.append(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{rnd.choice([.5,.6,.7,.9,1.1])}" opacity="{rnd.uniform(.12,.5):.2f}" />')
 stars='<g class="stars">'+''.join(st_)+'</g>'
 earth=(f'<g clip-path="url(#kView)"><g class="earth" clip-path="url(#kEarth)">'
- +''.join(f'<ellipse cx="600" cy="1560" rx="{rx}" ry="1188" />' for rx in(130,260,390,520,650,780,910,1040))
- +''.join(f'<circle cx="600" cy="1560" r="{r}" />' for r in(1165,1135,1095,1045))+'</g></g>')
+ +''.join(f'<ellipse cx="600" cy="1560" rx="{rx}" ry="1188" />' for rx in(180,420,660,900))
+ +''.join(f'<circle cx="600" cy="1560" r="{r}" />' for r in(1160,1110))+'</g></g>')
 crust=f'<path d="{arc(1200,-100,1300)} L1300 {ay(1188,1300):.1f} A1188 1188 0 0 0 -100 {ay(1188,-100):.1f}Z" fill="url(#kHatch)" />'
+def tubeoff(off):
+    pts=[]
+    for B in (B1,None,B2):
+        if B is None: continue
+        pp,_=samp(B,240)
+        if pts and B is B2: pass
+        pts.append(pp)
+    seq=pts[0]+[(600,88)]+pts[1]
+    out=[]
+    for i,(x,y) in enumerate(seq):
+        a=seq[max(0,i-1)];b=seq[min(len(seq)-1,i+1)];tx,ty=b[0]-a[0],b[1]-a[1];m=math.hypot(tx,ty) or 1
+        out.append((x-ty/m*off,y+tx/m*off))
+    return 'M'+' L'.join(f'{x:.2f} {y:.2f}' for x,y in out)
+TUBE=tubeoff(6)+tubeoff(-6)
+cap=''.join(flange(B,d,10.5)[0] for B,d in ((B1,3),(B2,samp(B2)[1][-1]-3)))
 nd=''.join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2.4" fill="#000" />' for x,y in nodes)
 VBs=' '.join(map(str,VB))
 bg=f'''<svg class="kls kbg" viewBox="{VBs}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
@@ -95,13 +112,13 @@ bg=f'''<svg class="kls kbg" viewBox="{VBs}" preserveAspectRatio="xMidYMid meet" 
       <g class="t detail">{earth}<path d="{arc(1222)}" /></g>
       <g class="t hatch"><g clip-path="url(#kView)">{crust}</g></g>
       <g class="t axes"><path class="ctr" d="{arc(1268.5)}" /></g>
-      <g class="t structure"><path class="hid" d="{arc(1474)}" /><path class="tube" d="{ROUTE}" /><path class="tin" d="{ROUTE}" /><path d="{''.join(fl)}" /></g>
+      <g class="t structure"><path class="hid" d="{arc(1474)}" /><path class="tw" d="{TUBE}" /><path d="{''.join(fl)}" /><path class="cap" d="{cap}" /></g>
       <g class="t structure nodes">{nd}</g>
       <g class="t outline"><path d="{arc(1200)}" /></g>
       <g class="t hatch">{g(xL,aL,'<g transform="translate(-30 0)">'+pad_ha+'</g>')}</g>
       <g class="t structure">{g(xL,aL,'<g transform="translate(-30 0)">'+pad_st+'</g>')}{g(xG,aG,gs_st)}{g(xS,aS,sh_st)}</g>
       <g class="t detail">{g(xL,aL,'<g transform="translate(-30 0)">'+pad_de+'</g>')}{g(xG,aG,gs_de)}{g(xS,aS,sh_de)}</g>
-      <g transform="translate(600 86) scale({TS})"><g class="t axes">{tx}</g><g class="t hatch">{th}</g><g class="t structure">{ts}</g><g class="t detail">{td}</g></g>
+      <g transform="translate(600 {TY}) scale({TS})"><g class="t axes">{tx}</g><g class="t hatch">{th}</g><g class="t structure">{ts}</g><g class="t detail">{td}</g></g>
     </svg>'''
 thor=('<g class="thor" id="kThor">'
  '<path class="hull" d="M34 0 C 22 -2.1, 7 -6.1, -7 -6.3 C -19 -6.4, -27 -5.2, -32 -4.4 L -32 4.4 C -27 5.2, -19 6.4, -7 6.3 C 7 6.1, 22 2.1, 34 0Z" />'
@@ -111,7 +128,7 @@ thor=('<g class="thor" id="kThor">'
 fg=f'''<svg class="kls kfg" viewBox="{VBs}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <path class="prog" id="kProg" d="{ROUTE}" />
       <path class="link" id="kLink" d="M600 112 L {xG+2} {ay(1200,xG)-50:.1f}" />
-      <g transform="translate(600 86)"><circle class="pulse" r="40" /><circle class="pulse p2" r="40" /></g>
+      <g transform="translate(600 {TY})"><circle class="pulse" r="40" /><circle class="pulse p2" r="40" /></g>
       <g class="rip"><circle id="kR1" cx="970" cy="418.5" r="0" /><circle id="kR2" cx="970" cy="418.5" r="0" /><circle id="kR3" cx="970" cy="418.5" r="0" /></g>
       {thor}
       <path id="kRoute" d="{ROUTE}" fill="none" stroke="none" />
@@ -120,7 +137,7 @@ def loc(x,a,lx,ly):
     y=ay(1200,x);r=math.radians(a);return x+lx*math.cos(r)-ly*math.sin(r), y+lx*math.sin(r)+ly*math.cos(r)
 L1=loc(xL,aL,-54,-70);G1=loc(xG,aG,0,-30);S1=loc(xS,aS,44,-24)
 mk=[('kM1',*L1,'Launch','Thor rides a commercial rocket to low Earth orbit.'),
-    ('kM2',600,86,'Tessera','Our orbital platform. A universal dock receives Thor, and robots and AI run the experiment.'),
+    ('kM2',600,TY,'Tessera','Our orbital platform. A universal dock receives Thor, and robots and AI run the experiment.'),
     ('kM3',*G1,'Ground station','Data streams down while the experiment runs.'),
     ('kM4',*S1,'Splashdown','Thor comes home and the results go back to your lab.'),
     ('kM5',1030,ay(1268.5,1030),'Kármán line','100 km up, the accepted edge of space.'),
@@ -129,7 +146,6 @@ mks=''.join(f'<button class="kmk" type="button" id="{i}" data-x="{x:.1f}" data-y
 block=f'''<div class="klsw" data-vb="{VBs}" data-gs="{xG+2} {ay(1200,xG)-50:.1f}">
     {bg}
     {fg}
-    <canvas class="kscene" aria-hidden="true"></canvas>
     <canvas class="kfx" aria-hidden="true"></canvas>
     <div class="kmks">{mks}<div class="ktip" role="tooltip"><b></b><span></span></div></div>
     </div>

@@ -655,3 +655,15 @@ html.slots .knext [data-slot]{outline:1.5px dashed var(--or);outline-offset:4px}
 .klsw.cam>.kls{visibility:hidden}
 .klsw:not(.cam)>.kscene{display:none}
 .kplate{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;pointer-events:none;z-index:0}.klsw:not(.cam)>.kplate{display:none}
+/* acabamento: pesos de traço por função, palco com luz */
+.kls .t.outline *{stroke-width:1.5}
+.kls .t.structure *{stroke-width:1}
+.kls .t.detail *{stroke-width:.75}
+.kls .t.axes *{stroke-width:.75}
+.kls .t.structure .tw{stroke:rgba(241,241,236,.42);stroke-width:1.1}
+.kls .t.structure .cap{stroke:rgba(241,241,236,.6);stroke-width:1.6}
+.kls .earth :is(ellipse,circle){opacity:.1}
+#loop .klf.kline{background:radial-gradient(70% 60% at 50% 22%,#141517 0%,#0A0B0C 55%,#050505 100%)}
+/* menu: preto sólido no topo; vidro com desfoque só depois de rolar por cima das seções */
+.knav{background:#0B0D0C;backdrop-filter:none;-webkit-backdrop-filter:none;transition:background .45s var(--ease),box-shadow .45s var(--ease),backdrop-filter .45s var(--ease)}
+.knav.scr{background:rgba(11,13,12,.8);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 10px 30px -12px rgba(0,0,0,.45),inset 0 0 0 1px rgba(241,241,236,.06)}
