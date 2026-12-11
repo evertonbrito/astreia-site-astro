@@ -228,28 +228,17 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       tog(M('kM1'), 'on', k <= 0); tog(M('kM2'), 'on', k === 1 || k === 2); tog(M('kM3'), 'on', (run > 0 && run < 1) || sp > .85); tog(M('kM4'), 'on', k === 3 && back > .9);
       if (RM || !raf) draw();
     };
-    let raf = 0;
-    const tick = ts => { now = ts; draw(); raf = requestAnimationFrame(tick); };
-    if (!RM) new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (!raf) raf = requestAnimationFrame(tick); } else { cancelAnimationFrame(raf); raf = 0; } }).observe(card);
+    /* automatic: the mission plays on a loop while the section is on screen; the steps jump to a phase */
+    const DUR = 15000, STARTS = [.06, .40, .48, .66, 1], play = $('.kplay', card);
+    let raf = 0, el = 0, last = 0, paused = false, P = 0;
+    const phaseOf = p => p < .40 ? 0 : p < .48 ? 1 : p < .66 ? 2 : 3;
+    const bars = () => { const i = phaseOf(P), a = i ? STARTS[i] : 0, b = STARTS[i + 1]; steps.forEach((li, j) => li.style.setProperty('--sp', j < i ? 1 : j > i ? 0 : cl((P - a) / (b - a)).toFixed(3))); };
+    const tick = ts => { now = ts; if (!paused) { el += Math.min(64, ts - (last || ts)); P = (el % DUR) / DUR; set(P); bars(); } last = ts; draw(); raf = requestAnimationFrame(tick); };
+    const start = () => { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } }, stop = () => { cancelAnimationFrame(raf); raf = 0; };
+    steps.forEach((li, i) => { li.tabIndex = 0; li.setAttribute('role', 'button'); const go = () => { el = (i ? STARTS[i] : 0) * DUR + 1; P = el / DUR; set(P); bars(); if (paused || !raf) draw(); }; li.addEventListener('click', go); li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
+    if (play) play.addEventListener('click', () => { paused = !paused; play.classList.toggle('off', paused); play.setAttribute('aria-label', paused ? 'Play mission' : 'Pause mission'); });
     set(0);
-    if (RM) set(1);
-    else {
-      const D = 120;
-      gsap.matchMedia().add({ big: '(min-width:1101px) and (min-height:700px)', small: '(max-width:1100px), (max-height:699px)' }, ctx => {
-        if (ctx.conditions.small) { const st = ScrollTrigger.create({ trigger: card, start: 'top 75%', end: 'bottom 45%', scrub: .8, onUpdate: s => set(s.progress) }); return () => st.kill(); }
-        const top = () => { const n = $('.knav'), fr = parseFloat(getComputedStyle(n).top) || 14; return Math.round(n.getBoundingClientRect().height + fr * 2); };
-        const HOLD = () => Math.round(innerHeight * 2.4);
-        const tl = gsap.timeline({ defaults: { ease: 'none' } }).fromTo(card, { y: D }, { y: 0, ease: 'power1.out', duration: 2 * D }).to({}, { duration: HOLD() }).to(card, { y: -D, ease: 'power1.in', duration: 2 * D });
-        let hold = [0, 1];
-        const st = ScrollTrigger.create({
-          trigger: '#loop', animation: tl, scrub: true, pin: '#loop', pinSpacing: true, refreshPriority: -2, invalidateOnRefresh: true,
-          start: () => 'top+=' + Math.round(parseFloat(getComputedStyle($('#loop')).paddingTop)) + ' ' + top() + 'px',
-          end: () => '+=' + (HOLD() + 4 * D),
-          onRefresh: () => { const L = HOLD() + 4 * D; hold = [2 * D / L, (2 * D + HOLD()) / L]; },
-          onUpdate: s => set(cl((s.progress - hold[0]) / (hold[1] - hold[0])))
-        });
-        return () => { st.kill(); tl.kill(); gsap.set(card, { y: 0 }); };
-      });
-    }
+    if (RM) { set(.55); P = .55; bars(); draw(); }
+    else new IntersectionObserver(([e]) => { e.isIntersecting ? start() : stop(); }, { threshold: .15 }).observe(card);
   }
 }

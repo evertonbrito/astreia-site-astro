@@ -111,6 +111,7 @@ block=f'''<div class="klsw sch" data-vb="{VBs}" data-t="{TX} {TY}" data-dock="{T
     {bg}
     {fg}
     <canvas class="kfx" aria-hidden="true"></canvas>
+    <button class="kplay" type="button" aria-label="Pause mission"><i></i></button>
     <div class="kmks">{mks}<div class="ktip" role="tooltip"><b></b><span></span></div></div>
     </div>
     '''

@@ -705,3 +705,26 @@ html.slots .knext [data-slot]{outline:1.5px dashed var(--or);outline-offset:4px}
 /* sem luz de fundo */
 .klsw.sch::after{content:none}
 #loop .klf.kline{background:#0B0C0E}
+/* automático: sem pin, passos clicáveis com barra de progresso, pausa */
+@media(min-width:1101px) and (min-height:700px){html body #loop{margin-top:0}}
+.kl4 li{position:relative;cursor:pointer;outline:0}
+.kl4 li::before{content:"";position:absolute;left:0;right:0;top:-18px;height:1px;background:var(--or);transform-origin:0 50%;transform:scaleX(var(--sp,0))}
+.kl4 li:hover{opacity:.75}.kl4 li.on:hover{opacity:1}
+.kl4 li:focus-visible .brk{text-decoration:underline}
+.kplay{position:absolute;right:6px;bottom:10px;z-index:3;width:28px;height:28px;border:0;border-radius:6px;background:#141518;box-shadow:inset 0 0 0 1px rgba(241,241,236,.14);cursor:pointer}
+.kplay i::before,.kplay i::after{content:"";position:absolute;top:9px;width:2px;height:10px;background:rgba(241,241,236,.8)}
+.kplay i::before{left:10px}.kplay i::after{left:16px}
+.kplay.off i::before{left:11px;width:0;height:0;background:none;border-style:solid;border-width:5px 0 5px 8px;border-color:transparent transparent transparent rgba(241,241,236,.85)}
+.kplay.off i::after{content:none}
+.kplay:hover{background:#1D1F23}
+/* marcador próprio: anel com satélite em órbita */
+.kmk{width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#0B0C0E;box-shadow:inset 0 0 0 1px rgba(241,241,236,.45);transition:box-shadow .35s,background .35s}
+.kmk i{position:absolute;inset:0;border-radius:50%}
+.kmk i::before{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#F1F1EC;transform:none}
+.kmk i::after{content:"";position:absolute;left:50%;top:-2.5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#F1F1EC;transform-origin:2.5px 13.5px;transform:none;opacity:0;transition:opacity .3s}
+.kmk:hover,.kmk:focus-visible{background:#0B0C0E;box-shadow:inset 0 0 0 1px rgba(241,241,236,.8)}
+.kmk:hover i::after,.kmk:focus-visible i::after,.kmk.on i::after{opacity:1;animation:korb 2.4s linear infinite}
+.kmk.on{background:#0B0C0E;box-shadow:inset 0 0 0 1px var(--or),0 0 0 4px rgba(229,96,42,.14)}
+.kmk.on i::before,.kmk.on i::after{background:var(--or)}
+@keyframes korb{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.kmk i::after{animation:none!important}}
