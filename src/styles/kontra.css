@@ -477,7 +477,8 @@ html.slots .khcard:has(video[data-slot])::after{content:attr(data-slot);content:
 .kplat .kpimg::after{content:"";position:absolute;left:18%;right:18%;bottom:4%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(70,22,4,.42),rgba(70,22,4,0));filter:blur(6px);transition:opacity .7s var(--ease)}
 .kplat .kpimg img{object-fit:contain;padding:4% 0 14%;filter:drop-shadow(0 26px 30px rgba(70,22,4,.38)) drop-shadow(0 6px 10px rgba(70,22,4,.25));transform:translateY(18px) scale(.96)}
 .kplat .kpimg img.on{transform:none;animation:kfloat 7s ease-in-out .8s infinite}
-.kplat .kpimg img[src*="tessera"]{width:150%;left:-25%;right:auto;padding:0 0 8%}
+.kplat .kpimg img[src*="tessera"]{width:178%;left:-42%;right:auto;padding:0 0 6%}
+.kplat .kpimg:has(img.on[src*="tessera"])::after{bottom:16%;left:8%;right:8%}
 @keyframes kfloat{0%,100%{translate:0 0}50%{translate:0 -10px}}
 @media(prefers-reduced-motion:reduce){.kplat .kpimg img.on{animation:none}}
-@media(max-width:900px){.kplat .kpimg img[src*="tessera"]{width:112%;left:-6%;padding:0 0 10%}}
+@media(max-width:900px){.kplat .kpimg img[src*="tessera"]{width:104%;left:-2%;padding:0 0 6%}.kplat .kpimg:has(img.on[src*="tessera"])::after{bottom:20%}}
