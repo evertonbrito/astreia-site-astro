@@ -408,3 +408,5 @@ html,body{overflow-x:clip}
 
 /* titles are one colour, no faded second half */
 .kcxl .g{color:inherit!important}
+
+.kmsub{margin-top:20px;max-width:34em;font-size:clamp(16px,1.3vw,19px);line-height:1.5;opacity:.7}

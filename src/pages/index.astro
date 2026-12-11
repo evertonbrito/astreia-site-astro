@@ -31,8 +31,8 @@ const vehicles = [
 ];
 
 const proof = [
-  { k: 'Crystals', a: '/assets/micro-563.webp', b: '/assets/micro-564.webp', aa: 'Small, needle-like crystals grown on Earth', ba: 'Larger, thicker crystals grown in orbit', cap: 'Small, needle-like crystals on Earth. Larger, thicker crystals in orbit.', src: 'Paulson et al., Crystals 15, 825 (2025)' },
-  { k: 'Cells', a: '/assets/micro-561.webp', b: '/assets/micro-562.webp', aa: 'Flat cell colonies grown on Earth', ba: 'A 3D cell spheroid grown in orbit', cap: 'Flat colonies on Earth. 3D spheroids in orbit.', src: 'Mozneb et al., npj Microgravity 10, 97 (2024)' },
+  { k: 'Crystal growth', a: '/assets/micro-563.webp', b: '/assets/micro-564.webp', aa: 'Small, needle-like crystals grown on Earth', ba: 'Larger, thicker crystals grown in orbit', cap: 'Small, needle-like crystals on Earth. Larger, thicker crystals in orbit.', src: 'Crystals: Paulson et al., Crystals 15, 825 (2025)' },
+  { k: 'Cell culture', a: '/assets/micro-561.webp', b: '/assets/micro-562.webp', aa: 'Flat cell colonies grown on Earth', ba: 'A 3D cell spheroid grown in orbit', cap: 'Flat colonies on Earth. 3D spheroids in orbit.', src: 'Cells: Mozneb et al., npj Microgravity 10, 97 (2024)' },
 ];
 
 const areas = [
@@ -112,10 +112,10 @@ const tessGlyph = `<g class="tg"><circle r="30" class="thalo"/><g transform="rot
       <span id="mission" class="anchor"></span>
       <div class="gtop"><span class="lbl"><i class="sq"></i>The mission</span><span class="lbl">LEO · Tessera orbit</span></div>
       <div class="gsts">
-        <div class="gst" id="gst0"><span class="lbl">01 · To visit</span><p class="big" data-fw>For decades, space was a place to visit: a few crews, a few hours of lab time, months of waiting for samples.</p></div>
-        <div class="gst" id="gst1"><span class="lbl acc">02 · To work</span><p class="big" data-fw>We’re making it a place to work.</p></div>
+        <div class="gst" id="gst0"><p class="big" data-fw>For decades, space was a place to visit: a few crews, a few hours of lab time, months of waiting for samples.</p></div>
+        <div class="gst" id="gst1"><p class="big" data-fw>We’re making space a place to work.</p><p class="gsub">Astreia is building a lab that runs around the clock and a vehicle that brings the results home.</p></div>
       </div>
-      <div class="gfoot"><div class="gsteps" id="gsteps"><span class="on"><b><i></i></b>01 · To visit</span><span><b><i></i></b>02 · To work</span></div><a class="tlink" href="#team">About Astreia <i></i></a></div>
+      <div class="gfoot"><div class="gsteps" id="gsteps"><span class="on"><b><i></i></b>01</span><span><b><i></i></b>02</span></div><a class="tlink" href="#team">About Astreia <i></i></a></div>
     </div>
   </div>
 </section>
@@ -350,6 +350,13 @@ const tessGlyph = `<g class="tg"><circle r="30" class="thalo"/><g transform="rot
 </section>
 
 <!-- 10 FINAL CALL (light card) -->
+<section class="sec" id="faq">
+  <div class="g12 fqwrap">
+    <div class="fqhead"><span class="lbl"><i class="sq"></i>FAQ</span><h2 class="h-l">Questions, answered.</h2></div>
+    <div class="fqlist"><details class="fq" open><summary><span class="fqn">01</span><span class="fqq">What is Astreia building?</span><i aria-hidden="true"></i></summary><p>A place to work in orbit. Tessera is an autonomous lab, and Thor is the vehicle that goes up and comes back.</p></details><details class="fq"><summary><span class="fqn">02</span><span class="fqq">How do samples get up and back?</span><i aria-hidden="true"></i></summary><p>Thor rides up on a commercial rocket and docks with Tessera. When the work is done, it returns through the atmosphere and splashes down in the ocean.</p></details><details class="fq"><summary><span class="fqn">03</span><span class="fqq">What can be made or studied in orbit?</span><i aria-hidden="true"></i></summary><p>Materials and optics, electronics and life sciences. Results depend on each experiment.</p></details><details class="fq"><summary><span class="fqn">04</span><span class="fqq">Does anyone live on board?</span><i aria-hidden="true"></i></summary><p>No. Robots and AI run the lab while teams follow along from Earth.</p></details><details class="fq"><summary><span class="fqn">05</span><span class="fqq">Where is it today?</span><i aria-hidden="true"></i></summary><p>Tessera and Thor are both in development.</p></details></div>
+  </div>
+</section>
+
 <section class="lcard cta" id="join">
   <div class="ctop"><span class="lbl"><i class="sq"></i>Join the mission</span><span class="cstar" set:html={star}></span></div>
   <h2 class="h-cta"><span>There’s a place</span><span>for you on this mission.</span></h2>

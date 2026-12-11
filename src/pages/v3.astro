@@ -29,8 +29,8 @@ const platform = [
   { id: 'thor', k: 'Thor', tag: 'The ride home', img: '/assets/o/thor.webp', d: 'A reusable vehicle that carries samples up, docks with Tessera and brings the results back to Earth.', specs: [['Payload', '50 kg'], ['Recovery', 'ocean'], ['Design', 'reusable']], link: 'Explore Thor' },
 ];
 const evidence = [
-  ['Paulson et al.', 'Crystals 15, 825', 'Larger, thicker crystals than on Earth', 'Crystal growth', '2025'],
-  ['Mozneb et al.', 'npj Microgravity 10, 97', '3D spheroids instead of flat colonies', 'Cell culture', '2024'],
+  ['Paulson et al.', 'Crystals 15, 825', 'Small, needle-like crystals on Earth. Larger, thicker crystals in orbit.', 'Crystal growth', '2025'],
+  ['Mozneb et al.', 'npj Microgravity 10, 97', 'Flat colonies on Earth. 3D spheroids in orbit.', 'Cell culture', '2024'],
 ];
 const work = [
   { tag: 'Materials and optics', n: '01', name: 'Glass, fibers and lenses with fewer defects', img: '/assets/o/fibre.webp', alt: 'Optical fibre ends, illustrative render', ex: 'Optical fibers · Laser crystals · Infrared lenses' },
@@ -100,8 +100,8 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
   <span class="brk">[ The mission ]</span>
   <h2 class="kxl" data-k>Mission<i>.</i></h2>
   <div class="kintro">
-    <div class="ksteps2"><span class="brk">01 To visit</span><span class="brk acc">02 To work</span></div>
-    <p class="kbig" data-k>For decades, space was a place to visit: a few crews, a few hours of lab time, months of waiting for samples. <em>We’re making it a place to work.</em></p>
+    <p class="kbig" data-k>For decades, space was a place to visit: a few crews, a few hours of lab time, months of waiting for samples. <em>We’re making space a place to work.</em></p>
+    <p class="kmsub">Astreia is building a lab that runs around the clock and a vehicle that brings the results home.</p>
     <a class="kbtn acc" href="#team">About Astreia <b set:html={arrow}></b></a>
   </div>
 </section>
@@ -173,7 +173,7 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
     <div class="ktr th"><span>Source</span><span>Finding</span><span>Field</span><span>Year</span></div>
     {evidence.map(([a, b, f, c, y]) => <div class="ktr" data-k><span><b>{a}</b><small>{b}</small></span><span>{f}</span><span>{c}</span><span>{y}</span></div>)}
   </div>
-  <span class="brk sub2">Flight studies, not Astreia hardware</span>
+  <span class="brk sub2">Crystals: Paulson et al., Crystals 15, 825 (2025). Cells: Mozneb et al., npj Microgravity 10, 97 (2024). Flight studies, not Astreia hardware</span>
 </section>
 
 <section class="ksec" id="work">
@@ -209,11 +209,6 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
   <div class="kdark">
     <div class="kdh"><span class="brk light">[ The team ]</span><h2 class="kl2" data-k>Builders who’ve shipped hypersonic experiments, heavy-lift drones, robotics and AI<i>.</i></h2></div>
     <div class="kdg">
-      <div class="kstats">
-        <div><b>4</b><span>Autonomous aircraft shipped by our CEO</span></div>
-        <div><b class="no">2025</b><span>NASA Human Lander Challenge, Best Prototype</span></div>
-        <div><b class="no">3</b><span>Advisors from NASA, DARPA and hypersonics</span></div>
-      </div>
       <figure class="kpol"><div class="kpolimg"><img src="/assets/tessera-wire.webp" alt="Technical drawing of Tessera" loading="lazy"></div><figcaption>Gabriel Leal · Artur Ulsenheimer</figcaption><span class="brk">Founders</span></figure>
     </div>
     <div class="kdbot three">

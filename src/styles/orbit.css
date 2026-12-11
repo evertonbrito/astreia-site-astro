@@ -757,3 +757,23 @@ html body #platform{margin-left:0;margin-right:0;max-width:none;padding:0 var(--
 #platform .vpanels{grid-row:1;grid-column:2;z-index:2}
 #platform .vrail{z-index:3}
 @media(max-width:900px){#platform #v3d{grid-column:1;grid-row:1}#platform .vpanels{grid-row:2;grid-column:1}}
+
+/* label inside the hero row: the square keeps its gap */
+.hrow>span:has(>.sq){display:inline-flex;align-items:center;gap:9px}
+/* mission: closing line under the statement */
+.gst .gsub{margin-top:clamp(16px,1.6vw,24px);max-width:34em;color:var(--mut);font:300 clamp(16px,1.3vw,20px)/1.45 var(--text)}
+/* FAQ */
+#faq .fqwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(24px,5vw,96px);padding:0 var(--edge)}
+#faq .fqhead .h-l{margin-top:18px}
+.fqlist{border-top:1px solid var(--line2)}
+.fq{border-bottom:1px solid var(--line2)}
+.fq summary{list-style:none;display:grid;grid-template-columns:44px 1fr 20px;align-items:center;gap:12px;padding:22px 0;cursor:pointer}
+.fq summary::-webkit-details-marker{display:none}
+.fqn{font:400 11px/1 var(--mono);letter-spacing:.12em;color:var(--dim)}
+.fqq{font:300 clamp(18px,1.6vw,24px)/1.25 var(--disp);letter-spacing:-.02em}
+.fq summary i{position:relative;width:14px;height:14px}
+.fq summary i::before,.fq summary i::after{content:"";position:absolute;left:0;top:50%;width:14px;height:1px;background:currentColor;transition:transform .35s var(--ease)}
+.fq summary i::after{transform:rotate(90deg)}
+.fq[open] summary i::after{transform:rotate(0)}
+.fq p{margin:-6px 0 0 56px;padding-bottom:24px;max-width:40em;color:var(--mut);font:300 clamp(15px,1.15vw,17px)/1.55 var(--text)}
+@media(max-width:900px){#faq .fqwrap{grid-template-columns:1fr}.fq summary{grid-template-columns:34px 1fr 18px}.fq p{margin-left:46px}}

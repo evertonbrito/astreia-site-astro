@@ -1922,3 +1922,22 @@ body::after{animation:none!important}
 
 /* titles are one colour, no faded second half */
 .two>span:last-child,.dark .two>span:last-child,.loop .two>span:last-child{opacity:1!important}
+
+/* mission closing line */
+.why .wsub{margin-top:var(--s5);max-width:34em;opacity:.8}
+/* the floating version / loop switches never sit on the loop's step row */
+@media(min-width:901px){.loop .lsteps{padding-right:250px}}
+/* FAQ */
+.fqv1 .fqlist{margin-top:var(--s7);border-top:1px solid var(--line)}
+.fqv1 .fq{border-bottom:1px solid var(--line)}
+.fqv1 .fq summary{list-style:none;display:grid;grid-template-columns:56px 1fr 20px;align-items:center;gap:12px;padding:24px 0;cursor:pointer}
+.fqv1 .fq summary::-webkit-details-marker{display:none}
+.fqv1 .fqn{font:400 12px/1 var(--f-mono,monospace);letter-spacing:.12em;opacity:.55}
+.fqv1 .fqq{font-size:clamp(20px,1.8vw,28px);line-height:1.25;letter-spacing:-.02em;font-family:var(--f-disp)}
+.fqv1 .fq summary i{position:relative;width:14px;height:14px}
+.fqv1 .fq summary i::before,.fqv1 .fq summary i::after{content:"";position:absolute;left:0;top:50%;width:14px;height:1px;background:currentColor;transition:transform .35s}
+.fqv1 .fq summary i::after{transform:rotate(90deg)}
+.fqv1 .fq[open] summary i::after{transform:rotate(0)}
+.fqv1 .fq p{margin:-8px 0 0 68px;padding-bottom:26px;max-width:42em;opacity:.7;font-size:17px;line-height:1.55}
+#faq.fqv1 .head .t-h1{font-size:var(--t-d1)!important;line-height:1;letter-spacing:-.025em}
+@media(max-width:900px){.fqv1 .fq summary{grid-template-columns:36px 1fr 18px}.fqv1 .fq p{margin-left:48px}}
