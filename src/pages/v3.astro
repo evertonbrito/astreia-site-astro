@@ -118,10 +118,12 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
 <!-- 4 TESSERA · 5 THOR: orange card ("Services.") -->
 <section class="kplat" id="platform">
   <div class="kpin">
-    <span class="brk dk">[ Products ]</span>
-    <h2 class="kl2 dk" data-k>Two vehicles, one loop<i>.</i></h2>
     <div class="kpg">
+      <div class="kpl">
+      <div class="kplh"><span class="brk dk">[ Products ]</span>
+      <h2 class="kl2 dk" data-k>Two vehicles, one loop<i>.</i></h2></div>
       <ol class="kplist" role="tablist" style="--p:0"><span class="kptrack" aria-hidden="true"><i></i></span>{platform.map((p, i) => <li id={p.id}><button role="tab" class={i === 0 ? 'on' : ''} data-i={i}><span class="kpn">{String(i + 1).padStart(2, '0')}</span><span class="kpk">{p.k}</span><span class="kpt">{p.tag}</span></button></li>)}</ol>
+      </div>
       <div class="kpimg">{platform.map((p, i) => <img src={p.img} alt={p.k} class={i === 0 ? 'on' : ''} loading="lazy">)}</div>
       <div class="kptx">{platform.map((p, i) => (
         <div class={`kpi ${i === 0 ? 'on' : ''}`}>
