@@ -852,3 +852,15 @@ html body #platform .kplat .kpimg img,html body #platform .kpimg img{filter:drop
 .kasr h3 i{color:var(--or);font-style:normal}
 .kasr p{margin:0;font-size:14.5px;line-height:1.45;color:rgba(241,241,236,.66)}
 @media(max-width:760px){.kasr{grid-template-columns:1fr;gap:16px}.kasr li::before{top:-9px}.kasc b{font-size:18px}}
+/* chamado final: nascer do sol (horizonte, brilho, estrela) e o título sobe palavra por palavra */
+html body #join{position:relative;overflow:hidden;padding-bottom:clamp(200px,22vw,340px)}
+#join>*:not(.kdawn){position:relative;z-index:1}
+.kdawn{position:absolute;left:0;right:0;bottom:0;height:clamp(200px,22vw,340px);pointer-events:none;z-index:0}
+.kdarc{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.kdarc path{fill:none;stroke:rgba(11,13,12,.55);stroke-width:1.2;vector-effect:non-scaling-stroke;stroke-dasharray:1 1;stroke-dashoffset:1}
+.kdarc path.at{stroke:rgba(11,13,12,.18);stroke-width:1;stroke-dasharray:1 1}
+.kdglow{position:absolute;left:50%;top:42%;width:min(1100px,90vw);height:min(560px,46vw);transform:translate(-50%,-50%);background:radial-gradient(50% 50% at 50% 50%,rgba(229,96,42,.34),rgba(229,96,42,.1) 45%,rgba(229,96,42,0) 70%);opacity:0}
+.kdstar{position:absolute;left:50%;top:54%;width:clamp(56px,6vw,92px);height:auto;transform:translate(-50%,-50%);fill:var(--ink);opacity:0}
+.kcxl .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.06em;margin-bottom:-.06em}
+.kcxl .w>span{display:inline-block;will-change:transform}
+.kcxl i.kdot{display:inline-block;transform-origin:50% 80%}

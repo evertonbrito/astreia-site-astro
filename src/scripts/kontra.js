@@ -176,6 +176,31 @@ addEventListener('load', () => ScrollTrigger.refresh());
   }
 }
 
+/* final call: a sunrise on the horizon, the headline rises word by word (both ways) */
+{
+  const sec = $('#join'), h = sec && $('.kcxl', sec);
+  if (sec && h && !RM) {
+    $$('span', h).forEach(line => {
+      const nodes = [...line.childNodes];
+      line.textContent = '';
+      nodes.forEach(n => {
+        if (n.nodeType === 3) n.textContent.split(/(\s+)/).forEach(t => { if (!t) return; if (/^\s+$/.test(t)) { line.append(' '); return; } const w = document.createElement('span'); w.className = 'w'; const inner = document.createElement('span'); inner.textContent = t; w.append(inner); line.append(w); });
+        else { if (n.tagName === 'I') n.classList.add('kdot'); line.append(n); }
+      });
+    });
+    const words = $$('.w > span', h), dot = $('.kdot', h), rest = [$('.kctap', sec), $('.kbtns', sec), $('.brk', sec)].filter(Boolean);
+    const arcs = $$('.kdarc path', sec), glow = $('.kdglow', sec), star = $('.kdstar', sec);
+    const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: sec, start: 'top 82%', end: 'bottom 92%', scrub: .8 } });
+    tl.fromTo(rest[2] || {}, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .3 }, 0)
+      .fromTo(words, { yPercent: 108 }, { yPercent: 0, ease: 'power3.out', duration: .5, stagger: .045 }, .05)
+      .fromTo(dot, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, ease: 'back.out(3)', duration: .2 }, '>-0.1')
+      .fromTo(rest.slice(0, 2), { opacity: 0, y: 22 }, { opacity: 1, y: 0, ease: 'power2.out', duration: .35, stagger: .08 }, '<')
+      .fromTo(arcs, { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: 'power2.inOut', duration: .7, stagger: .06 }, .25)
+      .fromTo(glow, { opacity: 0, scale: .55 }, { opacity: 1, scale: 1, ease: 'power2.out', duration: .7 }, .45)
+      .fromTo(star, { opacity: 0, yPercent: 40, rotation: -40 }, { opacity: 1, yPercent: -50, rotation: 0, ease: 'power2.out', duration: .6 }, .6);
+  }
+}
+
 /* menu: solid black at the top, glass once the page scrolls under it */
 {
   const nav = $('.knav');
