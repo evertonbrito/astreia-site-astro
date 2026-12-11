@@ -44,7 +44,7 @@ if (!RM) {
   if (card && !RM) gsap.matchMedia().add('(min-width:901px) and (min-height:700px)', () => {
     const top = () => { const n = $('.knav'), fr = parseFloat(getComputedStyle(n).top) || 14; return Math.round(n.getBoundingClientRect().height + fr * 2); };
     st = ScrollTrigger.create({
-      trigger: card, start: () => 'top ' + top() + 'px', end: () => '+=' + Math.round(innerHeight * .9 * (b.length - 1)), pin: '#platform', pinSpacing: true, anticipatePin: 1, refreshPriority: -1,
+      trigger: '#platform', start: () => 'top+=' + Math.round(parseFloat(getComputedStyle($('#platform')).paddingTop)) + ' ' + top() + 'px', /* section padding, not the card box: the card is still scaling in when this is measured */ end: () => '+=' + Math.round(innerHeight * .9 * (b.length - 1)), pin: '#platform', pinSpacing: true, anticipatePin: 1, refreshPriority: -1,
       onUpdate: s => show(Math.min(b.length - 1, Math.round(s.progress * (b.length - 1))))
     });
     return () => { st && st.kill(); st = null; };
