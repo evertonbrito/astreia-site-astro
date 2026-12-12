@@ -13,5 +13,27 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
   </nav>
   <div class="kright">
     <a class="kbtn acc kbook" href={`${base}/book`}><span class="kbl">Book your mission</span><span class="kbs">Book</span> <b set:html={arrow}></b></a>
+    <button class="kburg" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="kmenu"><i></i><i></i></button>
+  </div>
+  <div class="kmenu" id="kmenu" hidden>
+    <div class="kmg"><span>Products</span>{products.map(([l, h]) => <a href={h}>{l}</a>)}</div>
+    <div class="kmg"><span>Company</span>{company.map(([l, h]) => <a href={h}>{l}</a>)}</div>
+    <div class="kmf"><a class="kmj" href={`${base}/contact`}>Join the mission <b set:html={arrow}></b></a><a class="kmm" href="mailto:contact@astreia.space">contact@astreia.space</a></div>
   </div>
 </header>
+<script>
+  /* phone menu: the burger opens a sheet under the bar */
+  const nav = document.getElementById('knav'), btn = nav?.querySelector('.kburg'), menu = document.getElementById('kmenu');
+  if (nav && btn && menu) {
+    const set = (on) => {
+      btn.setAttribute('aria-expanded', String(on)); btn.setAttribute('aria-label', on ? 'Close menu' : 'Open menu');
+      nav.classList.toggle('mopen', on);
+      if (on) { menu.hidden = false; requestAnimationFrame(() => menu.classList.add('on')); (window as any).lenis?.stop?.(); document.documentElement.style.overflow = 'hidden'; }
+      else { menu.classList.remove('on'); (window as any).lenis?.start?.(); document.documentElement.style.overflow = ''; setTimeout(() => { if (!menu.classList.contains('on')) menu.hidden = true; }, 420); }
+    };
+    btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+    menu.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) set(false); });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('mopen')) { set(false); btn.focus(); } });
+    matchMedia('(min-width:761px)').addEventListener('change', (m) => { if (m.matches) set(false); });
+  }
+</script>

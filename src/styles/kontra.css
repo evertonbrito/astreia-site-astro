@@ -925,7 +925,7 @@ html body #join{position:relative;overflow:hidden}
 }
 @media(max-width:760px){
   .klf.kline .klsw.sch{container-type:size}
-  .klf.kline .klsw.sch>.kls{height:min(100%,86cqw);align-self:center}   /* about half the loop in view; centred in the frame */
+  .klf.kline .klsw.sch>.kls{height:min(100%,124cqw);align-self:center}   /* the drawing uses the height of the frame and follows Thor sideways */
 }
 /* word / line masks: room for descenders (g, p, y, j) so the rising words are never clipped; the negative margin keeps the spacing */
 .kcxl .w,.k3title .w{padding-bottom:.24em;margin-bottom:-.24em;padding-top:.04em;margin-top:-.04em}
@@ -1058,3 +1058,34 @@ html body #join{position:relative;overflow:hidden}
 #loop .ktip[data-side="r"]::before{top:var(--ly,18px);left:-14px;width:12px;height:1px}
 #loop .ktip[data-side="l"]::before{top:var(--ly,18px);right:-14px;width:12px;height:1px}
 #loop .ktip[data-side="up"]::before{left:var(--lx,50%);top:calc(100% + 2px);width:1px;height:var(--lh,18px)}
+
+/* ── phone menu: burger + sheet ── */
+.kburg,.kmenu{display:none}
+@media(max-width:760px){
+  .klinks{display:none!important}
+  .knav{grid-template-columns:1fr auto!important}
+  .kright{display:flex;align-items:center;gap:8px}
+  .kburg{display:grid;place-content:center;gap:5px;width:42px;height:42px;border-radius:9px;background:rgba(241,241,236,.06);box-shadow:inset 0 0 0 1px rgba(241,241,236,.1)}
+  .kburg i{display:block;width:16px;height:1.4px;background:var(--fg);border-radius:1px;transition:transform .4s var(--ease)}
+  .knav.mopen .kburg i:first-child{transform:translateY(3.2px) rotate(45deg)}
+  .knav.mopen .kburg i:last-child{transform:translateY(-3.2px) rotate(-45deg)}
+  .knav.mopen{background:rgba(11,13,12,.94)}
+  .kmenu{display:flex;flex-direction:column;gap:28px;position:absolute;left:0;right:0;top:calc(100% + 8px);max-height:calc(100svh - 58px - var(--fr) * 3);overflow:auto;
+    padding:26px 22px 22px;border-radius:12px;background:rgba(11,13,12,.94);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:inset 0 0 0 1px rgba(241,241,236,.07),0 24px 50px -20px rgba(0,0,0,.6);
+    opacity:0;transform:translateY(-8px);filter:blur(6px);transition:opacity .4s var(--ease),transform .4s var(--ease),filter .4s var(--ease)}
+  .kmenu[hidden]{display:none}
+  .kmenu.on{opacity:1;transform:none;filter:none}
+  .kmg{display:flex;flex-direction:column}
+  .kmg span{font:400 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(241,241,236,.4);margin-bottom:10px}
+  .kmg a{font:300 30px/1.18 var(--disp, var(--text));color:var(--fg);padding:5px 0;letter-spacing:-.01em}
+  .kmenu .kmg a,.kmenu .kmf{opacity:0;transform:translateY(8px);transition:opacity .45s var(--ease),transform .45s var(--ease)}
+  .kmenu.on .kmg a,.kmenu.on .kmf{opacity:1;transform:none}
+  .kmenu.on .kmg:nth-child(1) a:nth-child(2){transition-delay:.04s}.kmenu.on .kmg:nth-child(1) a:nth-child(3){transition-delay:.08s}
+  .kmenu.on .kmg:nth-child(2) a:nth-child(2){transition-delay:.12s}.kmenu.on .kmg:nth-child(2) a:nth-child(3){transition-delay:.16s}
+  .kmenu.on .kmg:nth-child(2) a:nth-child(4){transition-delay:.2s}.kmenu.on .kmg:nth-child(2) a:nth-child(5){transition-delay:.24s}.kmenu.on .kmf{transition-delay:.28s}
+  .kmf{display:flex;flex-direction:column;gap:14px;padding-top:18px;border-top:1px solid rgba(241,241,236,.1)}
+  .kmj{display:inline-flex;align-items:center;justify-content:space-between;height:46px;padding:0 8px 0 16px;border-radius:9px;background:rgba(241,241,236,.08);font:400 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--fg)}
+  .kmj b{display:grid;place-items:center;width:30px;height:30px;border-radius:6px;background:var(--or);color:#0B0C0E}.kmj b svg{width:11px;height:11px}
+  .kmm{font:300 14px/1 var(--text);color:rgba(241,241,236,.55)}
+}
+@media(max-width:760px){.kmenu{text-align:left;align-items:stretch;background:rgba(11,13,12,.98)}.kmg{align-items:flex-start}}
