@@ -18,7 +18,7 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
   <div class="kmenu" id="kmenu" hidden>
     <div class="kmg"><span>Products</span>{products.map(([l, h]) => <a href={h}>{l}</a>)}</div>
     <div class="kmg"><span>Company</span>{company.map(([l, h]) => <a href={h}>{l}</a>)}</div>
-    <div class="kmf"><a class="kmj" href={`${base}/contact`}>Join the mission <b set:html={arrow}></b></a><a class="kmm" href="mailto:contact@astreia.space">contact@astreia.space</a></div>
+    <div class="kmf"><a class="kbtn kmj" href={`${base}/contact`}>Join the mission <b set:html={arrow}></b></a><a class="kmm" href="mailto:contact@astreia.space">contact@astreia.space</a></div>
   </div>
 </header>
 <script>
