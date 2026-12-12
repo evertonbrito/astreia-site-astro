@@ -930,3 +930,5 @@ html body #join{position:relative;overflow:hidden}
 /* word / line masks: room for descenders (g, p, y, j) so the rising words are never clipped; the negative margin keeps the spacing */
 .kcxl .w,.k3title .w{padding-bottom:.24em;margin-bottom:-.24em;padding-top:.04em;margin-top:-.04em}
 .khtitle .ln{padding-bottom:.22em;margin-bottom:-.17em}
+/* menu: links sit on the right, next to the button */
+@media(min-width:1001px){.knav{grid-template-columns:auto 1fr auto}.klinks{justify-self:end;margin-right:clamp(16px,2vw,32px)}}

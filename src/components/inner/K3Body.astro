@@ -19,18 +19,16 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
 
 {page === 'about-us' && (
   <Fragment>
-    <section class="k3hero">
+    <section class="k3hero plain">
       <div class="k3hcard">
-        <img class="khbg" src="/assets/earth-limb.webp" alt="" fetchpriority="high">
-        <div class="khglow"></div>
+        
         <div class="k3hin">
-          <span class="brk light">[ {about.label} ]</span>
+          <span class="brk">[ {about.label} ]</span>
           <div class="k3hrow">
             <h1 class="k3title nc">{about.intro.lines.map((l, i) => <span class="ln">{l}{i === about.intro.lines.length - 1 && <i>.</i>}</span>)}</h1>
           </div>
           <div class="k3bar">{aboutBar.map(([t, h]) => <a href={h}>{t}</a>)}<span class="sc">(Scroll to explore ↓)</span></div>
         </div>
-        <span class="khmark" set:html={star}></span>
       </div>
     </section>
 
@@ -53,11 +51,11 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
       </section>
     ))}
 
-    <section class="k3sec" data-ip>
-      <div class="kdark k3sign">
-        <figure class="k3signfig"><img src={signature.photo} alt={signature.alt} loading="lazy"></figure>
-        <div class="k3signtx"><span class="brk light">[ Signed ]</span><img class="k3signature" src={signature.sign} alt={`${signature.name} signature`} loading="lazy"><div class="k3signfoot"><p><b>{signature.name}</b><span class="brk light">{signature.role}</span></p>
-          <a class="kbtn light" href={`${base}/vision`}>Read the manifest <b set:html={arrow}></b></a></div></div>
+    <section class="k3sec k3row" data-ip>
+      <div class="k3rh"></div>
+      <div class="k3sign plain">
+        <div class="k3signtx"><img class="k3signature" src={signature.sign} alt={`${signature.name} signature`} loading="lazy"><div class="k3signfoot"><p><b>{signature.name}</b><span class="brk">{signature.role}</span></p>
+          <a class="ktl" href={`${base}/vision`}>Read the manifest</a></div></div>
       </div>
     </section>
   </Fragment>
@@ -65,16 +63,14 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
 
 {page === 'vision' && (
   <Fragment>
-    <section class="k3hero">
+    <section class="k3hero plain">
       <div class="k3hcard">
-        <img class="khbg" src="/assets/clouds.webp" alt="" fetchpriority="high">
-        <div class="khglow"></div>
+        
         <div class="k3hin">
-          <span class="brk light">[ {vision.label} ]</span>
+          <span class="brk">[ {vision.label} ]</span>
           <div class="k3hrow"><h1 class="k3title">{vision.h}<i>.</i></h1></div>
           <div class="k3bar"><span>Astreia Space Corporation</span><span>San Jose, California</span><span>Orbit, for all mankind</span><span class="sc">(Scroll to read ↓)</span></div>
         </div>
-        <span class="khmark" set:html={star}></span>
       </div>
     </section>
     <section class="k3sec k3manifest" data-ip>
@@ -82,10 +78,9 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
       <div class="k3read">{vision.p.map((p, i) => typeof p === 'string' ? <p class={i === 0 ? 'kbig' : ''}>{p}</p> : <blockquote class="k3quote">{p.quote}</blockquote>)}</div>
     </section>
     <section class="k3sec" data-ip>
-      <div class="kdark k3sign">
-        <figure class="k3signfig"><img src={signature.photo} alt={signature.alt} loading="lazy"></figure>
-        <div class="k3signtx"><span class="brk light">[ Signed ]</span><img class="k3signature" src={signature.sign} alt={`${signature.name} signature`} loading="lazy"><div class="k3signfoot"><p><b>{signature.name}</b><span class="brk light">{signature.role}</span></p>
-          <a class="kbtn light" href={`${base}/about-us`}>About Astreia <b set:html={arrow}></b></a></div></div>
+      <div class="k3sign plain inread">
+        <div class="k3signtx"><img class="k3signature" src={signature.sign} alt={`${signature.name} signature`} loading="lazy"><div class="k3signfoot"><p><b>{signature.name}</b><span class="brk">{signature.role}</span></p>
+          <a class="ktl" href={`${base}/about-us`}>About Astreia</a></div></div>
       </div>
     </section>
   </Fragment>
@@ -93,12 +88,11 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
 
 {page === 'team' && (
   <Fragment>
-    <section class="k3hero short">
+    <section class="k3hero short plain">
       <div class="k3hcard">
-        <img class="khbg" src="/assets/clouds2.webp" alt="" fetchpriority="high">
-        <div class="khglow"></div>
+        
         <div class="k3hin">
-          <span class="brk light">[ {team.label} ]</span>
+          <span class="brk">[ {team.label} ]</span>
           <div class="k3hrow"><h1 class="k3title">{team.h.replace(/\.$/, '')}<i>.</i></h1></div>
           <div class="k3bar"><a href="#leadership">Leadership</a><a href="#alumni">Alumni from</a><a href="#advisors">Advisors</a><span class="sc">(Scroll to explore ↓)</span></div>
         </div>

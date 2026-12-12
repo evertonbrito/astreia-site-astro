@@ -256,3 +256,21 @@
   font:300 clamp(36px,4.6vw,76px)/1.02 var(--disp);letter-spacing:-.045em;text-wrap:balance}
 .k3quote::before{content:"“";position:absolute;right:100%;top:-.02em;margin:0 .06em 0 0;color:var(--or)}
 @media(max-width:700px){.k3quote::before{position:static;margin-right:.04em}}
+/* about, vision, team: no image card at the top; the title opens the page directly, large, on the page background */
+.k3hero.plain .k3hcard{height:auto!important;min-height:0;max-height:none;background:none;color:var(--ink);overflow:visible;border-radius:0}
+.k3hero.plain .k3hin{padding:clamp(48px,7vw,120px) 0 0}
+.k3hero.plain .k3title{color:var(--ink)}
+.k3hero.plain .k3hrow{margin-top:clamp(20px,2.4vw,36px)}
+.k3hero.plain .k3bar{margin-top:clamp(56px,7vw,112px);border-top-color:var(--line);color:var(--mut)}
+.k3hero.plain .k3bar a{color:var(--ink)}
+.k3hero.plain .k3hrow>p{color:rgba(11,13,12,.72)}
+/* signature: succinct, no card or photo; the signature, then name and role on one line */
+.k3sign.plain{display:block;padding:0;margin-top:clamp(40px,5vw,72px)}
+.k3sign.plain .k3signtx{padding:0;gap:18px;max-width:560px}
+.k3sign.plain .k3signature{width:clamp(200px,22vw,300px);margin:0;filter:none}
+.k3sign.plain .k3signfoot{padding-top:16px;border-top:1px solid var(--line);align-items:center}
+.k3sign.plain .k3signfoot p{flex-direction:row;align-items:baseline;gap:14px;flex-wrap:wrap}
+.k3sign.plain .k3signfoot b{font-size:clamp(18px,1.5vw,22px);color:var(--ink)}
+.k3sign.plain .k3signfoot .brk{color:var(--mut)}
+.k3row>.k3sign.plain{margin-top:0}
+.k3sign.plain.inread{max-width:44em;margin-inline:auto;font-size:var(--k3read-fs,inherit)}
