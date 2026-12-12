@@ -927,3 +927,6 @@ html body #join{position:relative;overflow:hidden}
   .klf.kline .klsw.sch{container-type:size}
   .klf.kline .klsw.sch>.kls{height:min(100%,86cqw);align-self:center}   /* about half the loop in view; centred in the frame */
 }
+/* word / line masks: room for descenders (g, p, y, j) so the rising words are never clipped; the negative margin keeps the spacing */
+.kcxl .w,.k3title .w{padding-bottom:.24em;margin-bottom:-.24em;padding-top:.04em;margin-top:-.04em}
+.khtitle .ln{padding-bottom:.22em;margin-bottom:-.17em}

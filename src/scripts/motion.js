@@ -64,7 +64,7 @@ whenReady(() => {
   }
 
   /* reveals and cards growing in, tied to the scroll (both ways) */
-  $$('[data-k], [data-ip]').forEach(el => gsap.fromTo(el, { opacity: 0, y: 26 }, { opacity: 1, y: 0, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 96%', end: 'top 72%', scrub: .6 } }));
+  $$('[data-k], [data-ip]').forEach(el => gsap.fromTo(el, { opacity: 0, y: 26, filter: 'blur(12px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 96%', end: 'top 70%', scrub: .6 } })); /* in from a blur, both ways */
   $$('.kpin, .kdark, .kfoot').forEach(el => gsap.fromTo(el, { scale: .95 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 55%', scrub: .8 } }));
 
   /* closing call: the headline rises word by word (both ways) */
@@ -74,7 +74,7 @@ whenReady(() => {
     const words = splitWords(h), dot = $('.kdot', h), rest = [$('.kctap', sec), $('.kbtns', sec), $(':scope > .brk', sec)].filter(Boolean);
     const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: sec, start: 'top 82%', end: 'bottom 92%', scrub: .8 } });
     rest[2] && tl.fromTo(rest[2], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .3 }, 0);
-    tl.fromTo(words, { yPercent: 108 }, { yPercent: 0, ease: 'power3.out', duration: .5, stagger: .045 }, .05);
+    tl.fromTo(words, { yPercent: 108, filter: 'blur(8px)' }, { yPercent: 0, filter: 'blur(0px)', ease: 'power3.out', duration: .5, stagger: .045 }, .05);
     dot && tl.fromTo(dot, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, ease: 'back.out(3)', duration: .2 }, '>-0.1');
     tl.fromTo(rest.slice(0, 2), { opacity: 0, y: 22 }, { opacity: 1, y: 0, ease: 'power2.out', duration: .35, stagger: .08 }, '<');
   });

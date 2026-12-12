@@ -17,7 +17,7 @@ export const meta = {
 /* Paragraph strings may carry inline links as [text](url); pages render them. */
 export const about = {
   label: 'About us',
-  intro: { lines: ['Ἀστραῖα left Earth for the stars.', 'We are going to meet her.'],
+  intro: { lines: ['Ἀστραῖα left Earth for the stars.', 'We are going to meet her'],
     body: ['In the old story, Astraea was the last of the gods to leave a declining world. She climbed into the sky and became a constellation, and the myth says her return would mark the beginning of a golden age. People have been waiting for that return for two thousand years.',
       'We took her name and turned the story around. We are not waiting for the golden age to come back down to us.'],
     close: 'We are building the road up.' },
