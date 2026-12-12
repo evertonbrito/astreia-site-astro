@@ -1038,3 +1038,13 @@ html body #join{position:relative;overflow:hidden}
 .klf[data-st="2"] .ill>g[data-o="tessera"],.klf[data-st="2"] .ill>g[data-o="station"],.klf[data-st="3"] .ill>g[data-o="ship"]{opacity:1}
 .kls .thor .hull{fill:url(#kgV)}
 .kls .thor .stp{fill:none;stroke:#FF8A3D;stroke-width:1.2;vector-effect:non-scaling-stroke}
+/* steps bar: one continuous line, full orange where done (the fade goes on the text, not on the bar) */
+.klf.kline .kl4 li,.klf.kline .kl4 li.on,.klf.kline .kl4 li.cur,.klf.kline .kl4 li:hover{opacity:1}
+.klf.kline .kl4 li>*{transition:opacity .5s var(--ease)}
+.klf.kline .kl4 li>*{opacity:.45}.klf.kline .kl4 li.on>*{opacity:.6}.klf.kline .kl4 li.cur>*{opacity:1}.klf.kline .kl4 li:hover>*{opacity:.8}
+.klf.kline .kl4 li:not(:last-child)::before{right:calc(-1 * clamp(12px,1.6vw,24px))}
+@media(max-width:760px){
+  .klf.kline .kl4 li .brk{opacity:1;color:rgba(241,241,236,.4)}
+  .klf.kline .kl4 li.on .brk{color:rgba(241,241,236,.6)}.klf.kline .kl4 li.cur .brk{color:var(--or)}
+  .klf.kline .kl4 li:not(:last-child) .brk::before{right:-10px}
+}

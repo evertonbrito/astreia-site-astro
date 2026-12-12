@@ -213,8 +213,9 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
     const show = m => { open = m; $('b', tip).textContent = m.dataset.t; $('span', tip).textContent = m.dataset.d; tip.classList.add('on'); const tw = tip.offsetWidth, th = tip.offsetHeight, W = wrap.clientWidth; let x = m._x + 18, y; if (x + tw > W - 8) x = m._x - 18 - tw; x = Math.max(4, Math.min(W - tw - 4, x)); if (x < m._x + 12 && x + tw > m._x - 12) y = m._y + 18; else y = m._y - th / 2;
       y = Math.max(4, Math.min(wrap.clientHeight - th - 4, y)); tip.style.transform = `translate(${x.toFixed(0)}px,${y.toFixed(0)}px)`; };
     const hide = () => { open = null; tip.classList.remove('on'); };
-    mks.forEach(m => { m.addEventListener('mouseenter', () => show(m)); m.addEventListener('mouseleave', hide); m.addEventListener('focus', () => { m._f = performance.now(); show(m); }); m.addEventListener('blur', hide); m.addEventListener('click', e => { e.stopPropagation(); if (open === m && performance.now() - (m._f || 0) > 350) hide(); else show(m); }); });
-    document.addEventListener('click', e => { if (open && !wrap.contains(e.target)) hide(); });
+    let userTip = false, autoK = -2;
+    mks.forEach(m => { m.addEventListener('mouseenter', () => { userTip = true; show(m); }); m.addEventListener('mouseleave', () => { userTip = false; hide(); autoK = -2; }); m.addEventListener('focus', () => { m._f = performance.now(); show(m); }); m.addEventListener('blur', hide); m.addEventListener('click', e => { e.stopPropagation(); if (open === m && performance.now() - (m._f || 0) > 350) hide(); else show(m); }); });
+    document.addEventListener('click', e => { if (open && !wrap.contains(e.target) && !e.target.closest('.kl4')) hide(); });
     /* light: canvas with additive blending */
     const sprite = (c0, c1) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, c0); gr.addColorStop(.25, c1); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); return c; };
     const SO = sprite('rgba(255,190,140,1)', 'rgba(229,96,42,.45)'), SW = sprite('rgba(255,255,255,1)', 'rgba(255,220,190,.35)'), SM = sprite('rgba(229,96,42,.9)', 'rgba(185,68,110,.25)');
@@ -298,6 +299,8 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       txt(H.ph, ph); txt(H.t, met(h)); txt(H.a, `${Math.round(alt)} km`); txt(H.v, `${vel.toFixed(2)} km/s`);
       const k = p < A0 ? -1 : p < A1 ? 0 : p < D1 ? 1 : p < R1 ? 2 : 3;
       steps.forEach((li, i) => { tog(li, 'on', i <= k); tog(li, 'cur', i === Math.max(0, k)); });
+      /* the description of each stage opens by itself when the mission reaches it */
+      { const kk = Math.max(0, k); if (kk !== autoK && !userTip) { autoK = kk; const m = M(['kM1', 'kM2', 'kM3', 'kM4'][kk]); if (m && !m.hidden) show(m); } }
       if (steps[0]) { const f = steps[0].closest('.klf'); if (f && f.dataset.st !== String(Math.max(0, k))) f.dataset.st = Math.max(0, k); }
       tog(M('kM1'), 'on', k <= 0); tog(M('kM2'), 'on', k === 1 || k === 2); tog(M('kM3'), 'on', (run > 0 && run < 1) || p > H1); tog(M('kM4'), 'on', p > B1 && p <= H1);
       if (RM || !raf) draw();
