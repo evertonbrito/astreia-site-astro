@@ -946,8 +946,7 @@ html body #join{position:relative;overflow:hidden}
 .kcxl .w,.k3title .w,.khtitle .ln,.kcxl .ln,.k3title .ln{overflow:visible!important;clip-path:inset(-1em -1em 0 -1em)}
 
 /* ── Loop, refined: fewer elements, one line, focus on the active stage ── */
-/* noise out: loose markers, corner brackets, the repeated LEO label, the thick track under the line */
-.klf.kline .kmks{display:none}
+/* noise out: corner brackets, the repeated LEO label, the thick track under the line */
 .klsw.sch::before{content:none}
 .klsw.sch .kls .cap text[x="76"]{display:none}
 .klsw.sch .kls .trc .gr,.klsw.sch .kls .trc .gr.hidg{stroke:none}
