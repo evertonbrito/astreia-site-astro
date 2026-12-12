@@ -12,6 +12,6 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
     <div class="kdd" data-nav="company"><button type="button" aria-haspopup="true">Company <i></i></button><div class="kddm">{company.map(([l, h]) => <a href={h}>{l}</a>)}</div></div>
   </nav>
   <div class="kright">
-    <a class="kbtn acc" href={`${base}/book`}>Book your mission <b set:html={arrow}></b></a>
+    <a class="kbtn acc kbook" href={`${base}/book`}><span class="kbl">Book your mission</span><span class="kbs">Book</span> <b set:html={arrow}></b></a>
   </div>
 </header>

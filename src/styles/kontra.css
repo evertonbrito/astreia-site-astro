@@ -932,3 +932,6 @@ html body #join{position:relative;overflow:hidden}
 .khtitle .ln{padding-bottom:.22em;margin-bottom:-.17em}
 /* menu: links sit on the right, next to the button */
 @media(min-width:1001px){.knav{grid-template-columns:auto 1fr auto}.klinks{justify-self:end;margin-right:clamp(16px,2vw,32px)}}
+/* menu button: full label on wide screens, "Book" on phones so the logo keeps its room */
+.kbook .kbs{display:none}
+@media(max-width:560px){.kbook .kbl{display:none}.kbook .kbs{display:inline}.knav .kbook{padding-left:12px;gap:10px}.kbrand{flex:none;min-width:64px}.kbrand img{width:64px;height:auto}.klinks{gap:2px}}
