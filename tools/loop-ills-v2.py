@@ -7,42 +7,43 @@ def Rr(x, y, w, h, c, r=0): return f'<rect class="{c}" x="{x}" y="{y}" width="{w
 def Ci(x, y, r, c): return f'<circle class="{c}" cx="{x}" cy="{y}" r="{r}"/>'
 def poly(pts): return 'M' + 'L'.join(f'{x:.1f} {y:.1f}' for x, y in pts) + 'Z'
 
-DEFS = '''<linearGradient id="kgCyl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#121316"/><stop offset=".42" stop-color="#3A3B3F"/><stop offset=".56" stop-color="#2A2B2F"/><stop offset="1" stop-color="#0E0F11"/></linearGradient>
-<linearGradient id="kgV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2C2D31"/><stop offset="1" stop-color="#111215"/></linearGradient>
-<linearGradient id="kgPnl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#202126"/><stop offset="1" stop-color="#121317"/></linearGradient>
+DEFS = '''<linearGradient id="kgCyl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0F1012"/><stop offset=".42" stop-color="#26272B"/><stop offset=".56" stop-color="#1C1D20"/><stop offset="1" stop-color="#0D0E10"/></linearGradient>
+<linearGradient id="kgV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D1E21"/><stop offset="1" stop-color="#0E0F11"/></linearGradient>
+<linearGradient id="kgPnl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17181C"/><stop offset="1" stop-color="#0F1013"/></linearGradient>
 <linearGradient id="kgCore" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C56A3C"/><stop offset="1" stop-color="#7E3A1E"/></linearGradient>
-<radialGradient id="kgGlow"><stop offset="0" stop-color="#E5602A" stop-opacity=".32"/><stop offset="1" stop-color="#E5602A" stop-opacity="0"/></radialGradient>'''
+<radialGradient id="kgGlow"><stop offset="0" stop-color="#E5602A" stop-opacity=".22"/><stop offset="1" stop-color="#E5602A" stop-opacity="0"/></radialGradient>'''
 
 # ── launch: tower, Starship on its booster, pad ──
 def launch():
     o = []
     X = 150
+    r = 7.5
     # tower (lattice) to the left
-    tx0, tx1, ty0 = 110, 126, 252
+    tx0, tx1, ty0 = 118, 130, 258
     o.append(Rr(tx0, ty0, tx1 - tx0, 430 - ty0, 'sh-v'))
     lat = ''.join(f'M{tx0} {y}L{tx1} {y+16}M{tx1} {y}L{tx0} {y+16}' for y in range(ty0, 426, 16))
     o.append(P(lat, 'dt'))
     o.append(P(f'M{tx0} {ty0}V430M{tx1} {ty0}V430M{tx0} {ty0}H{tx1}', 'ol'))
     o.append(P(f'M{(tx0+tx1)/2} {ty0}V236M{(tx0+tx1)/2-4} 236H{(tx0+tx1)/2+4}', 'ln'))
     # arms (chopsticks + quick disconnect)
-    o.append(P(f'M{tx1} 282L{X-12} 272M{tx1} 290L{X-12} 282M{tx1} 352H{X-11}M{tx1} 358H{X-11}', 'ln'))
+    o.append(P(f'M{tx1} 282L{X-8} 272M{tx1} 290L{X-8} 282M{tx1} 352H{X-r}M{tx1} 358H{X-r}', 'ln'))
     # booster (y 330..420) + skirt
-    r = 11
+    r = 7.5
     o.append(P(f'M{X-r} 330H{X+r}V420H{X-r}Z', 'sh-c'))
     o.append(P(''.join(f'M{X-r} {y}H{X+r}' for y in (348, 366, 384, 402)), 'dt'))
     o.append(P(f'M{X-r} 330V420M{X+r} 330V420', 'ol'))
-    o.append(P(f'M{X-r} 420L{X-13} 427H{X+13}L{X+r} 420', 'ol'))
+    o.append(P(f'M{X-r} 420L{X-r-2} 427H{X+r+2}L{X+r} 420', 'ol'))
     o.append(P(f'M{X-r} 336H{X+r}', 'ln'))
     # grid fins
     o.append(P(f'M{X-r} 338h-5v7h5M{X+r} 338h5v7h-5', 'ln'))
     # ship (y 262..330) with ogive nose to 237
-    o.append(P(f'M{X-r} 330V262C{X-r} 250 {X-4} 238 {X} 237C{X+4} 238 {X+r} 250 {X+r} 262V330Z', 'sh-c'))
-    o.append(P(f'M{X-r} 330V262C{X-r} 250 {X-4} 238 {X} 237C{X+4} 238 {X+r} 250 {X+r} 262V330', 'ol'))
+    o.append(P(f'M{X-r} 330V262C{X-r} 250 {X-3} 238 {X} 237C{X+3} 238 {X+r} 250 {X+r} 262V330Z', 'sh-c'))
+    o.append(P(f'M{X-r} 330V262C{X-r} 250 {X-3} 238 {X} 237C{X+3} 238 {X+r} 250 {X+r} 262V330', 'ol'))
     o.append(P(f'M{X-r} 330H{X+r}M{X-r} 296H{X+r}', 'ln'))
     o.append(P(f'M{X} 244V326', 'dt'))
     # flaps: forward and aft, close to the hull
-    o.append(P(f'M{X-r} 258L{X-r-6} 264L{X-r-6} 274L{X-r} 276ZM{X+r} 258L{X+r+6} 264L{X+r+6} 274L{X+r} 276Z', 'ol'))
-    o.append(P(f'M{X-r} 306L{X-r-8} 314L{X-r-8} 328L{X-r} 328ZM{X+r} 306L{X+r+8} 314L{X+r+8} 328L{X+r} 328Z', 'ol'))
+    o.append(P(f'M{X-r} 260L{X-r-4} 265L{X-r-4} 273L{X-r} 275ZM{X+r} 260L{X+r+4} 265L{X+r+4} 273L{X+r} 275Z', 'ol'))
+    o.append(P(f'M{X-r} 310L{X-r-5} 316L{X-r-5} 328L{X-r} 328ZM{X+r} 310L{X+r+5} 316L{X+r+5} 328L{X+r} 328Z', 'ol'))
     # pad / mount
     o.append(P(f'M{X-40} 427H{X+44}V433H{X-40}Z', 'sh-v'))
     o.append(P(f'M{X-40} 427H{X+44}V433H{X-40}Z', 'ol'))
@@ -127,7 +128,7 @@ def tessera():
 
 def ill():
     return (f'<g class="ill"><defs>{DEFS}</defs>'
-            f'<g data-o="tessera">{tessera()}</g>'
+            f'<g data-o="tessera"><g transform="translate(600 92) scale(.68) translate(-600 -92)">{tessera()}</g></g>'
             f'<g data-o="launch">{launch()}</g>'
             f'<g data-o="station">{station()}</g>'
             f'<g data-o="ship">{ship()}</g></g>')
@@ -138,10 +139,9 @@ if __name__ == '__main__':
     svg = s[a:b]
     i0 = svg.index('<g class="nd">'); i0 = svg.index('</g>', i0) + 4
     i1 = svg.index('<g class="cap">')
-    i2 = svg.index('<g class="chip"')
-    cap = svg[i1:i2]
-    new = svg[:i0] + '\n      ' + ill() + '\n      ' + cap.rstrip() + '\n    '
+    i0 = svg.index('<g class="ill">') if '<g class="ill">' in svg else i0
+    new = svg[:i0] + ill() + '\n      ' + svg[i1:].rstrip() + '\n    '
     s = s[:a] + new + s[b:]
     # Thor: shaded hull and an orange line
-    s = s.replace('<path class="hot" d="M-12 -7.3V7.3M18 -4.6V4.6" /></g>', '<path class="hot" d="M-12 -7.3V7.3M18 -4.6V4.6" /><path class="stp" d="M-27 2.6C-12 4.2 8 3 27 -.6" /></g>', 1)
+    if 'class="stp"' not in s: s = s.replace('<path class="hot" d="M-12 -7.3V7.3M18 -4.6V4.6" /></g>', '<path class="hot" d="M-12 -7.3V7.3M18 -4.6V4.6" /><path class="stp" d="M-27 2.6C-12 4.2 8 3 27 -.6" /></g>', 1)
     open(p, 'w').write(s); print('ok')

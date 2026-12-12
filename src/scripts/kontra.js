@@ -292,7 +292,7 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       attr(cabEl, 'd', `M2 4 V${(4 + Math.max(0, cab)).toFixed(1)}`);
       css(prog, 'strokeDasharray', `${head.toFixed(1)} ${LT + 400}`);
       Object.assign(S, { head, comet: moving ? 1 : 0, heat, live: run > 0 && run < 1 ? Math.min(1, Math.sin(run * Math.PI) * 3) : 0, sp: lab, splash: spl, dock: Math.sin(dk * Math.PI) * (p < D1 + .02 ? 1 : 0), ign: p > .02 && p < .1 ? Math.sin(cl((p - .02) / .08) * Math.PI) : 0 });
-      pulses.forEach((c, i) => { const k = run > 0 && run < 1 ? ((run * 5 + i * .5) % 1) : 0; attr(c, 'r', (40 + 60 * k).toFixed(1)); css(c, 'opacity', run > 0 && run < 1 ? ((1 - k) * .6).toFixed(2) : '0'); });
+      pulses.forEach((c, i) => { const k = run > 0 && run < 1 ? ((run * 5 + i * .5) % 1) : 0; attr(c, 'r', (28 + 42 * k).toFixed(1)); css(c, 'opacity', run > 0 && run < 1 ? ((1 - k) * .6).toFixed(2) : '0'); });
       css(link, 'opacity', run > 0 && run < 1 ? '1' : '0');
       rips.forEach((c, i) => { const k = cl(spl * 1.2 - i * .2 + (p > S1 ? he * 2 : 0)); attr(c, 'r', (6 + 50 * Math.min(1, k)).toFixed(1)); css(c, 'opacity', p >= B1 && he < .5 ? ((1 - Math.min(1, k)) * .9).toFixed(2) : '0'); });
       txt(H.ph, ph); txt(H.t, met(h)); txt(H.a, `${Math.round(alt)} km`); txt(H.v, `${vel.toFixed(2)} km/s`);

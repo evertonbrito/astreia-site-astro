@@ -1024,9 +1024,9 @@ html body #join{position:relative;overflow:hidden}
 /* ── Loop illustrations v2: volume from soft fills, bright outline, finer inner lines ── */
 .ill :is(path,rect,circle){vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
 .ill .sh-c{fill:url(#kgCyl)}.ill .sh-v{fill:url(#kgV)}.ill .sh-p{fill:url(#kgPnl)}
-.ill .ol{fill:none;stroke:#D8D8D3;stroke-width:1.1}
-.ill .ln{fill:none;stroke:rgba(216,216,211,.5);stroke-width:.9}
-.ill .dt{fill:none;stroke:rgba(216,216,211,.2);stroke-width:.7}
+.ill .ol{fill:none;stroke:#B9B9B4;stroke-width:1}
+.ill .ln{fill:none;stroke:rgba(216,216,211,.36);stroke-width:.8}
+.ill .dt{fill:none;stroke:rgba(216,216,211,.14);stroke-width:.7}
 .ill .glow{fill:url(#kgGlow)}
 .ill .core{fill:url(#kgCore)}.ill .cl{fill:none;stroke:#F2A478;stroke-opacity:.75;stroke-width:1}
 .ill .dot{fill:#F6CDAE}.ill .cin{fill:#1B0E08;stroke:#F2A478;stroke-opacity:.55;stroke-width:1}
