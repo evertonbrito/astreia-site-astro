@@ -210,8 +210,15 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       mks.forEach(m => { m._x = T.ox + m.dataset.x * T.k; m._y = T.oy + m.dataset.y * T.k; m.style.transform = `translate(${m._x.toFixed(1)}px,${m._y.toFixed(1)}px)`; m.hidden = m._x < 12 || m._x > wrap.clientWidth - 12; });
       dpr = Math.min(devicePixelRatio || 1, 1.25); fx.width = Math.round(wrap.clientWidth * dpr); fx.height = Math.round(wrap.clientHeight * dpr); draw(); };
     let open = null;
-    const show = m => { open = m; $('b', tip).textContent = m.dataset.t; $('span', tip).textContent = m.dataset.d; tip.classList.add('on'); const tw = tip.offsetWidth, th = tip.offsetHeight, W = wrap.clientWidth; let x = m._x + 18, y; if (x + tw > W - 8) x = m._x - 18 - tw; x = Math.max(4, Math.min(W - tw - 4, x)); if (x < m._x + 12 && x + tw > m._x - 12) y = m._y + 18; else y = m._y - th / 2;
-      y = Math.max(4, Math.min(wrap.clientHeight - th - 4, y)); tip.style.transform = `translate(${x.toFixed(0)}px,${y.toFixed(0)}px)`; };
+    const NUM = { kM1: '01', kM2: '02', kM3: '03', kM4: '04' };
+    const show = m => { open = m; $('b', tip).textContent = (NUM[m.id] ? NUM[m.id] + ' · ' : '') + m.dataset.t; $('span', tip).textContent = m.dataset.d; tip.classList.add('on');
+      const tw = tip.offsetWidth, th = tip.offsetHeight, W = wrap.clientWidth, Hh = wrap.clientHeight, pl = m.dataset.pl || 'r';
+      let x, y, side;
+      if (pl === 'up') { side = 'up'; const gap = +(m.dataset.gap || 24); x = m._x - tw + 18; y = m._y - th - gap; tip.style.setProperty('--lh', (gap - 4) + 'px'); }      /* above, ending over the point */
+      else { side = 'r'; x = m._x + 26; if (x + tw > W - 8) { x = m._x - 26 - tw; side = 'l'; } y = pl === 'rb' ? m._y + 18 - th : m._y - 18; }
+      x = Math.max(4, Math.min(W - tw - 4, x)); y = Math.max(4, Math.min(Hh - th - 4, y));
+      tip.dataset.side = side; tip.style.setProperty('--lx', (m._x - x).toFixed(0) + 'px'); tip.style.setProperty('--ly', (m._y - y).toFixed(0) + 'px');
+      tip.style.transform = `translate(${x.toFixed(0)}px,${y.toFixed(0)}px)`; };
     const hide = () => { open = null; tip.classList.remove('on'); };
     let userTip = false, autoK = -2;
     mks.forEach(m => { m.addEventListener('mouseenter', () => { userTip = true; show(m); }); m.addEventListener('mouseleave', () => { userTip = false; hide(); autoK = -2; }); m.addEventListener('focus', () => { m._f = performance.now(); show(m); }); m.addEventListener('blur', hide); m.addEventListener('click', e => { e.stopPropagation(); if (open === m && performance.now() - (m._f || 0) > 350) hide(); else show(m); }); });
@@ -235,6 +242,7 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       const goal = Math.max(W - w, Math.min(0, PAN + W / 2 - cx)), d = (goal - PAN) * .07; if (Math.abs(d) < .05) return;
       PAN += d; T.ox += d; klss.forEach(x => { x.style.transform = `translate3d(${PAN.toFixed(1)}px,0,0)`; });
       mks.forEach(m => { m._x += d; m.style.transform = `translate(${m._x.toFixed(1)}px,${m._y.toFixed(1)}px)`; m.hidden = m._x < 12 || m._x > W - 12; });
+      if (open) { if (open.hidden) hide(); else show(open); }
     };
     const draw = () => {
       if (PANM) panTo();
@@ -300,7 +308,7 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       const k = p < A0 ? -1 : p < A1 ? 0 : p < D1 ? 1 : p < R1 ? 2 : 3;
       steps.forEach((li, i) => { tog(li, 'on', i <= k); tog(li, 'cur', i === Math.max(0, k)); });
       /* the description of each stage opens by itself when the mission reaches it */
-      { const kk = Math.max(0, k); if (kk !== autoK && !userTip) { autoK = kk; const m = M(['kM1', 'kM2', 'kM3', 'kM4'][kk]); if (m && !m.hidden) show(m); } }
+      if (innerWidth > 760) { const kk = Math.max(0, k); if (kk !== autoK && !userTip) { const m = M(['kM1', 'kM2', 'kM3', 'kM4'][kk]); if (m && !m.hidden) { autoK = kk; show(m); } else if (open && !userTip) hide(); } } else if (autoK !== -2 && open && !userTip) { hide(); autoK = -2; }
       if (steps[0]) { const f = steps[0].closest('.klf'); if (f && f.dataset.st !== String(Math.max(0, k))) f.dataset.st = Math.max(0, k); }
       tog(M('kM1'), 'on', k <= 0); tog(M('kM2'), 'on', k === 1 || k === 2); tog(M('kM3'), 'on', (run > 0 && run < 1) || p > H1); tog(M('kM4'), 'on', p > B1 && p <= H1);
       if (RM || !raf) draw();
