@@ -29,11 +29,21 @@
 (() => {
   const root = document.documentElement, pre = document.getElementById('apre');
   const done = () => { window.__astreiaReady = true; root.classList.remove('is-loading'); window.dispatchEvent(new Event('astreia:ready')); };
-  if (!pre || matchMedia('(prefers-reduced-motion: reduce)').matches) { pre && pre.remove(); done(); return; }
+  let seenBefore = false; try { seenBefore = !!sessionStorage.getItem('astreia-intro'); sessionStorage.setItem('astreia-intro', '1'); } catch {}
+  if (!pre || seenBefore || matchMedia('(prefers-reduced-motion: reduce)').matches) { pre && pre.remove(); done(); return; }
   root.classList.add('is-loading');
   const SEG = 34, bar = document.getElementById('apbar'), num = document.getElementById('apreN');
   bar.innerHTML = '<i></i>'.repeat(SEG); const segs = [...bar.children];
-  let loaded = document.readyState === 'complete'; addEventListener('load', () => { loaded = true; });
+  /* ready = page loaded + fonts + the hero video able to play through (capped, so a slow line never waits forever) */
+  let pageOk = document.readyState === 'complete', fontOk = false, vidOk = false, loaded = false;
+  const check = () => { loaded = pageOk && fontOk && vidOk; };
+  addEventListener('load', () => { pageOk = true; check(); });
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { fontOk = true; check(); });
+  const hv = () => document.querySelector('.khero video, .k3hero video');
+  const vReady = () => { vidOk = true; check(); };
+  const watchVid = () => { const v = hv(); if (!v) return vReady(); if (v.readyState >= 4) return vReady(); v.addEventListener('canplaythrough', vReady, { once: true }); v.addEventListener('error', vReady, { once: true }); };
+  document.readyState === 'loading' ? addEventListener('DOMContentLoaded', watchVid) : watchVid();
+  setTimeout(() => { fontOk = vidOk = true; check(); }, 7000); setTimeout(() => { pageOk = true; check(); }, 12000);
   const t0 = performance.now(), MIN = 1900, ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
   let v = 0;
   const paint = p => { const n = Math.round(p * SEG); segs.forEach((g, i) => g.classList.toggle('on', i < n)); num.textContent = Math.round(p * 100) + '%'; };

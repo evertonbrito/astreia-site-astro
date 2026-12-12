@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 export { gsap, ScrollTrigger };
 import Lenis from 'lenis';
+import './warm.js';
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true }); /* phones: the address bar showing or hiding does not re-measure the page mid-scroll */
 Object.assign(window, { gsap, ScrollTrigger }); /* loop3d.js uses the global gsap ticker */
