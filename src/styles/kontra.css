@@ -1017,3 +1017,6 @@ html body #join{position:relative;overflow:hidden}
 #loop .klsw.sch .kls>.t.outline>path{stroke:#44454A!important}
 #loop .klsw.sch .kls .t.detail>path{stroke:#26272B!important}
 #loop .klsw.sch .kls [fill^="url(#kH"],#loop .klsw.sch .kls [fill="url(#kHatch)"]{display:none}
+/* loop motion: the glow canvas blends normally (no backdrop blending each frame) and the line has no filter: same look, far fewer dropped frames */
+.kfx{mix-blend-mode:normal}
+.klsw.sch .kls .prog{filter:none}

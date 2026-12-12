@@ -208,7 +208,7 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
     const layout = () => { const w = svg.clientWidth, h = svg.clientHeight; PANM = w > wrap.clientWidth + 2; if (!PANM) { PAN = 0; klss.forEach(x => { x.style.transform = ''; }); }
       T.k = Math.min(w / VB[2], h / VB[3]); T.ox = (PANM ? PAN : (wrap.clientWidth - w) / 2) + (w - VB[2] * T.k) / 2 - VB[0] * T.k; T.oy = (svg.getBoundingClientRect().top - wrap.getBoundingClientRect().top) + (h - VB[3] * T.k) / 2 - VB[1] * T.k; /* the schematic can sit centred in a taller frame (phones) */
       mks.forEach(m => { m._x = T.ox + m.dataset.x * T.k; m._y = T.oy + m.dataset.y * T.k; m.style.transform = `translate(${m._x.toFixed(1)}px,${m._y.toFixed(1)}px)`; m.hidden = m._x < 12 || m._x > wrap.clientWidth - 12; });
-      dpr = Math.min(devicePixelRatio || 1, 1.75); fx.width = Math.round(wrap.clientWidth * dpr); fx.height = Math.round(wrap.clientHeight * dpr); draw(); };
+      dpr = Math.min(devicePixelRatio || 1, 1.25); fx.width = Math.round(wrap.clientWidth * dpr); fx.height = Math.round(wrap.clientHeight * dpr); draw(); };
     let open = null;
     const show = m => { open = m; $('b', tip).textContent = m.dataset.t; $('span', tip).textContent = m.dataset.d; tip.classList.add('on'); const tw = tip.offsetWidth, th = tip.offsetHeight, W = wrap.clientWidth; let x = m._x + 18, y; if (x + tw > W - 8) x = m._x - 18 - tw; x = Math.max(4, Math.min(W - tw - 4, x)); if (x < m._x + 12 && x + tw > m._x - 12) y = m._y + 18; else y = m._y - th / 2;
       y = Math.max(4, Math.min(wrap.clientHeight - th - 4, y)); tip.style.transform = `translate(${x.toFixed(0)}px,${y.toFixed(0)}px)`; };
