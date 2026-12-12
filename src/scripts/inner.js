@@ -1,4 +1,6 @@
 import './motion.js';
+/* product pages: the 3D viewer loads on its own, only where it is used */
+if (document.querySelector('[data-kx3]')) import('./xp3d.js');
 /* Inner pages · menus, reveals, product tour, contact form structure, UTC clock. No sending: the form is a preview. */
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 

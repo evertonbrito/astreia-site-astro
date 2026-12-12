@@ -165,6 +165,13 @@ export const status = {
 export const products = {
   tessera: { name: 'Tessera', code: 'TESSERA-1', tag: 'WORK IN ORBIT', kind: 'Orbital platform', hero: '/inner/tessera/hero.webp', video: '/video/tessera-loop.mp4', poster: '/inner/tessera/poster.webp', base: '/inner/tessera/tour/desktop/',
     parts: [['Primary structure', 'The hexagonal core and its integrated structural frames.'], ['Solar arrays', 'The deployed photovoltaic wings and their supporting booms.'], ['Array drive', 'The drive and bearing assembly at the root of the solar wing.'], ['Access doors', 'The compact hinged doors and their connection to the platform.'], ['Payload cassettes', 'The paired cassette enclosures within the core.'], ['Cassette carrier', 'The rails and support frame surrounding each cassette.']],
+    x3: { model: '/models/tessera-xp.glb', view: { yaw: -0.55, pitch: 0.32 },
+      parts: [
+        ['structure', { structure: [0, 0, 0] }],
+        ['wings', { 'wings.1': [2.6, 0, 0], 'wings.2': [-2.6, 0, 0] }],
+        ['docking', { 'docking.1': [0, 2.8, 0], 'docking.2': [0, -2.8, 0] }],
+        ['rcs', { 'rcs.1': [0, 0.5, -1.5], 'rcs.2': [0, 0.5, 1.5], 'rcs.3': [0, -0.5, -1.5], 'rcs.4': [0, -0.5, 1.5] }],
+        ['radiator', { radiator: [-2.1, 0, 1.0] }]] },
     xp: { base: '/inner/tessera/xp/', w: 1535, h: 887, intro: 'Five assemblies, one lab. Choose a part to isolate it.',
       parts: [
         ['structure', 'Primary structure', 'The core frame that carries every subsystem of the lab.', [43, 56], [20, 88]],
@@ -175,6 +182,10 @@ export const products = {
     cta: { h: 'Reserve a slot on Tessera.', p: 'Bring your research to orbit. Talk to our team about a place for your payload aboard Tessera.', b: 'Reserve a slot', q: 'tessera' } },
   thor: { name: 'Thor', code: 'THOR XR-1', tag: 'ORBIT TO EARTH', kind: 'Orbital return vehicle', hero: '/inner/thor/hero-frontal.webp', video: '/video/thor-loop.mp4', poster: '/inner/thor/poster.webp', base: '/inner/thor/tour/desktop/',
     parts: [['Docking system', 'The forward interface at the nose of Thor.'], ['Avionics', 'The electronics assembly inside the forward section.'], ['Cold gas tank', 'The tank and its integration within the central structure.'], ['Ballistic parachute', 'The parachute pack, positioned ahead of the payload bay.'], ['Payload bay', 'The return compartment and the frame surrounding the payload.'], ['Control surface', 'The aft surfaces and their connection to the body.']],
+    x3: { model: '/models/thor-xp.glb', view: { yaw: 0.55, pitch: 0.38, zoom: 0.3, sway: 0.45 },
+      parts: [
+        ['nose', { nose: [-0.75, 0, 0] }], ['forward', { forward: [-0.36, 0, 0] }], ['centre', { centre: [0, 0, 0] }],
+        ['bay', { bay: [0.36, 0, 0] }], ['aft', { aft: [0.75, 0, 0] }]] },
     xp: { base: '/inner/thor/xp/', w: 1223, h: 612, intro: 'Five sections, nose to tail. Choose one to isolate it.',
       parts: [
         ['nose', 'Nose and docking', 'The forward interface where Thor docks with Tessera.', [9.2, 28.8], [9.5, 9]],

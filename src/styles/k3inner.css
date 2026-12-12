@@ -276,3 +276,42 @@
 .k3sign.plain.inread{max-width:44em;margin-inline:auto;font-size:var(--k3read-fs,inherit)}
 .k3booknote{margin-top:10px;font-size:14px;color:var(--fmut,rgba(241,241,236,.6))}
 .k3booknote .ktl{margin-left:6px}
+/* product 3D viewer: the panel holds while the scroll walks through the parts */
+.kplat .kpin.k3tour.has3d{height:calc(100svh - 58px - var(--fr) * 3);display:flex;flex-direction:column;overflow:hidden}
+.kx3{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:minmax(220px,.32fr) minmax(0,1fr);gap:clamp(16px,3vw,48px)}
+.kx3-stage{position:relative;grid-column:2;grid-row:1;min-height:0}
+.kx3-c{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
+.kx3-c:active{cursor:grabbing}
+.kx3-load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.kx3-ui{grid-column:1;grid-row:1;display:flex;flex-direction:column;gap:clamp(18px,2.2vw,30px);min-height:0;pointer-events:none}
+.kx3-ui>*{pointer-events:auto}
+.kx3-list{list-style:none;display:flex;flex-direction:column}
+.kx3-list button{display:flex;align-items:baseline;gap:12px;width:100%;text-align:left;padding:9px 0;border-bottom:1px solid rgba(11,13,12,.12);font:300 clamp(18px,1.6vw,24px)/1.1 var(--disp);letter-spacing:-.03em;color:rgba(11,13,12,.38);transition:color .35s var(--ease),padding .35s var(--ease)}
+.kx3-list li:first-child button{border-top:1px solid rgba(11,13,12,.12)}
+.kx3-list button:hover{color:rgba(11,13,12,.72)}
+.kx3-list button[aria-current="true"]{color:var(--ink);padding-left:8px}
+.kx3-list .brk{flex:none;width:2.2em}
+.kx3-info{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.kx3-info h3{font:300 clamp(26px,2.4vw,40px)/1.05 var(--disp);letter-spacing:-.035em;color:var(--ink)}
+.kx3-info p{max-width:34ch;font-size:15.5px;line-height:1.5;color:rgba(11,13,12,.7)}
+.kx3-tools{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.kx3-mode{display:inline-flex;padding:3px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px rgba(11,13,12,.12)}
+.kx3-mode button{padding:7px 14px;border-radius:999px;font:400 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(11,13,12,.55);transition:background .3s,color .3s}
+.kx3-mode button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.kx3-hint{color:rgba(11,13,12,.45)}
+.kx3-prog{position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(11,13,12,.1)}
+.kx3-prog i{position:absolute;inset:0;background:var(--or);transform-origin:0 50%;transform:scaleX(0)}
+@media(max-width:900px){
+  .kx3{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:12px}
+  .kx3-stage{grid-column:1;grid-row:1}
+  .kx3-ui{grid-column:1;grid-row:2;gap:12px}
+  .kx3-list{flex-direction:row;overflow-x:auto;gap:14px;scrollbar-width:none}
+  .kx3-list::-webkit-scrollbar{display:none}
+  .kx3-list button,.kx3-list li:first-child button{border:0;padding:4px 0;font-size:15px;white-space:nowrap}
+  .kx3-list button[aria-current="true"]{padding-left:0}
+  .kx3-info{margin-top:0}
+  .kx3-info p{font-size:14px}
+  .kplat .kpin.k3tour.has3d .khead .brk:last-child{display:none}
+}
+.kxp[hidden],.kx3-load[hidden]{display:none!important}
+@media(max-width:900px){.kx3{grid-template-columns:minmax(0,1fr)}.kx3-ui,.kx3-stage{min-width:0}}

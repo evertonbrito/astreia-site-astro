@@ -206,6 +206,22 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
     <section class="kplat" id="explore">
       <div class="kpin k3tour" data-k3tour>
         <div class="khead tight"><div><span class="brk dk">[ Explore {prod.name} ]</span><h2 class="kl2 dk">{prod.kind}<i>.</i></h2></div><span class="brk dk">{prod.code} · {(prod.xp ? prod.xp.parts : prod.parts).length} parts</span></div>
+        {prod.x3 && (
+        <div class="kx3" data-kx3={JSON.stringify({ model: prod.x3.model, view: prod.x3.view, parts: prod.x3.parts.map(([k, nodes]) => { const t = prod.xp.parts.find(x => x[0] === k); return { k, nodes, t: t[1], d: t[2] }; }) })}>
+          <div class="kx3-stage"><canvas class="kx3-c" aria-label={`${prod.name}, interactive 3D model. Drag to rotate.`}></canvas><span class="kx3-load brk dk">Loading 3D…</span></div>
+          <div class="kx3-ui">
+            <ol class="kx3-list">
+              <li><button type="button" data-x3="-1"><span class="brk dk">00</span>Overview</button></li>
+              {prod.xp.parts.map(([k, t], i) => <li><button type="button" data-x3={i}><span class="brk dk">{n2(i)}</span>{t}</button></li>)}
+            </ol>
+            <div class="kx3-info" aria-live="polite"><span class="brk dk" data-x3n>00 / {n2(prod.xp.parts.length - 1)}</span><h3 data-x3t>{prod.name}</h3><p data-x3d>{prod.xp.intro}</p></div>
+            <div class="kx3-tools">
+              <div class="kx3-mode" role="group" aria-label="View mode"><button type="button" data-x3m="3d" aria-pressed="true">3D</button><button type="button" data-x3m="line" aria-pressed="false">Line</button></div>
+              <span class="brk dk kx3-hint">Drag to rotate · 360°</span>
+            </div>
+            <div class="kx3-prog" aria-hidden="true"><i data-x3p></i></div>
+          </div>
+        </div>)}
         {prod.xp ? (
         <div class="kxp" data-kxp>
           <div class="kxp-side">
