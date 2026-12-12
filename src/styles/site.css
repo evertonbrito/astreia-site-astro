@@ -1718,7 +1718,7 @@ body>div.grain{display:none!important;animation:none!important}
 .fcard:hover .fvis img{transform:scale(1.05)}
 .fcard:nth-child(3) .fvis{background:var(--orange)}
 .fvis svg{width:100%;height:100%;padding:10% 8%;display:block}
-.fvis figcaption{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);font:400 11px/1.2 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:#F1F1EC;background:rgba(11,13,12,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:7px 10px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fvis figcaption{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);font:400 11px/1.2 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:#F1F1EC;background:rgba(11,13,12,.55);backdrop-filter:blur(10px);padding:7px 10px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fbody{padding:22px 14px 10px}
 .fmeta{display:flex;justify-content:space-between;font:400 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
 .fmeta span:first-child{color:var(--orange)}

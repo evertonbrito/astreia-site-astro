@@ -57,7 +57,6 @@ whenReady(() => {
     gsap.from($$('.khin>.brk, .khside, .khbar, .khmark, .k3hin>.brk, .k3bar, .k3hrow>p, .k3hrow>div', hero).filter(e => !e.contains(title)), { opacity: 0, y: 18, duration: 1.1, ease: 'expo.out', stagger: .08, delay: .5 });
     const hin = $('.khin, .k3hin', hero);
     hin && gsap.fromTo(hin, { filter: 'blur(14px)' }, { filter: 'blur(0px)', duration: 1.4, ease: 'expo.out', delay: .05 });
-    hin && gsap.to(hin, { filter: 'blur(10px)', opacity: .35, ease: 'none', immediateRender: false, scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: .6 } });
     const bg = $('.khbg', hero);
     if (bg) {
       gsap.fromTo(bg, { scale: 1.12 }, { scale: 1, duration: 2.4, ease: 'expo.out' });
@@ -67,7 +66,8 @@ whenReady(() => {
   }
 
   /* reveals and cards growing in, tied to the scroll (both ways) */
-  $$('[data-k], [data-ip], .kmq, .kmkt, .k3top > .khead, .bk-head, .bk-step, .kxp-desc').filter(el => !el.parentElement.closest('[data-k], [data-ip]')).forEach(el => gsap.fromTo(el, { opacity: 0, y: 26, filter: 'blur(12px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 96%', end: 'top 70%', scrub: .6 } })); /* in from a blur, both ways */
+  const blocks = $$('[data-ip]').flatMap(sec => sec.children.length > 1 ? [...sec.children] : [sec]);
+  [...$$('[data-k], .kmq, .kmkt, .k3top > .khead, .bk-head, .bk-step, .kxp-desc'), ...blocks].filter(el => !el.parentElement.closest('[data-k]') && !el.closest('.kpin.has3d')).forEach(el => gsap.fromTo(el, { opacity: 0, y: 26, filter: 'blur(12px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 96%', end: 'top 70%', scrub: .6 } })); /* in from a blur, both ways */
   $$('.kpin, .kdark, .kfoot, .klf, .kasf').filter(el => !el.parentElement.closest('.kpin, .kdark, .klf, .kasf')).forEach(el => gsap.fromTo(el, { scale: .95, filter: 'blur(10px)' }, { scale: 1, filter: 'blur(0px)', ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 55%', scrub: .8 } }));
 
   /* closing call: the headline rises word by word (both ways) */
