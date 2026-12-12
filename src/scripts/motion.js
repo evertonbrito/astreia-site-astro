@@ -55,6 +55,9 @@ whenReady(() => {
     if (title && title.classList.contains('khtitle')) gsap.from($$('.ln>span', title), { yPercent: 110, duration: 1.4, ease: 'expo.out', stagger: .1, delay: .1 });
     else if (title) { const w = splitWords(title); gsap.from(w, { yPercent: 110, duration: 1.4, ease: 'expo.out', stagger: .05, delay: .1 }); const d = $('.kdot', title); d && gsap.from(d, { scale: 0, opacity: 0, duration: .6, ease: 'back.out(3)', delay: .6 }); }
     gsap.from($$('.khin>.brk, .khside, .khbar, .khmark, .k3hin>.brk, .k3bar, .k3hrow>p, .k3hrow>div', hero).filter(e => !e.contains(title)), { opacity: 0, y: 18, duration: 1.1, ease: 'expo.out', stagger: .08, delay: .5 });
+    const hin = $('.khin, .k3hin', hero);
+    hin && gsap.fromTo(hin, { filter: 'blur(14px)' }, { filter: 'blur(0px)', duration: 1.4, ease: 'expo.out', delay: .05 });
+    hin && gsap.to(hin, { filter: 'blur(10px)', opacity: .35, ease: 'none', immediateRender: false, scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: .6 } });
     const bg = $('.khbg', hero);
     if (bg) {
       gsap.fromTo(bg, { scale: 1.12 }, { scale: 1, duration: 2.4, ease: 'expo.out' });
@@ -64,8 +67,8 @@ whenReady(() => {
   }
 
   /* reveals and cards growing in, tied to the scroll (both ways) */
-  $$('[data-k], [data-ip]').forEach(el => gsap.fromTo(el, { opacity: 0, y: 26, filter: 'blur(12px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 96%', end: 'top 70%', scrub: .6 } })); /* in from a blur, both ways */
-  $$('.kpin, .kdark, .kfoot').forEach(el => gsap.fromTo(el, { scale: .95 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 55%', scrub: .8 } }));
+  $$('[data-k], [data-ip], .kmq, .kmkt, .k3top > .khead, .bk-head, .bk-step, .kxp-desc').filter(el => !el.parentElement.closest('[data-k], [data-ip]')).forEach(el => gsap.fromTo(el, { opacity: 0, y: 26, filter: 'blur(12px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 96%', end: 'top 70%', scrub: .6 } })); /* in from a blur, both ways */
+  $$('.kpin, .kdark, .kfoot, .klf, .kasf').filter(el => !el.parentElement.closest('.kpin, .kdark, .klf, .kasf')).forEach(el => gsap.fromTo(el, { scale: .95, filter: 'blur(10px)' }, { scale: 1, filter: 'blur(0px)', ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 55%', scrub: .8 } }));
 
   /* closing call: the headline rises word by word (both ways) */
   $$('#join, .kcta').forEach(sec => {
@@ -73,10 +76,10 @@ whenReady(() => {
     sec.removeAttribute('data-ip'); gsap.set(sec, { clearProps: 'opacity,transform' });
     const words = splitWords(h), dot = $('.kdot', h), rest = [$('.kctap', sec), $('.kbtns', sec), $(':scope > .brk', sec)].filter(Boolean);
     const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: sec, start: 'top 82%', end: 'bottom 92%', scrub: .8 } });
-    rest[2] && tl.fromTo(rest[2], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .3 }, 0);
+    rest[2] && tl.fromTo(rest[2], { opacity: 0, y: 14, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: .3 }, 0);
     tl.fromTo(words, { yPercent: 108, filter: 'blur(8px)' }, { yPercent: 0, filter: 'blur(0px)', ease: 'power3.out', duration: .5, stagger: .045 }, .05);
     dot && tl.fromTo(dot, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, ease: 'back.out(3)', duration: .2 }, '>-0.1');
-    tl.fromTo(rest.slice(0, 2), { opacity: 0, y: 22 }, { opacity: 1, y: 0, ease: 'power2.out', duration: .35, stagger: .08 }, '<');
+    tl.fromTo(rest.slice(0, 2), { opacity: 0, y: 22, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', ease: 'power2.out', duration: .35, stagger: .08 }, '<');
   });
   ScrollTrigger.refresh();
 });
