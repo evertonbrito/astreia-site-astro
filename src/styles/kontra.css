@@ -907,3 +907,8 @@ html body #join{position:relative;overflow:hidden}
   .kl4 li p{grid-row:2;grid-column:1/-1;max-width:none;font-size:16px;opacity:0;transform:translateY(6px);transition:opacity .45s var(--ease),transform .45s var(--ease);pointer-events:none}
   .kl4 li.cur p{opacity:1;transform:none}
 }
+/* phones: the loop schematic keeps a real height; the frame pans across it following Thor (kontra.js) */
+@media(max-width:760px){
+  .klf.kline .klsw.sch{flex:none;height:clamp(270px,46svh,430px);overflow:hidden}
+  .klsw.sch>.kls{width:auto;height:100%;aspect-ratio:1200/490;max-width:none;margin-left:0;justify-self:start;will-change:transform}
+}

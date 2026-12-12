@@ -201,7 +201,10 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
     const T = { k: 1, ox: 0, oy: 0 };
     const mks = $$('.kmk', wrap), tip = $('.ktip', wrap);
     const fx = $('.kfx', wrap), g = fx.getContext('2d'); let dpr = 1;
-    const layout = () => { const w = svg.clientWidth, h = svg.clientHeight; T.k = Math.min(w / VB[2], h / VB[3]); T.ox = (wrap.clientWidth - w) / 2 + (w - VB[2] * T.k) / 2 - VB[0] * T.k; T.oy = (h - VB[3] * T.k) / 2 - VB[1] * T.k;
+    /* phones: the schematic is drawn taller than the frame is wide, and the view pans to keep Thor in the middle */
+    let PAN = 0, PANM = false; const klss = $$('.kls', wrap);
+    const layout = () => { const w = svg.clientWidth, h = svg.clientHeight; PANM = w > wrap.clientWidth + 2; if (!PANM) { PAN = 0; klss.forEach(x => { x.style.transform = ''; }); }
+      T.k = Math.min(w / VB[2], h / VB[3]); T.ox = (PANM ? PAN : (wrap.clientWidth - w) / 2) + (w - VB[2] * T.k) / 2 - VB[0] * T.k; T.oy = (h - VB[3] * T.k) / 2 - VB[1] * T.k;
       mks.forEach(m => { m._x = T.ox + m.dataset.x * T.k; m._y = T.oy + m.dataset.y * T.k; m.style.transform = `translate(${m._x.toFixed(1)}px,${m._y.toFixed(1)}px)`; m.hidden = m._x < 12 || m._x > wrap.clientWidth - 12; });
       dpr = Math.min(devicePixelRatio || 1, 1.75); fx.width = Math.round(wrap.clientWidth * dpr); fx.height = Math.round(wrap.clientHeight * dpr); draw(); };
     let open = null;
@@ -223,7 +226,15 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
         prev = q; } };
     const S = { head: 0, comet: 0, heat: 0, live: 0, sp: 0, dock: 0, ign: 0 };
     let now = 0;
+    const panTo = () => {
+      const r = thor.getBoundingClientRect(), wr = wrap.getBoundingClientRect(); if (!r.width && !r.height) return;
+      const W = wrap.clientWidth, w = svg.clientWidth, cx = r.left + r.width / 2 - wr.left;
+      const goal = Math.max(W - w, Math.min(0, PAN + W / 2 - cx)), d = (goal - PAN) * .07; if (Math.abs(d) < .05) return;
+      PAN += d; T.ox += d; klss.forEach(x => { x.style.transform = `translate3d(${PAN.toFixed(1)}px,0,0)`; });
+      mks.forEach(m => { m._x += d; m.style.transform = `translate(${m._x.toFixed(1)}px,${m._y.toFixed(1)}px)`; m.hidden = m._x < 12 || m._x > W - 12; });
+    };
     const draw = () => {
+      if (PANM) panTo();
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, fx.width, fx.height); g.globalCompositeOperation = 'lighter';
       const t = now / 1000;
       blob(SM, TP[0], TP[1], 60, .22 * S.live * (.8 + .2 * Math.sin(t * 3)) + .15 * S.dock);
