@@ -263,8 +263,10 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       const A0 = .04, A1 = .30, D1 = .37, R1 = .53, B1 = .72, S1 = .75, H1 = .92;
       const up = sm(cl((p - A0) / (A1 - A0))), dk = cl((p - A1) / (D1 - A1)), run = cl((p - D1) / (R1 - D1)), back = cl((p - R1) / (B1 - R1)), spl = cl((p - B1) / (S1 - B1)), he = cl((p - S1) / (H1 - S1)), lab = cl((p - H1) / (1 - H1));
       let head, alt, vel, h, ph, tx, ty, ta = null;
-      if (p < A1) { head = (SD - 46) * up; alt = 400 * Math.pow(up, .85); vel = 7.66 * up; h = .15 * up; ph = up > 0 ? 'Ascent' : 'Standby'; }
-      else if (p < R1) { head = SD - 46 + 46 * sm(dk); alt = 400; vel = 7.66; h = .15 + 6 * dk + 24 * 21 * run; ph = run > 0 ? 'On station' : dk < 1 ? 'Docking' : 'Docked'; }
+      /* one continuous move from the pad to the dock: no stop before the final approach */
+      const go = sm(cl((p - A0) / (D1 - A0)));
+      if (p < A1) { head = SD * go; alt = 400 * Math.pow(up, .85); vel = 7.66 * up; h = .15 * up; ph = up > 0 ? 'Ascent' : 'Standby'; }
+      else if (p < R1) { head = SD * go; alt = 400; vel = 7.66; h = .15 + 6 * dk + 24 * 21 * run; ph = run > 0 ? 'On station' : dk < 1 ? 'Docking' : 'Docked'; }
       else { const bb = sm(back); head = SD + (LT - SD) * bb; alt = 400 * Math.pow(1 - bb, 1.25); vel = Math.max(0, 7.66 * (1 - Math.pow(bb, 3))); h = 6.15 + 24 * 21 + 1.5 * back; ph = p > S1 ? 'Recovery' : back > .55 ? 'Re-entry' : 'Return'; }
       const heat = back > .5 && back < .98 ? Math.sin(cl((back - .5) / .48) * Math.PI) : 0;
       const moving = (p > A0 && p < A1) || (p >= A1 && dk < 1) || (p >= R1 && back < 1);
