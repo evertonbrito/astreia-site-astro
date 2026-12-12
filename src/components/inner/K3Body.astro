@@ -9,6 +9,8 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
 const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 C21.2 12 28 18.8 40 20 C28 21.2 21.2 28 20 40 C18.8 28 12 21.2 0 20 C12 18.8 18.8 12 20 0Z" fill="currentColor"/></svg>`;
 const n2 = (i: number) => String(i + 1).padStart(2, '0');
 const BOOK = '/v3/book';
+/* V3: flying a payload has its own path (Book); the contact form covers every other conversation */
+const talk = contact.intents.filter(x => x.k !== 'payload');
 const prod = page === 'tessera' || page === 'thor' ? products[page as 'tessera' | 'thor'] : null;
 const opt = (o: string) => '<option>' + o + '</option>';
 const sel = (label: string, opts: string[], id: string) => '<label class="k3f" for="' + id + '"><span>' + label + '</span><span class="k3sel"><select id="' + id + '" name="' + label + '" required><option value="">' + contact.select + '</option>' + opts.map(opt).join('') + '</select></span></label>';
@@ -171,8 +173,9 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
       </div>
       <form class="k3form" id="contactForm" action="#" novalidate data-ipform>
         <Fragment set:html={contact.base.map(([l, t, ph], i) => inp(l, t, ph, `cf-b${i}`)).join('')} />
-        <Fragment set:html={sel(contact.intentLabel, contact.intents.map(x => x.l), 'cf-intent')} />
-        {contact.intents.map((x, j) => (
+        <Fragment set:html={sel(contact.intentLabel, talk.map(x => x.l), 'cf-intent')} />
+        <p class="k3booknote">Ready to fly a payload? <a class="ktl" href={BOOK}>Book your mission</a></p>
+        {talk.map((x, j) => (
           <div class="ip-branch" data-intent={x.l} hidden>
             <Fragment set:html={x.fields.map(([l, t, ph], i) => Array.isArray(t) ? sel(l, t, `cf-${j}-${i}`) : inp(l, t, ph || '', `cf-${j}-${i}`)).join('')} />
           </div>))}

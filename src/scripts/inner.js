@@ -37,7 +37,7 @@ if (form) {
   };
   intent.addEventListener('change', show);
   const q = new URLSearchParams(location.search).get('booking');
-  if (q === 'tessera' || q === 'thor' || q === 'astreia') { intent.value = 'Fly a payload'; }
+  if ((q === 'tessera' || q === 'thor' || q === 'astreia') && [...intent.options].some(o => o.value === 'Fly a payload')) { intent.value = 'Fly a payload'; }
   show();
   form.addEventListener('submit', e => e.preventDefault());
 }

@@ -274,3 +274,5 @@
 .k3sign.plain .k3signfoot .brk{color:var(--mut)}
 .k3row>.k3sign.plain{margin-top:0}
 .k3sign.plain.inread{max-width:44em;margin-inline:auto;font-size:var(--k3read-fs,inherit)}
+.k3booknote{margin-top:10px;font-size:14px;color:var(--fmut,rgba(241,241,236,.6))}
+.k3booknote .ktl{margin-left:6px}
