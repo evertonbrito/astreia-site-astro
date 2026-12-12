@@ -941,3 +941,6 @@ html body #join{position:relative;overflow:hidden}
 /* menu glass: a heavier blur so what passes behind it (logos, titles) dissolves instead of reading through */
 .knav.scr{background:rgba(11,13,12,.74);backdrop-filter:blur(40px) saturate(1.25)}
 @supports (-webkit-backdrop-filter:none){.knav.scr{-webkit-backdrop-filter:blur(40px) saturate(1.25)}}
+/* Masks for the word rise: clip ONLY below (where the words come from).
+   Top, left and right are left open, so no accent, leg or overhang can ever be cut. */
+.kcxl .w,.k3title .w,.khtitle .ln,.kcxl .ln,.k3title .ln{overflow:visible!important;clip-path:inset(-1em -1em 0 -1em)}
