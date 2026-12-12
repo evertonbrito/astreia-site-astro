@@ -134,9 +134,10 @@ function init(root) {
     kick();
   };
   if (!RM) {
-    st = ScrollTrigger.create({ trigger: panel, pin: true, pinSpacing: true, anticipatePin: 1,
+    st = ScrollTrigger.create({ trigger: panel, pin: true, pinSpacing: true, anticipatePin: 1, refreshPriority: 1,
       start: () => 'top ' + top() + 'px', end: () => '+=' + Math.round(innerHeight * .75 * steps),
       onUpdate: x => onProg(x.progress) });
+    ScrollTrigger.sort(); ScrollTrigger.refresh();
     setStep(-1);
   } else { S.eT = 1; setStep(-1); }
 

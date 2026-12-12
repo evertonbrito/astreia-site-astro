@@ -76,11 +76,13 @@ whenReady(() => {
     const h = $('.kcxl', sec); if (!h) return;
     sec.removeAttribute('data-ip'); gsap.set(sec, { clearProps: 'opacity,transform' });
     const words = splitWords(h), dot = $('.kdot', h), rest = [$('.kctap', sec), $('.kbtns', sec), $(':scope > .brk', sec)].filter(Boolean);
-    const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: sec, start: 'top 82%', end: 'bottom 92%', scrub: .8 } });
+    /* plays whole once triggered (reverses when scrolling back up), so the words never rest half-hidden in their mask */
+    const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: h, start: 'top 85%', toggleActions: 'play none none reverse' } });
+    tl.timeScale(.55);
     rest[2] && tl.fromTo(rest[2], { opacity: 0, y: 14, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: .3 }, 0);
     tl.fromTo(words, { yPercent: 108, filter: 'blur(8px)' }, { yPercent: 0, filter: 'blur(0px)', ease: 'power3.out', duration: .5, stagger: .045 }, .05);
     dot && tl.fromTo(dot, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, ease: 'back.out(3)', duration: .2 }, '>-0.1');
     tl.fromTo(rest.slice(0, 2), { opacity: 0, y: 22, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', ease: 'power2.out', duration: .35, stagger: .08 }, '<');
   });
-  ScrollTrigger.refresh();
+  ScrollTrigger.sort(); ScrollTrigger.refresh();
 });

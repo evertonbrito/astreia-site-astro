@@ -25,7 +25,7 @@ import { gsap, ScrollTrigger, $, $$, RM, whenReady, lenis } from './motion.js';
     if (fits()) return pinPlatform();
     const tr = ScrollTrigger.create({ trigger: card, start: 'top 60%', end: 'bottom 60%', onUpdate: x => { show(Math.min(b.length - 1, Math.floor(x.progress * b.length))); $('.kplist')?.style.setProperty('--p', x.progress.toFixed(3)); } });
     return () => tr.kill();
-  }); ScrollTrigger.refresh(); });
+  }); ScrollTrigger.sort(); ScrollTrigger.refresh(); });
   function pinPlatform() {
     const D = innerWidth < 701 ? 50 : 120; /* phones: a shorter glide, the card settles almost at once */
     const top = () => { const n = $('.knav'), fr = parseFloat(getComputedStyle(n).top) || 14; return Math.round(n.getBoundingClientRect().height + fr * 2); };
@@ -37,7 +37,7 @@ import { gsap, ScrollTrigger, $, $$, RM, whenReady, lenis } from './motion.js';
     st = ScrollTrigger.create({
       trigger: '#platform', animation: tl, scrub: true, invalidateOnRefresh: true,
       start: () => 'top+=' + Math.round(parseFloat(getComputedStyle($('#platform')).paddingTop)) + ' ' + top() + 'px', /* section padding, not the card box: the card is still scaling in when this is measured */
-      end: () => '+=' + (H() + 4 * D), pin: '#platform', pinSpacing: true, refreshPriority: -1,
+      end: () => '+=' + (H() + 4 * D), pin: '#platform', pinSpacing: true, refreshPriority: 1,
       onRefresh: s => { const L = H() + 4 * D; hold = [2 * D / L, (2 * D + H()) / L]; },
       onUpdate: s => { const p = Math.max(0, Math.min(1, (s.progress - hold[0]) / (hold[1] - hold[0]))); show(Math.min(b.length - 1, Math.round(p * (b.length - 1)))); $('.kplist').style.setProperty('--p', p.toFixed(3)); }
     });
@@ -94,7 +94,9 @@ $$('.kqi').forEach(d => d.addEventListener('toggle', () => { if (d.open) $$('.kq
     ScrollTrigger.create({ trigger: el, start: 'top 45%', end: 'bottom 45%',
       onToggle: s => { if (!s.isActive) return; const k = KEY[h] || ''; groups.forEach(g => g.classList.toggle('on', g.dataset.nav === k)); } }); });
 }
-addEventListener('load', () => ScrollTrigger.refresh());
+/* pins first (priority 1, in page order), then everything below them, so reveals fire where they really are */
+const resort = () => { ScrollTrigger.sort(); ScrollTrigger.refresh(); };
+addEventListener('load', resort); document.fonts && document.fonts.ready.then(resort);
 
 /* the preloader hides the scrollbar; when it comes back the page gets narrower, so pinned frames measure again */
 { let cw = document.documentElement.clientWidth, tid;
@@ -156,7 +158,7 @@ addEventListener('load', () => ScrollTrigger.refresh());
         const top = () => { const nv = $('.knav'), fr = parseFloat(getComputedStyle(nv).top) || 14; return Math.round(nv.getBoundingClientRect().height + fr * 2); };
         const tl = gsap.timeline({ defaults: { ease: 'none' } }).fromTo(inner, { y: D }, { y: 0, ease: 'power1.out', duration: 2 * D }).to({}, { duration: HOLD() }).to(inner, { y: -D, ease: 'power1.in', duration: 2 * D });
         let hold = [0, 1];
-        const tr = ScrollTrigger.create({ trigger: st, animation: tl, scrub: true, pin: st, pinSpacing: true, refreshPriority: -3, invalidateOnRefresh: true,
+        const tr = ScrollTrigger.create({ trigger: st, animation: tl, scrub: true, pin: st, pinSpacing: true, refreshPriority: 1, invalidateOnRefresh: true,
           start: () => `center ${Math.round((innerHeight + top()) / 2)}px`, end: () => '+=' + (HOLD() + 4 * D),
           onRefresh: () => { const L = HOLD() + 4 * D; hold = [2 * D / L, (2 * D + HOLD()) / L]; },
           onUpdate: x => render(cl((x.progress - hold[0]) / (hold[1] - hold[0]))) });
@@ -318,7 +320,7 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       const top = () => { const n = $('.knav'), fr = parseFloat(getComputedStyle(n).top) || 14; return Math.round(n.getBoundingClientRect().height + fr * 2); };
       const tl = gsap.timeline({ defaults: { ease: 'none' } }).fromTo(card, { y: D }, { y: 0, ease: 'power1.out', duration: 2 * D }).to({}, { duration: HOLD() }).to(card, { y: -D, ease: 'power1.in', duration: 2 * D });
       const restart = () => { el = 0; };
-      const st = ScrollTrigger.create({ trigger: '#loop', animation: tl, scrub: true, pin: '#loop', pinSpacing: true, refreshPriority: -2, invalidateOnRefresh: true,
+      const st = ScrollTrigger.create({ trigger: '#loop', animation: tl, scrub: true, pin: '#loop', pinSpacing: true, refreshPriority: 1, invalidateOnRefresh: true,
         start: () => 'top+=' + Math.round(parseFloat(getComputedStyle($('#loop')).paddingTop)) + ' ' + top() + 'px', end: () => '+=' + (HOLD() + 4 * D), onEnter: restart, onEnterBack: restart });
       return () => { st.kill(); tl.kill(); gsap.set(card, { y: 0 }); };
     });
