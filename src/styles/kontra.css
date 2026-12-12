@@ -987,3 +987,33 @@ html body #join{position:relative;overflow:hidden}
 .klsw.sch .kls pattern path{stroke:rgba(241,241,236,.16)}
 .klsw.sch .kls{shape-rendering:geometricPrecision}
 .klsw.sch .kls .t.structure>g[transform^="translate(600 92"] *{stroke:rgba(241,241,236,.7)}
+
+/* ── Loop, version A: Hairline finish on the line drawings ── */
+/* Version A — Hairline finish on the current drawings */
+#loop .klsw.sch .kls .t :is(path,rect,polygon,circle,ellipse):not([fill]){stroke-width:.9px!important}
+#loop .klsw.sch .kls .t.hatch{display:none}                         /* no hatching */
+#loop .klsw.sch .kls .t.axes>g{display:none}                        /* no centre lines through the objects */
+#loop .klsw.sch .kls .t.fillg *{fill:#0B0C0E}                        /* plates hide what is behind */
+#loop .klsw.sch .kls .t.outline *{stroke:#8E8E8A!important}          /* silhouette */
+#loop .klsw.sch .kls .t.structure *{stroke:#44454A!important}        /* interior */
+#loop .klsw.sch .kls .t.detail *{stroke:#26272B!important}           /* what recedes */
+#loop .klsw.sch .kls .t.structure .cap{stroke:#8E8E8A!important}
+#loop .klsw.sch .kls .t.structure>g[transform^="translate(600 92"] *{stroke:#8E8E8A!important}
+#loop .klsw.sch .kls .t.structure>g[transform^="translate(600 92"] rect{stroke:#8E8E8A!important}
+#loop .klsw.sch .kls .t.detail>g[transform^="translate(600 92"] *{stroke:#2E2F33!important}
+/* lit: the active stage goes to pure white, nothing dims by opacity */
+.klf[data-st] .klsw.sch .kls .t>g{opacity:1!important}
+.klf[data-st="0"] .klsw.sch .kls .t.outline>g[transform^="translate(150 430"] *,
+.klf[data-st="1"] .klsw.sch .kls .t.structure>g[transform^="translate(600 92"] *,
+.klf[data-st="2"] .klsw.sch .kls .t.structure>g[transform^="translate(600 92"] *,
+.klf[data-st="2"] .klsw.sch .kls .t.outline>g[transform^="translate(600 430"] *,
+.klf[data-st="3"] .klsw.sch .kls .t.outline>g[transform^="translate(1010 422"] *{stroke:#FAFAF7!important}
+.klf[data-st="0"] .klsw.sch .kls .t.structure>g[transform^="translate(150 430"] *,
+.klf[data-st="2"] .klsw.sch .kls .t.structure>g[transform^="translate(600 430"] *,
+.klf[data-st="3"] .klsw.sch .kls .t.structure>g[transform^="translate(1010 422"] *{stroke:#6E6F73!important}
+#loop .klsw.sch .kls .t>g *{transition:stroke .7s cubic-bezier(.32,.72,0,1)}
+/* ground and orbit lines: one quiet tone */
+#loop .klsw.sch .kls .t.axes>path{stroke:#1E1F23!important}
+#loop .klsw.sch .kls>.t.outline>path{stroke:#44454A!important}
+#loop .klsw.sch .kls .t.detail>path{stroke:#26272B!important}
+#loop .klsw.sch .kls [fill^="url(#kH"],#loop .klsw.sch .kls [fill="url(#kHatch)"]{display:none}
