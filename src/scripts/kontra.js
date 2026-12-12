@@ -17,7 +17,7 @@ import { gsap, ScrollTrigger, $, $$, RM, whenReady, lenis } from './motion.js';
   const D = 120;
   let hold = [0, 1];
   const navTop = () => { const n = $('.knav'), fr = parseFloat(getComputedStyle(n).top) || 14; return Math.round(n.getBoundingClientRect().height + fr * 2); };
-  const fits = () => card.offsetHeight <= innerHeight - navTop() - 12;
+  const fits = () => card.offsetHeight <= innerHeight - navTop() + 2; /* the card may run to the screen's bottom margin */
   /* phones and tablets: when the card does not fit the screen it is not pinned, the tabs follow the scroll instead */
   /* measured once fonts and images are in, so the fit test sees the card's real height */
   const settled = new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true })).then(() => document.fonts && document.fonts.ready);
@@ -204,7 +204,7 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
     /* phones: the schematic is drawn taller than the frame is wide, and the view pans to keep Thor in the middle */
     let PAN = 0, PANM = false; const klss = $$('.kls', wrap);
     const layout = () => { const w = svg.clientWidth, h = svg.clientHeight; PANM = w > wrap.clientWidth + 2; if (!PANM) { PAN = 0; klss.forEach(x => { x.style.transform = ''; }); }
-      T.k = Math.min(w / VB[2], h / VB[3]); T.ox = (PANM ? PAN : (wrap.clientWidth - w) / 2) + (w - VB[2] * T.k) / 2 - VB[0] * T.k; T.oy = (h - VB[3] * T.k) / 2 - VB[1] * T.k;
+      T.k = Math.min(w / VB[2], h / VB[3]); T.ox = (PANM ? PAN : (wrap.clientWidth - w) / 2) + (w - VB[2] * T.k) / 2 - VB[0] * T.k; T.oy = (svg.getBoundingClientRect().top - wrap.getBoundingClientRect().top) + (h - VB[3] * T.k) / 2 - VB[1] * T.k; /* the schematic can sit centred in a taller frame (phones) */
       mks.forEach(m => { m._x = T.ox + m.dataset.x * T.k; m._y = T.oy + m.dataset.y * T.k; m.style.transform = `translate(${m._x.toFixed(1)}px,${m._y.toFixed(1)}px)`; m.hidden = m._x < 12 || m._x > wrap.clientWidth - 12; });
       dpr = Math.min(devicePixelRatio || 1, 1.75); fx.width = Math.round(wrap.clientWidth * dpr); fx.height = Math.round(wrap.clientHeight * dpr); draw(); };
     let open = null;
@@ -312,13 +312,14 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
     /* big screens: the section settles in the centre for a moment (soft glide in and out), the mission restarts from launch */
     if (!RM) gsap.matchMedia().add('(min-width:0px)', () => {
       const small = innerWidth < 1101 || innerHeight < 700;
-      if (small && $('#loop').offsetHeight > innerHeight - 90) return;
+      const nt = () => { const n = $('.knav'), fr = parseFloat(getComputedStyle(n).top) || 14; return Math.round(n.getBoundingClientRect().height + fr * 2); };
+      if (small && $('#loop .klf').offsetHeight > innerHeight - nt() + 2) return;
       const D = small ? 70 : 120, HOLD = () => Math.round(innerHeight * (small ? .9 : 1.1));
       const top = () => { const n = $('.knav'), fr = parseFloat(getComputedStyle(n).top) || 14; return Math.round(n.getBoundingClientRect().height + fr * 2); };
       const tl = gsap.timeline({ defaults: { ease: 'none' } }).fromTo(card, { y: D }, { y: 0, ease: 'power1.out', duration: 2 * D }).to({}, { duration: HOLD() }).to(card, { y: -D, ease: 'power1.in', duration: 2 * D });
       const restart = () => { el = 0; };
       const st = ScrollTrigger.create({ trigger: '#loop', animation: tl, scrub: true, pin: '#loop', pinSpacing: true, refreshPriority: -2, invalidateOnRefresh: true,
-        start: () => small ? 'center ' + Math.round((innerHeight + top()) / 2) + 'px' : 'top+=' + Math.round(parseFloat(getComputedStyle($('#loop')).paddingTop)) + ' ' + top() + 'px', end: () => '+=' + (HOLD() + 4 * D), onEnter: restart, onEnterBack: restart });
+        start: () => 'top+=' + Math.round(parseFloat(getComputedStyle($('#loop')).paddingTop)) + ' ' + top() + 'px', end: () => '+=' + (HOLD() + 4 * D), onEnter: restart, onEnterBack: restart });
       return () => { st.kill(); tl.kill(); gsap.set(card, { y: 0 }); };
     });
   }

@@ -912,3 +912,18 @@ html body #join{position:relative;overflow:hidden}
   .klf.kline .klsw.sch{flex:none;height:clamp(270px,46svh,430px);overflow:hidden}
   .klsw.sch>.kls{width:auto;height:100%;aspect-ratio:1200/490;max-width:none;margin-left:0;justify-self:start;will-change:transform}
 }
+/* phones: the products card and the loop fill the visible screen under the menu (Safari bars included),
+   like on desktop; the image / schematic takes whatever height the text leaves */
+@media(max-width:700px){
+  html body #platform .kpin{height:calc(100svh - 58px - var(--fr) * 3);min-height:0;display:flex;flex-direction:column}
+  html body #platform .kpg{flex:1;min-height:0;grid-template-rows:auto auto minmax(110px,1fr)}
+  html body #platform .kpimg{height:auto;min-height:110px;aspect-ratio:auto}
+}
+@media(max-width:760px){
+  .klf.kline{height:calc(100svh - 58px - var(--fr) * 3)}
+  .klf.kline .klsw.sch{flex:1;height:auto;min-height:200px}
+}
+@media(max-width:760px){
+  .klf.kline .klsw.sch{container-type:size}
+  .klf.kline .klsw.sch>.kls{height:min(100%,86cqw);align-self:center}   /* about half the loop in view; centred in the frame */
+}
