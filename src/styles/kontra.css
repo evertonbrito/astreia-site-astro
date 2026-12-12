@@ -944,3 +944,39 @@ html body #join{position:relative;overflow:hidden}
 /* Masks for the word rise: clip ONLY below (where the words come from).
    Top, left and right are left open, so no accent, leg or overhang can ever be cut. */
 .kcxl .w,.k3title .w,.khtitle .ln,.kcxl .ln,.k3title .ln{overflow:visible!important;clip-path:inset(-1em -1em 0 -1em)}
+
+/* ── Loop, refined: fewer elements, one line, focus on the active stage ── */
+/* noise out: loose markers, corner brackets, the repeated LEO label, the thick track under the line */
+.klf.kline .kmks{display:none}
+.klsw.sch::before{content:none}
+.klsw.sch .kls .cap text[x="76"]{display:none}
+.klsw.sch .kls .trc .gr,.klsw.sch .kls .trc .gr.hidg{stroke:none}
+/* the line: travelled part orange with a soft glow, the rest a hairline */
+.klsw.sch .kls .trc .tn{stroke:rgba(241,241,236,.13);stroke-width:1}
+.klsw.sch .kls .trc .tn.lk{stroke:rgba(241,241,236,.09)}
+.klsw.sch .kls .trc .tn.rt{stroke:rgba(241,241,236,.1);stroke-dasharray:2 6}
+.klsw.sch .kls .prog{stroke:#FF8A3D;stroke-width:1.6;filter:drop-shadow(0 0 4px rgba(255,138,61,.55))}
+.klsw.sch .kls .t.axes *{stroke:rgba(241,241,236,.1)}
+.klsw.sch .kls .cap text{fill:rgba(241,241,236,.34)}
+/* four stage nodes only */
+.klsw.sch .kls .nd circle{display:none}
+.klsw.sch .kls .nd circle[cx="150.0"][cy="224.0"],.klsw.sch .kls .nd circle[cx="600.0"][cy="170.0"],
+.klsw.sch .kls .nd circle[cx="600.0"][cy="466.0"],.klsw.sch .kls .nd circle[cx="1138.0"][cy="416.0"]{display:inline}
+.klsw.sch .kls .nd .no{fill:#0B0C0E;stroke:rgba(241,241,236,.28);transition:stroke .5s,stroke-width .5s}
+.klsw.sch .kls .nd .ni{fill:rgba(241,241,236,.5);fill-opacity:1;transition:fill .5s}
+.klf[data-st="0"] .kls .nd [cx="150.0"][cy="224.0"],.klf[data-st="1"] .kls .nd [cx="600.0"][cy="170.0"],
+.klf[data-st="2"] .kls .nd [cx="600.0"][cy="466.0"],.klf[data-st="3"] .kls .nd [cx="1138.0"][cy="416.0"]{stroke:var(--or);fill:var(--or)}
+.klf[data-st="0"] .kls .nd .no[cx="150.0"][cy="224.0"],.klf[data-st="1"] .kls .nd .no[cx="600.0"][cy="170.0"],
+.klf[data-st="2"] .kls .nd .no[cx="600.0"][cy="466.0"],.klf[data-st="3"] .kls .nd .no[cx="1138.0"][cy="416.0"]{fill:#0B0C0E;stroke-width:2}
+/* focus: the drawing of the active stage lights up, the others step back */
+.klsw.sch .kls .t>g,.klsw.sch .kls .chip{transition:opacity .7s var(--ease)}
+.klf[data-st] .klsw.sch .kls .t>g{opacity:.42}
+.klf[data-st] .klsw.sch .kls .chip{opacity:.6}
+.klf[data-st="0"] .klsw.sch .kls .t>g[transform^="translate(150 430"],
+.klf[data-st="1"] .klsw.sch .kls .t>g[transform^="translate(600 92"],.klf[data-st="1"] .klsw.sch .kls .chip,
+.klf[data-st="2"] .klsw.sch .kls .t>g[transform^="translate(600 92"],.klf[data-st="2"] .klsw.sch .kls .chip,.klf[data-st="2"] .klsw.sch .kls .t>g[transform^="translate(600 430"],
+.klf[data-st="3"] .klsw.sch .kls .t>g[transform^="translate(1010 422"]{opacity:1}
+/* steps: readable when inactive, the current one in full */
+.klf.kline .kl4 li{opacity:.45}
+.klf.kline .kl4 li.on{opacity:.6}
+.klf.kline .kl4 li.cur{opacity:1}
