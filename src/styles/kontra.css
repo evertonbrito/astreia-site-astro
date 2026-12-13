@@ -1112,3 +1112,14 @@ html body #join{position:relative;overflow:hidden}
 .kpin,.kdark,.klf,.kx3,.kfoot{padding-left:var(--cin)!important;padding-right:var(--cin)!important}
 .knav{padding-left:var(--cin)}
 .k3row::before{left:var(--edge);right:var(--edge)}
+/* Next: countdown */
+.knext{grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;align-items:end}
+.kcd{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.kcdr{display:flex;gap:clamp(14px,1.8vw,28px)}
+.kcdu{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.kcdu b{font:300 clamp(30px,3.4vw,54px)/1 var(--disp);letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.kcdu span{font:400 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.kcdu+.kcdu{padding-left:clamp(14px,1.8vw,28px);border-left:1px solid var(--line)}
+.kcdn{color:var(--or)}
+@media(max-width:760px){.knext{grid-template-columns:1fr;align-items:start}.kcd{align-items:flex-start;margin-top:10px}.kcdr{gap:14px}.kcdu+.kcdu{padding-left:14px}}
+.kcdu b{letter-spacing:-.02em;padding-right:.06em}

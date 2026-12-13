@@ -340,3 +340,19 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
     });
   }
 }
+
+/* Next: countdown to the first mission (target date in data-target) */
+{
+  const cd = document.querySelector('.kcd');
+  if (cd) {
+    const T = Date.parse(cd.dataset.target), el = {}; cd.querySelectorAll('[data-u]').forEach(b => { el[b.dataset.u] = b; });
+    const pad = (n, k = 2) => String(n).padStart(k, '0');
+    const tick = () => {
+      let t = Math.max(0, Math.floor((T - Date.now()) / 1000));
+      const d = Math.floor(t / 86400); t -= d * 86400; const h = Math.floor(t / 3600); t -= h * 3600; const m = Math.floor(t / 60), s = t - m * 60;
+      const v = { d: pad(d, 3), h: pad(h), m: pad(m), s: pad(s) };
+      for (const k in v) if (el[k].textContent !== v[k]) el[k].textContent = v[k];
+    };
+    tick(); setInterval(tick, 1000);
+  }
+}
