@@ -341,18 +341,42 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
   }
 }
 
-/* Next: countdown to the first mission (target date in data-target) */
+/* Next: countdown to the first mission, rolling digits, and where today sits on the line to it */
 {
   const cd = document.querySelector('.kcd');
   if (cd) {
-    const T = Date.parse(cd.dataset.target), el = {}; cd.querySelectorAll('[data-u]').forEach(b => { el[b.dataset.u] = b; });
-    const pad = (n, k = 2) => String(n).padStart(k, '0');
+    const T = Date.parse(cd.dataset.target), units = {};
+    cd.querySelectorAll('b[data-u]').forEach(b => {
+      const n = +b.dataset.n; b.textContent = ''; b.setAttribute('aria-hidden', 'true');
+      const cols = [];
+      for (let i = 0; i < n; i++) {
+        const t = document.createElement('span'); t.className = 'kdg';
+        const c = document.createElement('span'); c.className = 'kdc';
+        c.innerHTML = '0123456789'.split('').map(x => `<span>${x}</span>`).join('');
+        t.appendChild(c); b.appendChild(t); cols.push(c);
+      }
+      units[b.dataset.u] = { n, cols, last: '' };
+    });
+    const live = document.createElement('span'); live.className = 'kvh'; cd.appendChild(live);
     const tick = () => {
       let t = Math.max(0, Math.floor((T - Date.now()) / 1000));
       const d = Math.floor(t / 86400); t -= d * 86400; const h = Math.floor(t / 3600); t -= h * 3600; const m = Math.floor(t / 60), s = t - m * 60;
-      const v = { d: pad(d, 3), h: pad(h), m: pad(m), s: pad(s) };
-      for (const k in v) if (el[k].textContent !== v[k]) el[k].textContent = v[k];
+      const v = { d, h, m, s };
+      for (const k in units) {
+        const u = units[k], str = String(v[k]).padStart(u.n, '0').slice(-u.n);
+        if (str === u.last) continue; u.last = str;
+        u.cols.forEach((c, i) => { c.style.transform = `translateY(${-(+str[i]) * 10}%)`; });
+      }
+      live.textContent = `${d} days, ${h} hours, ${m} minutes to Mission 1`;
     };
     tick(); setInterval(tick, 1000);
+    const line = document.querySelector('.knx-line');
+    if (line) {
+      const A = Date.parse(line.dataset.from), B = Date.parse(line.dataset.to);
+      const f = Math.max(0, Math.min(1, (Date.now() - A) / (B - A)));
+      line.style.setProperty('--f', f.toFixed(4));
+      // year labels at their real place on the line
+      line.querySelectorAll('.knx-yrs span:not(.knx-m1)').forEach(s => { const y = Date.parse(s.textContent + '-01-01T00:00:00Z'); s.style.left = (((y - A) / (B - A)) * 100).toFixed(2) + '%'; });
+    }
   }
 }

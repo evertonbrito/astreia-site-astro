@@ -214,11 +214,22 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
       </ol>
     </div>
   </div></div>
-  <div class="knext" data-k><span class="brk">[ Next ]</span><p class="kl2">Mission 1<i>.</i></p>
-    <div class="kcd" data-target="2028-06-01T00:00:00Z" role="timer" aria-label="Countdown to Mission 1, target June 2028">
-      <div class="kcdr"><div class="kcdu"><b data-u="d">000</b><span>Days</span></div><div class="kcdu"><b data-u="h">00</b><span>Hrs</span></div><div class="kcdu"><b data-u="m">00</b><span>Min</span></div><div class="kcdu"><b data-u="s">00</b><span>Sec</span></div></div>
-      <span class="brk kcdn">T&minus; June 2028 (target)</span>
-    </div></div>
+  <div class="knext kdark" data-k>
+    <div class="knx-top"><span class="brk light">[ Next ]</span><span class="brk knx-t">T&minus; &middot; Target June 2028</span></div>
+    <div class="knx-mid">
+      <div class="knx-name"><p class="kl2">Mission 1<i>.</i></p><p class="knx-sub">Tessera-1 and Thor, first flight.</p></div>
+      <div class="kcd" data-target="2028-06-01T00:00:00Z" role="timer" aria-label="Countdown to Mission 1, target June 2028">
+        <div class="kcdu"><b data-u="d" data-n="3">000</b><span>Days</span></div>
+        <div class="kcdu"><b data-u="h" data-n="2">00</b><span>Hours</span></div>
+        <div class="kcdu"><b data-u="m" data-n="2">00</b><span>Minutes</span></div>
+        <div class="kcdu"><b data-u="s" data-n="2">00</b><span>Seconds</span></div>
+      </div>
+    </div>
+    <div class="knx-line" data-from="2026-01-01T00:00:00Z" data-to="2028-06-01T00:00:00Z" aria-hidden="true">
+      <div class="knx-track"><i class="knx-done"></i><i class="knx-now"></i><i class="knx-end"></i></div>
+      <div class="knx-yrs"><span>2026</span><span>2027</span><span>2028</span><span class="knx-m1">Mission 1</span></div>
+    </div>
+  </div>
 </section>
 
 <!-- 8 TEAM: dark card -->
