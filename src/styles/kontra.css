@@ -1198,3 +1198,31 @@ html body section.ksec.kloophead{padding-top:clamp(28px,4vw,64px)!important}
 .knext.klt .knx-yrs span{color:var(--mut)}
 .knext.klt .knx-yrs span::before{background:var(--line)}
 .knext.klt .knx-yrs .knx-m1{color:var(--ink)}
+
+/* ── NEXT: a full screen of its own, light, countdown at the centre ── */
+.knxs{min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;gap:clamp(32px,5vh,64px);
+  padding-top:calc(var(--fr) * 2 + 74px)!important;padding-bottom:clamp(28px,5vh,56px)}
+.knxs .knx-top{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.knxs .knx-t{color:var(--or)}
+.knxs .knx-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(28px,5vh,56px)}
+.knxs .knx-name{display:flex;flex-direction:column;align-items:center;gap:12px}
+.knxs .knx-name .kl2{margin:0;color:var(--ink)}
+.knxs .knx-sub{margin:0;font:300 clamp(15px,1.2vw,18px)/1.5 var(--text);color:var(--mut)}
+.knxs .kcd{--vap:#0B0D0C;display:flex;justify-content:center;gap:clamp(14px,2.6vw,48px)}
+.knxs .kcd .kcdu{align-items:center;gap:clamp(10px,1.4vh,16px)}
+.knxs .kcd .kcdu b,.knxs .kcd.kvon .kcdu b{font:300 clamp(40px,min(9.2vw,17vh),168px)/1 var(--disp);color:var(--ink)}
+.knxs .kcd.kvon .kcdu b{color:transparent}
+.knxs .kcd .kcdu+.kcdu{padding-left:clamp(14px,2.6vw,48px);border-left:1px solid var(--line)}
+.knxs .kcdu>span{color:var(--mut)}
+.knxs .knx-line{position:relative;padding-bottom:22px}
+.knxs .knx-track{background:var(--line)}
+.knxs .knx-end{background:var(--bone);box-shadow:inset 0 0 0 1px var(--ink)}
+.knxs .knx-yrs span{color:var(--mut)}
+.knxs .knx-yrs span::before{background:var(--line)}
+.knxs .knx-yrs .knx-m1{color:var(--ink)}
+@media(max-width:760px){
+  .knxs{padding-top:calc(var(--fr) * 2 + 66px)!important}
+  .knxs .kcd{gap:10px}.knxs .kcd .kcdu+.kcdu{padding-left:10px}
+  .knxs .kcd .kcdu b,.knxs .kcd.kvon .kcdu b{font-size:min(8.2vw,40px)}
+  .knxs .knx-yrs span:nth-child(2),.knxs .knx-yrs span:nth-child(3){display:none}
+}
