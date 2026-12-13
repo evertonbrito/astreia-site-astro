@@ -1150,3 +1150,32 @@ html body #join{position:relative;overflow:hidden}
 .kcdu b{font-size:clamp(32px,3.8vw,58px)}
 @media(max-width:760px){.kcdu b{font-size:27px}.knx-yrs span:nth-child(3){display:none}}
 @media(max-width:760px){.knx-line{margin-top:16px}}
+
+/* tighter rhythm between sections, everywhere */
+.ksec{padding-top:clamp(64px,7vw,112px)}
+html body #evidence .ktable{margin-top:clamp(32px,3.4vw,52px)}
+
+/* Why orbit: the gains */
+.kgain{list-style:none;padding:0;margin:0 0 clamp(36px,4vw,60px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2vw,32px)}
+.kgain li{display:flex;flex-direction:column;gap:12px;padding-top:18px;border-top:1px solid var(--line)}
+.kgain h3{margin:0;font:300 clamp(19px,1.6vw,24px)/1.2 var(--disp);letter-spacing:-.02em;color:var(--ink)}
+.kgain h3 i{color:var(--or);font-style:normal}
+.kgain p{margin:0;font:300 14.5px/1.55 var(--text);color:var(--mut);max-width:30ch}
+@media(max-width:900px){.kgain{grid-template-columns:1fr 1fr;row-gap:28px}}
+@media(max-width:560px){.kgain{grid-template-columns:1fr}}
+
+/* Why orbit: where it goes */
+.khzn{margin-top:clamp(48px,5vw,80px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(24px,4vw,64px);align-items:start}
+.khzh{display:flex;flex-direction:column;gap:14px}
+.khzt{margin:0;font:300 clamp(24px,2.3vw,36px)/1.12 var(--disp);letter-spacing:-.03em;color:var(--ink);max-width:16ch}
+.khzt i{color:var(--or);font-style:normal}
+.khzl{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,28px);position:relative}
+.khzl::before{content:"";position:absolute;left:0;right:0;top:4px;height:1px;background:var(--line)}
+.khzl li{position:relative;display:flex;flex-direction:column;gap:10px;padding-top:24px}
+.khzl li::before{content:"";position:absolute;left:0;top:0;width:9px;height:9px;border-radius:50%;background:var(--bone);box-shadow:inset 0 0 0 1px var(--ink)}
+.khzl li.on::before{background:var(--or);box-shadow:0 0 0 4px rgba(229,96,42,.16)}
+.khzl li.on .brk{color:var(--or)}
+.khzl b{font:400 15px/1.3 var(--text);color:var(--ink)}
+.khzl p{margin:0;font:300 14.5px/1.55 var(--text);color:var(--mut)}
+@media(max-width:900px){.khzn{grid-template-columns:1fr}}
+@media(max-width:560px){.khzl{grid-template-columns:1fr;row-gap:22px}.khzl::before{left:4px;right:auto;top:4px;bottom:4px;width:1px;height:auto}.khzl li{padding:0 0 0 24px}.khzl li::before{top:3px}}
