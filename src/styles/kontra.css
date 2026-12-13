@@ -1226,3 +1226,11 @@ html body section.ksec.kloophead{padding-top:clamp(28px,4vw,64px)!important}
   .knxs .kcd .kcdu b,.knxs .kcd.kvon .kcdu b{font-size:min(8.2vw,40px)}
   .knxs .knx-yrs span:nth-child(2),.knxs .knx-yrs span:nth-child(3){display:none}
 }
+/* countdown: exact vapor port (grains are the digits) */
+.knxs .kcd{position:relative}
+.knxs .kcd .kvc{display:block;position:absolute;left:-40px;top:-110px;width:calc(100% + 80px);height:calc(100% + 130px);pointer-events:none}
+.knxs .kcd .kcdu b,.knxs .kcd.kvon .kcdu b{display:flex;justify-content:center;color:var(--ink)}
+.knxs .kcd .kcdu b>span[data-vc-digit]{display:inline-block;width:var(--dw,auto);text-align:center}
+.knxs .kcd.kvon .kcdu b>span[data-vc-digit]{display:inline-block;opacity:0}
+.knxs .kcd .kvh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(prefers-reduced-motion:reduce){.knxs .kcd .kvc{display:none}.knxs .kcd .kcdu b>span[data-vc-digit]{opacity:1}}

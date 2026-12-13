@@ -341,104 +341,140 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
   }
 }
 
-/* Next: countdown to the first mission. Digits are drawn on canvas: when one changes it dissolves into grains
-   that drift up, while the new one condenses from grains into place. Then the line shows where today sits. */
+/* Next: countdown to the first mission.
+   Port of "Countdown Vapor Digits" (nikolas-sapa on 21st.dev, MIT): each digit is a field of grains; on change the old
+   grains sublimate into vapour that drifts up a curl-noise flow, and the new digit condenses from that vapour on springs.
+   Same constants and physics; Astreia's font, and a days group in front. */
 {
-  const cd = document.querySelector('.kcd');
-  if (cd) {
-    const T = Date.parse(cd.dataset.target), RMo = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const live = document.createElement('span'); live.className = 'kvh'; cd.appendChild(live);
-    const units = [...cd.querySelectorAll('b[data-u]')].map(b => {
-      const c = document.createElement('canvas'); c.className = 'kvc'; c.setAttribute('aria-hidden', 'true');
-      b.setAttribute('aria-hidden', 'true'); b.appendChild(c);
-      return { b, c, x: c.getContext('2d'), n: +b.dataset.n, k: b.dataset.u, hot: b.dataset.u === 's', str: '', slots: [] };
-    });
-    let font = '', fs = 0, sw = 0, H = 0, dpr = 1, ready = false, running = false, vis = true;
-    const sample = (ch) => {            // points that make up one glyph, in slot coordinates
-      const o = document.createElement('canvas'); o.width = Math.ceil(sw * dpr); o.height = Math.ceil(H * dpr);
-      const g = o.getContext('2d'); g.scale(dpr, dpr); g.font = font; g.textBaseline = 'alphabetic'; g.textAlign = 'center';
-      g.fillStyle = '#fff'; g.fillText(ch, sw / 2, H * .8);
-      const d = g.getImageData(0, 0, o.width, o.height).data, pts = [], st = Math.max(2, Math.round(fs / 26)) * dpr;
-      for (let y = 0; y < o.height; y += st) for (let x = 0; x < o.width; x += st) if (d[(y * o.width + x) * 4 + 3] > 120) pts.push([x / dpr, y / dpr]);
-      return pts;
+  const root = document.querySelector('.kcd');
+  if (root) {
+    const T = Date.parse(root.dataset.target), RMo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const groups = [...root.querySelectorAll('b[data-u]')];
+    groups.forEach(b => { const n = +b.dataset.n; b.textContent = ''; for (let i = 0; i < n; i++) { const d = document.createElement('span'); d.setAttribute('data-vc-digit', ''); d.textContent = '0'; b.appendChild(d); } });
+    const digs = [...root.querySelectorAll('[data-vc-digit]')], N = digs.length;
+    const cv = document.createElement('canvas'); cv.className = 'kvc'; cv.setAttribute('aria-hidden', 'true'); root.appendChild(cv);
+    const live = document.createElement('span'); live.className = 'kvh'; root.appendChild(live);
+    // noise
+    const hash2 = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123; return v - Math.floor(v); };
+    const vnoise = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), w = yf * yf * (3 - 2 * yf);
+      const a = hash2(xi, yi), b = hash2(xi + 1, yi), c = hash2(xi, yi + 1), d = hash2(xi + 1, yi + 1); return a + (b - a) * u + (c - a) * w + (a - b - c + d) * u * w; };
+    const noise2 = (x, y) => .65 * vnoise(x, y) + .35 * vnoise(x * 2.1 + 19.7, y * 2.1 + 7.3);
+    // constants (as in the original)
+    const ST = 6, MAXP = 2500, STEP = 3, K = 90, ZETA = .55, DAMP = .92, MAXDT = .032, NS = .008, EPS = .75, PADX = 40, PADT = 110, PADB = 20;
+    const C = 2 * ZETA * Math.sqrt(K);
+    const ctx = cv.getContext('2d');
+    let grain = '#0B0D0C';
+    const updateColor = () => { grain = getComputedStyle(digs[0]).color || grain; };
+    const D = Array.from({ length: N }, () => ({ g: new Float32Array(MAXP * ST), v: new Float32Array(MAXP * ST), gc: 0, vc: 0, active: false }));
+    let glyphs = null, pos = [], cw = 0, ch = 0, rw = 0, rh = 0, raf = 0, last = 0, cur = '0'.repeat(N), dead = false, timer;
+    const remaining = () => Math.max(0, T - Date.now());
+    const toDigits = () => {
+      const R = Math.round(remaining() / 1000), d = Math.min(999, Math.floor(R / 86400)), h = Math.floor(R % 86400 / 3600), m = Math.floor(R % 3600 / 60), s = R % 60;
+      return String(d).padStart(3, '0') + String(h).padStart(2, '0') + String(m).padStart(2, '0') + String(s).padStart(2, '0');
     };
-    const cache = {};
-    const pts = ch => cache[ch] || (cache[ch] = sample(ch));
-    function layout() {
-      const b0 = units[0].b, cs = getComputedStyle(b0);
-      fs = parseFloat(cs.fontSize); dpr = Math.min(devicePixelRatio || 1, 2);
-      font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
-      const m = units[0].x; m.font = font;
-      sw = Math.ceil(Math.max(...'0123456789'.split('').map(d => m.measureText(d).width)) + fs * .04); H = Math.ceil(fs * 1.12);
-      for (const k in cache) delete cache[k];
-      units.forEach(u => {
-        u.c.style.width = sw * u.n + 'px'; u.c.style.height = H + 'px'; u.c.width = Math.ceil(sw * u.n * dpr); u.c.height = Math.ceil(H * dpr);
-        u.x.setTransform(dpr, 0, 0, dpr, 0, 0); u.slots = Array.from({ length: u.n }, () => ({ ch: '', parts: [], t: 1 }));
-        u.str = '';
+    function loop(t) {
+      const dt = Math.min(Math.max((t - last) / 1000, 0), MAXDT); last = t;
+      ctx.clearRect(0, 0, cw, ch); ctx.fillStyle = grain;
+      let any = false;
+      for (let f = 0; f < N; f++) {
+        const S = D[f], g = S.g, v = S.v;
+        if (!S.active) { ctx.globalAlpha = .5; for (let i = 0; i < S.gc; i++) { const o = i * ST; ctx.fillRect(g[o] - 1, g[o + 1] - 1, 2, 2); } continue; }
+        any = true; let settled = true;
+        for (let i = 0; i < S.gc; i++) {
+          const o = i * ST; let x = g[o], y = g[o + 1], vx = g[o + 2], vy = g[o + 3]; const tx = g[o + 4], ty = g[o + 5];
+          vx = (vx + (K * (tx - x) - C * vx) * dt) * DAMP; vy = (vy + (K * (ty - y) - C * vy) * dt) * DAMP;
+          x += vx * dt; y += vy * dt; g[o] = x; g[o + 1] = y; g[o + 2] = vx; g[o + 3] = vy;
+          if (Math.abs(x - tx) > .5 || Math.abs(y - ty) > .5 || Math.abs(vx) > 2 || Math.abs(vy) > 2) settled = false;
+          const sp = Math.hypot(vx, vy); ctx.globalAlpha = .5 + .5 * Math.min(1, sp / 500); ctx.fillRect(x - 1, y - 1, 2, 2);
+        }
+        let i = 0;
+        while (i < S.vc) {
+          const o = i * ST, age = v[o + 4] + dt * 1000, life = v[o + 5];
+          if (age >= life) { const l = (S.vc - 1) * ST; for (let k = 0; k < ST; k++) v[o + k] = v[l + k]; S.vc--; continue; }
+          v[o + 4] = age;
+          let x = v[o], y = v[o + 1], vx = v[o + 2], vy = v[o + 3];
+          const nx = x * NS, ny = y * NS, dx = noise2(nx + EPS, ny) - noise2(nx - EPS, ny);
+          let fx = noise2(nx, ny + EPS) - noise2(nx, ny - EPS), fy = -dx;
+          const len = Math.hypot(fx, fy) || 1, spd = 40 + 50 * hash2(i * 1.31, f * 7.7);
+          fx = fx / len * spd * .6; fy = fy / len * spd * .6 - spd * .8;
+          const a = Math.min(1, dt * 5); vx += (fx - vx) * a; vy += (fy - vy) * a; x += vx * dt; y += vy * dt;
+          v[o] = x; v[o + 1] = y; v[o + 2] = vx; v[o + 3] = vy;
+          const sp = Math.hypot(vx, vy); ctx.globalAlpha = (1 - age / life) * (.5 + .5 * Math.min(1, sp / 500)); ctx.fillRect(x - 1, y - 1, 2, 2);
+          i++;
+        }
+        if (S.vc > 0) settled = false;
+        if (settled) { for (let j = 0; j < S.gc; j++) { const o = j * ST; g[o] = g[o + 4]; g[o + 1] = g[o + 5]; g[o + 2] = 0; g[o + 3] = 0; } S.active = false; }
+      }
+      ctx.globalAlpha = 1;
+      raf = any ? requestAnimationFrame(loop) : 0;
+    }
+    const wake = () => { if (!raf && ctx) { last = performance.now(); raf = requestAnimationFrame(loop); } };
+    function transition(f, val) {
+      if (!glyphs) return;
+      const S = D[f], g = S.g, v = S.v; let n = 0;
+      for (let i = 0; i < S.gc && n < MAXP; i++) { const o = i * ST, q = n * ST; v[q] = g[o]; v[q + 1] = g[o + 1]; v[q + 2] = g[o + 2] * .4; v[q + 3] = g[o + 3] * .4 - 12; v[q + 4] = 0; v[q + 5] = 600 + Math.random() * 300; n++; }
+      S.vc = n;
+      const pts = glyphs[val], p = pos[f], cnt = pts.length / 2; S.gc = cnt;
+      for (let i = 0; i < cnt; i++) {
+        const o = i * ST, tx = p.x + pts[i * 2], ty = p.y + pts[i * 2 + 1];
+        if (n > 0) { const r = (Math.random() * n | 0) * ST; g[o] = v[r] + (Math.random() - .5) * 10; g[o + 1] = v[r + 1] + (Math.random() - .5) * 10; g[o + 2] = (Math.random() - .5) * 40; g[o + 3] = -20 - Math.random() * 40; }
+        else { g[o] = tx; g[o + 1] = ty; g[o + 2] = 0; g[o + 3] = 0; }
+        g[o + 4] = tx; g[o + 5] = ty;
+      }
+      S.active = true;
+    }
+    function init() {
+      if (!ctx) return;
+      // every digit gets the same box (our font has proportional figures)
+      const cs = getComputedStyle(digs[0]), m = document.createElement('canvas').getContext('2d');
+      m.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      root.style.setProperty('--dw', Math.ceil(Math.max(...'0123456789'.split('').map(d => m.measureText(d).width)) + 1) + 'px');
+      const R = root.getBoundingClientRect(), w = Math.round(R.width), h = Math.round(R.height);
+      if (w < 2 || h < 2) return;
+      rw = w; rh = h; cw = w + PADX * 2; ch = h + PADT + PADB;
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      cv.width = cw * dpr; cv.height = ch * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      pos = digs.map(d => { const r = d.getBoundingClientRect(); return { x: r.left - R.left + PADX, y: r.top - R.top + PADT }; });
+      const r0 = digs[0].getBoundingClientRect(), bw = Math.max(2, Math.ceil(r0.width)), bh = Math.max(2, Math.ceil(r0.height));
+      const o = document.createElement('canvas'); o.width = bw; o.height = bh;
+      const oc = o.getContext('2d', { willReadFrequently: true }); if (!oc) return;
+      oc.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; oc.textAlign = 'center'; oc.textBaseline = 'middle'; oc.fillStyle = '#ffffff';
+      glyphs = [];
+      for (let k = 0; k < 10; k++) {
+        oc.clearRect(0, 0, bw, bh); oc.fillText(String(k), bw / 2, bh / 2);
+        const data = oc.getImageData(0, 0, bw, bh).data, pts = [];
+        const stp = parseFloat(cs.fontSize) < 60 ? 2 : STEP;
+        for (let y = 1; y < bh; y += stp) { const row = y * bw; for (let x = 1; x < bw; x += stp) if (data[(row + x) * 4 + 3] > 128) pts.push(x, y); }
+        const c = pts.length / 2, stride = Math.max(1, Math.ceil(c / MAXP)), out = new Float32Array(Math.ceil(c / stride) * 2); let j = 0;
+        for (let i = 0; i < c; i += stride) { out[j * 2] = pts[i * 2]; out[j * 2 + 1] = pts[i * 2 + 1]; j++; }
+        glyphs.push(out.subarray(0, j * 2));
+      }
+      for (let f = 0; f < N; f++) {
+        const S = D[f], pts = glyphs[+cur.charAt(f)], p = pos[f], c = pts.length / 2; S.gc = c; S.vc = 0; S.active = false;
+        for (let i = 0; i < c; i++) { const q = i * ST, x = p.x + pts[i * 2], y = p.y + pts[i * 2 + 1]; S.g[q] = x; S.g[q + 1] = y; S.g[q + 2] = 0; S.g[q + 3] = 0; S.g[q + 4] = x; S.g[q + 5] = y; }
+      }
+      wake();
+    }
+    const schedule = () => { timer = setTimeout(tick, 1000 - Date.now() % 1000 + 15); };
+    function tick() {
+      const next = toDigits();
+      if (next !== cur) {
+        for (let f = 0; f < N; f++) if (next.charAt(f) !== cur.charAt(f)) { digs[f].textContent = next.charAt(f); if (!RMo) transition(f, +next.charAt(f)); }
+        cur = next; live.textContent = `${+cur.slice(0, 3)} days, ${+cur.slice(3, 5)} hours, ${+cur.slice(5, 7)} minutes to Mission 1`;
+        if (!RMo) wake();
+      }
+      if (remaining() > 0) schedule();
+    }
+    cur = toDigits(); for (let f = 0; f < N; f++) digs[f].textContent = cur.charAt(f);
+    live.textContent = `${+cur.slice(0, 3)} days, ${+cur.slice(3, 5)} hours, ${+cur.slice(5, 7)} minutes to Mission 1`;
+    if (remaining() > 0) schedule();
+    if (!RMo && ctx) {
+      updateColor();
+      (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+        if (dead) return; root.classList.add('kvon'); init();
+        new ResizeObserver(es => { const e = es[0]; if (!e) return; const w = Math.round(e.contentRect.width), h = Math.round(e.contentRect.height); if (w !== rw || h !== rh) init(); }).observe(root);
       });
-      ready = true;
     }
-    const ink = getComputedStyle(cd).getPropertyValue('--vap').trim() || '#0B0D0C';
-    function setDigit(u, i, ch, animate) {
-      const sl = u.slots[i]; const old = sl.ch; sl.ch = ch;
-      if (!animate || !old || RMo) { sl.parts = []; sl.t = 1; return; }
-      const out = pts(old), inn = pts(ch), parts = [];
-      for (const [x, y] of out) parts.push({ x, y, vx: (Math.random() - .5) * .6, vy: -(.4 + Math.random() * 1.2), a: 1, o: 1 });
-      for (const [x, y] of inn) { const r = fs * (.25 + Math.random() * .55), an = Math.random() * Math.PI * 2;
-        parts.push({ x: x + Math.cos(an) * r, y: y + Math.sin(an) * r + fs * .25, tx: x, ty: y, a: 0, o: 0 }); }
-      sl.parts = parts; sl.t = 0;
-    }
-    function frame(dt) {
-      let busy = false;
-      for (const u of units) {
-        const g = u.x; g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, sw * u.n, H); g.restore();
-      }
-      for (const u of units) {
-        const g = u.x; g.font = font; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-        u.slots.forEach((sl, i) => {
-          g.save(); g.translate(i * sw, 0);
-          if (sl.t < 1) {
-            busy = true; sl.t = Math.min(1, sl.t + dt / 900);
-            const e = 1 - Math.pow(1 - sl.t, 3), s = Math.max(1, fs / 34);
-            g.fillStyle = u.hot ? '#FF8A3D' : ink;
-            for (const p of sl.parts) {
-              let px, py;
-              if (p.o) { p.x += p.vx * dt * .06; p.y += p.vy * dt * .06; p.a = Math.max(0, 1 - sl.t * 1.7); px = p.x; py = p.y; }
-              else { const k = Math.min(1, e * 1.12); px = p.x + (p.tx - p.x) * k; py = p.y + (p.ty - p.y) * k; p.a = Math.min(1, sl.t * 2); }
-              if (p.a <= 0) continue;
-              g.globalAlpha = p.a * .9; g.fillRect(px, py, s, s);
-            }
-            const solid = Math.max(0, (sl.t - .6) / .4);
-            if (solid > 0) { g.globalAlpha = solid; g.fillStyle = ink; g.fillText(sl.ch, sw / 2, H * .8); }
-          } else if (sl.ch) { g.globalAlpha = 1; g.fillStyle = ink; g.fillText(sl.ch, sw / 2, H * .8); }
-          g.restore();
-        });
-      }
-      return busy;
-    }
-    let last = 0;
-    function loop(t) { const dt = last ? Math.min(64, t - last) : 16; last = t; const busy = frame(dt); if (busy && vis) requestAnimationFrame(loop); else { running = false; last = 0; } }
-    const kick = () => { if (!running) { running = true; requestAnimationFrame(loop); } };
-    const tick = (animate = true) => {
-      let t = Math.max(0, Math.floor((T - Date.now()) / 1000));
-      const d = Math.floor(t / 86400); t -= d * 86400; const h = Math.floor(t / 3600); t -= h * 3600; const m = Math.floor(t / 60), s = t - m * 60;
-      const v = { d, h, m, s };
-      live.textContent = `${d} days, ${h} hours, ${m} minutes to Mission 1`;
-      if (!ready) return;
-      let changed = false;
-      for (const u of units) {
-        const str = String(v[u.k]).padStart(u.n, '0').slice(-u.n);
-        if (str === u.str) continue;
-        for (let i = 0; i < u.n; i++) if (str[i] !== u.str[i]) setDigit(u, i, str[i], animate && vis && u.str !== '');
-        u.str = str; changed = true;
-      }
-      if (changed) { kick(); frame(0); }
-    };
-    const start = () => { units.forEach(u => [...u.b.childNodes].forEach(n => { if (n !== u.c) n.remove(); })); layout(); cd.classList.add('kvon'); tick(false); };
-    (document.fonts ? document.fonts.ready : Promise.resolve()).then(start);
-    setInterval(() => tick(true), 1000);
-    let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { layout(); tick(false); }, 150); });
-    new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(cd);
     const line = document.querySelector('.knx-line');
     if (line) {
       const A = Date.parse(line.dataset.from), B = Date.parse(line.dataset.to);
@@ -447,3 +483,4 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
     }
   }
 }
+
