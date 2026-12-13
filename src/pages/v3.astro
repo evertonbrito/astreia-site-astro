@@ -35,29 +35,19 @@ const proof = [
 ];
 const edge = [['01', 'No crew on board', 'Robots and AI run the lab around the clock.'], ['02', 'Results come home', 'Thor brings the samples back to Earth.'], ['03', 'Built to repeat', 'A reusable loop, flight after flight.']];
 const how = [['01', 'Up', 'Thor rides a commercial rocket to low Earth orbit.'], ['02', 'Dock', 'A universal dock connects Thor to Tessera.'], ['03', 'Run', 'Robots and AI run the experiment, with no crew.'], ['04', 'Home', 'Thor splashes down and the results go back to your lab.']];
-const market = [
-  ['$6B', 'In-space manufacturing market expected by 2034, up from $1.5B in 2025.', 'Fortune Business Insights, 2026'],
-  ['90 h', 'Crew time per year NASA first set aside for commercial work on the ISS.', 'NASA, 2019'],
-  ['$130k', 'Price of one hour of ISS crew time at NASA’s full-value rate.', 'NASA, 2021'],
-];
 const platform = [
   { id: 'tessera', k: 'Tessera', tag: 'The lab', img: '/assets/o/tessera-new.webp', d: 'A lab that stays in orbit. Robots handle the work, AI runs the operation, and no one has to be on board.', specs: [['Crew', 'none'], ['Operation', '24/7'], ['Dock', 'universal']], link: 'Explore Tessera' },
   { id: 'thor', k: 'Thor', tag: 'The ride home', img: '/assets/o/thor-new.webp', d: 'A reusable vehicle that carries samples up, docks with Tessera and brings the results back to Earth.', specs: [['Payload', '50 kg'], ['Recovery', 'ocean'], ['Design', 'reusable']], link: 'Explore Thor' },
 ];
 const gains = [
-  ['01', 'More ordered crystals', 'Without sedimentation and convection, crystals grow larger and more regular, for clearer protein structures and better semiconductors.'],
-  ['02', 'Tissue in three dimensions', 'Cells assemble into spheroids and organoids on their own, closer to how they behave in the body.'],
-  ['03', 'Fibers and glass with fewer defects', 'Melts cool evenly, so optical fibers and lenses form with fewer flaws.'],
-  ['04', 'No crew, no waiting', 'Robots and AI run experiments around the clock, without booking astronaut time.'],
+  ['01', 'Larger, more ordered crystals', 'Small needles on Earth, larger and thicker crystals in orbit.', 'Paulson et al., Crystals, 2025'],
+  ['02', 'Tissue that grows in 3D', 'Flat colonies on Earth, 3D spheroids in orbit.', 'Mozneb et al., npj Microgravity, 2024'],
+  ['03', 'No crew time to book', 'Robots and AI run the work. An hour of ISS crew time costs $130k.', 'NASA, 2021'],
 ];
 const horizon = [
-  ['Mission 1', 'Research in orbit', 'Labs send experiments up and get results back to compare with Earth.'],
-  ['Next', 'Pilot runs', 'The best results repeat at a larger scale, flight after flight.'],
-  ['Later', 'Made in orbit', 'Fibers, crystals and tissue produced in orbit and delivered to Earth.'],
-];
-const evidence = [
-  ['Paulson et al.', 'Crystals 15, 825', 'Small, needle-like crystals on Earth. Larger, thicker crystals in orbit.', 'Crystal growth', '2025'],
-  ['Mozneb et al.', 'npj Microgravity 10, 97', 'Flat colonies on Earth. 3D spheroids in orbit.', 'Cell culture', '2024'],
+  ['Mission 1', 'Research in orbit'],
+  ['Next', 'Pilot runs, flight after flight'],
+  ['Later', 'Products made in orbit'],
 ];
 const work = [
   { tag: 'Materials and optics', n: '01', name: 'Glass, fibers and lenses with fewer defects', img: '/assets/o/fibre.webp', alt: 'Optical fibre ends, illustrative render', ex: 'Optical fibers · Laser crystals · Infrared lenses' },
@@ -194,16 +184,10 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
 <section class="ksec" id="evidence">
   <div class="khead"><div><span class="brk">[ Why orbit ]</span><h2 class="kl2" data-k>Gravity is a hidden constraint<i>.</i></h2></div>
   <p class="khr1">Take it away, and crystals, cells and materials can form in ways they don’t on Earth.</p></div>
-  <ol class="kgain">{gains.map(([n, k, d]) => <li data-k><span class="brk">{n}</span><h3>{k}<i>.</i></h3><p>{d}</p></li>)}</ol>
-  <div class="kmkt"><span class="brk">[ The market ]</span>{market.map(([n, d, src]) => <div class="kmkc"><b>{n}</b><p>{d}</p><span class="brk">{src}</span></div>)}</div>
-  <div class="ktable">
-    <div class="ktr th"><span>Source</span><span>Finding</span><span>Field</span><span>Year</span></div>
-    {evidence.map(([a, b, f, c, y]) => <div class="ktr" data-k><span><b>{a}</b><small>{b}</small></span><span>{f}</span><span>{c}</span><span>{y}</span></div>)}
-  </div>
-  <span class="brk sub2">Crystals: Paulson et al., Crystals 15, 825 (2025). Cells: Mozneb et al., npj Microgravity 10, 97 (2024). Flight studies, not Astreia hardware</span>
+  <ol class="kgain">{gains.map(([n, k, d, src]) => <li data-k><span class="brk">{n}</span><h3>{k}<i>.</i></h3><p>{d}</p><small class="brk">{src}</small></li>)}</ol>
   <div class="khzn" data-k>
-    <div class="khzh"><span class="brk">[ Where it goes ]</span><h3 class="khzt">From experiments to products made in orbit<i>.</i></h3></div>
-    <ol class="khzl">{horizon.map(([k, t, d], i) => <li class={i === 0 ? 'on' : ''}><span class="brk">{k}</span><b>{t}</b><p>{d}</p></li>)}</ol>
+    <div class="khzm"><span class="brk">[ Where it goes ]</span><b>$6B</b><p>In-space manufacturing market expected by 2034, up from $1.5B in 2025.</p><small class="brk">Fortune Business Insights, 2026</small></div>
+    <ol class="khzl">{horizon.map(([k, t], i) => <li class={i === 0 ? 'on' : ''}><span class="brk">{k}</span><b>{t}</b></li>)}</ol>
   </div>
 </section>
 
