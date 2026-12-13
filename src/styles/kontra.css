@@ -1150,3 +1150,6 @@ html body #join{position:relative;overflow:hidden}
 .kcdu b{font-size:clamp(32px,3.8vw,58px)}
 @media(max-width:760px){.kcdu b{font-size:27px}.knx-yrs span:nth-child(3){display:none}}
 @media(max-width:760px){.knx-line{margin-top:16px}}
+/* hero foot: only the scroll cue, no rule above it */
+.khbar{display:flex;justify-content:flex-end;border-top:0;padding-top:0}
+@media(max-width:760px){.khbar{justify-content:flex-start}.khbar .sc{display:inline!important}}

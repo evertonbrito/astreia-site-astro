@@ -28,11 +28,11 @@ const steps = [
   ['Recover', 'Home.', 'Thor splashes down, and the results go back to your lab.', 'Re-entry'],
 ];
 const proof = [
-  ['Recognition', 'NASA Human Lander Challenge, Best Prototype 2025'],
-  ['Backed by', 'NVIDIA Inception, AWS Startups, Onshape, Nucleate'],
-  ['Advisors', 'A former NASA astronaut, a former DARPA program manager, a hypersonics professor'],
-  ['Status', 'Tessera and Thor are in development'],
-];
+  ['Pharma', 'Protein crystals for drug design and better formulations.'],
+  ['Biotech', 'Organoids and tissue models that grow in 3D.'],
+  ['Electronics', 'Semiconductor crystals that grow more ordered.'],
+  ['Optics', 'Fibers and lenses with fewer defects.'],
+]
 const edge = [['01', 'No crew on board', 'Robots and AI run the lab around the clock.'], ['02', 'Results come home', 'Thor brings the samples back to Earth.'], ['03', 'Built to repeat', 'A reusable loop, flight after flight.']];
 const how = [['01', 'Up', 'Thor rides a commercial rocket to low Earth orbit.'], ['02', 'Dock', 'A universal dock connects Thor to Tessera.'], ['03', 'Run', 'Robots and AI run the experiment, with no crew.'], ['04', 'Home', 'Thor splashes down and the results go back to your lab.']];
 const market = [
@@ -85,10 +85,10 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
         <h1 class="khtitle" aria-label="Orbit, For All Mankind"><span class="ln"><span>Orbit, for all</span></span><span class="ln"><span>mankind<i>.</i></span></span></h1>
         <div class="khside">
           <p>We’re building the first autonomous lab station in orbit, with a ride home.</p>
-          <div class="kbtns"><a class="kbtn acc" href={BOOK}>Book your mission <b set:html={arrow}></b></a><a class="ktl" href="#platform">See how it works</a></div>
+          <div class="kbtns"><a class="kbtn acc" href={BOOK}>Book your mission <b set:html={arrow}></b></a></div>
         </div>
       </div>
-      <div class="khbar"><a href="#platform">Products</a><a href="#loop">How it works</a><a href="#vision">Vision</a><span>LEO · 400 km</span><span class="sc">(Scroll to explore ↓)</span></div>
+      <div class="khbar"><span class="sc">(Scroll to explore ↓)</span></div>
     </div>
   </div>
 </section>
@@ -108,7 +108,7 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
     <p class="kmsub">Astreia is building the first AI-powered station for real manufacturing&nbsp;in&nbsp;space.</p>
     <a class="kbtn acc" href="/v3/about-us">About Astreia <b set:html={arrow}></b></a>
   </div>
-  <dl class="kproof" data-k>{proof.map(([k, v]) => <div><dt class="brk">{k}</dt><dd>{v}</dd></div>)}</dl>
+  <dl class="kproof" data-k aria-label="Use cases">{proof.map(([k, v]) => <div><dt class="brk">{k}</dt><dd>{v}</dd></div>)}</dl>
 </section>
 
 <!-- 4 TESSERA · 5 THOR: orange card ("Services.") -->
