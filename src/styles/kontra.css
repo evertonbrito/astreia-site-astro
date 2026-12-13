@@ -1153,3 +1153,14 @@ html body #join{position:relative;overflow:hidden}
 /* hero foot: only the scroll cue, no rule above it */
 .khbar{display:flex;justify-content:flex-end;border-top:0;padding-top:0}
 @media(max-width:760px){.khbar{justify-content:flex-start}.khbar .sc{display:inline!important}}
+
+/* Products: one title per product, the button at the foot of the panel in a light colour */
+.kplat .kptx{align-self:stretch;grid-template-rows:1fr}
+.kplat .kpi{grid-area:1/1;height:100%}
+.kplat .kpit{margin:0 0 4px;font-size:clamp(30px,3vw,52px);line-height:1;letter-spacing:-.035em;color:var(--fg);max-width:13ch}
+.kplat .kpit i{color:var(--or);font-style:normal}
+html body #platform .kpm{margin-top:auto;border-top:0;padding-top:clamp(16px,2vw,28px);justify-content:flex-start}
+.kplat .kexp{background:var(--bone);color:var(--ink);box-shadow:inset 0 1px 0 #fff}
+.kplat .kexp b{background:var(--or);color:var(--ink)}
+.kplat .kexp:hover{background:#fff}
+.kplat .kspecs dd{text-transform:none}
