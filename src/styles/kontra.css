@@ -1171,3 +1171,30 @@ html body #platform .kpm{margin-top:auto;border-top:0;padding-top:clamp(16px,2vw
 #loop .ktip b{font-size:10.5px}
 /* gap between Products and How it works: much shorter */
 html body section.ksec.kloophead{padding-top:clamp(28px,4vw,64px)!important}
+/* countdown v3: digits on canvas (vapor), no tiles */
+.kcd .kcdu b{display:block;position:relative;font:300 clamp(40px,5vw,80px)/1 var(--disp);letter-spacing:0;color:var(--fg);font-variant-numeric:tabular-nums}
+.kcd .kvc{display:none}
+.kcd.kvon .kcdu b{color:transparent;font-size:clamp(40px,5vw,80px)}
+.kcd.kvon .kvc{display:block}
+.kcd.kvon .kcdu b>:not(.kvc){display:none}
+.kcd .kcdu{gap:12px}
+@media(max-width:760px){.kcd .kcdu b,.kcd.kvon .kcdu b{font-size:32px}}
+.kcd{gap:clamp(18px,2.2vw,36px)}
+.kcd .kcdu+.kcdu{padding-left:clamp(18px,2.2vw,36px);border-left:1px solid rgba(241,241,236,.1)}
+@media(max-width:760px){.kcd{gap:10px}.kcd .kcdu+.kcdu{padding-left:10px}}
+@media(max-width:760px){.kcd .kcdu b,.kcd.kvon .kcdu b{font-size:27px}}
+
+/* Next, light: no card, on the page background */
+.knext.klt{display:flex;flex-direction:column;align-items:stretch;gap:clamp(28px,3.4vw,52px);margin-top:clamp(56px,6vw,96px);padding:clamp(28px,3vw,40px) 0 0;border-top:1px solid var(--line);background:none;border-radius:0}
+.knext.klt .knx-name .kl2{color:var(--ink)}
+.knext.klt .knx-sub{color:var(--mut)}
+.knext.klt .kcd{--vap:#0B0D0C}
+.knext.klt .kcd .kcdu b{color:var(--ink)}
+.knext.klt .kcd.kvon .kcdu b{color:transparent}
+.knext.klt .kcdu>span{color:var(--mut)}
+.knext.klt .kcd .kcdu+.kcdu{border-left-color:var(--line)}
+.knext.klt .knx-track{background:var(--line)}
+.knext.klt .knx-end{background:var(--bone);box-shadow:inset 0 0 0 1px var(--ink)}
+.knext.klt .knx-yrs span{color:var(--mut)}
+.knext.klt .knx-yrs span::before{background:var(--line)}
+.knext.klt .knx-yrs .knx-m1{color:var(--ink)}

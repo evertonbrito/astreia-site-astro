@@ -341,41 +341,108 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
   }
 }
 
-/* Next: countdown to the first mission, rolling digits, and where today sits on the line to it */
+/* Next: countdown to the first mission. Digits are drawn on canvas: when one changes it dissolves into grains
+   that drift up, while the new one condenses from grains into place. Then the line shows where today sits. */
 {
   const cd = document.querySelector('.kcd');
   if (cd) {
-    const T = Date.parse(cd.dataset.target), units = {};
-    cd.querySelectorAll('b[data-u]').forEach(b => {
-      const n = +b.dataset.n; b.textContent = ''; b.setAttribute('aria-hidden', 'true');
-      const cols = [];
-      for (let i = 0; i < n; i++) {
-        const t = document.createElement('span'); t.className = 'kdg';
-        const c = document.createElement('span'); c.className = 'kdc';
-        c.innerHTML = '0123456789'.split('').map(x => `<span>${x}</span>`).join('');
-        t.appendChild(c); b.appendChild(t); cols.push(c);
-      }
-      units[b.dataset.u] = { n, cols, last: '' };
-    });
+    const T = Date.parse(cd.dataset.target), RMo = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const live = document.createElement('span'); live.className = 'kvh'; cd.appendChild(live);
-    const tick = () => {
+    const units = [...cd.querySelectorAll('b[data-u]')].map(b => {
+      const c = document.createElement('canvas'); c.className = 'kvc'; c.setAttribute('aria-hidden', 'true');
+      b.setAttribute('aria-hidden', 'true'); b.appendChild(c);
+      return { b, c, x: c.getContext('2d'), n: +b.dataset.n, k: b.dataset.u, hot: b.dataset.u === 's', str: '', slots: [] };
+    });
+    let font = '', fs = 0, sw = 0, H = 0, dpr = 1, ready = false, running = false, vis = true;
+    const sample = (ch) => {            // points that make up one glyph, in slot coordinates
+      const o = document.createElement('canvas'); o.width = Math.ceil(sw * dpr); o.height = Math.ceil(H * dpr);
+      const g = o.getContext('2d'); g.scale(dpr, dpr); g.font = font; g.textBaseline = 'alphabetic'; g.textAlign = 'center';
+      g.fillStyle = '#fff'; g.fillText(ch, sw / 2, H * .8);
+      const d = g.getImageData(0, 0, o.width, o.height).data, pts = [], st = Math.max(2, Math.round(fs / 26)) * dpr;
+      for (let y = 0; y < o.height; y += st) for (let x = 0; x < o.width; x += st) if (d[(y * o.width + x) * 4 + 3] > 120) pts.push([x / dpr, y / dpr]);
+      return pts;
+    };
+    const cache = {};
+    const pts = ch => cache[ch] || (cache[ch] = sample(ch));
+    function layout() {
+      const b0 = units[0].b, cs = getComputedStyle(b0);
+      fs = parseFloat(cs.fontSize); dpr = Math.min(devicePixelRatio || 1, 2);
+      font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+      const m = units[0].x; m.font = font;
+      sw = Math.ceil(Math.max(...'0123456789'.split('').map(d => m.measureText(d).width)) + fs * .04); H = Math.ceil(fs * 1.12);
+      for (const k in cache) delete cache[k];
+      units.forEach(u => {
+        u.c.style.width = sw * u.n + 'px'; u.c.style.height = H + 'px'; u.c.width = Math.ceil(sw * u.n * dpr); u.c.height = Math.ceil(H * dpr);
+        u.x.setTransform(dpr, 0, 0, dpr, 0, 0); u.slots = Array.from({ length: u.n }, () => ({ ch: '', parts: [], t: 1 }));
+        u.str = '';
+      });
+      ready = true;
+    }
+    const ink = getComputedStyle(cd).getPropertyValue('--vap').trim() || '#0B0D0C';
+    function setDigit(u, i, ch, animate) {
+      const sl = u.slots[i]; const old = sl.ch; sl.ch = ch;
+      if (!animate || !old || RMo) { sl.parts = []; sl.t = 1; return; }
+      const out = pts(old), inn = pts(ch), parts = [];
+      for (const [x, y] of out) parts.push({ x, y, vx: (Math.random() - .5) * .6, vy: -(.4 + Math.random() * 1.2), a: 1, o: 1 });
+      for (const [x, y] of inn) { const r = fs * (.25 + Math.random() * .55), an = Math.random() * Math.PI * 2;
+        parts.push({ x: x + Math.cos(an) * r, y: y + Math.sin(an) * r + fs * .25, tx: x, ty: y, a: 0, o: 0 }); }
+      sl.parts = parts; sl.t = 0;
+    }
+    function frame(dt) {
+      let busy = false;
+      for (const u of units) {
+        const g = u.x; g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, sw * u.n, H); g.restore();
+      }
+      for (const u of units) {
+        const g = u.x; g.font = font; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+        u.slots.forEach((sl, i) => {
+          g.save(); g.translate(i * sw, 0);
+          if (sl.t < 1) {
+            busy = true; sl.t = Math.min(1, sl.t + dt / 900);
+            const e = 1 - Math.pow(1 - sl.t, 3), s = Math.max(1, fs / 34);
+            g.fillStyle = u.hot ? '#FF8A3D' : ink;
+            for (const p of sl.parts) {
+              let px, py;
+              if (p.o) { p.x += p.vx * dt * .06; p.y += p.vy * dt * .06; p.a = Math.max(0, 1 - sl.t * 1.7); px = p.x; py = p.y; }
+              else { const k = Math.min(1, e * 1.12); px = p.x + (p.tx - p.x) * k; py = p.y + (p.ty - p.y) * k; p.a = Math.min(1, sl.t * 2); }
+              if (p.a <= 0) continue;
+              g.globalAlpha = p.a * .9; g.fillRect(px, py, s, s);
+            }
+            const solid = Math.max(0, (sl.t - .6) / .4);
+            if (solid > 0) { g.globalAlpha = solid; g.fillStyle = ink; g.fillText(sl.ch, sw / 2, H * .8); }
+          } else if (sl.ch) { g.globalAlpha = 1; g.fillStyle = ink; g.fillText(sl.ch, sw / 2, H * .8); }
+          g.restore();
+        });
+      }
+      return busy;
+    }
+    let last = 0;
+    function loop(t) { const dt = last ? Math.min(64, t - last) : 16; last = t; const busy = frame(dt); if (busy && vis) requestAnimationFrame(loop); else { running = false; last = 0; } }
+    const kick = () => { if (!running) { running = true; requestAnimationFrame(loop); } };
+    const tick = (animate = true) => {
       let t = Math.max(0, Math.floor((T - Date.now()) / 1000));
       const d = Math.floor(t / 86400); t -= d * 86400; const h = Math.floor(t / 3600); t -= h * 3600; const m = Math.floor(t / 60), s = t - m * 60;
       const v = { d, h, m, s };
-      for (const k in units) {
-        const u = units[k], str = String(v[k]).padStart(u.n, '0').slice(-u.n);
-        if (str === u.last) continue; u.last = str;
-        u.cols.forEach((c, i) => { c.style.transform = `translateY(${-(+str[i]) * 10}%)`; });
-      }
       live.textContent = `${d} days, ${h} hours, ${m} minutes to Mission 1`;
+      if (!ready) return;
+      let changed = false;
+      for (const u of units) {
+        const str = String(v[u.k]).padStart(u.n, '0').slice(-u.n);
+        if (str === u.str) continue;
+        for (let i = 0; i < u.n; i++) if (str[i] !== u.str[i]) setDigit(u, i, str[i], animate && vis && u.str !== '');
+        u.str = str; changed = true;
+      }
+      if (changed) { kick(); frame(0); }
     };
-    tick(); setInterval(tick, 1000);
+    const start = () => { units.forEach(u => [...u.b.childNodes].forEach(n => { if (n !== u.c) n.remove(); })); layout(); cd.classList.add('kvon'); tick(false); };
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(start);
+    setInterval(() => tick(true), 1000);
+    let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { layout(); tick(false); }, 150); });
+    new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(cd);
     const line = document.querySelector('.knx-line');
     if (line) {
       const A = Date.parse(line.dataset.from), B = Date.parse(line.dataset.to);
-      const f = Math.max(0, Math.min(1, (Date.now() - A) / (B - A)));
-      line.style.setProperty('--f', f.toFixed(4));
-      // year labels at their real place on the line
+      line.style.setProperty('--f', Math.max(0, Math.min(1, (Date.now() - A) / (B - A))).toFixed(4));
       line.querySelectorAll('.knx-yrs span:not(.knx-m1)').forEach(s => { const y = Date.parse(s.textContent + '-01-01T00:00:00Z'); s.style.left = (((y - A) / (B - A)) * 100).toFixed(2) + '%'; });
     }
   }
