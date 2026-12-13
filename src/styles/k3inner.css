@@ -315,3 +315,5 @@
 }
 .kxp[hidden],.kx3-load[hidden]{display:none!important}
 @media(max-width:900px){.kx3{grid-template-columns:minmax(0,1fr)}.kx3-ui,.kx3-stage{min-width:0}}
+.k3sec{max-width:none;padding-left:var(--edge);padding-right:var(--edge)}
+.k3row::before{left:var(--edge);right:var(--edge)}
