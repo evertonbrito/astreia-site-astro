@@ -380,14 +380,16 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       let any = false;
       for (let f = 0; f < N; f++) {
         const S = D[f], g = S.g, v = S.v;
-        if (!S.active) { ctx.globalAlpha = REST; for (let i = 0; i < S.gc; i++) { const o = i * ST; ctx.fillRect(g[o] - 1, g[o + 1] - 1, 2, 2); } continue; }
+        if (!S.active) continue;
+        const age0 = (t - S.t0) / 1000, crisp = Math.min(1, Math.max(0, (age0 - .5) / .3)), fade = 1 - crisp;
+        if (S.crisp !== crisp) { S.crisp = crisp; digs[f].style.opacity = crisp.toFixed(3); }
         any = true; let settled = true;
         for (let i = 0; i < S.gc; i++) {
           const o = i * ST; let x = g[o], y = g[o + 1], vx = g[o + 2], vy = g[o + 3]; const tx = g[o + 4], ty = g[o + 5];
           vx = (vx + (K * (tx - x) - C * vx) * dt) * DAMP; vy = (vy + (K * (ty - y) - C * vy) * dt) * DAMP;
           x += vx * dt; y += vy * dt; g[o] = x; g[o + 1] = y; g[o + 2] = vx; g[o + 3] = vy;
           if (Math.abs(x - tx) > .5 || Math.abs(y - ty) > .5 || Math.abs(vx) > 2 || Math.abs(vy) > 2) settled = false;
-          const sp = Math.hypot(vx, vy); ctx.globalAlpha = REST + (1 - REST) * Math.min(1, sp / 500); ctx.fillRect(x - 1, y - 1, 2, 2);
+          const sp = Math.hypot(vx, vy); ctx.globalAlpha = fade * (REST + (1 - REST) * Math.min(1, sp / 500)); ctx.fillRect(x - .75, y - .75, 1.5, 1.5);
         }
         let i = 0;
         while (i < S.vc) {
@@ -401,11 +403,11 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
           fx = fx / len * spd * .6; fy = fy / len * spd * .6 - spd * .8;
           const a = Math.min(1, dt * 5); vx += (fx - vx) * a; vy += (fy - vy) * a; x += vx * dt; y += vy * dt;
           v[o] = x; v[o + 1] = y; v[o + 2] = vx; v[o + 3] = vy;
-          const sp = Math.hypot(vx, vy); ctx.globalAlpha = (1 - age / life) * (.5 + .5 * Math.min(1, sp / 500)); ctx.fillRect(x - 1, y - 1, 2, 2);
+          const sp = Math.hypot(vx, vy); ctx.globalAlpha = (1 - age / life) * (.5 + .5 * Math.min(1, sp / 500)); ctx.fillRect(x - .75, y - .75, 1.5, 1.5);
           i++;
         }
         if (S.vc > 0) settled = false;
-        if (settled) { for (let j = 0; j < S.gc; j++) { const o = j * ST; g[o] = g[o + 4]; g[o + 1] = g[o + 5]; g[o + 2] = 0; g[o + 3] = 0; } S.active = false; }
+        if (settled || (crisp >= 1 && S.vc === 0)) { digs[f].style.opacity = '1'; S.crisp = 1; for (let j = 0; j < S.gc; j++) { const o = j * ST; g[o] = g[o + 4]; g[o + 1] = g[o + 5]; g[o + 2] = 0; g[o + 3] = 0; } S.active = false; }
       }
       ctx.globalAlpha = 1;
       raf = any ? requestAnimationFrame(loop) : 0;
@@ -423,7 +425,7 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
         else { g[o] = tx; g[o + 1] = ty; g[o + 2] = 0; g[o + 3] = 0; }
         g[o + 4] = tx; g[o + 5] = ty;
       }
-      S.active = true;
+      S.active = true; S.t0 = performance.now(); S.crisp = 0; digs[f].style.opacity = '0';
     }
     function init() {
       if (!ctx) return;
