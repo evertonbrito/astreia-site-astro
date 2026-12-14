@@ -1480,3 +1480,8 @@ html body section.kplat#platform{margin-top:0!important}
 html body #platform .kpi{justify-content:flex-end}
 html body #platform .kpm{margin-top:0}
 #evidence .kwb-stats b i{color:inherit}
+/* section spacing: 88 on desktop, stepped down on the 8px grid for smaller screens */
+:root{--sec-top:88px;--sec-end:88px;--head-gap:48px}
+@media(max-width:1100px){:root{--sec-top:80px;--sec-end:80px;--head-gap:40px}}
+@media(max-width:760px){:root{--sec-top:64px;--sec-end:64px;--head-gap:32px}}
+html body .knxs{padding-bottom:0!important}
