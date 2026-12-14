@@ -44,6 +44,11 @@ const platform = [
   { id: 'tessera', k: 'Tessera', tag: 'The lab', title: 'AI-Powered Manufacturing Space Station', img: '/assets/o/tessera-new.webp', d: 'An autonomous station that manufactures in orbit. Robots handle the work, AI runs the operation, and no one has to be on board.', specs: [['Crew', 'None'], ['Operation', '24/7'], ['Dock', 'Universal']], link: 'Explore Tessera' },
   { id: 'thor', k: 'Thor', tag: 'The ride home', title: 'Reusable Orbital Return Vehicle', img: '/assets/o/thor-new.webp', d: 'A reusable vehicle that carries payloads up, docks with Tessera and brings the results back to Earth, flight after flight.', specs: [['Payload', '50 kg'], ['Recovery', 'Ocean'], ['Design', 'Reusable']], link: 'Explore Thor' },
 ];
+const why = [
+  ['Crystal growth', 'Crystals grow larger and thicker, not small and needle-like.', 'Paulson et al., Crystals 15, 825 (2025)'],
+  ['Cell culture', 'Cells grow as 3D spheroids, not flat colonies.', 'Mozneb et al., npj Microgravity 10, 97 (2024)'],
+  ['No crew needed', 'The ISS gives commercial work 90 hours of crew a year, at $130k an hour. Tessera needs none.', 'NASA, 2019 and 2021'],
+];
 const evidence = [
   ['Paulson et al.', 'Crystals 15, 825', 'Small, needle-like crystals on Earth. Larger, thicker crystals in orbit.', 'Crystal growth', '2025'],
   ['Mozneb et al.', 'npj Microgravity 10, 97', 'Flat colonies on Earth. 3D spheroids in orbit.', 'Cell culture', '2024'],
@@ -182,12 +187,13 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
 <section class="ksec" id="evidence">
   <div class="khead"><div><span class="brk">[ Why orbit ]</span><h2 class="kl2" data-k>Gravity is a hidden constraint<i>.</i></h2></div>
   <p class="khr1">Take it away, and crystals, cells and materials can form in ways they don’t on Earth.</p></div>
-  <div class="kmkt"><span class="brk">[ The market ]</span>{market.map(([n, d, src]) => <div class="kmkc"><b>{n}</b><p>{d}</p><span class="brk">{src}</span></div>)}</div>
-  <div class="ktable">
-    <div class="ktr th"><span>Source</span><span>Finding</span><span>Field</span><span>Year</span></div>
-    {evidence.map(([a, b, f, c, y]) => <div class="ktr" data-k><span><b>{a}</b><small>{b}</small></span><span>{f}</span><span>{c}</span><span>{y}</span></div>)}
+  <dl class="kproof kwhy" data-k aria-label="What orbit changes">{why.map(([k, v, src]) => <div><dt class="brk">{k}</dt><dd>{v}</dd><dd class="kwsrc">{src}</dd></div>)}</dl>
+  <div class="kwmkt" data-k>
+    <b class="kwn">$6B</b>
+    <p>The in-space manufacturing market expected by 2034, up from $1.5B in 2025.</p>
+    <span class="kwsrc">Fortune Business Insights, 2026</span>
   </div>
-  <span class="brk sub2">Crystals: Paulson et al., Crystals 15, 825 (2025). Cells: Mozneb et al., npj Microgravity 10, 97 (2024). Flight studies, not Astreia hardware</span>
+  <span class="brk sub2">Flight studies, not Astreia hardware</span>
 </section>
 
 <!-- 7 VISION -->

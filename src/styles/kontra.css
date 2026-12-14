@@ -1309,3 +1309,17 @@ html body section.ksec.kloophead{padding-top:clamp(28px,4vw,64px)!important}
 @media(max-width:760px){.knxs .kcd .kcdu b,.knxs .kcd.kvon .kcdu b{font-size:min(11.2vw,8svh,62px)}}
 /* the still digits are real type (sharp at any size); grains only carry the change */
 .knxs .kcd.kvon .kcdu b>span[data-vc-digit]{opacity:0}
+/* Why orbit, v3: one language with the rest of the page: head, a hairline list (as the use cases), one market line */
+#evidence .kwhy{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(36px,4.4vw,72px)}
+#evidence .kwhy div{gap:14px;padding-bottom:4px}
+#evidence .kwhy dd{font-size:clamp(19px,1.55vw,26px);line-height:1.25;max-width:20em}
+#evidence .kwsrc{font:400 11px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:rgba(11,13,12,.66);margin-top:auto;padding-top:6px}
+#evidence .kwmkt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:end;column-gap:clamp(20px,3vw,56px);margin-top:clamp(36px,4.4vw,72px);padding-top:clamp(18px,2vw,28px);border-top:1px solid var(--line)}
+#evidence .kwn{font:300 clamp(56px,6.4vw,112px)/.86 var(--disp);letter-spacing:-.04em}
+#evidence .kwmkt p{margin:0;font:300 clamp(16px,1.2vw,19px)/1.4 var(--text);color:rgba(11,13,12,.72);max-width:30em;padding-bottom:.3em}
+#evidence .kwmkt .kwsrc{margin:0;padding-bottom:.5em;text-align:right}
+#evidence .sub2{display:block;margin-top:clamp(14px,1.6vw,22px);color:rgba(11,13,12,.66)}
+@media(max-width:900px){#evidence .kwhy{grid-template-columns:1fr}#evidence .kwhy div+div{padding-left:0;border-left:0;border-top:1px solid var(--line);padding-top:18px}#evidence .kwhy div{padding-bottom:18px}
+  #evidence .kwmkt{grid-template-columns:1fr;row-gap:12px}#evidence .kwmkt .kwsrc{text-align:left}}
+#evidence .kwhy dd.kwsrc{font:400 11px/1.4 var(--mono);max-width:none}
+@media(max-width:900px){#evidence .kwhy div{padding-bottom:14px}#evidence .kwhy div+div{padding-top:16px}}
