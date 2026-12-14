@@ -1,7 +1,29 @@
-import { gsap, ScrollTrigger, $, $$, RM, whenReady, lenis } from './motion.js';
+import { gsap, ScrollTrigger, $, $$, RM, whenReady, lenis, homeNavTop, homeStart } from './motion.js';
 
 /* UTC */
 { const c = $('#kutc'); const t = () => c && (c.textContent = 'UTC ' + new Date().toISOString().slice(11, 19)); t(); setInterval(t, 1000); }
+
+/* Pin only cards that fit below the fixed nav. The trigger measures the
+   section's padding so the incoming card can stay in normal flow. */
+const cards = [];
+function watchCard(card, setup) {
+  if (!card || RM) return;
+  const section = card.parentElement;
+  let pinned, trigger;
+  cards.push({ card, update() {
+    const fits = card.offsetHeight <= innerHeight - homeNavTop() + 2;
+    if (fits === pinned) return false;
+    pinned = fits;
+    trigger?.kill();
+    delete section.dataset.snap;
+    trigger = setup(fits ? {
+      trigger: section, pin: true, pinSpacing: true, refreshPriority: 1,
+      start: () => 'top+=' + parseFloat(getComputedStyle(section).paddingTop) + ' ' + homeNavTop() + 'px',
+      onRefresh: s => { section.dataset.snap = Math.round(s.start) + ',' + Math.round(s.end); }
+    } : null);
+    return true;
+  } });
+}
 
 /* platform tabs */
 {
@@ -12,47 +34,27 @@ import { gsap, ScrollTrigger, $, $$, RM, whenReady, lenis } from './motion.js';
   /* the card holds still while the page scrolls: Tessera first, then Thor, both ways */
   let st = null;
   const card = $('#platform .kpin');
-  /* no hard stop: the card is caught D px early, glides to rest over 2D of scroll (its speed falls from the page's to zero),
-     holds while Tessera hands over to Thor, then picks the page's speed back up over 2D before it lets go */
-  const D = 120;
-  let hold = [0, 1];
-  const navTop = () => { const n = $('.knav'), fr = parseFloat(getComputedStyle(n).top) || 14; return Math.round(n.getBoundingClientRect().height + fr * 2); };
-  const fits = () => card.offsetHeight <= innerHeight - navTop() + 2; /* the card may run to the screen's bottom margin */
-  /* phones and tablets: when the card does not fit the screen it is not pinned, the tabs follow the scroll instead */
-  /* measured once fonts and images are in, so the fit test sees the card's real height */
-  const settled = new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true })).then(() => document.fonts && document.fonts.ready);
-  if (card && !RM) settled.then(() => { gsap.matchMedia().add('(max-width:1100px), (max-height:699px)', () => {
-    if (fits()) return pinPlatform();
-    const tr = ScrollTrigger.create({ trigger: card, start: 'top 60%', end: 'bottom 60%', onUpdate: x => { show(Math.min(b.length - 1, Math.floor(x.progress * b.length))); $('.kplist')?.style.setProperty('--p', x.progress.toFixed(3)); } });
-    return () => tr.kill();
-  }); ScrollTrigger.sort(); ScrollTrigger.refresh(); });
-  /* Re-align a direct link to the drawing after the products pin adds scroll space. */
-  if (location.hash === '#loop') settled.then(() => whenReady(() => {
-    const loop = $('#loop');
-    if (!loop || location.hash !== '#loop') return;
-    const target = loop.dataset.snap ? Number(loop.dataset.snap.split(',')[0]) : scrollY + loop.getBoundingClientRect().top - navTop();
-    if (lenis) lenis.scrollTo(target, { immediate: true });
-    else scrollTo(0, target);
-  }));
-  function pinPlatform() {
-    const D = innerWidth < 701 ? 50 : 120; /* phones: a shorter glide, the card settles almost at once */
-    const top = () => { const n = $('.knav'), fr = parseFloat(getComputedStyle(n).top) || 14; return Math.round(n.getBoundingClientRect().height + fr * 2); };
-    const H = () => Math.round(innerHeight * .9 * (b.length - 1));
-    const tl = gsap.timeline({ defaults: { ease: 'none' } })
-      .fromTo(card, { y: D }, { y: 0, ease: 'power1.out', duration: 2 * D })
-      .to({}, { duration: H() })
-      .to(card, { y: -D, ease: 'power1.in', duration: 2 * D });
+  watchCard(card, pin => {
+    if (!pin) {
+      st = null;
+      return ScrollTrigger.create({ trigger: card, start: 'top 60%', end: 'bottom 60%', onUpdate: x => {
+        show(Math.min(b.length - 1, Math.floor(x.progress * b.length)));
+        $('.kplist').style.setProperty('--p', x.progress.toFixed(3));
+      } });
+    }
     st = ScrollTrigger.create({
-      trigger: '#platform', animation: tl, scrub: true, invalidateOnRefresh: true,
-      start: () => 'top+=' + Math.round(parseFloat(getComputedStyle($('#platform')).paddingTop)) + ' ' + top() + 'px', /* section padding, not the card box: the card is still scaling in when this is measured */
-      end: () => '+=' + (H() + 4 * D), pin: '#platform', pinSpacing: true, refreshPriority: 1,
-      onRefresh: s => { const L = H() + 4 * D; hold = [2 * D / L, (2 * D + H()) / L]; $('#platform').dataset.snap = Math.round(s.start + 2 * D) + ',' + Math.round(s.start + 2 * D + H()); },
-      onUpdate: s => { const p = Math.max(0, Math.min(1, (s.progress - hold[0]) / (hold[1] - hold[0]))); show(Math.min(b.length - 1, Math.round(p * (b.length - 1)))); $('.kplist').style.setProperty('--p', p.toFixed(3)); }
+      ...pin, end: () => '+=' + Math.round(innerHeight * .9 * (b.length - 1)),
+      onUpdate: s => {
+        show(Math.round(s.progress * (b.length - 1)));
+        $('.kplist').style.setProperty('--p', s.progress.toFixed(3));
+      }
     });
-    return () => { st && st.kill(); st = null; gsap.set(card, { y: 0 }); };
-  }
-  if (card && !RM) gsap.matchMedia().add('(min-width:1101px) and (min-height:700px)', pinPlatform);
-  const go = i => { if (st && st.end > st.start) { const f = hold[0] + (hold[1] - hold[0]) * (i / Math.max(1, b.length - 1)), y = st.start + (st.end - st.start) * f; lenis ? lenis.scrollTo(y) : scrollTo({ top: y, behavior: 'smooth' }); } show(i); };
+    return st;
+  });
+  const go = i => {
+    if (st && st.end > st.start) lenis.scrollTo(st.start + (st.end - st.start) * i / Math.max(1, b.length - 1));
+    show(i);
+  };
   b.forEach((x, i) => { x.addEventListener('click', () => go(i)); });
 }
 
@@ -102,13 +104,41 @@ $$('.kqi').forEach(d => d.addEventListener('toggle', () => { if (d.open) $$('.kq
     ScrollTrigger.create({ trigger: el, start: 'top 45%', end: 'bottom 45%',
       onToggle: s => { if (!s.isActive) return; const k = KEY[h] || ''; groups.forEach(g => g.classList.toggle('on', g.dataset.nav === k)); } }); });
 }
-/* pins first (priority 1, in page order), then everything below them, so reveals fire where they really are */
-const resort = () => { ScrollTrigger.sort(); ScrollTrigger.refresh(); };
-addEventListener('load', resort); document.fonts && document.fonts.ready.then(resort);
+/* Recheck fit after layout changes. ResizeObserver watches the cards, not
+   GSAP's spacers. Only a changed pin mode needs another trigger refresh. */
+const settled = new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true })).then(() => document.fonts.ready);
+settled.then(() => {
+  let width = document.documentElement.clientWidth, timer;
+  const measure = () => {
+    let changed = width !== document.documentElement.clientWidth;
+    width = document.documentElement.clientWidth;
+    for (const item of cards) if (item.update()) changed = true;
+    if (changed) {
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+      // Update the scroll limit before following links near the end of the page.
+      lenis?.resize();
+    }
+  };
+  const schedule = () => { clearTimeout(timer); timer = setTimeout(measure, 120); };
+  const observer = new ResizeObserver(schedule);
+  observer.observe(document.documentElement);
+  for (const { card } of cards) observer.observe(card);
+  addEventListener('resize', schedule);
+  measure();
 
-/* the preloader hides the scrollbar; when it comes back the page gets narrower, so pinned frames measure again */
-{ let cw = document.documentElement.clientWidth, tid;
-  new ResizeObserver(() => { const w = document.documentElement.clientWidth; if (w === cw) return; cw = w; clearTimeout(tid); tid = setTimeout(() => ScrollTrigger.refresh(), 120); }).observe(document.documentElement); }
+  // Pin spacers change the positions of subsequent sections after the browser
+  // has already followed the original fragment link.
+  const alignSection = () => {
+    const section = document.getElementById(location.hash.slice(1));
+    if (!section?.matches('.khome section')) return;
+    const target = homeStart(section);
+    if (lenis) lenis.scrollTo(target, { immediate: true });
+    else scrollTo(0, target);
+  };
+  whenReady(alignSection);
+  addEventListener('hashchange', alignSection);
+});
 
 /* ?slots shows what each provisional image or figure is waiting for */
 /* vision (renders): one module, two, a station. Advances every 6 s while visible; a tab click jumps there */
@@ -340,10 +370,15 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
         if (Math.hypot(q[0] - prev[0], q[1] - prev[1]) < 60) { g.globalAlpha = a * Math.pow(1 - t, 1.4); g.strokeStyle = `rgb(${hot ? mix(c, HEAD, hot * .5) : c})`; g.lineWidth = Math.max(.6, w * (1 - t * .6)) * T.k * dpr; g.beginPath(); g.moveTo(X(prev[0]), Y(prev[1])); g.lineTo(X(q[0]), Y(q[1])); g.stroke(); }
         prev = q; } };
     const S = { x: IGN[0], head: 0, comet: 0, heat: 0, live: 0, sp: 0, dock: 0, ign: 0 };
+    const hullScale = .9, halfHull = 36 * hullScale;
     let now = 0;
     const panTo = () => {
       const W = wrap.clientWidth, w = svg.clientWidth, cx = T.ox + S.x * T.k;
-      const goal = Math.max(W - w, Math.min(0, PAN + W / 2 - cx)), d = (goal - PAN) * (RM ? 1 : .07); if (Math.abs(d) < .05) return;
+      const goal = Math.max(W - w, Math.min(0, PAN + W / 2 - cx));
+      // Reframe on a loop restart or step jump that would put Thor out of view.
+      const offscreen = cx < halfHull * T.k || cx > W - halfHull * T.k;
+      const d = (goal - PAN) * (RM || offscreen ? 1 : .07);
+      if (Math.abs(d) < .05) return;
       PAN += d; T.ox += d; klss.forEach(x => { x.style.transform = `translate3d(${PAN.toFixed(1)}px,0,0)`; });
       placePins();
       if (open && open.hidden && source !== 'auto') hide();
@@ -375,7 +410,8 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
     const ALIGN = 6800, CONTACT = 8300, RELEASE = 17400;
     const DEPLOY = 19950, SPLASH = 22950, RECOVER = 23900, LAND = 27000;
     const dropDistance = 181;
-    const hullScale = .9;
+    // Leave the tail clear of the launch marker while Thor waits for lift-off.
+    const standby = halfHull + 15;
     // Thor's nose is at local x=36. Both risers leave the pack just ahead of
     // the payload bay, on the same side as the hatch in the recovery footage.
     const hullPoint = (x, y, degrees) => {
@@ -429,9 +465,9 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       const coupled = sm(fraction(ALIGN + 250, CONTACT)) - sm(fraction(HOME, HOME + 550));
       const locked = sm(fraction(CONTACT - 80, CONTACT + 180)) - sm(fraction(HOME, HOME + 180));
       let head, alt, vel, h, ph, tx, ty;
-      const go = sm(fraction(LIFT, ALIGN));
-      if (time < DOCK) { head = SD * go; alt = 400 * Math.pow(up, .85); vel = 7.66 * up; h = .15 * up; ph = up > 0 ? 'Ascent' : 'Standby'; }
-      else if (time < HOME) { head = SD * go; alt = 400; vel = 7.66; h = .15 + 6 * dk + 24 * 21 * run; ph = run > 0 ? 'On station' : time < CONTACT ? 'Docking' : 'Docked'; }
+      head = lerpN(standby, SD, sm(fraction(LIFT, ALIGN)));
+      if (time < DOCK) { alt = 400 * Math.pow(up, .85); vel = 7.66 * up; h = .15 * up; ph = up > 0 ? 'Ascent' : 'Standby'; }
+      else if (time < HOME) { alt = 400; vel = 7.66; h = .15 + 6 * dk + 24 * 21 * run; ph = run > 0 ? 'On station' : time < CONTACT ? 'Docking' : 'Docked'; }
       else {
         // Meet the opening canopy at flight speed, then ease into a slow final descent.
         const approach = back * back * (2 - back);
@@ -444,7 +480,7 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       }
       const heat = back > .5 && back < .98 ? Math.sin(cl((back - .5) / .48) * Math.PI) : 0;
       const moving = (time > LIFT && time < ALIGN) || (time >= RELEASE && back < 1);
-      const q = at(RT, Math.max(10, head));
+      const q = at(RT, head);
       tx = lerpN(q[0], DOCKX, turn);
       ty = q[1] + 16 * (turn - coupled);
       let rot = q[2] * 180 / Math.PI - 90 * turn;
@@ -479,7 +515,6 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       }
       S.x = tx;
       attr(thor, 'transform', `translate(${tx.toFixed(1)} ${ty.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${hullScale})`);
-      css(thor, 'opacity', time < LIFT ? '0' : '1');
       attr(heli, 'transform', `translate(${hx.toFixed(1)} ${hy.toFixed(1)})`); css(heli, 'opacity', hOn ? '1' : '0');
       attr(cabEl, 'd', `M2 4 V${(4 + Math.max(0, cab)).toFixed(1)}`);
       css(prog, 'strokeDasharray', `${head.toFixed(1)} ${LT + 400}`);
@@ -535,22 +570,13 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
     });
     set(RM ? stills[2] : 0);
     if (!RM) new IntersectionObserver(([e]) => { e.isIntersecting ? start() : stop(); }, { threshold: .15 }).observe(card);
-    /* big screens: the section settles in the centre for a moment (soft glide in and out), the mission restarts from launch */
-    if (!RM) gsap.matchMedia().add('(min-width:0px)', () => {
-      const small = innerWidth < 1101 || innerHeight < 700;
-      const nt = () => { const n = $('.knav'), fr = parseFloat(getComputedStyle(n).top) || 14; return Math.round(n.getBoundingClientRect().height + fr * 2); };
-      if (small && $('#loop .klf').offsetHeight > innerHeight - nt() + 2) return;
-      const D = small ? 70 : 120, E = small ? 24 : 40, HOLD = () => Math.round(innerHeight * (small ? .3 : .35)); // glide in as before; short hold and a quick exit (the mission plays on its own)
-      const top = () => { const n = $('.knav'), fr = parseFloat(getComputedStyle(n).top) || 14; return Math.round(n.getBoundingClientRect().height + fr * 2); };
-      const tl = gsap.timeline({ defaults: { ease: 'none' } }).fromTo(card, { y: D }, { y: 0, ease: 'power1.out', duration: 2 * D }).to({}, { duration: HOLD() }).to(card, { y: -E, ease: 'power1.in', duration: 2 * E });
-      const restart = () => {
-        if (!open || source === 'auto') { elapsed = 0; lastPhase = -1; seekStart = -Infinity; }
-      };
-      const st = ScrollTrigger.create({ trigger: '#loop', animation: tl, scrub: true, pin: '#loop', pinSpacing: true, refreshPriority: 1, invalidateOnRefresh: true,
-        start: () => 'top+=' + Math.round(parseFloat(getComputedStyle($('#loop')).paddingTop)) + ' ' + top() + 'px', end: () => '+=' + (HOLD() + 2 * D + 2 * E), onEnter: restart, onEnterBack: restart,
-        onRefresh: s => { $('#loop').dataset.snap = Math.round(s.start + 2 * D) + ',' + Math.round(s.start + 2 * D + HOLD()); } });
-      return () => { st.kill(); tl.kill(); gsap.set(card, { y: 0 }); };
-    });
+    const restart = () => {
+      if (!open || source === 'auto') { elapsed = 0; lastPhase = -1; seekStart = -Infinity; }
+    };
+    watchCard(card, pin => pin && ScrollTrigger.create({
+      ...pin, onEnter: restart, onEnterBack: restart,
+      end: () => '+=' + Math.round(innerHeight * (innerWidth < 1101 || innerHeight < 700 ? .3 : .35))
+    }));
   }
 }
 

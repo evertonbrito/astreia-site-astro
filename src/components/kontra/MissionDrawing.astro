@@ -49,12 +49,14 @@ const water = 'M905 430q5 -2.6 10 0' + 't10 0'.repeat(25);
   </g>
 
   <g class="leaders">
-    <path transform={surface} d="M164 300H187L220 267M647 345L695 297V248M920 418L878 385" />
-    <path class="tessera-leader" d="M774 73H800L824 49" />
-    <path class="tessera-mobile" d="M694 118V146" />
+    <path data-stage="0" transform={surface} d="M164 300H187L220 267" />
+    <path data-stage="1" class="tessera-leader" d="M774 73H800L824 49" />
+    <path data-stage="1" class="tessera-mobile" d="M694 118V146" />
+    <path data-stage="2" transform={surface} d="M647 345L695 297V248" />
+    <path data-stage="3" transform={surface} d="M920 418L878 385" />
   </g>
   <g class="ill">
-    <g data-o="tessera" transform="translate(600 92) scale(.68) translate(-600 -92)">
+    <g data-stage="1" data-o="tessera" transform="translate(600 92) scale(.68) translate(-600 -92)">
       <path class="line" d="M344 86H856M344 98H856" />
       {panels.map(x => (
         <g transform={`translate(${x} 54)`}>
@@ -78,11 +80,11 @@ const water = 'M905 430q5 -2.6 10 0' + 't10 0'.repeat(25);
       <circle cx="600" cy="92" r="2.5" fill="#fff" />
     </g>
     <!-- The lower port meets Thor's nose after the quarter turn. -->
-    <path class="outline" d="M592 133H608L605 137.6H595Z" />
+    <path data-stage="1" class="outline" d="M592 133H608L605 137.6H595Z" />
     <path id="kLatch" d="M592 135V138H608V135" stroke="#ff8044" stroke-width="2" opacity="0" />
 
     <!-- The nose, forward flaps and swept aft flaps follow SpaceX's front view of Starship V3. -->
-    <g data-o="launch" transform={surface}>
+    <g data-stage="0" data-o="launch" transform={surface}>
       <g class="tower">
         <path class="outline" d="M116 427V242H121V225H124V242H130V427ZM122.5 225V217" />
         <path class="outline" d="M114 286H132V300H114ZM132 289L143.5 285V289L132 296ZM130 318H143.5V322H130Z" />
@@ -95,7 +97,7 @@ const water = 'M905 430q5 -2.6 10 0' + 't10 0'.repeat(25);
       <path class="outline" d="M108 427H183V432H108Z" />
     </g>
 
-    <g data-o="station" transform={surface}>
+    <g data-stage="2" data-o="station" transform={surface}>
       <!-- Operations building and equipment bays. -->
       <path class="outline" d="M538 428V412H566V403H634V412H662V428Z" />
       <path class="line" d="M535 427H665V430H535ZM566 407H634M571 407V427M629 407V427M566 412V427M634 412V427" />
@@ -124,11 +126,11 @@ const water = 'M905 430q5 -2.6 10 0' + 't10 0'.repeat(25);
   </g>
 
   <g class="cap" text-anchor="middle">
-    <text x="600" y="24" dominant-baseline="central">TESSERA · LEO 400 KM</text>
-    <text x="145" y={seaLevel + 30}>Launch PAD</text>
-    <text x="600" y={seaLevel + 30}>Ground Station</text>
-    <text x="1008" y={seaLevel + 30}>SPLASHDOWN &amp; RECOVERY</text>
-    <text class="karman" x="504" y={karman - 8} text-anchor="end">KÁRMÁN · 100 KM</text>
+    <text data-stage="1" x="600" y="24" dominant-baseline="central">TESSERA - LEO 400 KM</text>
+    <text data-stage="0" x="145" y={seaLevel + 30}>Launch PAD</text>
+    <text data-stage="2" x="600" y={seaLevel + 30}>Ground Station</text>
+    <text data-stage="3" x="1008" y={seaLevel + 30}>Splashdown &amp; Recovery</text>
+    <text class="karman" x="504" y={karman - 8} text-anchor="end">KÁRMÁN - 100 KM</text>
   </g>
 </svg>
 

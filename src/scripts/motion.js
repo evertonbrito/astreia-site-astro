@@ -26,19 +26,38 @@ if (!RM) {
   window.lenis = lenis;
   if (!window.__astreiaReady && hasLoader()) { lenis.stop(); whenReady(() => lenis.start()); }
 }
-/* section snap, v3 (proximity). When the scroll settles, glide to the nearest section start in the direction the person was going.
-   - stops: the top of every section (tall ones also their end); short bands (< 45% of the screen) are not stops
-   - inside a tall or pinned section the scroll is free
-   - a gesture that went less than 24px settles back; one that passed a stop settles on the stop closest to where it ended
-   - any wheel, touch or key input during a glide hands control back at once; no snap after keyboard focus moves or with reduced motion */
+/* The home aligns each section's content below the fixed nav. Its footer has
+   an outside margin, so the card's own top edge is the destination. */
+const home = $('main.khome');
+export const homeNavTop = () => {
+  const nav = $('.knav');
+  return Math.round(nav.offsetHeight + 2 * parseFloat(getComputedStyle(nav).top));
+};
+export const homeStart = el => {
+  if (el.matches('.khero')) return 0;
+  if (el.dataset.snap) return Number(el.dataset.snap.split(',')[0]);
+  const padding = el.matches('footer') ? 0 : parseFloat(getComputedStyle(el).paddingTop);
+  return Math.round(el.offsetTop + padding - homeNavTop());
+};
+
+/* Proximity snap leaves the interior of tall and pinned sections free. */
 if (lenis && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   let pts = [], free = [], timer = 0, gliding = false, from = null, dir = 1, down = false, focusAt = 0;
+  let homeStops = [], restore, resizing;
   const H = () => innerHeight;
   const build = () => {
     const h = H(), secs = [...document.querySelectorAll('section, footer')].filter(el => !el.parentElement.closest('section, footer'));
-    const raw = []; free = [];
+    const raw = []; free = []; homeStops = [];
     for (const el of secs) {
-      if (el.dataset.snap) { const [a, b] = el.dataset.snap.split(',').map(Number); raw.push(a, b); if (b - a > 4) free.push([a, b]); continue; } // pinned: rest only where the card is settled (never mid glide)
+      if (el.matches('.kback')) continue;
+      if (home && (home.contains(el) || el.matches('main.khome + footer'))) {
+        const start = homeStart(el), end = el.dataset.snap ? Number(el.dataset.snap.split(',')[1]) : el.offsetTop + el.offsetHeight - h;
+        homeStops.push({ el, start, end: el.dataset.snap ? end : start });
+        raw.push(start);
+        if (end > start + 4) { raw.push(end); free.push([start, end]); }
+        continue;
+      }
+      if (el.dataset.snap) { const [a, b] = el.dataset.snap.split(',').map(Number); raw.push(a, b); if (b - a > 4) free.push([a, b]); continue; }
       const box = el.parentElement.classList.contains('pin-spacer') ? el.parentElement : el, r = box.getBoundingClientRect(), top = Math.round(r.top + scrollY), ht = Math.round(r.height);
       if (ht < h * .45) continue;
       raw.push(top);
@@ -53,7 +72,7 @@ if (lenis && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     setTimeout(() => { gliding = false; }, 1200);
   };
   const decide = () => {
-    if (gliding || down || performance.now() - focusAt < 700 || !pts.length) return;
+    if (gliding || down || resizing || performance.now() - focusAt < 700 || !pts.length) return;
     const y = scrollY, h = H(), max = document.documentElement.scrollHeight - h;
     const f = from === null ? y : from; from = null;
     if (y <= 2 || y >= max - 2) return;
@@ -64,10 +83,32 @@ if (lenis && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     glide(Math.max(0, Math.min(max, best)));
   };
   const input = dy => {
+    restore = null;
     if (gliding) { lenis.scrollTo(scrollY, { immediate: true }); gliding = false; }
     if (from === null) from = scrollY;
     if (dy) dir = dy > 0 ? 1 : -1;
   };
+  if (home) {
+    // Keep a settled section in view when a rotation changes the pin spacers.
+    // Leave free scrolling and any new user gesture alone.
+    let y = scrollY;
+    lenis.on('scroll', () => { if (!resizing) y = scrollY; });
+    addEventListener('resize', () => {
+      if (!resizing && !down) restore = homeStops.find(s => y >= s.start - 2 && y <= s.end + 2);
+      clearTimeout(resizing);
+      resizing = setTimeout(() => {
+        resizing = 0;
+        if (restore) {
+          const { el, start, end } = restore;
+          const progress = end > start ? Math.max(0, Math.min(1, (y - start) / (end - start))) : 0;
+          const [a, b = a] = el.dataset.snap?.split(',').map(Number) ?? [homeStart(el)];
+          lenis.scrollTo(a + (b - a) * progress, { immediate: true });
+        }
+        restore = null;
+        y = scrollY;
+      }, 300);
+    });
+  }
   addEventListener('wheel', e => input(e.deltaY), { passive: true });
   let ty = 0;
   addEventListener('touchstart', e => { down = true; ty = e.touches[0].clientY; input(0); }, { passive: true });
@@ -76,12 +117,18 @@ if (lenis && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') { down = true; input(0); } }, { passive: true });
   addEventListener('pointerup', e => { if (e.pointerType === 'mouse') { down = false; clearTimeout(timer); timer = setTimeout(decide, 200); } }, { passive: true });
   addEventListener('keydown', e => { const k = { ArrowDown: 1, PageDown: 1, Space: 1, ArrowUp: -1, PageUp: -1 }[e.code]; if (k) input(k); else focusAt = performance.now(); });
-  addEventListener('focusin', () => { focusAt = performance.now(); });
+  addEventListener('focusin', () => { restore = null; focusAt = performance.now(); });
   lenis.on('scroll', e => { if (gliding) return; clearTimeout(timer); timer = setTimeout(decide, Math.abs(e.velocity || 0) < 1 ? 90 : 180); });
   ScrollTrigger.addEventListener('refresh', build); addEventListener('load', () => setTimeout(build, 300)); setTimeout(build, 1500);
 }
 $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
   const id = a.getAttribute('href'), el = id === '#top' ? document.body : (id.length > 1 ? $(id) : null); if (!el) return;
+  if (home && el.matches('main.khome section, main.khome + footer')) {
+    e.preventDefault();
+    const target = homeStart(el);
+    lenis ? lenis.scrollTo(target) : scrollTo(0, target);
+    return;
+  }
   e.preventDefault(); lenis ? lenis.scrollTo(el, { offset: id === '#top' ? 0 : -80 }) : el.scrollIntoView({ behavior: 'smooth' });
 }));
 

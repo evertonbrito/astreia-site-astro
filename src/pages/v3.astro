@@ -54,7 +54,7 @@ const platform = [
 ];
 const why = [
   { t: 'Bigger crystals', k: 'Crystal growth', img: '/assets/o/crystal.webp', alt: 'Crystal cluster, illustrative render',
-    d: 'Without gravity stirring the liquid, crystals grow larger and thicker instead of small and needle-like.', src: 'Paulson et al., Crystals 15, 825 (2025)', tags: ['Drug design', 'Semiconductors', 'Optics'] },
+    d: 'Without gravity stirring the liquid, crystals grow larger and thicker instead of small and needle-like.', tags: ['Drug design', 'Semiconductors', 'Optics'] },
   { t: 'Cells in 3D', k: 'Cell culture', img: '/assets/o/spheroid.webp', alt: 'Cell spheroid, illustrative render',
     d: 'Nothing pulls the cells flat, so they grow as 3D spheroids, closer to real tissue.', src: 'Mozneb et al., npj Microgravity 10, 97 (2024)', tags: ['Organoids', 'Tissue models', 'Drug testing'] },
   { t: 'No crew', k: 'Autonomy', img: '/assets/o/tessera.webp', alt: 'Tessera in orbit, illustrative render',
@@ -90,7 +90,7 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
 
 <KNav home />
 
-<main id="top">
+<main id="top" class="khome">
 
 <!-- 1 HERO -->
 <section class="khero">
@@ -114,7 +114,15 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
 <!-- SUPPORTED BY -->
 <section class="kback">
   <span class="brk">[ Backed by ]</span>
-  <div class="kmq"><div class="kmqt">{[0, 1, 2].map(() => <div class="kmqg">{backers.map(([src, alt, w]) => <span class="kl"><img src={src} alt={alt} style={`width:${w}px`}></span>)}</div>)}</div></div>
+  <div class="kmq">
+    <div class="kmqt">
+      {[0, 1, 2].map(copy => (
+        <div class="kmqg" aria-hidden={copy !== 0}>
+          {backers.map(([src, alt, w]) => <span class="kl"><img src={src} alt={alt} style={`width:${w}px`}></span>)}
+        </div>
+      ))}
+    </div>
+  </div>
 </section>
 
 <!-- 2 MISSION ("Studio.") -->
@@ -211,7 +219,6 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
       <div><b>$6<i>B</i></b><span>Market by 2034, up from $1.5B in 2025</span></div>
       <div><b>90<i>&thinsp;h</i></b><span>ISS crew time a year for commercial work</span></div>
       <div><b>$130<i>k</i></b><span>Price of one hour of ISS crew time</span></div>
-      <small>Fortune Business Insights, 2026 · NASA, 2019 and 2021</small>
     </div>
     <div class="kwb-c kwb-img" data-k>
       {why.map((w, i) => <img src={w.img} alt={w.alt} loading="lazy" decoding="async" class={i === 0 ? 'on' : ''} data-wi={i} />)}
@@ -224,11 +231,10 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
       {why.map((w, i) => <div class={'kwb-panel' + (i === 0 ? ' on' : '')} role="tabpanel" id={`kwp${i}`} aria-labelledby={`kwt${i}`} hidden={i !== 0} data-wi={i}>
         <p>{w.d}</p>
         <ul class="kwb-chips">{w.tags.map(t => <li>{t}</li>)}</ul>
-        <span class="kwb-src">{w.src}</span>
+        {w.src && <span class="kwb-src">{w.src}</span>}
       </div>)}
     </div>
   </div>
-  <span class="brk sub2">Flight studies, not Astreia hardware</span>
 </section>
 
 <!-- 7 VISION -->
@@ -299,7 +305,7 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
 <!-- 10 FINAL CALL -->
 <section class="ksec kcta" id="join">
   <span class="brk">[ Join the mission ]</span>
-  <h2 class="kcxl"><span>There’s a place for you</span><span class="g">on this mission<i>.</i></span></h2>
+  <h2 class="kcxl"><span>There's a spot for you</span> <span class="g">on this mission<i>.</i></span></h2>
   <p class="kctap">Whether you want to fly, build, partner or invest, we’d like to hear from you.</p>
   <div class="kbtns c"><a class="kbtn acc big" href={BOOK}>Book your mission <b set:html={arrow}></b></a><a class="kbtn dark big" href={JOIN}>Join the mission <b set:html={arrow}></b></a></div>
 </section>
