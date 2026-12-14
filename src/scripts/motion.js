@@ -26,48 +26,64 @@ if (!RM) {
   window.lenis = lenis;
   if (!window.__astreiaReady && hasLoader()) { lenis.stop(); whenReady(() => lenis.start()); }
 }
-/* section snap: when the scroll comes to rest near the start (or the end) of a section, glide onto it.
-   Never inside a long or pinned section (those scroll freely), never while a pointer drags the scrollbar,
-   not after keyboard focus moves, and not with reduced motion. */
-if (lenis) {
-  let zones = [], timer = 0, gliding = false, down = false, keyAt = 0, lastV = 0, dir = 1, start = 0, rest = true;
-  const vh = () => innerHeight;
+/* section snap, v2. When the scroll settles, glide to the nearest section start in the direction the person was going.
+   - stops: the top of every section (tall ones also their end); short bands (< 45% of the screen) are not stops
+   - inside a tall or pinned section the scroll is free
+   - a gesture that went less than 24px settles back; one that passed a stop settles on the stop closest to where it ended
+   - any wheel, touch or key input during a glide hands control back at once; no snap after keyboard focus moves or with reduced motion */
+if (lenis && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  let pts = [], free = [], timer = 0, gliding = false, from = null, dir = 1, down = false, focusAt = 0;
+  const H = () => innerHeight;
   const build = () => {
-    const secs = [...document.querySelectorAll('section, footer')].filter(el => !el.parentElement.closest('section, footer'));
-    zones = secs.map(el => { const box = el.parentElement.classList.contains('pin-spacer') ? el.parentElement : el, r = box.getBoundingClientRect(); return { top: Math.round(r.top + scrollY), h: Math.round(r.height) }; })
-      .filter(z => z.h > 40).sort((a, b) => a.top - b.top);
+    const h = H(), secs = [...document.querySelectorAll('section, footer')].filter(el => !el.parentElement.closest('section, footer'));
+    const raw = []; free = [];
+    for (const el of secs) {
+      const box = el.parentElement.classList.contains('pin-spacer') ? el.parentElement : el, r = box.getBoundingClientRect(), top = Math.round(r.top + scrollY), ht = Math.round(r.height);
+      if (ht < h * .45) continue;
+      raw.push(top);
+      if (ht > h * 1.4) { raw.push(top + ht - h); free.push([top, top + ht - h]); }
+    }
+    raw.sort((a, b) => a - b); pts = raw.filter((t, k) => k === 0 || t - raw[k - 1] > 40);
+  };
+  const glide = to => {
+    const y = scrollY, d = Math.abs(to - y); if (d < 2) return;
+    gliding = true;
+    lenis.scrollTo(to, { duration: Math.min(.9, .35 + d / H() * .7), easing: t => 1 - Math.pow(1 - t, 3), onComplete: () => { gliding = false; from = null; } });
+    setTimeout(() => { gliding = false; }, 1200);
   };
   const decide = () => {
-    if (gliding || down || performance.now() - keyAt < 600 || !zones.length) return;
-    const y = scrollY, H = vh(), max = document.documentElement.scrollHeight - H;
-    if (y < 4 || y > max - 4) return;
-    const pts = [];
-    for (const z of zones) {
-      if (z.h > H + 8 && y > z.top + 8 && y < z.top + z.h - H - 8) return; // reading inside a long or pinned section
-      pts.push(z.top); if (z.h > H * 1.15) pts.push(z.top + z.h - H); // a section barely taller than the screen keeps one stop
-    }
-    // follow the direction of travel: a small move settles back, a real move carries on to the next section
-    let ahead = null, back = null;
-    for (const t of pts) { const k = (t - y) * dir; if (k > 2 && (ahead === null || k < (ahead - y) * dir)) ahead = t; if (k < -2 && (back === null || -k < (y - back) * dir)) back = t; }
+    if (gliding || down || performance.now() - focusAt < 700 || !pts.length) return;
+    const y = scrollY, h = H(), max = document.documentElement.scrollHeight - h;
+    const f = from === null ? y : from; from = null;
+    if (y <= 2 || y >= max - 2) return;
+    if (free.some(([a, b]) => y > a + 4 && y < b - 4)) return;
+    const moved = (y - f) * dir;
     let best = null;
-    // never skip a section: if this gesture crossed a stop, settle on the last one crossed
-    for (const t of pts) if ((t - start) * dir > H * .1 && (y - t) * dir > 2 && (best === null || (t - best) * dir > 0)) best = t;
-    if (best !== null) { /* crossed */ }
-    else if (back !== null && Math.abs(y - back) < H * .1) best = back;
-    else if (ahead !== null && Math.abs(ahead - y) < H * 1.05) best = ahead;
-    if (best === null) return;
-    const d = Math.abs(best - y); if (d < 3) { rest = true; start = y; return; }
-    gliding = true;
-    lenis.scrollTo(Math.min(max, Math.max(0, best)), { duration: Math.min(1, .45 + d / H), easing: t => 1 - Math.pow(1 - t, 3), onComplete: () => { gliding = false; rest = true; start = scrollY; } });
-    setTimeout(() => { gliding = false; }, 1400);
+    if (moved < 24) {
+      best = pts.reduce((m, t) => Math.abs(t - y) < Math.abs(m - y) ? t : m, pts[0]);
+    } else {
+      const ahead = pts.filter(t => (t - f) * dir > 24);
+      if (ahead.length) best = ahead.reduce((m, t) => Math.abs(t - y) < Math.abs(m - y) ? t : m, ahead[0]);
+    }
+    if (best === null || Math.abs(best - y) > h * 1.1) return;
+    glide(Math.max(0, Math.min(max, best)));
   };
-  lenis.on('scroll', e => { lastV = Math.abs(e.velocity || 0); if (!gliding && e.direction) dir = e.direction > 0 ? 1 : -1; if (!gliding && rest) { rest = false; start = scrollY - (e.velocity || 0); } clearTimeout(timer); if (!gliding) timer = setTimeout(decide, lastV < 1.6 ? 50 : 200); }); // hand over as the wheel's glide fades, not after it has died
-  addEventListener('pointerdown', () => { down = true; if (gliding) { lenis.scrollTo(scrollY, { immediate: true }); gliding = false; } }, { passive: true });
-  addEventListener('pointerup', () => { down = false; clearTimeout(timer); timer = setTimeout(decide, 160); }, { passive: true });
-  addEventListener('keydown', e => { if (!/^(Space|ArrowDown|ArrowUp|PageDown|PageUp| )$/.test(e.code || e.key)) keyAt = performance.now(); });
-  addEventListener('focusin', () => { keyAt = performance.now(); });
+  const input = dy => {
+    if (gliding) { lenis.scrollTo(scrollY, { immediate: true }); gliding = false; }
+    if (from === null) from = scrollY;
+    if (dy) dir = dy > 0 ? 1 : -1;
+  };
+  addEventListener('wheel', e => input(e.deltaY), { passive: true });
+  let ty = 0;
+  addEventListener('touchstart', e => { down = true; ty = e.touches[0].clientY; input(0); }, { passive: true });
+  addEventListener('touchmove', e => { const y2 = e.touches[0].clientY; if (Math.abs(y2 - ty) > 2) { dir = y2 < ty ? 1 : -1; ty = y2; } }, { passive: true });
+  addEventListener('touchend', () => { down = false; clearTimeout(timer); timer = setTimeout(decide, 260); }, { passive: true });
+  addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') { down = true; input(0); } }, { passive: true });
+  addEventListener('pointerup', e => { if (e.pointerType === 'mouse') { down = false; clearTimeout(timer); timer = setTimeout(decide, 200); } }, { passive: true });
+  addEventListener('keydown', e => { const k = { ArrowDown: 1, PageDown: 1, Space: 1, ArrowUp: -1, PageUp: -1 }[e.code]; if (k) input(k); else focusAt = performance.now(); });
+  addEventListener('focusin', () => { focusAt = performance.now(); });
+  lenis.on('scroll', e => { if (gliding) return; clearTimeout(timer); timer = setTimeout(decide, Math.abs(e.velocity || 0) < 1 ? 90 : 180); });
   ScrollTrigger.addEventListener('refresh', build); addEventListener('load', () => setTimeout(build, 300)); setTimeout(build, 1500);
-  addEventListener('wheel', () => { if (gliding) { lenis.scrollTo(scrollY, { immediate: true }); gliding = false; } }, { passive: true }); // the user always wins
 }
 $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
   const id = a.getAttribute('href'), el = id === '#top' ? document.body : (id.length > 1 ? $(id) : null); if (!el) return;
