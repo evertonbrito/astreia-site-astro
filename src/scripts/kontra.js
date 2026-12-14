@@ -368,7 +368,7 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
     let grain = '#0B0D0C';
     const updateColor = () => { grain = getComputedStyle(digs[0]).color || grain; };
     const D = Array.from({ length: N }, () => ({ g: new Float32Array(MAXP * ST), v: new Float32Array(MAXP * ST), gc: 0, vc: 0, active: false }));
-    let DPR = 1, DS = 2, glyphs = null, pos = [], cw = 0, ch = 0, rw = 0, rh = 0, raf = 0, last = 0, cur = '0'.repeat(N), dead = false, timer;
+    let DPR = 1, DS = 2, dot = null, glyphs = null, pos = [], cw = 0, ch = 0, rw = 0, rh = 0, raf = 0, last = 0, cur = '0'.repeat(N), dead = false, timer;
     const remaining = () => Math.max(0, T - Date.now());
     const toDigits = () => {
       const R = Math.round(remaining() / 1000), d = Math.min(999, Math.floor(R / 86400)), h = Math.floor(R % 86400 / 3600), m = Math.floor(R % 3600 / 60), s = R % 60;
@@ -380,7 +380,7 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       let any = false;
       for (let f = 0; f < N; f++) {
         const S = D[f], g = S.g, v = S.v;
-        if (!S.active) { ctx.globalAlpha = REST; for (let i = 0; i < S.gc; i++) { const o = i * ST; ctx.fillRect(Math.round(g[o] * DPR) / DPR - DS / 2, Math.round(g[o + 1] * DPR) / DPR - DS / 2, DS, DS); } continue; }
+        if (!S.active) { ctx.globalAlpha = REST; for (let i = 0; i < S.gc; i++) { const o = i * ST; put(g[o], g[o + 1]); } continue; }
         const fade = 1;
         any = true; let settled = true;
         for (let i = 0; i < S.gc; i++) {
@@ -388,7 +388,7 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
           vx = (vx + (K * (tx - x) - C * vx) * dt) * DAMP; vy = (vy + (K * (ty - y) - C * vy) * dt) * DAMP;
           x += vx * dt; y += vy * dt; g[o] = x; g[o + 1] = y; g[o + 2] = vx; g[o + 3] = vy;
           if (Math.abs(x - tx) > .5 || Math.abs(y - ty) > .5 || Math.abs(vx) > 2 || Math.abs(vy) > 2) settled = false;
-          const sp = Math.hypot(vx, vy); ctx.globalAlpha = fade * (.6 + .4 * Math.min(1, 1 - sp / 400)); ctx.fillRect(Math.round(x * DPR) / DPR - DS / 2, Math.round(y * DPR) / DPR - DS / 2, DS, DS);
+          const sp = Math.hypot(vx, vy); ctx.globalAlpha = fade * (.6 + .4 * Math.min(1, 1 - sp / 400)); put(x, y);
         }
         let i = 0;
         while (i < S.vc) {
@@ -402,7 +402,7 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
           fx = fx / len * spd * .6; fy = fy / len * spd * .6 - spd * .8;
           const a = Math.min(1, dt * 5); vx += (fx - vx) * a; vy += (fy - vy) * a; x += vx * dt; y += vy * dt;
           v[o] = x; v[o + 1] = y; v[o + 2] = vx; v[o + 3] = vy;
-          const sp = Math.hypot(vx, vy); ctx.globalAlpha = (1 - age / life) * (.5 + .5 * Math.min(1, sp / 500)); ctx.fillRect(x - DS / 2, y - DS / 2, DS, DS);
+          const sp = Math.hypot(vx, vy); ctx.globalAlpha = (1 - age / life) * (.5 + .5 * Math.min(1, sp / 500)); put(x, y);
           i++;
         }
         if (S.vc > 0) settled = false;
@@ -411,6 +411,14 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       ctx.globalAlpha = 1;
       raf = any ? requestAnimationFrame(loop) : 0;
     }
+    function makeDot() {
+      // one identical dot, whole device pixels: a crisp square at low density, a round grain on retina
+      const d = Math.max(2, Math.round(DS * DPR)), px = d < 4 ? d : d + 2; dot = document.createElement('canvas'); dot.width = dot.height = px;
+      const c = dot.getContext('2d'); c.fillStyle = grain;
+      if (d < 4) c.fillRect(0, 0, d, d); else { c.beginPath(); c.arc(px / 2, px / 2, d / 2, 0, Math.PI * 2); c.fill(); }
+      dot._s = px / DPR;
+    }
+    const put = (x, y) => ctx.drawImage(dot, Math.round((x - dot._s / 2) * DPR) / DPR, Math.round((y - dot._s / 2) * DPR) / DPR, dot._s, dot._s);
     const wake = () => { if (!raf && ctx) { last = performance.now(); raf = requestAnimationFrame(loop); } };
     function transition(f, val) {
       if (!glyphs) return;
@@ -446,9 +454,9 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       for (let k = 0; k < 10; k++) {
         oc.clearRect(0, 0, bw, bh); oc.fillText(String(k), bw / 2, bh / 2);
         const data = oc.getImageData(0, 0, bw, bh).data, pts = [];
-        const stp = Math.max(2, Math.round(parseFloat(cs.fontSize) / 46)); // grid scales with the type, so the grain reads as fine texture at any size
-        DS = Math.max(1, Math.round(stp * .7 * dpr)) / dpr;
-        for (let y = 1; y < bh; y += stp) { const row = y * bw; for (let x = 1; x < bw; x += stp) if (data[(row + x) * 4 + 3] > 128) pts.push(x, y); }
+        const fsz = parseFloat(cs.fontSize), stp = fsz < 60 ? 2 : fsz < 120 ? 2.5 : 3; // pitch close to the original's 3px
+        DS = stp * .62; makeDot();
+        for (let yy = 1, r = 0; yy < bh; yy += stp * .866, r++) { const y = Math.round(yy), row = y * bw; for (let xx = 1 + (r & 1) * stp / 2; xx < bw; xx += stp) { const x = Math.round(xx); if (data[(row + x) * 4 + 3] > 128) pts.push(xx, yy); } }
         const c = pts.length / 2, stride = Math.max(1, Math.ceil(c / MAXP)), out = new Float32Array(Math.ceil(c / stride) * 2); let j = 0;
         for (let i = 0; i < c; i += stride) { out[j * 2] = pts[i * 2]; out[j * 2 + 1] = pts[i * 2 + 1]; j++; }
         glyphs.push(out.subarray(0, j * 2));
