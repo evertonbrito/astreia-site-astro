@@ -1415,3 +1415,7 @@ html body section.ksec.kloophead{padding-top:clamp(28px,4vw,64px)!important}
 #evidence .kwb{height:clamp(420px,52vh,580px)}
 @media(max-width:1100px){#evidence .kwb{height:auto}}
 #evidence .kwb-tabs button{color:rgba(11,13,12,.46)}
+/* Why orbit and the vision: less air between sections (the snap already frames each one) */
+html body section.ksec#evidence,html body section.ksec#vision{padding-top:calc(var(--fr) * 2 + 74px)!important}
+@media(max-width:760px){html body section.ksec#evidence,html body section.ksec#vision{padding-top:calc(var(--fr) * 2 + 64px)!important}}
+#evidence .kwb-tabs button{font-size:clamp(26px,min(2.5vw,4.8vh),44px)}
