@@ -307,8 +307,8 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       txt(H.ph, ph); txt(H.t, met(h)); txt(H.a, `${Math.round(alt)} km`); txt(H.v, `${vel.toFixed(2)} km/s`);
       const k = p < A0 ? -1 : p < A1 ? 0 : p < D1 ? 1 : p < R1 ? 2 : 3;
       steps.forEach((li, i) => { tog(li, 'on', i <= k); tog(li, 'cur', i === Math.max(0, k)); });
-      /* the description of each stage opens by itself when the mission reaches it */
-      if (innerWidth > 760) { const kk = Math.max(0, k); if (kk !== autoK && !userTip) { const m = M(['kM1', 'kM2', 'kM3', 'kM4'][kk]); if (m && !m.hidden) { autoK = kk; show(m); } else if (open && !userTip) hide(); } } else if (autoK !== -2 && open && !userTip) { hide(); autoK = -2; }
+      /* descriptions open only on click/tap; an automatic one closes if the scroll moves on */
+      if (open && !userTip) hide();
       if (steps[0]) { const f = steps[0].closest('.klf'); if (f && f.dataset.st !== String(Math.max(0, k))) f.dataset.st = Math.max(0, k); }
       tog(M('kM1'), 'on', k <= 0); tog(M('kM2'), 'on', k === 1 || k === 2); tog(M('kM3'), 'on', (run > 0 && run < 1) || p > H1); tog(M('kM4'), 'on', p > B1 && p <= H1);
       if (RM || !raf) draw();
