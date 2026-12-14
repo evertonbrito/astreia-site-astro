@@ -1476,3 +1476,6 @@ html body section.ksec.kloophead{padding-top:var(--sec-top)!important}
 .khero .khbar{display:none!important}
 
 html body section.kplat#platform{margin-top:0!important}
+/* products: title, text, specs and the button sit together at the bottom right of the card */
+html body #platform .kpi{justify-content:flex-end}
+html body #platform .kpm{margin-top:0}
