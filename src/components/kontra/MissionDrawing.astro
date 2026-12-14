@@ -6,7 +6,8 @@ import RecoveryDrawing from "./RecoveryDrawing.astro";
 interface Props { seaLevel: number }
 const { seaLevel } = Astro.props;
 const surface = `translate(0 ${seaLevel - 430})`;
-const karman = seaLevel - (seaLevel - 92) / 4;
+// Keep the guide 22 drawing units above the top of the launch tower.
+const karman = seaLevel - 235;
 const viewBox = `0 0 1200 ${seaLevel + 55}`;
 const liftOff = seaLevel - 198.6;
 const flight = `M150 ${liftOff}V206A36 36 0 0 1 186 170H1102A36 36 0 0 1 1138 206V${seaLevel - 9}`;

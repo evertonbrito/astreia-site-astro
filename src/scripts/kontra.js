@@ -218,7 +218,6 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
        fixed band for it above the drawing when there isn't room beside a pin. */
     let compactPort = false;
     const klss = $$('.kls', wrap);
-    const karmanLabelY = +$('.cap .karman', wrap).getAttribute('y');
     const labels = $$('.cap text:not(.karman)', wrap);
     // Hide captions as a whole when the mobile camera pans past them.
     const measureLabels = () => {
@@ -242,8 +241,6 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
         const above = open.id === 'kM4';
         x = above ? open._x - w + 55 * T.k : open._x + gap;
         y = above ? open._y - h - gap : open._y - h / 2;
-        // Keep wrapped descriptions above the Kármán line label.
-        if (open.id === 'kM1') y = Math.min(y, T.oy + karmanLabelY * T.k - 16 - h);
         x = Math.max(0, Math.min(wrap.clientWidth - w, x));
         y = Math.max(0, Math.min(wrap.clientHeight - h, y));
       }
