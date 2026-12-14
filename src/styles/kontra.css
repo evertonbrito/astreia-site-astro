@@ -1323,3 +1323,48 @@ html body section.ksec.kloophead{padding-top:clamp(28px,4vw,64px)!important}
   #evidence .kwmkt{grid-template-columns:1fr;row-gap:12px}#evidence .kwmkt .kwsrc{text-align:left}}
 #evidence .kwhy dd.kwsrc{font:400 11px/1.4 var(--mono);max-width:none}
 @media(max-width:900px){#evidence .kwhy div{padding-bottom:14px}#evidence .kwhy div+div{padding-top:16px}}
+/* Why orbit, v4: Earth vs orbit, drawn. Three hairline columns, each a split diagram (1g | µg), the claim and its source; the market as two bars */
+#evidence .kwhy2{list-style:none;margin:clamp(32px,4vw,64px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+#evidence .kwhy2 li{display:flex;flex-direction:column;gap:14px;padding:18px clamp(14px,1.6vw,24px) 6px 0}
+#evidence .kwhy2 li+li{padding-left:clamp(14px,1.6vw,24px);border-left:1px solid var(--line)}
+#evidence .kwill{margin:4px 0 0;display:flex;flex-direction:column;gap:8px}
+#evidence .kwill svg{width:100%;height:auto;max-height:22vh;display:block;overflow:visible}
+#evidence .kwill svg *{fill:none;stroke:var(--ink);stroke-width:1.1;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+#evidence .kwill .e *{stroke:rgba(11,13,12,.55)}
+#evidence .kwill .o *{stroke:var(--ink)}
+#evidence .kwill .o circle,#evidence .kwill .o path:not(.th){fill:rgba(229,96,42,.14)}
+#evidence .kwill .o .fl{fill:#E5602A;stroke:none}
+#evidence .kwill .e .fl{fill:rgba(11,13,12,.7);stroke:none}
+#evidence .kwill .tr{stroke:rgba(11,13,12,.3)}
+#evidence .kwill .gr{stroke:rgba(11,13,12,.3)}
+#evidence .kwill .dv{stroke:var(--line);stroke-dasharray:2 4}
+#evidence .kwill figcaption{display:grid;grid-template-columns:1fr 1fr;font:400 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:rgba(11,13,12,.66)}
+#evidence .kwill figcaption span+span{color:#B8441A;padding-left:8px}
+#evidence .kwhy2 p{margin:0;font:300 clamp(18px,1.4vw,23px)/1.28 var(--disp);letter-spacing:-.015em;max-width:21em}
+#evidence .kwsrc{font:400 11px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:rgba(11,13,12,.66);margin-top:auto}
+#evidence .kwmkt2{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:clamp(20px,3vw,48px);margin-top:clamp(28px,3.4vw,52px);padding-top:clamp(16px,1.8vw,24px);border-top:1px solid var(--line)}
+#evidence .kwbars{display:flex;flex-direction:column;gap:8px}
+#evidence .kwbar{display:flex;align-items:center;gap:12px}
+#evidence .kwbar i{display:block;height:10px;width:calc(var(--w) * 70%);background:rgba(11,13,12,.75);border-radius:2px;transform-origin:left;transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+#evidence .kwbar+.kwbar i{background:#E5602A}
+#evidence .kwbar span{font:400 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:rgba(11,13,12,.66);white-space:nowrap}
+#evidence .kwbar b{font:300 clamp(18px,1.5vw,24px)/1 var(--disp);letter-spacing:-.02em;color:var(--ink);text-transform:none;margin-right:6px}
+#evidence .kwmkt2 .kwsrc{margin:0;text-align:right}
+@media(max-width:900px){
+  #evidence .kwhy2{grid-template-columns:1fr}
+  #evidence .kwhy2 li,#evidence .kwhy2 li+li{padding:16px 0 18px;border-left:0}
+  #evidence .kwhy2 li+li{border-top:1px solid var(--line)}
+  #evidence .kwill svg{max-height:none;max-width:420px}
+  #evidence .kwmkt2{grid-template-columns:1fr;row-gap:14px}#evidence .kwmkt2 .kwsrc{text-align:left}
+  #evidence .kwbar i{width:calc(var(--w) * 58%)}
+}
+#evidence .kwill svg{height:clamp(84px,13vh,140px);max-height:none}
+#evidence .kwhy2{margin-top:clamp(28px,3.4vw,52px)}
+#evidence .kwhy2 li{gap:12px}
+#evidence .kwmkt2{margin-top:clamp(20px,2.6vw,40px)}
+#evidence .sub2{margin-top:12px}
+@media(max-width:900px){#evidence .kwill svg{height:96px;max-width:none}}
+/* the drawing and its two captions share one width, so each caption sits under its half */
+#evidence .kwill{--h:clamp(96px,14vh,150px);width:min(100%,calc(var(--h) * 2.143))}
+#evidence .kwill svg{height:var(--h);width:100%}
+@media(max-width:900px){#evidence .kwill{--h:104px}}

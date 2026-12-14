@@ -44,10 +44,17 @@ const platform = [
   { id: 'tessera', k: 'Tessera', tag: 'The lab', title: 'AI-Powered Manufacturing Space Station', img: '/assets/o/tessera-new.webp', d: 'An autonomous station that manufactures in orbit. Robots handle the work, AI runs the operation, and no one has to be on board.', specs: [['Crew', 'None'], ['Operation', '24/7'], ['Dock', 'Universal']], link: 'Explore Tessera' },
   { id: 'thor', k: 'Thor', tag: 'The ride home', title: 'Reusable Orbital Return Vehicle', img: '/assets/o/thor-new.webp', d: 'A reusable vehicle that carries payloads up, docks with Tessera and brings the results back to Earth, flight after flight.', specs: [['Payload', '50 kg'], ['Recovery', 'Ocean'], ['Design', 'Reusable']], link: 'Explore Thor' },
 ];
+const needles = Array.from({ length: 13 }, (_, k) => { const a = (-150 + k * 10) * Math.PI / 180, L = 38 + (k % 3) * 9; return `<line x1="60" y1="96" x2="${(60 + Math.cos(a) * L).toFixed(1)}" y2="${(96 + Math.sin(a) * L).toFixed(1)}"/>`; }).join('');
+const prism = (x, y, w, h, r) => `<g transform="rotate(${r} ${x} ${y})"><path d="M${x - w / 2} ${y - h / 2 + w * .25}L${x} ${y - h / 2}L${x + w / 2} ${y - h / 2 + w * .25}V${y + h / 2 - w * .25}L${x} ${y + h / 2}L${x - w / 2} ${y + h / 2 - w * .25}Z"/><path d="M${x} ${y - h / 2}V${y + h / 2}" class="th"/></g>`;
+const flat = Array.from({ length: 9 }, (_, k) => `<ellipse cx="${16 + k * 11}" cy="93" rx="5.4" ry="2.6"/>`).join('');
+const ball = [[0, 0], [-9, -5], [9, -5], [-9, 6], [9, 6], [0, -11], [0, 11], [-16, 1], [16, 1], [-5, -16], [6, -16], [-6, 16], [6, 16]].map(([x, y]) => `<circle cx="${60 + x}" cy="${66 + y}" r="5.2"/>`).join('');
 const why = [
-  ['Crystal growth', 'Crystals grow larger and thicker, not small and needle-like.', 'Paulson et al., Crystals 15, 825 (2025)'],
-  ['Cell culture', 'Cells grow as 3D spheroids, not flat colonies.', 'Mozneb et al., npj Microgravity 10, 97 (2024)'],
-  ['No crew needed', 'The ISS gives commercial work 90 hours of crew a year, at $130k an hour. Tessera needs none.', 'NASA, 2019 and 2021'],
+  { k: 'Crystal growth', a: 'Needles', b: 'Larger, thicker', v: 'Crystals grow larger and thicker, not small and needle-like.', src: 'Paulson et al., Crystals 15, 825 (2025)',
+    ill: `<g class="e">${needles}<path d="M14 96H106" class="gr"/></g><g class="o" transform="translate(120 0)">${prism(44, 62, 20, 50, -18)}${prism(72, 58, 24, 60, 12)}${prism(92, 74, 14, 32, 34)}</g>` },
+  { k: 'Cell culture', a: 'Flat colony', b: '3D spheroid', v: 'Cells grow as 3D spheroids, not flat colonies.', src: 'Mozneb et al., npj Microgravity 10, 97 (2024)',
+    ill: `<g class="e">${flat}<path d="M8 96H112" class="gr"/></g><g class="o" transform="translate(120 0)">${ball}</g>` },
+  { k: 'No crew needed', a: 'ISS, 90 h a year', b: 'Tessera, all year', v: 'The ISS gives commercial work 90 hours of crew a year, at $130k an hour. Tessera runs on its own.', src: 'NASA, 2019 and 2021',
+    ill: `<g class="e"><rect x="10" y="58" width="100" height="14" rx="2" class="tr"/><rect x="10" y="58" width="1.6" height="14" class="fl"/><path d="M11 54V40" class="gr"/></g><g class="o" transform="translate(120 0)"><rect x="10" y="58" width="100" height="14" rx="2" class="fl"/></g>` },
 ];
 const evidence = [
   ['Paulson et al.', 'Crystals 15, 825', 'Small, needle-like crystals on Earth. Larger, thicker crystals in orbit.', 'Crystal growth', '2025'],
@@ -187,10 +194,18 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
 <section class="ksec" id="evidence">
   <div class="khead"><div><span class="brk">[ Why orbit ]</span><h2 class="kl2" data-k>Gravity is a hidden constraint<i>.</i></h2></div>
   <p class="khr1">Take it away, and crystals, cells and materials can form in ways they don’t on Earth.</p></div>
-  <dl class="kproof kwhy" data-k aria-label="What orbit changes">{why.map(([k, v, src]) => <div><dt class="brk">{k}</dt><dd>{v}</dd><dd class="kwsrc">{src}</dd></div>)}</dl>
-  <div class="kwmkt" data-k>
-    <b class="kwn">$6B</b>
-    <p>The in-space manufacturing market expected by 2034, up from $1.5B in 2025.</p>
+  <ol class="kwhy2" aria-label="What orbit changes">{why.map(w => <li data-k>
+    <span class="brk">{w.k}</span>
+    <figure class="kwill"><svg viewBox="0 0 240 112" preserveAspectRatio="xMidYMid meet" role="img" aria-label={`On Earth: ${w.a}. In orbit: ${w.b}.`}><Fragment set:html={w.ill} /><path d="M120 10V102" class="dv"/></svg>
+      <figcaption><span>Earth · {w.a}</span><span>Orbit · {w.b}</span></figcaption></figure>
+    <p>{w.v}</p><span class="kwsrc">{w.src}</span>
+  </li>)}</ol>
+  <div class="kwmkt2" data-k aria-label="In-space manufacturing market">
+    <span class="brk">The market</span>
+    <div class="kwbars">
+      <div class="kwbar" style="--w:.25"><i></i><span><b>$1.5B</b> 2025</span></div>
+      <div class="kwbar" style="--w:1"><i></i><span><b>$6B</b> 2034, expected</span></div>
+    </div>
     <span class="kwsrc">Fortune Business Insights, 2026</span>
   </div>
   <span class="brk sub2">Flight studies, not Astreia hardware</span>
