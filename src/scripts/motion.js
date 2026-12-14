@@ -38,6 +38,7 @@ if (lenis && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const h = H(), secs = [...document.querySelectorAll('section, footer')].filter(el => !el.parentElement.closest('section, footer'));
     const raw = []; free = [];
     for (const el of secs) {
+      if (el.dataset.snap) { const [a, b] = el.dataset.snap.split(',').map(Number); raw.push(a, b); if (b - a > 4) free.push([a, b]); continue; } // pinned: rest only where the card is settled (never mid glide)
       const box = el.parentElement.classList.contains('pin-spacer') ? el.parentElement : el, r = box.getBoundingClientRect(), top = Math.round(r.top + scrollY), ht = Math.round(r.height);
       if (ht < h * .45) continue;
       raw.push(top);

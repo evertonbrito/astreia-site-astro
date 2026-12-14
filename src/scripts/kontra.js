@@ -38,7 +38,7 @@ import { gsap, ScrollTrigger, $, $$, RM, whenReady, lenis } from './motion.js';
       trigger: '#platform', animation: tl, scrub: true, invalidateOnRefresh: true,
       start: () => 'top+=' + Math.round(parseFloat(getComputedStyle($('#platform')).paddingTop)) + ' ' + top() + 'px', /* section padding, not the card box: the card is still scaling in when this is measured */
       end: () => '+=' + (H() + 4 * D), pin: '#platform', pinSpacing: true, refreshPriority: 1,
-      onRefresh: s => { const L = H() + 4 * D; hold = [2 * D / L, (2 * D + H()) / L]; },
+      onRefresh: s => { const L = H() + 4 * D; hold = [2 * D / L, (2 * D + H()) / L]; $('#platform').dataset.snap = Math.round(s.start + 2 * D) + ',' + Math.round(s.start + 2 * D + H()); },
       onUpdate: s => { const p = Math.max(0, Math.min(1, (s.progress - hold[0]) / (hold[1] - hold[0]))); show(Math.min(b.length - 1, Math.round(p * (b.length - 1)))); $('.kplist').style.setProperty('--p', p.toFixed(3)); }
     });
     return () => { st && st.kill(); st = null; gsap.set(card, { y: 0 }); };
@@ -335,7 +335,8 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       const tl = gsap.timeline({ defaults: { ease: 'none' } }).fromTo(card, { y: D }, { y: 0, ease: 'power1.out', duration: 2 * D }).to({}, { duration: HOLD() }).to(card, { y: -E, ease: 'power1.in', duration: 2 * E });
       const restart = () => { el = 0; };
       const st = ScrollTrigger.create({ trigger: '#loop', animation: tl, scrub: true, pin: '#loop', pinSpacing: true, refreshPriority: 1, invalidateOnRefresh: true,
-        start: () => 'top+=' + Math.round(parseFloat(getComputedStyle($('#loop')).paddingTop)) + ' ' + top() + 'px', end: () => '+=' + (HOLD() + 2 * D + 2 * E), onEnter: restart, onEnterBack: restart });
+        start: () => 'top+=' + Math.round(parseFloat(getComputedStyle($('#loop')).paddingTop)) + ' ' + top() + 'px', end: () => '+=' + (HOLD() + 2 * D + 2 * E), onEnter: restart, onEnterBack: restart,
+        onRefresh: s => { $('#loop').dataset.snap = Math.round(s.start + 2 * D) + ',' + Math.round(s.start + 2 * D + HOLD()); } });
       return () => { st.kill(); tl.kill(); gsap.set(card, { y: 0 }); };
     });
   }
