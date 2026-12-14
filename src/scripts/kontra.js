@@ -330,7 +330,7 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       const small = innerWidth < 1101 || innerHeight < 700;
       const nt = () => { const n = $('.knav'), fr = parseFloat(getComputedStyle(n).top) || 14; return Math.round(n.getBoundingClientRect().height + fr * 2); };
       if (small && $('#loop .klf').offsetHeight > innerHeight - nt() + 2) return;
-      const D = small ? 70 : 120, HOLD = () => Math.round(innerHeight * (small ? .9 : 1.1));
+      const D = small ? 40 : 60, HOLD = () => Math.round(innerHeight * (small ? .3 : .38)); // short hold: the mission plays on its own, the scroll only frames it
       const top = () => { const n = $('.knav'), fr = parseFloat(getComputedStyle(n).top) || 14; return Math.round(n.getBoundingClientRect().height + fr * 2); };
       const tl = gsap.timeline({ defaults: { ease: 'none' } }).fromTo(card, { y: D }, { y: 0, ease: 'power1.out', duration: 2 * D }).to({}, { duration: HOLD() }).to(card, { y: -D, ease: 'power1.in', duration: 2 * D });
       const restart = () => { el = 0; };
@@ -361,14 +361,14 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       const a = hash2(xi, yi), b = hash2(xi + 1, yi), c = hash2(xi, yi + 1), d = hash2(xi + 1, yi + 1); return a + (b - a) * u + (c - a) * w + (a - b - c + d) * u * w; };
     const noise2 = (x, y) => .65 * vnoise(x, y) + .35 * vnoise(x * 2.1 + 19.7, y * 2.1 + 7.3);
     // constants (as in the original)
-    const ST = 6, MAXP = 9000, STEP = 3, K = 90, ZETA = .55, DAMP = .92, MAXDT = .032, NS = .008, EPS = .75, PADX = 40, PADT = 110, PADB = 20;
+    const ST = 6, MAXP = 9000, STEP = 3, K = 80, ZETA = .9, DAMP = .965, MAXDT = .032, NS = .008, EPS = .75, PADX = 40, PADT = 110, PADB = 20;
     const C = 2 * ZETA * Math.sqrt(K);
     const REST = 1; // resting grain opacity: .5 in the original; raised so the digits pass contrast on the light cards
     const ctx = cv.getContext('2d');
     let grain = '#0B0D0C';
     const updateColor = () => { grain = getComputedStyle(digs[0]).color || grain; };
     const D = Array.from({ length: N }, () => ({ g: new Float32Array(MAXP * ST), v: new Float32Array(MAXP * ST), gc: 0, vc: 0, active: false }));
-    let DPR = 1, DS = 2, dot = null, glyphs = null, pos = [], cw = 0, ch = 0, rw = 0, rh = 0, raf = 0, last = 0, cur = '0'.repeat(N), dead = false, timer;
+    let DPR = 1, DS = 2, dot = null, fdot = null, vdot = null, glyphs = null, pos = [], cw = 0, ch = 0, rw = 0, rh = 0, raf = 0, last = 0, cur = '0'.repeat(N), dead = false, timer;
     const remaining = () => Math.max(0, T - Date.now());
     const toDigits = () => {
       const R = Math.round(remaining() / 1000), d = Math.min(999, Math.floor(R / 86400)), h = Math.floor(R % 86400 / 3600), m = Math.floor(R % 3600 / 60), s = R % 60;
@@ -388,7 +388,7 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
           vx = (vx + (K * (tx - x) - C * vx) * dt) * DAMP; vy = (vy + (K * (ty - y) - C * vy) * dt) * DAMP;
           x += vx * dt; y += vy * dt; g[o] = x; g[o + 1] = y; g[o + 2] = vx; g[o + 3] = vy;
           if (Math.abs(x - tx) > .5 || Math.abs(y - ty) > .5 || Math.abs(vx) > 2 || Math.abs(vy) > 2) settled = false;
-          const sp = Math.hypot(vx, vy); ctx.globalAlpha = fade * (.6 + .4 * Math.min(1, 1 - sp / 400)); put(x, y);
+          const dd = Math.hypot(tx - x, ty - y); ctx.globalAlpha = fade * (1 - .6 * Math.min(1, dd / 34)); putF(x, y); // moving grains: sub-pixel, soft; they firm up as they land
         }
         let i = 0;
         while (i < S.vc) {
@@ -398,11 +398,11 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
           let x = v[o], y = v[o + 1], vx = v[o + 2], vy = v[o + 3];
           const nx = x * NS, ny = y * NS, dx = noise2(nx + EPS, ny) - noise2(nx - EPS, ny);
           let fx = noise2(nx, ny + EPS) - noise2(nx, ny - EPS), fy = -dx;
-          const len = Math.hypot(fx, fy) || 1, spd = 40 + 50 * hash2(i * 1.31, f * 7.7);
+          const len = Math.hypot(fx, fy) || 1, spd = 22 + 30 * hash2(i * 1.31, f * 7.7);
           fx = fx / len * spd * .6; fy = fy / len * spd * .6 - spd * .8;
           const a = Math.min(1, dt * 5); vx += (fx - vx) * a; vy += (fy - vy) * a; x += vx * dt; y += vy * dt;
           v[o] = x; v[o + 1] = y; v[o + 2] = vx; v[o + 3] = vy;
-          const sp = Math.hypot(vx, vy); ctx.globalAlpha = (1 - age / life) * (.5 + .5 * Math.min(1, sp / 500)); put(x, y);
+          const k = 1 - age / life; ctx.globalAlpha = .55 * k * Math.sqrt(k); putV(x, y);
           i++;
         }
         if (S.vc > 0) settled = false;
@@ -417,18 +417,23 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       const c = dot.getContext('2d'); c.fillStyle = grain;
       if (d < 4) c.fillRect(0, 0, d, d); else { c.beginPath(); c.arc(px / 2, px / 2, d / 2, 0, Math.PI * 2); c.fill(); }
       dot._s = px / DPR;
+      // grains in motion: anti-aliased round dots drawn at sub-pixel positions (no stepping); vapour a little finer
+      const mk = (dia) => { const q = Math.ceil(dia * DPR) + 2, cv2 = document.createElement('canvas'); cv2.width = cv2.height = q; const c2 = cv2.getContext('2d'); c2.fillStyle = grain; c2.beginPath(); c2.arc(q / 2, q / 2, dia * DPR / 2, 0, Math.PI * 2); c2.fill(); cv2._s = q / DPR; return cv2; };
+      fdot = mk(Math.max(1.4, DS)); vdot = mk(Math.max(1.1, DS * .75));
     }
+    const putF = (x, y) => ctx.drawImage(fdot, x - fdot._s / 2, y - fdot._s / 2, fdot._s, fdot._s);
+    const putV = (x, y) => ctx.drawImage(vdot, x - vdot._s / 2, y - vdot._s / 2, vdot._s, vdot._s);
     const put = (x, y) => ctx.drawImage(dot, Math.round((x - dot._s / 2) * DPR) / DPR, Math.round((y - dot._s / 2) * DPR) / DPR, dot._s, dot._s);
     const wake = () => { if (!raf && ctx) { last = performance.now(); raf = requestAnimationFrame(loop); } };
     function transition(f, val) {
       if (!glyphs) return;
       const S = D[f], g = S.g, v = S.v; let n = 0;
-      for (let i = 0; i < S.gc && n < MAXP; i++) { const o = i * ST, q = n * ST; v[q] = g[o]; v[q + 1] = g[o + 1]; v[q + 2] = g[o + 2] * .4; v[q + 3] = g[o + 3] * .4 - 12; v[q + 4] = 0; v[q + 5] = 600 + Math.random() * 300; n++; }
+      for (let i = 0; i < S.gc && n < MAXP; i++) { const o = i * ST, q = n * ST; v[q] = g[o]; v[q + 1] = g[o + 1]; v[q + 2] = g[o + 2] * .4; v[q + 3] = g[o + 3] * .4 - 12; v[q + 4] = 0; v[q + 5] = 900 + Math.random() * 500; n++; }
       S.vc = n;
       const pts = glyphs[val], p = pos[f], cnt = pts.length / 2; S.gc = cnt;
       for (let i = 0; i < cnt; i++) {
         const o = i * ST, tx = p.x + pts[i * 2], ty = p.y + pts[i * 2 + 1];
-        if (n > 0) { const r = (Math.random() * n | 0) * ST; g[o] = v[r] + (Math.random() - .5) * 10; g[o + 1] = v[r + 1] + (Math.random() - .5) * 10; g[o + 2] = (Math.random() - .5) * 40; g[o + 3] = -20 - Math.random() * 40; }
+        if (n > 0) { const r = (Math.random() * n | 0) * ST; g[o] = v[r] + (Math.random() - .5) * 16; g[o + 1] = v[r + 1] + (Math.random() - .5) * 16; g[o + 2] = (Math.random() - .5) * 40; g[o + 3] = -20 - Math.random() * 40; }
         else { g[o] = tx; g[o + 1] = ty; g[o + 2] = 0; g[o + 3] = 0; }
         g[o + 4] = tx; g[o + 5] = ty;
       }

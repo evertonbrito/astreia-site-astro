@@ -1455,3 +1455,12 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
 .ill .dt,.ill .glow,.ill .dot{display:none}
 .ill .core{fill:none}
 .ill .cin{fill:none}
+/* rhythm, round 3: the products card and the loop head follow the same step as every other section */
+html body section.kplat#platform{margin-top:0!important;padding-top:var(--sec-top)!important}
+html body section.ksec.kloophead{padding-top:var(--sec-top)!important}
+@media(min-width:1101px) and (min-height:700px){html body section.kplat#platform{margin-top:-120px!important}} /* keep the compensation for the card's glide-in */
+@media(min-width:1101px) and (min-height:700px){html body #loop{margin-top:-60px!important}} /* matches the shorter glide (60px) */
+/* section step set to the reference the client sent (≈184px between sections at 1440 wide) */
+:root{--sec-top:clamp(140px,calc(5vw + 112px),208px)}
+@media(max-width:760px){:root{--sec-top:120px}}
+:root{--sec-end:clamp(140px,calc(5vw + 112px),208px)}@media(max-width:760px){:root{--sec-end:120px}}
