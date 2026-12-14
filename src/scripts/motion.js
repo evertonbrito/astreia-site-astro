@@ -26,6 +26,49 @@ if (!RM) {
   window.lenis = lenis;
   if (!window.__astreiaReady && hasLoader()) { lenis.stop(); whenReady(() => lenis.start()); }
 }
+/* section snap: when the scroll comes to rest near the start (or the end) of a section, glide onto it.
+   Never inside a long or pinned section (those scroll freely), never while a pointer drags the scrollbar,
+   not after keyboard focus moves, and not with reduced motion. */
+if (lenis) {
+  let zones = [], timer = 0, gliding = false, down = false, keyAt = 0, lastV = 0, dir = 1, start = 0, rest = true;
+  const vh = () => innerHeight;
+  const build = () => {
+    const secs = [...document.querySelectorAll('section, footer')].filter(el => !el.parentElement.closest('section, footer'));
+    zones = secs.map(el => { const box = el.parentElement.classList.contains('pin-spacer') ? el.parentElement : el, r = box.getBoundingClientRect(); return { top: Math.round(r.top + scrollY), h: Math.round(r.height) }; })
+      .filter(z => z.h > 40).sort((a, b) => a.top - b.top);
+  };
+  const decide = () => {
+    if (gliding || down || performance.now() - keyAt < 600 || !zones.length) return;
+    const y = scrollY, H = vh(), max = document.documentElement.scrollHeight - H;
+    if (y < 4 || y > max - 4) return;
+    const pts = [];
+    for (const z of zones) {
+      if (z.h > H + 8 && y > z.top + 8 && y < z.top + z.h - H - 8) return; // reading inside a long or pinned section
+      pts.push(z.top); if (z.h > H * 1.15) pts.push(z.top + z.h - H); // a section barely taller than the screen keeps one stop
+    }
+    // follow the direction of travel: a small move settles back, a real move carries on to the next section
+    let ahead = null, back = null;
+    for (const t of pts) { const k = (t - y) * dir; if (k > 2 && (ahead === null || k < (ahead - y) * dir)) ahead = t; if (k < -2 && (back === null || -k < (y - back) * dir)) back = t; }
+    let best = null;
+    // never skip a section: if this gesture crossed a stop, settle on the last one crossed
+    for (const t of pts) if ((t - start) * dir > H * .1 && (y - t) * dir > 2 && (best === null || (t - best) * dir > 0)) best = t;
+    if (best !== null) { /* crossed */ }
+    else if (back !== null && Math.abs(y - back) < H * .1) best = back;
+    else if (ahead !== null && Math.abs(ahead - y) < H * 1.05) best = ahead;
+    if (best === null) return;
+    const d = Math.abs(best - y); if (d < 3) { rest = true; start = y; return; }
+    gliding = true;
+    lenis.scrollTo(Math.min(max, Math.max(0, best)), { duration: Math.min(1, .45 + d / H), easing: t => 1 - Math.pow(1 - t, 3), onComplete: () => { gliding = false; rest = true; start = scrollY; } });
+    setTimeout(() => { gliding = false; }, 1400);
+  };
+  lenis.on('scroll', e => { lastV = Math.abs(e.velocity || 0); if (!gliding && e.direction) dir = e.direction > 0 ? 1 : -1; if (!gliding && rest) { rest = false; start = scrollY - (e.velocity || 0); } clearTimeout(timer); if (!gliding) timer = setTimeout(decide, lastV < 1.6 ? 50 : 200); }); // hand over as the wheel's glide fades, not after it has died
+  addEventListener('pointerdown', () => { down = true; if (gliding) { lenis.scrollTo(scrollY, { immediate: true }); gliding = false; } }, { passive: true });
+  addEventListener('pointerup', () => { down = false; clearTimeout(timer); timer = setTimeout(decide, 160); }, { passive: true });
+  addEventListener('keydown', e => { if (!/^(Space|ArrowDown|ArrowUp|PageDown|PageUp| )$/.test(e.code || e.key)) keyAt = performance.now(); });
+  addEventListener('focusin', () => { keyAt = performance.now(); });
+  ScrollTrigger.addEventListener('refresh', build); addEventListener('load', () => setTimeout(build, 300)); setTimeout(build, 1500);
+  addEventListener('wheel', () => { if (gliding) { lenis.scrollTo(scrollY, { immediate: true }); gliding = false; } }, { passive: true }); // the user always wins
+}
 $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
   const id = a.getAttribute('href'), el = id === '#top' ? document.body : (id.length > 1 ? $(id) : null); if (!el) return;
   e.preventDefault(); lenis ? lenis.scrollTo(el, { offset: id === '#top' ? 0 : -80 }) : el.scrollIntoView({ behavior: 'smooth' });
