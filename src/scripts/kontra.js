@@ -351,6 +351,7 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
     const T = Date.parse(root.dataset.target), RMo = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const groups = [...root.querySelectorAll('b[data-u]')];
     groups.forEach(b => { const n = +b.dataset.n; b.textContent = ''; for (let i = 0; i < n; i++) { const d = document.createElement('span'); d.setAttribute('data-vc-digit', ''); d.textContent = '0'; b.appendChild(d); } });
+    groups.forEach(b => b.setAttribute('aria-hidden', 'true')); // the live text below is what assistive tech reads
     const digs = [...root.querySelectorAll('[data-vc-digit]')], N = digs.length;
     const cv = document.createElement('canvas'); cv.className = 'kvc'; cv.setAttribute('aria-hidden', 'true'); root.appendChild(cv);
     const live = document.createElement('span'); live.className = 'kvh'; root.appendChild(live);
@@ -362,6 +363,7 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
     // constants (as in the original)
     const ST = 6, MAXP = 2500, STEP = 3, K = 90, ZETA = .55, DAMP = .92, MAXDT = .032, NS = .008, EPS = .75, PADX = 40, PADT = 110, PADB = 20;
     const C = 2 * ZETA * Math.sqrt(K);
+    const REST = .78; // resting grain opacity: .5 in the original; raised so the digits pass contrast on the light cards
     const ctx = cv.getContext('2d');
     let grain = '#0B0D0C';
     const updateColor = () => { grain = getComputedStyle(digs[0]).color || grain; };
@@ -378,14 +380,14 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       let any = false;
       for (let f = 0; f < N; f++) {
         const S = D[f], g = S.g, v = S.v;
-        if (!S.active) { ctx.globalAlpha = .5; for (let i = 0; i < S.gc; i++) { const o = i * ST; ctx.fillRect(g[o] - 1, g[o + 1] - 1, 2, 2); } continue; }
+        if (!S.active) { ctx.globalAlpha = REST; for (let i = 0; i < S.gc; i++) { const o = i * ST; ctx.fillRect(g[o] - 1, g[o + 1] - 1, 2, 2); } continue; }
         any = true; let settled = true;
         for (let i = 0; i < S.gc; i++) {
           const o = i * ST; let x = g[o], y = g[o + 1], vx = g[o + 2], vy = g[o + 3]; const tx = g[o + 4], ty = g[o + 5];
           vx = (vx + (K * (tx - x) - C * vx) * dt) * DAMP; vy = (vy + (K * (ty - y) - C * vy) * dt) * DAMP;
           x += vx * dt; y += vy * dt; g[o] = x; g[o + 1] = y; g[o + 2] = vx; g[o + 3] = vy;
           if (Math.abs(x - tx) > .5 || Math.abs(y - ty) > .5 || Math.abs(vx) > 2 || Math.abs(vy) > 2) settled = false;
-          const sp = Math.hypot(vx, vy); ctx.globalAlpha = .5 + .5 * Math.min(1, sp / 500); ctx.fillRect(x - 1, y - 1, 2, 2);
+          const sp = Math.hypot(vx, vy); ctx.globalAlpha = REST + (1 - REST) * Math.min(1, sp / 500); ctx.fillRect(x - 1, y - 1, 2, 2);
         }
         let i = 0;
         while (i < S.vc) {
@@ -460,13 +462,13 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       const next = toDigits();
       if (next !== cur) {
         for (let f = 0; f < N; f++) if (next.charAt(f) !== cur.charAt(f)) { digs[f].textContent = next.charAt(f); if (!RMo) transition(f, +next.charAt(f)); }
-        cur = next; live.textContent = `${+cur.slice(0, 3)} days, ${+cur.slice(3, 5)} hours, ${+cur.slice(5, 7)} minutes to Mission 1`;
+        cur = next; live.textContent = `${+cur.slice(0, 3)} days, ${+cur.slice(3, 5)} hours, ${+cur.slice(5, 7)} minutes, ${+cur.slice(7)} seconds to Mission 1`;
         if (!RMo) wake();
       }
       if (remaining() > 0) schedule();
     }
     cur = toDigits(); for (let f = 0; f < N; f++) digs[f].textContent = cur.charAt(f);
-    live.textContent = `${+cur.slice(0, 3)} days, ${+cur.slice(3, 5)} hours, ${+cur.slice(5, 7)} minutes to Mission 1`;
+    live.textContent = `${+cur.slice(0, 3)} days, ${+cur.slice(3, 5)} hours, ${+cur.slice(5, 7)} minutes, ${+cur.slice(7)} seconds to Mission 1`;
     if (remaining() > 0) schedule();
     if (!RMo && ctx) {
       updateColor();
