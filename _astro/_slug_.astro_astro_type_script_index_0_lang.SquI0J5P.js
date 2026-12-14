@@ -1,0 +1,1 @@
+import"./inner.C-FMDriZ.js";
