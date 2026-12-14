@@ -361,14 +361,14 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       const a = hash2(xi, yi), b = hash2(xi + 1, yi), c = hash2(xi, yi + 1), d = hash2(xi + 1, yi + 1); return a + (b - a) * u + (c - a) * w + (a - b - c + d) * u * w; };
     const noise2 = (x, y) => .65 * vnoise(x, y) + .35 * vnoise(x * 2.1 + 19.7, y * 2.1 + 7.3);
     // constants (as in the original)
-    const ST = 6, MAXP = 2500, STEP = 3, K = 90, ZETA = .55, DAMP = .92, MAXDT = .032, NS = .008, EPS = .75, PADX = 40, PADT = 110, PADB = 20;
+    const ST = 6, MAXP = 9000, STEP = 3, K = 90, ZETA = .55, DAMP = .92, MAXDT = .032, NS = .008, EPS = .75, PADX = 40, PADT = 110, PADB = 20;
     const C = 2 * ZETA * Math.sqrt(K);
-    const REST = .78; // resting grain opacity: .5 in the original; raised so the digits pass contrast on the light cards
+    const REST = 1; // resting grain opacity: .5 in the original; raised so the digits pass contrast on the light cards
     const ctx = cv.getContext('2d');
     let grain = '#0B0D0C';
     const updateColor = () => { grain = getComputedStyle(digs[0]).color || grain; };
     const D = Array.from({ length: N }, () => ({ g: new Float32Array(MAXP * ST), v: new Float32Array(MAXP * ST), gc: 0, vc: 0, active: false }));
-    let glyphs = null, pos = [], cw = 0, ch = 0, rw = 0, rh = 0, raf = 0, last = 0, cur = '0'.repeat(N), dead = false, timer;
+    let DPR = 1, DS = 2, glyphs = null, pos = [], cw = 0, ch = 0, rw = 0, rh = 0, raf = 0, last = 0, cur = '0'.repeat(N), dead = false, timer;
     const remaining = () => Math.max(0, T - Date.now());
     const toDigits = () => {
       const R = Math.round(remaining() / 1000), d = Math.min(999, Math.floor(R / 86400)), h = Math.floor(R % 86400 / 3600), m = Math.floor(R % 3600 / 60), s = R % 60;
@@ -380,16 +380,15 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       let any = false;
       for (let f = 0; f < N; f++) {
         const S = D[f], g = S.g, v = S.v;
-        if (!S.active) continue;
-        const age0 = (t - S.t0) / 1000, crisp = Math.min(1, Math.max(0, (age0 - .5) / .3)), fade = 1 - crisp;
-        if (S.crisp !== crisp) { S.crisp = crisp; digs[f].style.opacity = crisp.toFixed(3); }
+        if (!S.active) { ctx.globalAlpha = REST; for (let i = 0; i < S.gc; i++) { const o = i * ST; ctx.fillRect(Math.round(g[o] * DPR) / DPR - DS / 2, Math.round(g[o + 1] * DPR) / DPR - DS / 2, DS, DS); } continue; }
+        const fade = 1;
         any = true; let settled = true;
         for (let i = 0; i < S.gc; i++) {
           const o = i * ST; let x = g[o], y = g[o + 1], vx = g[o + 2], vy = g[o + 3]; const tx = g[o + 4], ty = g[o + 5];
           vx = (vx + (K * (tx - x) - C * vx) * dt) * DAMP; vy = (vy + (K * (ty - y) - C * vy) * dt) * DAMP;
           x += vx * dt; y += vy * dt; g[o] = x; g[o + 1] = y; g[o + 2] = vx; g[o + 3] = vy;
           if (Math.abs(x - tx) > .5 || Math.abs(y - ty) > .5 || Math.abs(vx) > 2 || Math.abs(vy) > 2) settled = false;
-          const sp = Math.hypot(vx, vy); ctx.globalAlpha = fade * (REST + (1 - REST) * Math.min(1, sp / 500)); ctx.fillRect(x - .75, y - .75, 1.5, 1.5);
+          const sp = Math.hypot(vx, vy); ctx.globalAlpha = fade * (.6 + .4 * Math.min(1, 1 - sp / 400)); ctx.fillRect(Math.round(x * DPR) / DPR - DS / 2, Math.round(y * DPR) / DPR - DS / 2, DS, DS);
         }
         let i = 0;
         while (i < S.vc) {
@@ -403,11 +402,11 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
           fx = fx / len * spd * .6; fy = fy / len * spd * .6 - spd * .8;
           const a = Math.min(1, dt * 5); vx += (fx - vx) * a; vy += (fy - vy) * a; x += vx * dt; y += vy * dt;
           v[o] = x; v[o + 1] = y; v[o + 2] = vx; v[o + 3] = vy;
-          const sp = Math.hypot(vx, vy); ctx.globalAlpha = (1 - age / life) * (.5 + .5 * Math.min(1, sp / 500)); ctx.fillRect(x - .75, y - .75, 1.5, 1.5);
+          const sp = Math.hypot(vx, vy); ctx.globalAlpha = (1 - age / life) * (.5 + .5 * Math.min(1, sp / 500)); ctx.fillRect(x - DS / 2, y - DS / 2, DS, DS);
           i++;
         }
         if (S.vc > 0) settled = false;
-        if (settled || (crisp >= 1 && S.vc === 0)) { digs[f].style.opacity = '1'; S.crisp = 1; for (let j = 0; j < S.gc; j++) { const o = j * ST; g[o] = g[o + 4]; g[o + 1] = g[o + 5]; g[o + 2] = 0; g[o + 3] = 0; } S.active = false; }
+        if (settled) { for (let j = 0; j < S.gc; j++) { const o = j * ST; g[o] = g[o + 4]; g[o + 1] = g[o + 5]; g[o + 2] = 0; g[o + 3] = 0; } S.active = false; }
       }
       ctx.globalAlpha = 1;
       raf = any ? requestAnimationFrame(loop) : 0;
@@ -425,7 +424,7 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
         else { g[o] = tx; g[o + 1] = ty; g[o + 2] = 0; g[o + 3] = 0; }
         g[o + 4] = tx; g[o + 5] = ty;
       }
-      S.active = true; S.t0 = performance.now(); S.crisp = 0; digs[f].style.opacity = '0';
+      S.active = true;
     }
     function init() {
       if (!ctx) return;
@@ -436,7 +435,7 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       const R = root.getBoundingClientRect(), w = Math.round(R.width), h = Math.round(R.height);
       if (w < 2 || h < 2) return;
       rw = w; rh = h; cw = w + PADX * 2; ch = h + PADT + PADB;
-      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const dpr = Math.min(devicePixelRatio || 1, 3); DPR = dpr;
       cv.width = cw * dpr; cv.height = ch * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       pos = digs.map(d => { const r = d.getBoundingClientRect(); return { x: r.left - R.left + PADX, y: r.top - R.top + PADT }; });
       const r0 = digs[0].getBoundingClientRect(), bw = Math.max(2, Math.ceil(r0.width)), bh = Math.max(2, Math.ceil(r0.height));
@@ -447,7 +446,8 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       for (let k = 0; k < 10; k++) {
         oc.clearRect(0, 0, bw, bh); oc.fillText(String(k), bw / 2, bh / 2);
         const data = oc.getImageData(0, 0, bw, bh).data, pts = [];
-        const stp = parseFloat(cs.fontSize) < 60 ? 2 : STEP;
+        const stp = Math.max(2, Math.round(parseFloat(cs.fontSize) / 46)); // grid scales with the type, so the grain reads as fine texture at any size
+        DS = Math.max(1, Math.round(stp * .7 * dpr)) / dpr;
         for (let y = 1; y < bh; y += stp) { const row = y * bw; for (let x = 1; x < bw; x += stp) if (data[(row + x) * 4 + 3] > 128) pts.push(x, y); }
         const c = pts.length / 2, stride = Math.max(1, Math.ceil(c / MAXP)), out = new Float32Array(Math.ceil(c / stride) * 2); let j = 0;
         for (let i = 0; i < c; i += stride) { out[j * 2] = pts[i * 2]; out[j * 2 + 1] = pts[i * 2 + 1]; j++; }
