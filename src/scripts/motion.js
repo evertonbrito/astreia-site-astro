@@ -26,7 +26,7 @@ if (!RM) {
   window.lenis = lenis;
   if (!window.__astreiaReady && hasLoader()) { lenis.stop(); whenReady(() => lenis.start()); }
 }
-/* section snap, v2. When the scroll settles, glide to the nearest section start in the direction the person was going.
+/* section snap, v3 (proximity). When the scroll settles, glide to the nearest section start in the direction the person was going.
    - stops: the top of every section (tall ones also their end); short bands (< 45% of the screen) are not stops
    - inside a tall or pinned section the scroll is free
    - a gesture that went less than 24px settles back; one that passed a stop settles on the stop closest to where it ended
@@ -58,15 +58,9 @@ if (lenis && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const f = from === null ? y : from; from = null;
     if (y <= 2 || y >= max - 2) return;
     if (free.some(([a, b]) => y > a + 4 && y < b - 4)) return;
-    const moved = (y - f) * dir;
-    let best = null;
-    if (moved < 24) {
-      best = pts.reduce((m, t) => Math.abs(t - y) < Math.abs(m - y) ? t : m, pts[0]);
-    } else {
-      const ahead = pts.filter(t => (t - f) * dir > 24);
-      if (ahead.length) best = ahead.reduce((m, t) => Math.abs(t - y) < Math.abs(m - y) ? t : m, ahead[0]);
-    }
-    if (best === null || Math.abs(best - y) > h * 1.1) return;
+    // proximity only: settle onto a section start only when the scroll already stopped close to it (never carries you to another section)
+    const best = pts.reduce((m, t) => Math.abs(t - y) < Math.abs(m - y) ? t : m, pts[0]);
+    if (Math.abs(best - y) > h * .18) return;
     glide(Math.max(0, Math.min(max, best)));
   };
   const input = dy => {
