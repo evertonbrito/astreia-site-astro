@@ -1428,3 +1428,16 @@ html body section.ksec#evidence,html body section.ksec#vision{padding-top:calc(v
 html body section.ksec:is(#mission,#evidence,#vision,#team,#join,#next),
 html body section.ksec.kcta,html body section.ksec.kfaq,html body section.k3sec{padding-top:var(--sec-top)!important}
 html body .ksec>.khead+*,html body #evidence .khead+.kwb,html body #vision .khead+*{margin-top:var(--head-gap)!important}
+/* rhythm, round 2: the same air before the footer on every page; inner 3D section on the same top; Next is a normal section on phones */
+:root{--sec-end:clamp(72px,7vw,112px)}
+@media(max-width:760px){:root{--sec-end:64px}}
+html body footer.kfoot{margin-top:var(--sec-end)!important}
+html body section.ksec.kcta,html body section.ksec#join{padding-bottom:0!important}
+html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:0!important}
+@media(max-width:760px){
+  html body .knxs{height:auto!important;min-height:0!important}
+  html body .knxs .knx-mid{gap:28px}
+  html body .knxs .knx-line{margin-top:28px}
+}
+.k3article .k3read>:first-child{margin-top:0!important}
+.k3article .k3read{margin-top:0!important;padding-top:0!important}
