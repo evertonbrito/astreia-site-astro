@@ -1419,3 +1419,12 @@ html body section.ksec.kloophead{padding-top:clamp(28px,4vw,64px)!important}
 html body section.ksec#evidence,html body section.ksec#vision{padding-top:calc(var(--fr) * 2 + 74px)!important}
 @media(max-width:760px){html body section.ksec#evidence,html body section.ksec#vision{padding-top:calc(var(--fr) * 2 + 64px)!important}}
 #evidence .kwb-tabs button{font-size:clamp(26px,min(2.5vw,4.8vh),44px)}
+
+/* ===== One rhythm for the whole site =====
+   Every content section starts the same distance below the top (the snap brings each one to the top, the menu sits there),
+   and the head of every section sits the same distance above its content. Dark framed blocks (products, loop) keep their frame. */
+:root{--sec-top:clamp(104px,calc(3.2vw + 64px),124px);--head-gap:clamp(32px,3.6vw,56px)}
+@media(max-width:760px){:root{--sec-top:92px;--head-gap:28px}}
+html body section.ksec:is(#mission,#evidence,#vision,#team,#join,#next),
+html body section.ksec.kcta,html body section.ksec.kfaq,html body section.k3sec{padding-top:var(--sec-top)!important}
+html body .ksec>.khead+*,html body #evidence .khead+.kwb,html body #vision .khead+*{margin-top:var(--head-gap)!important}

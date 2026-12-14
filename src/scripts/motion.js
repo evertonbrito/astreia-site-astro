@@ -112,8 +112,8 @@ whenReady(() => {
   /* reveals and cards growing in, tied to the scroll (both ways) */
   const blocks = $$('[data-ip]').flatMap(sec => sec.children.length > 1 ? [...sec.children] : [sec]);
   /* text and blocks come in from a blur: timed (0.5 s, paragraphs 0.7 s), staggered within each batch, and back out when scrolling up past them */
-  const sel = '[data-k], .kmq, .kmkt, .k3top > .khead, .bk-head, .bk-step, .kxp-desc, section.ksec > .brk, .khead .brk, .kback > .brk, section.ksec .khr1, #vision p, #next .knx-top, #next .knx-name, #next .kcdu, #next .knx-line, .k3sec > .brk';
-  const raw = [...$$(sel), ...blocks].filter(el => !el.closest('.kpin.has3d, .khero, .k3hero, #join, .kcta'));
+  const sel = '[data-k], .kmq, .kmkt, .k3top > .khead, .bk-head, .bk-step, .kxp-desc, section.ksec > .brk, .khead .brk, #join > .brk, .kcta > .brk, .kcxl, .kctap, .kcta .kbtns, #join .kbtns, .kback > .brk, section.ksec .khr1, #vision p, #next .knx-top, #next .knx-name, #next .kcdu, #next .knx-line, .k3sec > .brk';
+  const raw = [...$$(sel), ...blocks].filter(el => !el.closest('.kpin.has3d, .khero, .k3hero'));
   const set = new Set(raw), bl = raw.filter(el => { for (let a = el.parentElement; a; a = a.parentElement) if (set.has(a)) return false; return true; });
   const OUT = { opacity: 0, y: 16, filter: 'blur(6px)' };
   const dur = (i, el) => (el.matches('p, .khr1, .kxp-desc') ? .45 : .35);
@@ -125,18 +125,7 @@ whenReady(() => {
   });
   $$('.kpin, .kdark, .kfoot, .klf, .kasf').filter(el => !el.parentElement.closest('.kpin, .kdark, .klf, .kasf')).forEach(el => gsap.fromTo(el, { scale: .97 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 75%', scrub: .4 } }));
 
-  /* closing call: the headline rises word by word (both ways) */
-  $$('#join, .kcta').forEach(sec => {
-    const h = $('.kcxl', sec); if (!h) return;
-    sec.removeAttribute('data-ip'); gsap.set(sec, { clearProps: 'opacity,transform' });
-    const words = splitWords(h), dot = $('.kdot', h), rest = [$('.kctap', sec), $('.kbtns', sec), $(':scope > .brk', sec)].filter(Boolean);
-    /* plays whole once triggered (reverses when scrolling back up), so the words never rest half-hidden in their mask */
-    const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: h, start: 'top 85%', toggleActions: 'play none none reverse' } });
-    tl.timeScale(.55);
-    rest[2] && tl.fromTo(rest[2], { opacity: 0, y: 14, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: .3 }, 0);
-    tl.fromTo(words, { yPercent: 108, filter: 'blur(8px)' }, { yPercent: 0, filter: 'blur(0px)', ease: 'power3.out', duration: .5, stagger: .045 }, .05);
-    dot && tl.fromTo(dot, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, ease: 'back.out(3)', duration: .2 }, '>-0.1');
-    tl.fromTo(rest.slice(0, 2), { opacity: 0, y: 22, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', ease: 'power2.out', duration: .35, stagger: .08 }, '<');
-  });
+  /* closing call: no special timeline any more; it enters like every other heading (see the shared entrance above) */
+
   ScrollTrigger.sort(); ScrollTrigger.refresh();
 });
