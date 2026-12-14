@@ -1368,3 +1368,50 @@ html body section.ksec.kloophead{padding-top:clamp(28px,4vw,64px)!important}
 #evidence .kwill{--h:clamp(96px,14vh,150px);width:min(100%,calc(var(--h) * 2.143))}
 #evidence .kwill svg{height:var(--h);width:100%}
 @media(max-width:900px){#evidence .kwill{--h:104px}}
+/* Why orbit, v5: a bento of three cards: the numbers, the picture, the advantages (tabs) */
+#evidence .kwb{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;margin-top:clamp(28px,3.4vw,52px);height:clamp(440px,58vh,600px)}
+#evidence .kwb-c{border-radius:12px;background:var(--bone2);padding:clamp(20px,1.8vw,28px);min-width:0;min-height:0;position:relative;overflow:hidden}
+#evidence .kwb-stats{display:flex;flex-direction:column}
+#evidence .kwb-stats div{display:flex;flex-direction:column;gap:8px;padding:clamp(10px,1.6vh,18px) 0;border-bottom:1px solid var(--line)}
+#evidence .kwb-stats div:first-child{padding-top:0}
+#evidence .kwb-stats b{font:300 clamp(48px,min(4.6vw,8vh),84px)/.9 var(--disp);letter-spacing:-.04em;color:var(--ink)}
+#evidence .kwb-stats b i{font-style:normal;color:#E5602A}
+#evidence .kwb-stats span,#evidence .kwb-src,#evidence .kwb-stats small{font:400 11px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:rgba(11,13,12,.66)}
+#evidence .kwb-stats small{margin-top:auto;padding-top:12px}
+#evidence .kwb-img{padding:0;background:#050607}
+#evidence .kwb-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity .5s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+#evidence .kwb-img img.on{opacity:1;transform:none}
+#evidence .kwb-tag{position:absolute;left:14px;bottom:14px;padding:7px 10px;border-radius:6px;background:rgba(255,255,255,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font:400 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#F1F1EC;opacity:0;transition:opacity .4s}
+#evidence .kwb-tag.on{opacity:1}
+#evidence .kwb-pick{display:flex;flex-direction:column}
+#evidence .kwb-tabs{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(2px,.6vh,8px)}
+#evidence .kwb-tabs button{all:unset;cursor:pointer;font:300 clamp(30px,min(2.9vw,5.6vh),50px)/1.1 var(--disp);letter-spacing:-.03em;color:rgba(11,13,12,.32);transition:color .3s;display:flex;align-items:center;gap:.3em}
+#evidence .kwb-tabs button::before{content:'';width:0;height:2px;background:#E5602A;transition:width .35s cubic-bezier(.2,.7,.2,1)}
+#evidence .kwb-tabs button[aria-selected=true]{color:var(--ink)}
+#evidence .kwb-tabs button[aria-selected=true]::before{width:.5em}
+#evidence .kwb-tabs button:hover{color:rgba(11,13,12,.7)}
+#evidence .kwb-tabs button[aria-selected=true]:hover{color:var(--ink)}
+#evidence .kwb-tabs button:focus-visible{outline:2px solid #B8441A;outline-offset:4px;border-radius:4px}
+#evidence .kwb-panel{margin-top:auto;display:flex;flex-direction:column;gap:14px}
+#evidence .kwb-panel.on{animation:kwbIn .45s ease both}
+@keyframes kwbIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#evidence .kwb-panel p{margin:0;font:300 clamp(16px,1.15vw,18px)/1.45 var(--text);color:rgba(11,13,12,.8)}
+#evidence .kwb-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+#evidence .kwb-chips li{padding:6px 9px;border:1px solid rgba(11,13,12,.22);border-radius:6px;font:400 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:rgba(11,13,12,.75)}
+#evidence .kwb-src{padding-top:12px;border-top:1px solid var(--line)}
+@media(max-width:1100px){#evidence .kwb{grid-template-columns:1fr 1fr;height:auto}#evidence .kwb-img{grid-column:1/-1;grid-row:1;aspect-ratio:16/8}}
+@media(max-width:700px){
+  #evidence .kwb{grid-template-columns:1fr}
+  #evidence .kwb-img{grid-row:auto;aspect-ratio:4/3}
+  #evidence .kwb-stats b{font-size:44px}
+  #evidence .kwb-tabs button{font-size:30px}
+  #evidence .kwb-panel{margin-top:22px}
+}
+@media(prefers-reduced-motion:reduce){#evidence .kwb-img img,#evidence .kwb-panel.on{transition:none;animation:none}}
+#evidence .kwb-panel[hidden]{display:none}
+#evidence .kwb-tabs button{gap:0}
+#evidence .kwb-tabs button::before{margin-right:0;transition:width .35s cubic-bezier(.2,.7,.2,1),margin .35s cubic-bezier(.2,.7,.2,1)}
+#evidence .kwb-tabs button[aria-selected=true]::before{margin-right:.3em}
+#evidence .kwb{height:clamp(420px,52vh,580px)}
+@media(max-width:1100px){#evidence .kwb{height:auto}}
+#evidence .kwb-tabs button{color:rgba(11,13,12,.46)}
