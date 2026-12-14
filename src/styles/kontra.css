@@ -1441,3 +1441,6 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
 }
 .k3article .k3read>:first-child{margin-top:0!important}
 .k3article .k3read{margin-top:0!important;padding-top:0!important}
+/* more air: the site should breathe (same tokens, larger values) */
+:root{--sec-top:clamp(132px,calc(4.4vw + 92px),184px);--head-gap:clamp(44px,4.6vw,80px);--sec-end:clamp(120px,9vw,168px)}
+@media(max-width:760px){:root{--sec-top:112px;--head-gap:36px;--sec-end:88px}}
