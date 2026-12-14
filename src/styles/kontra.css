@@ -1444,3 +1444,14 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
 /* more air: the site should breathe (same tokens, larger values) */
 :root{--sec-top:clamp(132px,calc(4.4vw + 92px),184px);--head-gap:clamp(44px,4.6vw,80px);--sec-end:clamp(120px,9vw,168px)}
 @media(max-width:760px){:root{--sec-top:112px;--head-gap:36px;--sec-end:88px}}
+/* hero: the line and the button sit at the foot of the card, the title keeps the top */
+.khlow{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:40px}
+.khlow .khside{max-width:400px;padding-top:0;gap:20px}
+.khlow .khside p{font-size:clamp(16px,1.25vw,19px);line-height:1.45}
+.khlow .khbar{margin-top:0;padding-top:0;border-top:0}
+@media(max-width:760px){.khlow{flex-direction:column;align-items:stretch;gap:22px}.khlow .khbar{justify-content:flex-start}}
+/* Loop drawings: lines only. No shaded fills, no fine textures (panel grids, lattice, hull bands), no glow */
+.ill .sh-c,.ill .sh-v,.ill .sh-p{fill:none}
+.ill .dt,.ill .glow,.ill .dot{display:none}
+.ill .core{fill:none}
+.ill .cin{fill:none}
