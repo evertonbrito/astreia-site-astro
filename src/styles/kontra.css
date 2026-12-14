@@ -1473,3 +1473,4 @@ html body section.ksec.kloophead{padding-top:var(--sec-top)!important}
 .khin>.khrow .khside{padding-top:0;padding-bottom:.4em}
 .khin>.khbar{margin-top:clamp(16px,2vw,24px)}
 @media(max-width:760px){.khin>.khrow{align-items:flex-start}}
+.khero .khbar{display:none!important}
