@@ -330,12 +330,12 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       const small = innerWidth < 1101 || innerHeight < 700;
       const nt = () => { const n = $('.knav'), fr = parseFloat(getComputedStyle(n).top) || 14; return Math.round(n.getBoundingClientRect().height + fr * 2); };
       if (small && $('#loop .klf').offsetHeight > innerHeight - nt() + 2) return;
-      const D = small ? 40 : 60, HOLD = () => Math.round(innerHeight * (small ? .3 : .38)); // short hold: the mission plays on its own, the scroll only frames it
+      const D = small ? 70 : 120, E = small ? 24 : 40, HOLD = () => Math.round(innerHeight * (small ? .3 : .35)); // glide in as before; short hold and a quick exit (the mission plays on its own)
       const top = () => { const n = $('.knav'), fr = parseFloat(getComputedStyle(n).top) || 14; return Math.round(n.getBoundingClientRect().height + fr * 2); };
-      const tl = gsap.timeline({ defaults: { ease: 'none' } }).fromTo(card, { y: D }, { y: 0, ease: 'power1.out', duration: 2 * D }).to({}, { duration: HOLD() }).to(card, { y: -D, ease: 'power1.in', duration: 2 * D });
+      const tl = gsap.timeline({ defaults: { ease: 'none' } }).fromTo(card, { y: D }, { y: 0, ease: 'power1.out', duration: 2 * D }).to({}, { duration: HOLD() }).to(card, { y: -E, ease: 'power1.in', duration: 2 * E });
       const restart = () => { el = 0; };
       const st = ScrollTrigger.create({ trigger: '#loop', animation: tl, scrub: true, pin: '#loop', pinSpacing: true, refreshPriority: 1, invalidateOnRefresh: true,
-        start: () => 'top+=' + Math.round(parseFloat(getComputedStyle($('#loop')).paddingTop)) + ' ' + top() + 'px', end: () => '+=' + (HOLD() + 4 * D), onEnter: restart, onEnterBack: restart });
+        start: () => 'top+=' + Math.round(parseFloat(getComputedStyle($('#loop')).paddingTop)) + ' ' + top() + 'px', end: () => '+=' + (HOLD() + 2 * D + 2 * E), onEnter: restart, onEnterBack: restart });
       return () => { st.kill(); tl.kill(); gsap.set(card, { y: 0 }); };
     });
   }

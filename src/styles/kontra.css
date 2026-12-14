@@ -1459,8 +1459,17 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
 html body section.kplat#platform{margin-top:0!important;padding-top:var(--sec-top)!important}
 html body section.ksec.kloophead{padding-top:var(--sec-top)!important}
 @media(min-width:1101px) and (min-height:700px){html body section.kplat#platform{margin-top:-120px!important}} /* keep the compensation for the card's glide-in */
-@media(min-width:1101px) and (min-height:700px){html body #loop{margin-top:-60px!important}} /* matches the shorter glide (60px) */
 /* section step set to the reference the client sent (≈184px between sections at 1440 wide) */
 :root{--sec-top:clamp(140px,calc(5vw + 112px),208px)}
 @media(max-width:760px){:root{--sec-top:120px}}
 :root{--sec-end:clamp(140px,calc(5vw + 112px),208px)}@media(max-width:760px){:root{--sec-end:120px}}
+/* section spacing on the 8px grid: fixed steps per screen size instead of fluid values */
+:root{--sec-top:184px;--sec-end:184px;--head-gap:64px}
+@media(max-width:1439px){:root{--sec-top:160px;--sec-end:160px;--head-gap:56px}}
+@media(max-width:1100px){:root{--sec-top:136px;--sec-end:136px;--head-gap:48px}}
+@media(max-width:760px){:root{--sec-top:120px;--sec-end:120px;--head-gap:40px}}
+/* hero: the original arrangement (title left, line and button right), all of it moved to the foot of the card; the tag stays on top */
+.khin>.khrow{margin-top:auto;align-items:flex-end}
+.khin>.khrow .khside{padding-top:0;padding-bottom:.4em}
+.khin>.khbar{margin-top:clamp(16px,2vw,24px)}
+@media(max-width:760px){.khin>.khrow{align-items:flex-start}}
