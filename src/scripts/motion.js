@@ -76,7 +76,7 @@ whenReady(() => {
   const dur = (i, el) => (el.matches('p, .khr1, .kxp-desc') ? .7 : .5);
   gsap.set(bl, OUT);
   ScrollTrigger.batch(bl, {
-    start: 'top 92%',
+    start: 'top bottom-=12',
     onEnter: b => gsap.to(b, { opacity: 1, y: 0, filter: 'blur(0px)', duration: dur, ease: 'power2.out', stagger: .08, overwrite: true }),
     onLeaveBack: b => gsap.to(b, { ...OUT, duration: .35, ease: 'power1.in', stagger: .04, overwrite: true })
   });

@@ -1234,3 +1234,13 @@ html body section.ksec.kloophead{padding-top:clamp(28px,4vw,64px)!important}
 .knxs .kcd.kvon .kcdu b>span[data-vc-digit]{display:inline-block;opacity:0}
 .knxs .kcd .kvh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(prefers-reduced-motion:reduce){.knxs .kcd .kvc{display:none}.knxs .kcd .kcdu b>span[data-vc-digit]{opacity:1}}
+/* countdown: each unit in a card, same as the market cards (bone2, 12px radius, 20px padding) */
+.knxs .kcd{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:10px;width:100%;max-width:1320px;margin-inline:auto}
+.knxs .kcd .kcdu,.knxs .kcd .kcdu+.kcdu{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:clamp(18px,3vh,36px);padding:20px;border:0;border-radius:12px;background:var(--bone2);min-width:0}
+.knxs .kcd .kcdu b,.knxs .kcd.kvon .kcdu b{justify-content:flex-start;font-size:clamp(40px,min(7.4vw,15vh),132px)}
+.knxs .kcdu>span{font:400 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+@media(max-width:760px){
+  .knxs .kcd{grid-template-columns:1fr 1fr;gap:8px}
+  .knxs .kcd .kcdu,.knxs .kcd .kcdu+.kcdu{padding:16px;gap:16px}
+  .knxs .kcd .kcdu b,.knxs .kcd.kvon .kcdu b{font-size:min(12vw,52px)}
+}
