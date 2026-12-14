@@ -1,0 +1,91 @@
+---
+// The sheet stays in place as the illustration pans on narrow screens.
+const columns = [...'12345678'];
+const rows = [...'ABCDEFG'];
+const width = columns.length;
+const height = rows.length;
+---
+
+<div class="mission-frame" aria-hidden="true">
+  <div class="zones-top">{columns.map(n => <span>{n}</span>)}</div>
+  <div class="zones-left">{rows.map(letter => <span>{letter}</span>)}</div>
+  <svg class="zones-grid" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
+    {columns.map((_, x) => (
+      <g>
+        {x > 0 && <path d={`M${x} 0V${height}`} />}
+        <path class="minor vertical" d={`M${x + 1/3} 0V${height}M${x + 2/3} 0V${height}`} />
+      </g>
+    ))}
+    {rows.map((_, y) => (
+      <g>
+        {y > 0 && <path d={`M0 ${y}H${width}`} />}
+        <path class="minor" d={`M0 ${y + .5}H${width}`} />
+      </g>
+    ))}
+  </svg>
+  <div class="zones-right">{rows.map(letter => <span>{letter}</span>)}</div>
+  <div class="zones-bottom">{columns.map(n => <span>{n}</span>)}</div>
+</div>
+
+<style>
+  .mission-frame {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template: var(--sheet-rail) 1fr var(--sheet-rail) / var(--sheet-rail) 1fr var(--sheet-rail);
+    color: rgb(255 255 255 / 62%);
+    font: 400 clamp(10px, .76vw, 12px)/1 var(--mono);
+    pointer-events: none;
+    user-select: none;
+  }
+  /* Each inner rule runs across the entire sheet, including the four corners. */
+  .mission-frame::before, .mission-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .mission-frame::before {
+    inset-inline: calc(var(--sheet-rail) - 1px);
+    border-inline: 1px solid var(--sheet-rule);
+  }
+  .mission-frame::after {
+    inset-block: calc(var(--sheet-rail) - 1px);
+    border-block: 1px solid var(--sheet-rule);
+  }
+  .zones-top, .zones-bottom {
+    grid-column: 2;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+  }
+  .zones-top { grid-row: 1 }
+  .zones-bottom { grid-row: 3 }
+  .zones-left, .zones-right {
+    grid-row: 2;
+    display: grid;
+    grid-auto-rows: 1fr;
+  }
+  .zones-left { grid-column: 1 }
+  .zones-right { grid-column: 3 }
+  span { display: grid; place-items: center }
+  :is(.zones-top, .zones-bottom) span + span { border-left: 1px solid var(--sheet-rule) }
+  :is(.zones-left, .zones-right) span + span { border-top: 1px solid var(--sheet-rule) }
+  .zones-grid {
+    grid-area: 2 / 2;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    shape-rendering: crispEdges;
+  }
+  path {
+    vector-effect: non-scaling-stroke;
+    stroke: #fff;
+    stroke-opacity: .125;
+  }
+  .minor { stroke-opacity: .06 }
+  @media (max-width: 760px) {
+    .mission-frame { font-size: 9px }
+    .vertical { display: none }
+  }
+</style>

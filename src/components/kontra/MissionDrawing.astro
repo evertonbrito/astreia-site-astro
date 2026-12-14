@@ -1,0 +1,181 @@
+---
+import RecoveryDrawing from "./RecoveryDrawing.astro";
+
+// Shared with the path sampler in kontra.js. Both layers use the same coordinates
+// so the mobile pan keeps the linework, Thor and the HTML hotspots aligned.
+interface Props { seaLevel: number }
+const { seaLevel } = Astro.props;
+const surface = `translate(0 ${seaLevel - 430})`;
+const karman = seaLevel - (seaLevel - 92) / 4;
+const viewBox = `0 0 1200 ${seaLevel + 55}`;
+const liftOff = seaLevel - 198.6;
+const flight = `M150 ${liftOff}V206A36 36 0 0 1 186 170H1102A36 36 0 0 1 1138 206V${seaLevel - 9}`;
+const recovery = `V${seaLevel}a44 44 0 0 1 -44 44H194a44 44 0 0 1 -44 -44`;
+const downlink = `M600 205V${seaLevel - 102}`;
+const dishShell = 'M551 351Q600 371 649 351Q600 407 551 351Z';
+const stages = [[150, seaLevel - 206], [600, 170], [600, seaLevel + 44], [1138, seaLevel - 14]];
+const panels = [344, 398, 452, 506, 648, 702, 756, 810];
+const water = 'M905 430q5 -2.6 10 0' + 't10 0'.repeat(25);
+---
+
+<svg class="kls kbg" viewBox={viewBox} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  <defs>
+    <clipPath id="kDishShell"><path d={dishShell} /></clipPath>
+    <pattern id="kHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <path d="M0 0V5" stroke="#fff" stroke-width="1.3" />
+    </pattern>
+  </defs>
+  <g class="guides">
+    <path d={`M30 92H1170M30 ${karman}H1170`} stroke-dasharray="16 5 2 5" />
+  </g>
+  <g transform={surface}>
+    <path d="M30 430H905V438H30Z" fill="url(#kHatch)" opacity=".38" />
+    <path class="ground" d={`M30 430H905${water}`} />
+  </g>
+
+  <g class="track">
+    <path d={flight} />
+    <path d={`M600 138V${seaLevel - 102}`} />
+    <path class="return" d={`M1138 ${seaLevel - 9}${recovery}v8`} />
+  </g>
+  <g class="nd">
+    {stages.map(([x, y], i) => (
+      <g data-stage={i}>
+        <circle class="no" cx={x} cy={y} r="4.5" />
+        <circle class="ni" cx={x} cy={y} r="1.75" />
+      </g>
+    ))}
+  </g>
+
+  <g class="leaders">
+    <path transform={surface} d="M164 300H187L220 267M647 345L695 297V248M920 418L878 385" />
+    <path class="tessera-leader" d="M774 73H800L824 49" />
+    <path class="tessera-mobile" d="M694 118V146" />
+  </g>
+  <g class="ill">
+    <g data-o="tessera" transform="translate(600 92) scale(.68) translate(-600 -92)">
+      <path class="line" d="M344 86H856M344 98H856" />
+      {panels.map(x => (
+        <g transform={`translate(${x} 54)`}>
+          <rect class="outline" width="46" height="76" rx="2" />
+          <path class="fine" d="M3 3H43V73H3ZM13 3V73M33 3V73M3 13H43M3 23H43M3 33H43M3 43H43M3 53H43M3 63H43" />
+          <path class="line" d="M23 3V73" />
+        </g>
+      ))}
+      <path class="line" d="M394 83V101M448 83V101M502 83V101M698 83V101M752 83V101M806 83V101" />
+      <path class="outline" d="M582 55L572 18H628L618 55ZM582 129H618L625 152H575Z" />
+      <path class="line" d="M575 30H625M579 42H621M579 140H621M588 152V129M612 152V129" />
+      <path class="fine" d="M581 18L590 54M619 18L610 54M600 18V54" />
+      <path class="outline" d="M584 53H616L639 76V108L616 131H584L561 108V76Z" />
+      <path class="line" d="M587 61H613L631 79V105L613 123H587L569 105V79Z" />
+      {Array.from({length: 12}, (_, i) => (
+        <circle cx="600" cy="64" r="1.25" fill="#fff" transform={`rotate(${i * 30} 600 92)`} />
+      ))}
+      <circle class="outline" cx="600" cy="92" r="21" />
+      <circle class="line" cx="600" cy="92" r="15" />
+      <circle class="line" cx="600" cy="92" r="10" />
+      <circle cx="600" cy="92" r="2.5" fill="#fff" />
+    </g>
+    <!-- The lower port meets Thor's nose after the quarter turn. -->
+    <path class="outline" d="M592 133H608L605 137.6H595Z" />
+    <path id="kLatch" d="M592 135V138H608V135" stroke="#ff8044" stroke-width="2" opacity="0" />
+
+    <!-- The nose, forward flaps and swept aft flaps follow SpaceX's front view of Starship V3. -->
+    <g data-o="launch" transform={surface}>
+      <g class="tower">
+        <path class="outline" d="M116 427V242H121V225H124V242H130V427ZM122.5 225V217" />
+        <path class="outline" d="M114 286H132V300H114ZM132 289L143.5 285V289L132 296ZM130 318H143.5V322H130Z" />
+      </g>
+      <path class="outline" d="M143.5 318H156.5V409H143.5Z" />
+      <path class="outline" d="M143.5 324H137V330H143.5ZM156.5 324H163V330H156.5Z" />
+      <path class="outline" d="M143.5 318V257Q143.5 247 147 241Q150 234 153 241Q156.5 247 156.5 257V318Z" />
+      <path class="outline" d="M146.2 243L139.5 249V253L143.8 252ZM153.8 243L160.5 249V253L156.2 252ZM143.5 297L138 306V317H143.5ZM156.5 297L162 306V317H156.5Z" />
+      <path class="outline" d="M136 409H164V415H136ZM138 415L134 427H140L143 415ZM162 415L166 427H160L157 415Z" />
+      <path class="outline" d="M108 427H183V432H108Z" />
+    </g>
+
+    <g data-o="station" transform={surface}>
+      <!-- Operations building and equipment bays. -->
+      <path class="outline" d="M538 428V412H566V403H634V412H662V428Z" />
+      <path class="line" d="M535 427H665V430H535ZM566 407H634M571 407V427M629 407V427M566 412V427M634 412V427" />
+      <path class="fine" d="M539 416H565M635 416H662M542 420H558M542 424H558M641 420H657M641 424H657M578 427V413H592V427M585 413V427" />
+      {[599, 608, 617].map((x, i) => <rect class="lab-window line" x={x} y="413" width="6" height="6" style={`--i:${i}`} />)}
+      <path class="line" d="M545 412V406H557V412M641 412V407H653V412M648 407V391M644 395H652M646 400H650" />
+      <!-- Altitude bearing, counterweight and an articulated parabolic dish. -->
+      <path class="outline" d="M580 403V399H620V403ZM585 399L593 379H607L615 399Z" />
+      <path class="line" d="M591 387H609M588 393H612M588 398L607 383M612 398L593 383" />
+      <g class="reflector">
+        <path class="outline" d="M590 374L594 383H606L610 374Z" />
+        <path class="outline" d={dishShell} />
+        <!-- Clip in the dish's own coordinates so the ribs follow every tilt and scale. -->
+        <g clip-path="url(#kDishShell)">
+          <path class="line" d="M562 355L576 375M576 358L587 378M638 355L624 375M624 358L613 378M600 361V379" />
+          <path class="fine" d="M559 355Q600 390 641 355" />
+        </g>
+        <path class="line" d="M551 351Q600 340 649 351M551 351L596 333M649 351L604 333M575 358.4L598 334M625 358.4L602 334" />
+        <path class="outline feed" d="M595 335L597 328H603L605 335Z" />
+      </g>
+      <circle class="outline" cx="600" cy="379" r="5" />
+      <circle class="bearing" cx="600" cy="379" r="1.8" fill="white" />
+    </g>
+
+    <g transform={surface}><RecoveryDrawing part="ship" /></g>
+  </g>
+
+  <g class="cap" text-anchor="middle">
+    <text x="600" y="24" dominant-baseline="central">TESSERA · LEO 400 KM</text>
+    <text x="145" y={seaLevel + 30}>Launch PAD</text>
+    <text x="600" y={seaLevel + 30}>Ground Station</text>
+    <text x="1008" y={seaLevel + 30}>SPLASHDOWN &amp; RECOVERY</text>
+    <text class="karman" x="504" y={karman - 8} text-anchor="end">KÁRMÁN · 100 KM</text>
+  </g>
+</svg>
+
+<svg class="kls kfg" viewBox={viewBox} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  <path class="prog" id="kProg" d={flight} />
+  <path class="link" id="kLink" d={downlink} />
+  <g transform="translate(600 92)"><circle class="pulse" r="40" /><circle class="pulse p2" r="40" /></g>
+  <g class="rip" transform={`translate(1138 ${seaLevel}) scale(1 .14)`}>
+    {[1, 2, 3].map(i => <circle id={`kR${i}`} r="0" />)}
+  </g>
+  <RecoveryDrawing part="heli" />
+  <g id="kChute" opacity="0">
+    <path id="kBridle" class="line" />
+    <path id="kLines" class="fine" />
+    <g id="kCanopy">
+      <path class="outline" d="M-52 0C-51 -24 -30 -39 0 -39S51 -24 52 0Q48 -4 43 0Q37 -5 30 0Q23 -6 15 0Q8 -6 0 0Q-8 -6 -15 0Q-23 -6 -30 0Q-37 -5 -43 0Q-48 -4 -52 0Z" />
+      {[-1, 1].map(side => (
+        <g transform={`scale(${side} 1)`}>
+          <path d="M15 0Q23 -6 30 0Q29 -28 4 -38Q14 -28 15 0Z" fill="#e5602a" fill-opacity=".85" />
+          <path class="line" d="M15 0Q14 -28 4 -38Q29 -28 30 0M15 0Q23 -6 30 0" />
+          <path class="fine" d="M43 0Q40 -30 6 -38M23 -3Q21 -28 4 -38" />
+        </g>
+      ))}
+      <path class="fine" d="M0 -38V0" />
+      <path class="outline" d="M-6 -38Q0 -41 6 -38Q0 -35 -6 -38Z" />
+    </g>
+    <g id="kFolds" opacity="0">
+      <path class="outline" d="M-16 0Q-13 -5 -9 -4Q-5 -8 0 -5Q4 -7 7 -4Q13 -5 16 0Q10 2 5 0Q0 2 -6 0Q-11 1 -16 0Z" />
+      <path d="M-13 0Q-10 -3 -6 -4L-8 0ZM2 0L0 -5Q6 -4 8 0Z" fill="#e5602a" />
+      <path class="fine" d="M-8 0L-5 -4M-3 0L-2 -5M2 0L0 -5M8 0L4 -4M12 0L8 -3" />
+    </g>
+  </g>
+
+  <!-- Thor XR-1 plan view from public/models/thor.glb: (x,y) = 36 * (-X,Z).
+       Section boundaries follow the five parts in tools/thor-glb.py. -->
+  <g class="thor" id="kThor">
+    <path class="outline hull" d="M-36 -3.78
+      C-32.33 -5.61 -28.67 -7.7 -25 -8.59C-20.33 -9.78 -15.67 -10.49 -11 -10.49
+      C-7 -10.31 -3 -9.79 1 -8.57C6 -6.91 11 -5.44 16 -4.02
+      C20 -2.97 24 -2.71 28 -2.01C30 -1.65 32 -1.27 34 -.97C35 -.8 36 -.91 36 0
+      C36 .91 35 .8 34 .97C32 1.27 30 1.65 28 2.01C24 2.71 20 2.97 16 4.02
+      C11 5.44 6 6.91 1 8.57C-3 9.79 -7 10.31 -11 10.49
+      C-15.67 10.49 -20.33 9.78 -25 8.59C-28.67 7.7 -32.33 5.61 -36 3.78Z" />
+    <path class="line" d="M-36 -1.7Q-23 -5.8 -12 -5.8L0 -5.55C7 -4.8 12 -3.2 22 -2.35
+      M-36 1.7Q-23 5.8 -12 5.8L0 5.55C7 4.8 12 3.2 22 2.35" />
+    <path class="fine" d="M-17.28 -10.08V10.08M.72 -8.66V8.66M15.12 -4.25V4.25M25.92 -2.34V2.34" />
+    <rect class="line" x="-15" y="-2.85" width="13.5" height="5.7" rx="1.25" />
+  </g>
+  <path id="kRoute" d={flight} fill="none" stroke="none" />
+  <path id="kLoop" d={`${flight}${recovery}V${liftOff}`} fill="none" stroke="none" />
+</svg>

@@ -26,6 +26,14 @@ import { gsap, ScrollTrigger, $, $$, RM, whenReady, lenis } from './motion.js';
     const tr = ScrollTrigger.create({ trigger: card, start: 'top 60%', end: 'bottom 60%', onUpdate: x => { show(Math.min(b.length - 1, Math.floor(x.progress * b.length))); $('.kplist')?.style.setProperty('--p', x.progress.toFixed(3)); } });
     return () => tr.kill();
   }); ScrollTrigger.sort(); ScrollTrigger.refresh(); });
+  /* Re-align a direct link to the drawing after the products pin adds scroll space. */
+  if (location.hash === '#loop') settled.then(() => whenReady(() => {
+    const loop = $('#loop');
+    if (!loop || location.hash !== '#loop') return;
+    const target = loop.dataset.snap ? Number(loop.dataset.snap.split(',')[0]) : scrollY + loop.getBoundingClientRect().top - navTop();
+    if (lenis) lenis.scrollTo(target, { immediate: true });
+    else scrollTo(0, target);
+  }));
   function pinPlatform() {
     const D = innerWidth < 701 ? 50 : 120; /* phones: a shorter glide, the card settles almost at once */
     const top = () => { const n = $('.knav'), fr = parseFloat(getComputedStyle(n).top) || 14; return Math.round(n.getBoundingClientRect().height + fr * 2); };
@@ -178,12 +186,15 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
 {
   const svg = $('.kls.kfg'), card = $('#loop .kline');
   if (svg && card) {
-    const route = $('#kRoute'), loopP = $('#kLoop'), prog = $('#kProg'), thor = $('#kThor'), link = $('#kLink');
+    const route = $('#kRoute'), loopP = $('#kLoop'), prog = $('#kProg'), thor = $('#kThor'), link = $('#kLink'), latch = $('#kLatch');
+    const chute = $('#kChute', svg), canopy = $('#kCanopy', svg), folds = $('#kFolds', svg);
+    const bridle = $('#kBridle', svg), lines = $('#kLines', svg);
+    const splashMarker = $('.nd [data-stage="3"]', card);
     const pulses = $$('.pulse', svg), rips = ['#kR1', '#kR2', '#kR3'].map(x => $(x)), steps = $$('.kl4 li');
     const H = { ph: $('#hPh'), t: $('#hT'), a: $('#hA'), v: $('#hV'), d: $('#hD') };
     const wrap = $('.klsw'), dv = k => wrap.dataset[k].split(' ').map(Number);
     const lerpN = (a, b, t) => a + (b - a) * t, heli = $('#kHeli'), cabEl = $('#kCab'), rotEl = $('#kRot');
-    const CR = dv('cradle'), VB = dv('vb'), TP = dv('t'), DOCKX = +wrap.dataset.dock, LAB = dv('lab'), SPL = dv('splash'), IGN = dv('ign'), DISH = dv('dish');
+    const CR = dv('cradle'), VB = svg.viewBox.baseVal, TP = dv('t'), DOCKX = +wrap.dataset.dock, LAB = dv('lab'), SPL = dv('splash'), IGN = dv('ign'), DISH = dv('dish');
     const cl = v => Math.max(0, Math.min(1, v)), sm = t => t * t * (3 - 2 * t);
     const pad = n => String(Math.floor(n)).padStart(2, '0');
     const met = h => h < 24 ? `T+ ${pad(h)}:${pad(h * 60 % 60)}:${pad(h * 3600 % 60)}` : `T+ ${pad(h / 24)}d ${pad(h % 24)}h`;
@@ -203,26 +214,123 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
     const T = { k: 1, ox: 0, oy: 0 };
     const mks = $$('.kmk', wrap), tip = $('.ktip', wrap);
     const fx = $('.kfx', wrap), g = fx.getContext('2d'); let dpr = 1;
-    /* phones: the schematic is drawn taller than the frame is wide, and the view pans to keep Thor in the middle */
-    let PAN = 0, PANM = false; const klss = $$('.kls', wrap);
-    const layout = () => { const w = svg.clientWidth, h = svg.clientHeight; PANM = w > wrap.clientWidth + 2; if (!PANM) { PAN = 0; klss.forEach(x => { x.style.transform = ''; }); }
-      T.k = Math.min(w / VB[2], h / VB[3]); T.ox = (PANM ? PAN : (wrap.clientWidth - w) / 2) + (w - VB[2] * T.k) / 2 - VB[0] * T.k; T.oy = (svg.getBoundingClientRect().top - wrap.getBoundingClientRect().top) + (h - VB[3] * T.k) / 2 - VB[1] * T.k; /* the schematic can sit centred in a taller frame (phones) */
-      mks.forEach(m => { m._x = T.ox + m.dataset.x * T.k; m._y = T.oy + m.dataset.y * T.k; m.style.transform = `translate(${m._x.toFixed(1)}px,${m._y.toFixed(1)}px)`; m.hidden = m._x < 12 || m._x > wrap.clientWidth - 12; });
-      dpr = Math.min(devicePixelRatio || 1, 1.25); fx.width = Math.round(wrap.clientWidth * dpr); fx.height = Math.round(wrap.clientHeight * dpr); draw(); };
-    let open = null;
-    const NUM = { kM1: '01', kM2: '02', kM3: '03', kM4: '04' };
-    const show = m => { open = m; $('b', tip).textContent = (NUM[m.id] ? NUM[m.id] + ' · ' : '') + m.dataset.t; $('span', tip).textContent = m.dataset.d; tip.classList.add('on');
-      const tw = tip.offsetWidth, th = tip.offsetHeight, W = wrap.clientWidth, Hh = wrap.clientHeight, pl = m.dataset.pl || 'r';
-      let x, y, side;
-      if (pl === 'up') { side = 'up'; const gap = +(m.dataset.gap || 24); x = m._x - tw + 18; y = m._y - th - gap; tip.style.setProperty('--lh', (gap - 4) + 'px'); }      /* above, ending over the point */
-      else { side = 'r'; x = m._x + 26; if (x + tw > W - 8) { x = m._x - 26 - tw; side = 'l'; } y = pl === 'rb' ? m._y + 18 - th : m._y - 18; }
-      x = Math.max(4, Math.min(W - tw - 4, x)); y = Math.max(4, Math.min(Hh - th - 4, y));
-      tip.dataset.side = side; tip.style.setProperty('--lx', (m._x - x).toFixed(0) + 'px'); tip.style.setProperty('--ly', (m._y - y).toFixed(0) + 'px');
-      tip.style.transform = `translate(${x.toFixed(0)}px,${y.toFixed(0)}px)`; };
-    const hide = () => { open = null; tip.classList.remove('on'); };
-    let userTip = false, autoK = -2;
-    mks.forEach(m => { m.addEventListener('mouseenter', () => { userTip = true; show(m); }); m.addEventListener('mouseleave', () => { userTip = false; hide(); autoK = -2; }); m.addEventListener('focus', () => { m._f = performance.now(); show(m); }); m.addEventListener('blur', hide); m.addEventListener('click', e => { e.stopPropagation(); if (open === m && performance.now() - (m._f || 0) > 350) hide(); else show(m); }); });
-    document.addEventListener('click', e => { if (open && !wrap.contains(e.target) && !e.target.closest('.kl4')) hide(); });
+    /* Marker coordinates are in the drawing, the card is in screen pixels. Keep a
+       fixed band for it above the drawing when there isn't room beside a pin. */
+    let compactPort = false;
+    const klss = $$('.kls', wrap);
+    const karmanLabelY = +$('.cap .karman', wrap).getAttribute('y');
+    const labels = $$('.cap text:not(.karman)', wrap);
+    // Hide captions as a whole when the mobile camera pans past them.
+    const measureLabels = () => {
+      wrap.style.setProperty('--caption-size', Math.min(18, Math.max(10, 10 / T.k)) + 'px');
+      labels.forEach(label => {
+        label._half = label.getComputedTextLength() / 2;
+        label._center = +label.getAttribute('x');
+      });
+    };
+    let PAN = 0, PANM = false, band = 0, open = null, source = '', leaveTimer, phasePin = null;
+    const placeTip = () => {
+      if (!open) return;
+      const limits = { kM3: 245 * T.k - 24, kM4: 206 * T.k };
+      tip.style.maxWidth = !band && limits[open.id] ? limits[open.id] + 'px' : '';
+      const w = tip.offsetWidth, h = tip.offsetHeight, gap = 24;
+      let x, y;
+      if (band) {
+        x = (wrap.clientWidth - w) / 2;
+        y = Math.max(0, (Math.min(band, 88) - h) / 2);
+      } else {
+        const above = open.id === 'kM4';
+        x = above ? open._x - w + 55 * T.k : open._x + gap;
+        y = above ? open._y - h - gap : open._y - h / 2;
+        // Keep wrapped descriptions above the Kármán line label.
+        if (open.id === 'kM1') y = Math.min(y, T.oy + karmanLabelY * T.k - 16 - h);
+        x = Math.max(0, Math.min(wrap.clientWidth - w, x));
+        y = Math.max(0, Math.min(wrap.clientHeight - h, y));
+      }
+      tip.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
+    };
+    const hide = () => {
+      clearTimeout(leaveTimer);
+      open?.setAttribute('aria-expanded', 'false');
+      open = null; source = '';
+      delete wrap.dataset.inspect;
+      tip.setAttribute('aria-hidden', 'true');
+      tip.classList.remove('on');
+    };
+    const show = (m, reason) => {
+      clearTimeout(leaveTimer);
+      const changed = open !== m;
+      if (changed) open?.setAttribute('aria-expanded', 'false');
+      open = m; source = reason;
+      wrap.dataset.inspect = m.id;
+      m.setAttribute('aria-expanded', 'true');
+      $('small', tip).textContent = m.dataset.n || '';
+      $('b', tip).textContent = m.dataset.t;
+      $('span', tip).textContent = m.dataset.d;
+      tip.setAttribute('aria-hidden', 'false');
+      tip.classList.add('on');
+      placeTip();
+      if (changed && !RM) tip.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
+    };
+    const placePins = () => {
+      const W = wrap.clientWidth;
+      mks.forEach(m => {
+        const underPanel = compactPort && m.id === 'kM2';
+        m._x = T.ox + (underPanel ? 694 : m.dataset.x) * T.k;
+        m._y = T.oy + (underPanel ? 146 : m.dataset.y) * T.k;
+        m.style.transform = `translate(${m._x.toFixed(1)}px,${m._y.toFixed(1)}px)`;
+        m.hidden = m._x < 21 || m._x > W - 21;
+      });
+      labels.forEach(label => {
+        const x = T.ox + label._center * T.k, half = label._half * T.k + 5;
+        const visible = x >= half && x <= W - half;
+        css(label, 'visibility', visible ? 'visible' : 'hidden');
+      });
+    };
+    const layout = () => {
+      const w = svg.clientWidth, h = svg.clientHeight;
+      PANM = w > wrap.clientWidth + 2;
+      if (!PANM) { PAN = 0; klss.forEach(x => { x.style.transform = ''; }); }
+      band = parseFloat(getComputedStyle(wrap).paddingTop);
+      T.k = Math.min(w / VB.width, h / VB.height);
+      // Move the docking pin below the panel only if it cannot fit alongside.
+      compactPort = wrap.clientWidth / 2 < (mks[1].dataset.x - DOCKX) * T.k + 22;
+      wrap.toggleAttribute('data-compact-port', compactPort);
+      T.ox = (PANM ? PAN : (wrap.clientWidth - w) / 2) + (w - VB.width * T.k) / 2 - VB.x * T.k;
+      T.oy = (wrap.clientHeight + band - VB.height * T.k) / 2 - VB.y * T.k;
+      measureLabels();
+      placePins();
+      placeTip();
+      dpr = Math.min(devicePixelRatio || 1, 1.25);
+      fx.width = Math.round(wrap.clientWidth * dpr); fx.height = Math.round(wrap.clientHeight * dpr);
+      draw();
+    };
+    const leave = () => {
+      if (source === 'hover') leaveTimer = setTimeout(() => phasePin ? show(phasePin, 'auto') : hide(), 160);
+    };
+    const dismiss = () => {
+      phasePin = null;
+      hide();
+    };
+    mks.forEach(m => {
+      m.addEventListener('pointerenter', e => {
+        if (e.pointerType === 'mouse' && source !== 'click' && open !== m) show(m, 'hover');
+        else clearTimeout(leaveTimer);
+      });
+      m.addEventListener('pointerleave', leave);
+      m.addEventListener('click', () => {
+        if (open === m && source !== 'hover') dismiss();
+        else show(m, 'click');
+      });
+    });
+    tip.addEventListener('pointerenter', () => clearTimeout(leaveTimer));
+    tip.addEventListener('pointerleave', leave);
+    document.addEventListener('keydown', e => {
+      if (open && e.key === 'Escape') dismiss();
+    });
+    document.addEventListener('click', e => {
+      if (open && !e.target.closest('.kmk, .ktip, .kl4')) dismiss();
+    });
     /* light: canvas with additive blending */
     const sprite = (c0, c1) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, c0); gr.addColorStop(.25, c1); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); return c; };
     const SO = sprite('rgba(255,190,140,1)', 'rgba(229,96,42,.45)'), SW = sprite('rgba(255,255,255,1)', 'rgba(255,220,190,.35)'), SM = sprite('rgba(229,96,42,.9)', 'rgba(185,68,110,.25)');
@@ -234,15 +342,14 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       for (let k = 1; k <= M; k++) { let ss = S0 - len * k / M; if (ss < 0) { if (!wrapA) break; ss += TT.L; } const q = at(TT, ss), t = k / M, c = t < .35 ? mix(HEAD, MID, t / .35) : mix(MID, TAIL, (t - .35) / .65);
         if (Math.hypot(q[0] - prev[0], q[1] - prev[1]) < 60) { g.globalAlpha = a * Math.pow(1 - t, 1.4); g.strokeStyle = `rgb(${hot ? mix(c, HEAD, hot * .5) : c})`; g.lineWidth = Math.max(.6, w * (1 - t * .6)) * T.k * dpr; g.beginPath(); g.moveTo(X(prev[0]), Y(prev[1])); g.lineTo(X(q[0]), Y(q[1])); g.stroke(); }
         prev = q; } };
-    const S = { head: 0, comet: 0, heat: 0, live: 0, sp: 0, dock: 0, ign: 0 };
+    const S = { x: IGN[0], head: 0, comet: 0, heat: 0, live: 0, sp: 0, dock: 0, ign: 0 };
     let now = 0;
     const panTo = () => {
-      const r = thor.getBoundingClientRect(), wr = wrap.getBoundingClientRect(); if (!r.width && !r.height) return;
-      const W = wrap.clientWidth, w = svg.clientWidth, cx = r.left + r.width / 2 - wr.left;
-      const goal = Math.max(W - w, Math.min(0, PAN + W / 2 - cx)), d = (goal - PAN) * .07; if (Math.abs(d) < .05) return;
+      const W = wrap.clientWidth, w = svg.clientWidth, cx = T.ox + S.x * T.k;
+      const goal = Math.max(W - w, Math.min(0, PAN + W / 2 - cx)), d = (goal - PAN) * (RM ? 1 : .07); if (Math.abs(d) < .05) return;
       PAN += d; T.ox += d; klss.forEach(x => { x.style.transform = `translate3d(${PAN.toFixed(1)}px,0,0)`; });
-      mks.forEach(m => { m._x += d; m.style.transform = `translate(${m._x.toFixed(1)}px,${m._y.toFixed(1)}px)`; m.hidden = m._x < 12 || m._x > W - 12; });
-      if (open) { if (open.hidden) hide(); else show(open); }
+      placePins();
+      if (open && open.hidden && source !== 'auto') hide();
     };
     const draw = () => {
       if (PANM) panTo();
@@ -250,6 +357,7 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       const t = now / 1000;
       blob(SM, TP[0], TP[1], 60, .22 * S.live * (.8 + .2 * Math.sin(t * 3)) + .15 * S.dock);
       blob(SO, TP[0], TP[1], 22, .35 * S.live + .25 * S.dock);
+      blob(SO, DOCKX, 138, 19, .65 * S.dock);
       const pk = [];
       if (!RM) for (let i = 0; i < 3; i++) { const s = (t * 80 + i * LP.L / 3) % LP.L; pk.push(s); trail(LP, s, 70, 1.6, .7, 0, true); const q = at(LP, s); blob(SW, q[0], q[1], 5, .6); }
       const cs = S.comet ? Math.min(S.head, LT) : -1;
@@ -258,73 +366,178 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       if (S.ign) { blob(SO, IGN[0], IGN[1] - 4, 46, S.ign); blob(SW, IGN[0], IGN[1] - 4, 12, S.ign * .8); }
       if (S.live) for (let i = 0; i < 4; i++) { const u = (t * .5 + i / 4) % 1, q = at(LK, u * LK.L); blob(SO, q[0], q[1], 6, S.live * Math.sin(u * Math.PI)); blob(SW, q[0], q[1], 2.6, S.live * Math.sin(u * Math.PI)); }
       if (S.live) blob(SO, DISH[0], DISH[1], 18, .5 * S.live * (.7 + .3 * Math.sin(t * 6)));
-      if (S.splash > 0 && S.splash < 1) blob(SO, SPL[0], SPL[1], 34, .5 * Math.sin(S.splash * Math.PI));
+      if (S.splash > 0 && S.splash < 1) blob(SO, SPL[0], SPL[1], 18, .22 * Math.sin(S.splash * Math.PI));
       if (rotEl && heli.style.opacity === '1') rotEl.setAttribute('transform', `translate(2 0) scale(${Math.cos(now / 38).toFixed(2)} 1) translate(-2 0)`);
       if (S.sp) { const s = LT + (SLAB - LT) * sm(S.sp); trail(LP, s, 120, 2.4, 1); const q = at(LP, s); blob(SO, q[0], q[1], 16, .7); blob(SW, q[0], q[1], 4, .8); if (S.sp > .9) blob(SO, LAB[0], LAB[1], 26, (S.sp - .9) * 8); }
       g.globalAlpha = 1;
     };
     layout(); new ResizeObserver(layout).observe(wrap);
-    let lastP = -1;
-    const M = id => $('#' + id);
-    const set = p => {
-      p = Math.round(p * 4000) / 4000; if (p === lastP) return; lastP = p;
-      /* phases: pad · ascent · dock · run · return · splash · helicopter lift to the ship · results to the lab */
-      const A0 = .04, A1 = .30, D1 = .37, R1 = .53, B1 = .72, S1 = .75, H1 = .92;
-      const up = sm(cl((p - A0) / (A1 - A0))), dk = cl((p - A1) / (D1 - A1)), run = cl((p - D1) / (R1 - D1)), back = cl((p - R1) / (B1 - R1)), spl = cl((p - B1) / (S1 - B1)), he = cl((p - S1) / (H1 - S1)), lab = cl((p - H1) / (1 - H1));
-      let head, alt, vel, h, ph, tx, ty, ta = null;
-      /* one continuous move from the pad to the dock: no stop before the final approach */
-      const go = sm(cl((p - A0) / (D1 - A0)));
-      if (p < A1) { head = SD * go; alt = 400 * Math.pow(up, .85); vel = 7.66 * up; h = .15 * up; ph = up > 0 ? 'Ascent' : 'Standby'; }
-      else if (p < R1) { head = SD * go; alt = 400; vel = 7.66; h = .15 + 6 * dk + 24 * 21 * run; ph = run > 0 ? 'On station' : dk < 1 ? 'Docking' : 'Docked'; }
-      else { const bb = sm(back); head = SD + (LT - SD) * bb; alt = 400 * Math.pow(1 - bb, 1.25); vel = Math.max(0, 7.66 * (1 - Math.pow(bb, 3))); h = 6.15 + 24 * 21 + 1.5 * back; ph = p > S1 ? 'Recovery' : back > .55 ? 'Re-entry' : 'Return'; }
+    document.fonts.ready.then(() => { measureLabels(); placePins(); });
+    // One clock in milliseconds drives the vehicle, cards and step connectors.
+    const LIFT = 700, DOCK = 5400, RUN = 10200, HOME = 16000, END = 28500;
+    const ALIGN = 6800, CONTACT = 8300, RELEASE = 17400;
+    const DEPLOY = 19950, SPLASH = 22950, RECOVER = 23900, LAND = 27000;
+    const dropDistance = 181;
+    const hullScale = .9;
+    // Thor's nose is at local x=36. Both risers leave the pack just ahead of
+    // the payload bay, on the same side as the hatch in the recovery footage.
+    const hullPoint = (x, y, degrees) => {
+      const a = degrees * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+      return [hullScale * (x * c - y * s), hullScale * (x * s + y * c)];
+    };
+    const drawChute = (x, y, angle, age, inflate, collapse) => {
+      const ease = (a, b) => sm(cl((age - a) / (b - a)));
+      const extend = ease(0, 620);
+      const swell = ease(570, 860) - ease(860, 1300);
+      const [px, py] = hullPoint(10, 5.8, angle);
+      const tilt = -38 * (1 - ease(0, 390)) + Math.sin(age / 340) * 4 * (1 - collapse);
+      attr(chute, 'transform', `translate(${x + px} ${y + py}) rotate(${tilt})`);
+
+      // The folded fabric streams out lengthwise before the skirt spreads.
+      const span = (.04 + .06 * extend + .9 * inflate + .055 * swell) * (1 - .7 * collapse);
+      const depth = (.02 + .98 * extend - .08 * swell) * (1 - .88 * collapse);
+      const height = (102 * extend - 12 * inflate) * (1 - collapse) - 9 * collapse;
+      const offset = collapse * 50;
+      const folded = sm(cl((collapse - .58) / .4));
+      attr(canopy, 'transform', `translate(${offset} ${-height}) scale(${span} ${depth})`);
+      css(canopy, 'opacity', (1 - folded).toFixed(2));
+      css(folds, 'opacity', folded.toFixed(2));
+      if (folded) attr(folds, 'transform', `translate(${offset} ${-height}) scale(${span * 3.25} ${depth * 7})`);
+
+      // Rotate the hatch endpoints back into the swinging canopy's frame.
+      const [dx, dy] = hullPoint(4.2, -1.25, angle - tilt);
+      const cord = rim => {
+        const side = rim < 0 ? 1 : -1;
+        const end = offset + rim * span;
+        const slack = collapse * (1 - collapse) * 38;
+        return `M${side * dx} ${side * dy}Q${(side * dx + end) / 2} ${(side * dy - height) / 2 + slack} ${end} ${-height}`;
+      };
+      attr(bridle, 'd', [-52, -15, 15, 52].map(cord).join(''));
+      attr(lines, 'd', [-43, -30, 30, 43].map(cord).join(''));
+      css(bridle, 'opacity', (1 - collapse).toFixed(2));
+      css(lines, 'opacity', (inflate * (1 - collapse)).toFixed(2));
+    };
+    const starts = [0, DOCK, RUN, HOME, END];
+    let raf = 0, elapsed = 0, last = 0, lastPhase = -1;
+    let progress = 0, seekFrom = 0, seekStart = -Infinity;
+    const set = time => {
+      const fraction = (a, b) => cl((time - a) / (b - a));
+      const phase = time < DOCK ? 0 : time < RUN ? 1 : time < HOME ? 2 : 3;
+      const up = sm(fraction(LIFT, DOCK)), dk = fraction(DOCK, RUN), run = fraction(RUN, HOME);
+      const back = fraction(RELEASE, DEPLOY), drop = fraction(DEPLOY, SPLASH);
+      const spl = fraction(SPLASH, RECOVER), he = fraction(RECOVER, LAND), lab = fraction(LAND, END);
+      const inflate = sm(fraction(DEPLOY + 340, DEPLOY + 1040)), collapse = sm(fraction(SPLASH + 40, RECOVER - 250));
+      // Point the nose up at Tessera's lower port before closing the gap.
+      const turn = sm(fraction(DOCK, ALIGN + 250)) - sm(fraction(HOME + 500, RELEASE));
+      const coupled = sm(fraction(ALIGN + 250, CONTACT)) - sm(fraction(HOME, HOME + 550));
+      const locked = sm(fraction(CONTACT - 80, CONTACT + 180)) - sm(fraction(HOME, HOME + 180));
+      let head, alt, vel, h, ph, tx, ty;
+      const go = sm(fraction(LIFT, ALIGN));
+      if (time < DOCK) { head = SD * go; alt = 400 * Math.pow(up, .85); vel = 7.66 * up; h = .15 * up; ph = up > 0 ? 'Ascent' : 'Standby'; }
+      else if (time < HOME) { head = SD * go; alt = 400; vel = 7.66; h = .15 + 6 * dk + 24 * 21 * run; ph = run > 0 ? 'On station' : time < CONTACT ? 'Docking' : 'Docked'; }
+      else {
+        // Meet the opening canopy at flight speed, then ease into a slow final descent.
+        const approach = back * back * (2 - back);
+        const descent = .51 * (1 - (1 - drop) ** 7) + .49 * drop * (1.45 - .45 * drop);
+        head = lerpN(SD, LT - dropDistance, approach) + dropDistance * descent;
+        const bb = (head - SD) / (LT - SD);
+        alt = 400 * Math.pow(1 - bb, 1.25); vel = Math.max(0, 7.66 * (1 - Math.pow(bb, 3)));
+        h = 6.15 + 24 * 21 + 1.5 * bb;
+        ph = time >= SPLASH ? 'Recovery' : time >= DEPLOY ? 'Descent' : back > .55 ? 'Re-entry' : 'Return';
+      }
       const heat = back > .5 && back < .98 ? Math.sin(cl((back - .5) / .48) * Math.PI) : 0;
-      const moving = (p > A0 && p < A1) || (p >= A1 && dk < 1) || (p >= R1 && back < 1);
-      /* Thor: along the route, then floating, then on the hook, then in the cradle */
-      const q = at(RT, Math.max(10, Math.min(head, LT - 6)));
-      tx = q[0]; ty = q[1]; let rot = q[2] * 180 / Math.PI;
-      const HV = SPL[1] - 92, fl = SPL[1] - 5;
+      const moving = (time > LIFT && time < ALIGN) || (time >= RELEASE && back < 1);
+      const q = at(RT, Math.max(10, head));
+      tx = lerpN(q[0], DOCKX, turn);
+      ty = q[1] + 16 * (turn - coupled);
+      let rot = q[2] * 180 / Math.PI - 90 * turn;
+      css(latch, 'opacity', locked.toFixed(2));
+      const HV = SPL[1] - 133, fl = SPL[1] - 5;
       let hx = 1290, hy = 150, cab = 0, hOn = 0;
-      if (p >= B1) { const t = sm(cl(spl * 1.6)); rot = rot + (0 - rot) * t; ty = lerpN(ty, fl, t); tx = SPL[0]; }
-      if (p >= S1) {
+      const chuteVisible = time >= DEPLOY && time < RECOVER;
+      css(splashMarker, 'opacity', (1 - sm(fraction(SPLASH - 950, SPLASH - 550)) + sm(fraction(RECOVER + 1400, RECOVER + 1650))).toFixed(2));
+      css(chute, 'opacity', chuteVisible ? (sm(fraction(DEPLOY, DEPLOY + 100)) * (1 - sm(fraction(RECOVER - 240, RECOVER)))).toFixed(3) : '0');
+      // Level out before extraction. Tension raises the nose, then the swing damps out.
+      rot += 76 * sm(fraction(DEPLOY - 305, DEPLOY + 290));
+      if (chuteVisible) {
+        const age = time - DEPLOY;
+        const swing = Math.sin((age - 520) / 225) * Math.exp(-Math.max(0, age - 900) / 1060);
+        tx = SPL[0] + 4 * swing * inflate * (1 - collapse);
+        rot += (21 + 8 * swing) * inflate - (7 + 8 * swing) * sm(fraction(SPLASH - 470, SPLASH + 320));
+        if (time >= SPLASH) {
+          const settle = cl(spl * 2.5);
+          ty = fl - 4 * (1 - settle) ** 2 + 1.4 * Math.sin(spl * Math.PI * 3) * (1 - spl);
+        }
+        drawChute(tx, ty, rot, age, inflate, collapse);
+      }
+      if (time >= RECOVER) {
         const a = cl(he / .24), b2 = cl((he - .24) / .16), c = cl((he - .40) / .18), d = cl((he - .58) / .26), e = cl((he - .84) / .16);
         hOn = 1; hx = lerpN(1290, SPL[0], sm(a)); hy = lerpN(150, HV, sm(a)) + Math.sin(now / 420) * 1.2;
-        rot = 0; tx = SPL[0]; ty = fl;
+        rot = 180; tx = SPL[0]; ty = fl;
         if (b2 > 0) cab = (fl - 8 - hy) * sm(b2);
         if (c > 0) { ty = lerpN(fl, hy + 34, sm(c)); cab = ty - 8 - hy; }
         if (d > 0) { hx = lerpN(SPL[0], CR[0], sm(d)); tx = hx; ty = hy + 34; cab = 26; }
         if (e > 0) { hx = CR[0]; tx = CR[0]; ty = lerpN(hy + 34, CR[1], sm(e)); cab = ty - 8 - hy; }
-        if (p >= H1) { const x = sm(lab); hx = lerpN(CR[0], 1300, x); hy = lerpN(HV, 120, x); tx = CR[0]; ty = CR[1]; cab = Math.max(0, (CR[1] - 8 - HV) * (1 - x * 3)); }
+        if (time >= LAND) { const x = sm(lab); hx = lerpN(CR[0], 1300, x); hy = lerpN(HV, 120, x); tx = CR[0]; ty = CR[1]; cab = Math.max(0, (CR[1] - 8 - HV) * (1 - x * 3)); }
       }
-      attr(thor, 'transform', `translate(${tx.toFixed(1)} ${ty.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(.9)`);
-      css(thor, 'opacity', p < A0 ? '0' : '1');
+      S.x = tx;
+      attr(thor, 'transform', `translate(${tx.toFixed(1)} ${ty.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${hullScale})`);
+      css(thor, 'opacity', time < LIFT ? '0' : '1');
       attr(heli, 'transform', `translate(${hx.toFixed(1)} ${hy.toFixed(1)})`); css(heli, 'opacity', hOn ? '1' : '0');
       attr(cabEl, 'd', `M2 4 V${(4 + Math.max(0, cab)).toFixed(1)}`);
       css(prog, 'strokeDasharray', `${head.toFixed(1)} ${LT + 400}`);
-      Object.assign(S, { head, comet: moving ? 1 : 0, heat, live: run > 0 && run < 1 ? Math.min(1, Math.sin(run * Math.PI) * 3) : 0, sp: lab, splash: spl, dock: Math.sin(dk * Math.PI) * (p < D1 + .02 ? 1 : 0), ign: p > .02 && p < .1 ? Math.sin(cl((p - .02) / .08) * Math.PI) : 0 });
+      const suspended = sm(fraction(DEPLOY - 90, DEPLOY + 260)) - sm(fraction(RECOVER - 120, RECOVER + 320));
+      css(prog, 'opacity', (1 - .9 * suspended).toFixed(3));
+      Object.assign(S, { head, comet: moving ? 1 : 0, heat, live: run > 0 && run < 1 ? Math.min(1, Math.sin(run * Math.PI) * 3) : 0, sp: lab, splash: spl, dock: locked, ign: Math.sin(fraction(350, 1800) * Math.PI) });
       pulses.forEach((c, i) => { const k = run > 0 && run < 1 ? ((run * 5 + i * .5) % 1) : 0; attr(c, 'r', (28 + 42 * k).toFixed(1)); css(c, 'opacity', run > 0 && run < 1 ? ((1 - k) * .6).toFixed(2) : '0'); });
       css(link, 'opacity', run > 0 && run < 1 ? '1' : '0');
-      rips.forEach((c, i) => { const k = cl(spl * 1.2 - i * .2 + (p > S1 ? he * 2 : 0)); attr(c, 'r', (6 + 50 * Math.min(1, k)).toFixed(1)); css(c, 'opacity', p >= B1 && he < .5 ? ((1 - Math.min(1, k)) * .9).toFixed(2) : '0'); });
+      rips.forEach((c, i) => { const k = cl(spl * 1.2 - i * .2 + he * 2); attr(c, 'r', (6 + 50 * Math.min(1, k)).toFixed(1)); css(c, 'opacity', time >= SPLASH && he < .5 ? ((1 - Math.min(1, k)) * .9).toFixed(2) : '0'); });
       txt(H.ph, ph); txt(H.t, met(h)); txt(H.a, `${Math.round(alt)} km`); txt(H.v, `${vel.toFixed(2)} km/s`);
-      const k = p < A0 ? -1 : p < A1 ? 0 : p < D1 ? 1 : p < R1 ? 2 : 3;
-      steps.forEach((li, i) => { tog(li, 'on', i <= k); tog(li, 'cur', i === Math.max(0, k)); });
-      /* descriptions open only on click/tap; an automatic one closes if the scroll moves on */
-      if (open && !userTip) hide();
-      if (steps[0]) { const f = steps[0].closest('.klf'); if (f && f.dataset.st !== String(Math.max(0, k))) f.dataset.st = Math.max(0, k); }
-      tog(M('kM1'), 'on', k <= 0); tog(M('kM2'), 'on', k === 1 || k === 2); tog(M('kM3'), 'on', (run > 0 && run < 1) || p > H1); tog(M('kM4'), 'on', p > B1 && p <= H1);
+      if (phase !== lastPhase) {
+        lastPhase = phase;
+        card.dataset.st = phase;
+        steps.forEach((li, i) => {
+          tog(li, 'cur', i === phase);
+          tog(li, 'done', i < phase);
+          tog(mks[i], 'on', i === phase);
+          $('button', li).setAttribute('aria-current', i === phase ? 'step' : 'false');
+        });
+        phasePin = mks[phase];
+        show(phasePin, 'auto');
+      }
+      // Ease each line into the next circle. Interpolate a manual jump as well.
+      const target = Math.min(steps.length - 1, phase + sm(fraction(starts[phase], starts[phase + 1])));
+      progress = lerpN(seekFrom, target, sm(cl((now - seekStart) / 480)));
+      steps.forEach((li, i) => {
+        const fill = cl(progress - i).toFixed(4);
+        if (li._fill !== fill) { li._fill = fill; li.style.setProperty('--sp', fill); }
+      });
       if (RM || !raf) draw();
     };
-    /* automatic: the mission plays on a loop while the section is on screen; the steps jump to a phase */
-    const DUR = 18000, STARTS = [.04, .30, .37, .53, 1], play = $('.kplay', card);
-    let raf = 0, el = 0, last = 0, paused = false, P = 0;
-    const phaseOf = p => p < .30 ? 0 : p < .37 ? 1 : p < .53 ? 2 : 3;
-    const bars = () => { const i = phaseOf(P), a = i ? STARTS[i] : 0, b = STARTS[i + 1]; steps.forEach((li, j) => li.style.setProperty('--sp', j < i ? 1 : j > i ? 0 : cl((P - a) / (b - a)).toFixed(3))); };
-    const tick = ts => { now = ts; if (!paused) { el += Math.min(64, ts - (last || ts)); P = (el % DUR) / DUR; set(P); bars(); } last = ts; draw(); raf = requestAnimationFrame(tick); };
+    const tick = ts => {
+      const delta = Math.min(64, ts - (last || ts));
+      now += delta;
+      if (!open || source === 'auto') {
+        elapsed = (elapsed + delta) % END;
+        set(elapsed);
+      }
+      last = ts; draw(); raf = requestAnimationFrame(tick);
+    };
     const start = () => { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } }, stop = () => { cancelAnimationFrame(raf); raf = 0; };
-    steps.forEach((li, i) => { li.tabIndex = 0; li.setAttribute('role', 'button'); const go = () => { el = (i ? STARTS[i] : 0) * DUR + 1; P = el / DUR; set(P); bars(); if (paused || !raf) draw(); }; li.addEventListener('click', go); li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
-    if (play) play.addEventListener('click', () => { paused = !paused; play.classList.toggle('off', paused); play.setAttribute('aria-label', paused ? 'Play mission' : 'Pause mission'); });
-    set(0);
-    if (RM) { set(.45); P = .45; bars(); draw(); }
-    else new IntersectionObserver(([e]) => { e.isIntersecting ? start() : stop(); }, { threshold: .15 }).observe(card);
+    // With reduced motion, each button selects a representative still.
+    const stills = [2350, CONTACT + 750, RUN + 2900, SPLASH - 1300];
+    steps.forEach((li, i) => {
+      $('button', li).addEventListener('click', () => {
+        lastPhase = -1;
+        // A replay starts at its own node. Only fill intervening lines when advancing.
+        seekFrom = Math.min(progress, i);
+        seekStart = RM ? -Infinity : now;
+        elapsed = RM ? stills[i] : starts[i];
+        set(elapsed);
+      });
+    });
+    set(RM ? stills[2] : 0);
+    if (!RM) new IntersectionObserver(([e]) => { e.isIntersecting ? start() : stop(); }, { threshold: .15 }).observe(card);
     /* big screens: the section settles in the centre for a moment (soft glide in and out), the mission restarts from launch */
     if (!RM) gsap.matchMedia().add('(min-width:0px)', () => {
       const small = innerWidth < 1101 || innerHeight < 700;
@@ -333,7 +546,9 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       const D = small ? 70 : 120, E = small ? 24 : 40, HOLD = () => Math.round(innerHeight * (small ? .3 : .35)); // glide in as before; short hold and a quick exit (the mission plays on its own)
       const top = () => { const n = $('.knav'), fr = parseFloat(getComputedStyle(n).top) || 14; return Math.round(n.getBoundingClientRect().height + fr * 2); };
       const tl = gsap.timeline({ defaults: { ease: 'none' } }).fromTo(card, { y: D }, { y: 0, ease: 'power1.out', duration: 2 * D }).to({}, { duration: HOLD() }).to(card, { y: -E, ease: 'power1.in', duration: 2 * E });
-      const restart = () => { el = 0; };
+      const restart = () => {
+        if (!open || source === 'auto') { elapsed = 0; lastPhase = -1; seekStart = -Infinity; }
+      };
       const st = ScrollTrigger.create({ trigger: '#loop', animation: tl, scrub: true, pin: '#loop', pinSpacing: true, refreshPriority: 1, invalidateOnRefresh: true,
         start: () => 'top+=' + Math.round(parseFloat(getComputedStyle($('#loop')).paddingTop)) + ' ' + top() + 'px', end: () => '+=' + (HOLD() + 2 * D + 2 * E), onEnter: restart, onEnterBack: restart,
         onRefresh: s => { $('#loop').dataset.snap = Math.round(s.start + 2 * D) + ',' + Math.round(s.start + 2 * D + HOLD()); } });
