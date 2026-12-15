@@ -3,9 +3,10 @@ import RecoveryDrawing from "./RecoveryDrawing.astro";
 
 // Shared with the path sampler in kontra.js. Both layers use the same coordinates
 // so the mobile pan keeps the linework, Thor and the HTML hotspots aligned.
-interface Props { seaLevel: number }
-const { seaLevel } = Astro.props;
+interface Props { seaLevel: number; recoveryDeck: number }
+const { seaLevel, recoveryDeck } = Astro.props;
 const surface = `translate(0 ${seaLevel - 430})`;
+const ship = `translate(0 ${recoveryDeck - 420})`;
 // Keep the guide 22 drawing units above the top of the launch tower.
 const karman = seaLevel - 235;
 const viewBox = `0 0 1200 ${seaLevel + 55}`;
@@ -53,7 +54,7 @@ const water = 'M905 430q5 -2.6 10 0' + 't10 0'.repeat(25);
     <path data-stage="1" class="tessera-leader" d="M774 73H800L824 49" />
     <path data-stage="1" class="tessera-mobile" d="M694 118V146" />
     <path data-stage="2" transform={surface} d="M647 345L695 297V248" />
-    <path data-stage="3" transform={surface} d="M920 418L878 385" />
+    <path data-stage="3" transform={ship} d="M920 418L878 385" />
   </g>
   <g class="ill">
     <g data-stage="1" data-o="tessera" transform="translate(600 92) scale(.68) translate(-600 -92)">
@@ -122,7 +123,7 @@ const water = 'M905 430q5 -2.6 10 0' + 't10 0'.repeat(25);
       <circle class="bearing" cx="600" cy="379" r="1.8" fill="white" />
     </g>
 
-    <g transform={surface}><RecoveryDrawing part="ship" /></g>
+    <g transform={ship}><RecoveryDrawing part="ship" /></g>
   </g>
 
   <g class="cap" text-anchor="middle">

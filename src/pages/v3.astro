@@ -37,11 +37,13 @@ const proof = [
 ]
 const edge = [['01', 'No crew on board', 'Robots and AI run the lab around the clock.'], ['02', 'Results come home', 'Thor brings the samples back to Earth.'], ['03', 'Built to repeat', 'A reusable loop, flight after flight.']];
 const seaLevel = 530;
+// The hull extends 20 units below the deck. Leave room for the wave crests.
+const recoveryDeck = seaLevel - 23;
 const missionSteps = [
   ['01', 'Up', 'Launch', 'Starship carries Thor into low Earth orbit.', 220, seaLevel - 163],
   ['02', 'Dock', 'Tessera', 'The orbital lab receives Thor and transfers the samples inside.', 824, 49],
   ['03', 'Run', 'Ground station', 'Tessera sends data to your lab while the experiment runs.', 695, seaLevel - 182],
-  ['04', 'Home', 'Recovery', 'A parachute slows Thor for splashdown. A helicopter lifts it onto the recovery deck.', 878, seaLevel - 45],
+  ['04', 'Home', 'Recovery', 'A parachute slows Thor for splashdown. A helicopter lifts it onto the recovery deck.', 878, recoveryDeck - 35],
 ] as const;
 const market = [
   ['$6B', 'In-space manufacturing market expected by 2034, up from $1.5B in 2025.', 'Fortune Business Insights, 2026'],
@@ -168,8 +170,8 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
 <section class="kloop" id="loop">
   <div class="klf kline">
     <MissionFrame />
-    <div class="klsw sch" data-t="600 92" data-dock="600" data-lab={`600 ${seaLevel + 44}`} data-splash={`1138 ${seaLevel}`} data-cradle={`983.4 ${seaLevel - 19.1}`} data-ign={`150 ${seaLevel}`} data-dish={`600 ${seaLevel - 102}`}>
-      <MissionDrawing seaLevel={seaLevel} />
+    <div class="klsw sch" data-t="600 92" data-dock="600" data-lab={`600 ${seaLevel + 44}`} data-splash={`1138 ${seaLevel}`} data-cradle={`983.4 ${recoveryDeck - 9.4}`} data-ign={`150 ${seaLevel}`} data-dish={`600 ${seaLevel - 102}`}>
+      <MissionDrawing seaLevel={seaLevel} recoveryDeck={recoveryDeck} />
       <canvas class="kfx" aria-hidden="true"></canvas>
       <div class="kmks">
         {missionSteps.map(([n, , title, detail, x, y], i) => (
