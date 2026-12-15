@@ -217,17 +217,32 @@ function reveal(el) {
   }
 }
 
-// Hold the outgoing panel in place and fade it as the next one expands over it.
+// One unit of timeline progress is a full viewport of overlap.
 function coverSection(outgoing, incoming) {
-  incoming.classList.add('expanding');
-  gsap.timeline({
+  const tl = gsap.timeline({
     scrollTrigger: {
       trigger: incoming.parentElement, start: 'top bottom', end: 'top top',
       scrub: true, invalidateOnRefresh: true,
+      toggleClass: { targets: outgoing.parentElement, className: 'being-covered' },
     },
-  })
-    .to(outgoing, { y: () => innerHeight, opacity: 0, ease: 'none' }, 0)
-    .fromTo(incoming, { scale: .9 }, { scale: 1, borderRadius: 0, ease: 'sine.inOut' }, 0);
+  });
+  tl.to(outgoing, { y: () => innerHeight, duration: 1, ease: 'none' }, 0);
+
+  // Light sheets dim gently. Dark scenes recede into black before the edge reaches the top.
+  if (outgoing.matches('.ksec')) {
+    tl.to(outgoing, { opacity: .74, duration: .5, ease: 'none' }, .5);
+  } else {
+    tl.to(outgoing, {
+      opacity: 0, scale: .9, yPercent: -15, duration: 2 / 3, ease: 'power2.inOut',
+    }, .8 - 2 / 3);
+  }
+
+  // Expand only the edges so the typography stays at its final size.
+  tl.fromTo(incoming, {
+    clipPath: () => `inset(0px ${innerWidth < 761 ? 12 : 24}px 0px round 16px 16px 0px 0px)`,
+  }, {
+    clipPath: 'inset(0px 0px 0px round 0px 0px 0px 0px)', duration: .4, ease: 'none',
+  }, .5);
 }
 
 function revealSections() {

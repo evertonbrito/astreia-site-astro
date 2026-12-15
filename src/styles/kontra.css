@@ -1156,15 +1156,14 @@ html body #platform .kpm{margin-top:0}
 .khome #platform .kpin{box-shadow:0 0 0 1px #030405}
 @media(prefers-reduced-motion:no-preference){
   .khome #loop{
-    margin-top:var(--sec-top);padding:0;scroll-margin-top:0
+    position:relative;margin-top:var(--sec-top);padding:0;scroll-margin-top:0
   }
   /* Override ScrollTrigger's fractional inline top while a panel is fixed. */
   .khome :is(#loop,[data-cover]){top:0!important}
   #loop .kline{height:100vh;height:100dvh;box-shadow:0 0 0 1px #000}
-  .khome [data-cover]>.expanding{
-    --cover-radius:calc(var(--r) + var(--fr));
-    border-radius:var(--cover-radius) var(--cover-radius) 0 0;
-    transform-origin:center top
+  /* Back the translated panel and the exposed margins of the next sheet with black. */
+  .khome .being-covered::before{
+    content:"";position:absolute;inset:0 0 -100vh;background:#000;pointer-events:none
   }
 }
 /* Leave the controls and flight profile side by side on short landscape screens. */
