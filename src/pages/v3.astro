@@ -139,34 +139,7 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
   <dl class="kproof" data-k aria-label="Use cases">{proof.map(([k, v]) => <div><dt class="brk">{k}</dt><dd>{v}</dd></div>)}</dl>
 </section>
 
-<!-- 4 TESSERA · 5 THOR: orange card ("Services.") -->
-<section class="kplat" id="platform">
-  <div class="kpin">
-    <div class="kpg">
-      <div class="kpl">
-      <span class="brk dk">[ Products ]</span>
-      <ol class="kplist" role="tablist" style="--p:0"><span class="kptrack" aria-hidden="true"><i></i></span>{platform.map((p, i) => <li id={p.id}><button role="tab" class={i === 0 ? 'on' : ''} data-i={i}><span class="kpk">{p.k}</span></button></li>)}</ol>
-      </div>
-      <div class="kpimg">{platform.map((p, i) => <img src={p.img} alt={p.k} class={i === 0 ? 'on' : ''} loading="lazy">)}</div>
-      <div class="kptx">{platform.map((p, i) => (
-        <div class={`kpi ${i === 0 ? 'on' : ''}`}>
-          <h3 class="kl2 dk kpit">{p.title}<i>.</i></h3>
-          <p>{p.d}</p>
-          <dl class="kspecs">{p.specs.map(([k, x]) => <div><dt>{k}</dt><dd>{x}</dd></div>)}</dl>
-          <div class="kpm"><a class="kbtn kexp" href={`/v3/${p.id}`}>{p.link} <b set:html={arrow}></b></a></div>
-        </div>
-      ))}</div>
-    </div>
-  </div>
-</section>
-
-
-<!-- 4 HOW IT WORKS: the loop as a line drawing that draws itself with the scroll -->
-<section class="ksec kloophead">
-  <span class="brk">[ How it works ]</span>
-  <div class="khead tight"><h2 class="kxl" data-k>Up. Run. Home<i>.</i></h2><p class="khr1">Two vehicles, one loop. Thor makes the trip, Tessera does the work.</p></div>
-  <ol class="kedge" data-k>{edge.map(([n, k, d]) => <li><span class="brk">{n}</span><b>{k}</b><span>{d}</span></li>)}</ol>
-</section>
+<!-- 3 MISSION DIAGRAM -->
 <section class="kloop" id="loop">
   <div class="klf kline">
     <MissionFrame />
@@ -210,6 +183,34 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
       </aside>
     </div>
   </div>
+</section>
+
+<!-- 4 TESSERA · 5 THOR: orange card ("Services.") -->
+<section class="kplat" id="platform">
+  <div class="kpin">
+    <div class="kpg">
+      <div class="kpl">
+      <span class="brk dk">[ Products ]</span>
+      <ol class="kplist" role="tablist" style="--p:0"><span class="kptrack" aria-hidden="true"><i></i></span>{platform.map((p, i) => <li id={p.id}><button role="tab" class={i === 0 ? 'on' : ''} data-i={i}><span class="kpk">{p.k}</span></button></li>)}</ol>
+      </div>
+      <div class="kpimg">{platform.map((p, i) => <img src={p.img} alt={p.k} class={i === 0 ? 'on' : ''} loading="lazy">)}</div>
+      <div class="kptx">{platform.map((p, i) => (
+        <div class={`kpi ${i === 0 ? 'on' : ''}`}>
+          <h3 class="kl2 dk kpit">{p.title}<i>.</i></h3>
+          <p>{p.d}</p>
+          <dl class="kspecs">{p.specs.map(([k, x]) => <div><dt>{k}</dt><dd>{x}</dd></div>)}</dl>
+          <div class="kpm"><a class="kbtn kexp" href={`/v3/${p.id}`}>{p.link} <b set:html={arrow}></b></a></div>
+        </div>
+      ))}</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="ksec kloophead">
+  <span class="brk">[ How it works ]</span>
+  <div class="khead tight"><h2 class="kxl" data-k>Up. Run. Home<i>.</i></h2><p class="khr1">Two vehicles, one loop. Thor makes the trip, Tessera does the work.</p></div>
+  <ol class="kedge" data-k>{edge.map(([n, k, d]) => <li><span class="brk">{n}</span><b>{k}</b><span>{d}</span></li>)}</ol>
 </section>
 
 <!-- 6 APPLICATIONS: why orbit (evidence) + one lab, many fields -->
