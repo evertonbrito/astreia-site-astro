@@ -4,11 +4,14 @@ if (document.querySelector('[data-kx3]')) import('./xp3d.js');
 /* Inner pages · menus, reveals, product tour, contact form structure, UTC clock. No sending: the form is a preview. */
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-/* menus (V2 .dd, V3 .kdd), V2 burger, V2 nav solid */
-['.dd', '.kdd'].forEach(sel => {
-  $$(`${sel} > button`).forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const d = b.parentElement, o = !d.classList.contains('open'); $$(sel).forEach(x => x.classList.remove('open')); d.classList.toggle('open', o); }));
-  document.addEventListener('click', () => $$(sel).forEach(x => x.classList.remove('open')));
-});
+/* V2 menus. The V3 header handles its own disclosures. */
+$$('.dd > button').forEach(b => b.addEventListener('click', e => {
+  e.stopPropagation();
+  const d = b.parentElement, open = !d.classList.contains('open');
+  $$('.dd.open').forEach(x => x.classList.remove('open'));
+  d.classList.toggle('open', open);
+}));
+document.addEventListener('click', () => $$('.dd.open').forEach(x => x.classList.remove('open')));
 const burger = $('.burger'), mnav = $('#mnav');
 burger?.addEventListener('click', () => { const o = burger.getAttribute('aria-expanded') !== 'true'; burger.setAttribute('aria-expanded', String(o)); mnav?.classList.toggle('on', o); });
 const nav = $('#nav.nav');

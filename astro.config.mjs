@@ -8,6 +8,7 @@ const deps = [
   'gsap/InertiaPlugin', 'gsap/ScrambleTextPlugin', 'gsap/CustomEase', 'lenis',
   'three',
   'three/addons/loaders/GLTFLoader.js', 'three/addons/loaders/DRACOLoader.js',
+  'three/addons/libs/meshopt_decoder.module.js',
   'three/addons/environments/RoomEnvironment.js',
   'three/addons/postprocessing/EffectComposer.js', 'three/addons/postprocessing/RenderPass.js',
   'three/addons/postprocessing/ShaderPass.js', 'three/addons/postprocessing/OutputPass.js',

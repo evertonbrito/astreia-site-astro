@@ -91,20 +91,11 @@ function watchCard(card, setup) {
 }
 
 /* moment: Thor crosses its frame with the scroll */
-if (!RM) gsap.fromTo('.kmimg .thr', { xPercent: 30, yPercent: -50, rotation: -5 }, { xPercent: -25, yPercent: 60, rotation: 4, ease: 'none', scrollTrigger: { trigger: '.kmimg', start: 'top bottom', end: 'bottom top', scrub: .6 } });
+if (!RM && $('.kmimg .thr')) gsap.fromTo('.kmimg .thr', { xPercent: 30, yPercent: -50, rotation: -5 }, { xPercent: -25, yPercent: 60, rotation: 4, ease: 'none', scrollTrigger: { trigger: '.kmimg', start: 'top bottom', end: 'bottom top', scrub: .6 } });
 
 /* faq: one open at a time */
 $$('.kqi').forEach(d => d.addEventListener('toggle', () => { if (d.open) $$('.kqi').forEach(o => o !== d && (o.open = false)); }));
 
-/* menu: dropdowns (hover, focus, tap) and the active group */
-{
-  $$('.kdd > button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const d = b.parentElement, o = !d.classList.contains('open'); $$('.kdd').forEach(x => x.classList.remove('open')); d.classList.toggle('open', o); b.setAttribute('aria-expanded', String(o)); }));
-  document.addEventListener('click', () => $$('.kdd').forEach(x => x.classList.remove('open')));
-  const groups = $$('.kdd'), KEY = { '#platform': 'products', '#mission': 'company', '#vision': 'company', '#team': 'company', '#updates': 'company' };
-  ['#mission', '#loop', '#platform', '#evidence', '#work', '#vision', '#team', '#updates', '#join'].forEach(h => { const el = $(h); if (!el) return;
-    ScrollTrigger.create({ trigger: el, start: 'top 45%', end: 'bottom 45%',
-      onToggle: s => { if (!s.isActive) return; const k = KEY[h] || ''; groups.forEach(g => g.classList.toggle('on', g.dataset.nav === k)); } }); });
-}
 /* Recheck fit after layout changes. ResizeObserver watches the cards, not
    GSAP's spacers. Only a changed pin mode needs another trigger refresh. */
 const settled = new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true })).then(() => document.fonts.ready);
@@ -154,7 +145,7 @@ settled.then(() => {
       lis.forEach((li, k) => { li.classList.toggle('on', k === cur); li.style.setProperty('--sp', '0'); });
       if (cnt) cnt.textContent = imgs[cur].dataset.n;
       clearTimeout(tid);
-      if (on) { const li = lis[cur]; li.style.setProperty('--dur', DUR + 'ms'); requestAnimationFrame(() => requestAnimationFrame(() => li.style.setProperty('--sp', '1'))); tid = setTimeout(() => go(cur + 1), DUR); }
+      if (on && !RM) { const li = lis[cur]; li.style.setProperty('--dur', DUR + 'ms'); requestAnimationFrame(() => requestAnimationFrame(() => li.style.setProperty('--sp', '1'))); tid = setTimeout(() => go(cur + 1), DUR); }
     };
     lis.forEach((li, k) => $('button', li).addEventListener('click', () => go(k)));
     new IntersectionObserver(es => es.forEach(e => { on = e.isIntersecting; if (on) { imgs.forEach(im => { im.loading = 'eager'; }); go(cur); } else clearTimeout(tid); }), { threshold: .35 }).observe(st);

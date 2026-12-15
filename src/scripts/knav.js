@@ -1,0 +1,159 @@
+const nav = document.querySelector('#knav');
+const mobile = matchMedia('(max-width: 760px)');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const burger = nav.querySelector('.kburg');
+const choices = nav.querySelector('.kchoices');
+const triggers = [...choices.querySelectorAll('button')];
+const sheet = nav.querySelector('.ksheet');
+const panels = triggers.map(button => document.getElementById(button.getAttribute('aria-controls')));
+let active = -1;
+let phoneOpen = false;
+let hoverOnly = false;
+let closeTimer;
+let switchTimer;
+
+function select(index, hover = false) {
+  clearTimeout(closeTimer);
+  clearTimeout(switchTimer);
+  hoverOnly = hover;
+  if (index === active) return;
+  active = index;
+  nav.classList.toggle('expanded', index !== -1);
+  choices.inert = mobile.matches && index !== -1;
+  sheet.scrollTop = 0;
+  sheet.toggleAttribute('data-lenis-prevent', mobile.matches || sheet.scrollHeight > sheet.clientHeight);
+  triggers.forEach((button, i) => {
+    button.setAttribute('aria-expanded', String(i === index));
+    panels[i].inert = i !== index;
+    panels[i].classList.toggle('active', i === index);
+  });
+}
+
+function phone(open) {
+  select(-1);
+  if (open === phoneOpen) return;
+  phoneOpen = open;
+  burger.setAttribute('aria-expanded', String(open));
+  burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  nav.classList.toggle('mopen', open);
+  document.documentElement.classList.toggle('nav-locked', open);
+  for (const item of document.querySelectorAll('body > main, body > footer')) item.inert = open;
+  if (open) {
+    window.lenis?.stop();
+    triggers[0].focus({ preventScroll: true });
+  } else {
+    window.lenis?.start();
+  }
+}
+
+function back() {
+  const button = triggers[active];
+  select(-1);
+  button?.focus({ preventScroll: true });
+}
+
+triggers.forEach((button, i) => {
+  button.addEventListener('pointerenter', e => {
+    if (mobile.matches || e.pointerType !== 'mouse' || active === i) return;
+    // A diagonal path from Company to its links passes over Products.
+    // Only switch an open panel if the pointer settles on the other button.
+    if (active === -1) select(i, true);
+    else switchTimer = setTimeout(() => select(i, true), 120);
+  });
+  button.addEventListener('pointerleave', () => clearTimeout(switchTimer));
+  button.addEventListener('click', e => {
+    const open = active !== i || hoverOnly;
+    select(open ? i : -1);
+    if (open && (mobile.matches || !e.detail)) {
+      panels[i].querySelector(mobile.matches ? '.kreturn' : 'a').focus({ preventScroll: true });
+    }
+  });
+  button.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowDown' || mobile.matches) return;
+    e.preventDefault();
+    select(i);
+    panels[i].querySelector('a').focus({ preventScroll: true });
+  });
+  panels[i].querySelector('.kreturn').addEventListener('click', back);
+});
+burger.addEventListener('click', () => phone(!phoneOpen));
+nav.addEventListener('pointerenter', () => clearTimeout(closeTimer));
+nav.addEventListener('pointerleave', e => {
+  if (mobile.matches || e.pointerType !== 'mouse' || nav.contains(e.relatedTarget) || nav.querySelector(':focus-visible')) return;
+  closeTimer = setTimeout(() => select(-1), 75);
+});
+nav.addEventListener('click', e => {
+  if (e.target.closest('a')) phone(false);
+}, true);
+document.addEventListener('pointerdown', e => {
+  if (!nav.contains(e.target)) phone(false);
+});
+document.addEventListener('focusin', e => {
+  if (nav.contains(e.target)) {
+    if (e.target.matches(':focus-visible')) showBar();
+    if (!mobile.matches && e.target.closest('.kbrand,.kright')) select(-1);
+  } else if (active !== -1 || phoneOpen) phone(false);
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (active !== -1) back();
+  else if (phoneOpen) { phone(false); burger.focus({ preventScroll: true }); }
+});
+mobile.addEventListener('change', () => phone(false));
+
+// Sample just inside the content, past the inset of pinned sections.
+// Keep the palette up to date while the bar is offscreen too.
+const surfaces = document.querySelectorAll(
+  '.khcard, .k3hero:not(.plain) .k3hcard, .klf, .kpin, .kdark:not(.k3person, .k3advc), .kfoot'
+);
+let contrastObserver;
+function watchContrast() {
+  contrastObserver?.disconnect();
+  const edge = Math.max(0, Math.round(2 * nav.offsetTop + 1.5 * nav.offsetHeight));
+  const below = Math.max(0, document.documentElement.clientHeight - edge - 1);
+  const behind = new Set();
+  contrastObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) behind.add(entry.target);
+      else behind.delete(entry.target);
+    }
+    const [surface] = behind;
+    nav.style.setProperty('--section-bg', getComputedStyle(surface ?? document.body).backgroundColor);
+    nav.classList.toggle('over-dark', !!surface && !surface.matches('.k3tour'));
+  }, { rootMargin: `-${edge}px 0px -${below}px` });
+  surfaces.forEach(card => contrastObserver.observe(card));
+}
+new ResizeObserver(watchContrast).observe(nav);
+window.addEventListener('resize', watchContrast);
+
+// Ignore small reversals from trackpad inertia. CSS completes the slide
+// even when the gesture ends before the full height of the bar.
+let lastY = Math.max(0, scrollY);
+let pivot = lastY;
+nav.classList.toggle('scrolled', lastY > 24);
+function showBar() {
+  pivot = Math.max(0, scrollY);
+  nav.classList.remove('offscreen');
+}
+reduced.addEventListener('change', showBar);
+window.addEventListener('scroll', () => {
+  const y = Math.max(0, scrollY);
+  if (lastY === y) return;
+  if ((lastY > 24) !== (y > 24)) nav.classList.toggle('scrolled', y > 24);
+  lastY = y;
+  if (phoneOpen || reduced.matches || nav.querySelector(':focus-visible')) {
+    pivot = y;
+    return;
+  }
+  if (active !== -1) select(-1);
+  if (nav.classList.contains('offscreen')) {
+    pivot = Math.max(pivot, y);
+    if (y <= 8 || pivot - y >= 8) showBar();
+  } else {
+    pivot = Math.min(pivot, y);
+    if (y - pivot >= 12) {
+      pivot = y;
+      nav.classList.add('offscreen');
+    }
+  }
+}, { passive: true });
