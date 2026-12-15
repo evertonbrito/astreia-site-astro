@@ -397,7 +397,7 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       J.forEach(d => { let a = 0; pk.forEach(s => { let dd = s - d; if (dd < -LP.L / 2) dd += LP.L; if (dd > -4 && dd < 40) a = Math.max(a, 1 - Math.max(0, dd) / 40); }); if (cs >= 0) { const dd = cs - d; if (dd > -4 && dd < 90) a = Math.max(a, 1.3 * (1 - Math.max(0, dd) / 90)); } if (a > 0) { const q = at(LP, d); blob(SO, q[0], q[1], 9, a * .9); } });
       if (S.comet) { trail(RT, S.head, 220, 2.6, S.comet, S.heat); const q = at(RT, S.head); blob(SO, q[0], q[1], 20 + 30 * S.heat, (.38 + .5 * S.heat) * S.comet); blob(SW, q[0], q[1], 4.5, .55 * S.comet); }
       if (S.ign) { blob(SO, IGN[0], IGN[1] - 4, 46, S.ign); blob(SW, IGN[0], IGN[1] - 4, 12, S.ign * .8); }
-      if (S.live) for (let i = 0; i < 4; i++) { const u = (t * .5 + i / 4) % 1, q = at(LK, u * LK.L); blob(SO, q[0], q[1], 6, S.live * Math.sin(u * Math.PI)); blob(SW, q[0], q[1], 2.6, S.live * Math.sin(u * Math.PI)); }
+      if (S.live) for (let i = 0; i < 4; i++) { const u = (t * .5 + i / 4) % 1; if (u > (S.grow ?? 1)) continue; const q = at(LK, u * LK.L); blob(SO, q[0], q[1], 6, S.live * Math.sin(u * Math.PI)); blob(SW, q[0], q[1], 2.6, S.live * Math.sin(u * Math.PI)); }
       if (S.live) blob(SO, DISH[0], DISH[1], 18, .5 * S.live * (.7 + .3 * Math.sin(t * 6)));
       if (S.splash > 0 && S.splash < 1) blob(SO, SPL[0], SPL[1], 18, .22 * Math.sin(S.splash * Math.PI));
       if (rotEl && heli.style.opacity === '1') rotEl.setAttribute('transform', `translate(2 0) scale(${Math.cos(now / 38).toFixed(2)} 1) translate(-2 0)`);
@@ -523,7 +523,9 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       css(prog, 'opacity', (1 - .9 * suspended).toFixed(3));
       Object.assign(S, { head, comet: moving ? 1 : 0, heat, live: run > 0 && run < 1 ? Math.min(1, Math.sin(run * Math.PI) * 3) : 0, sp: lab, splash: spl, dock: locked, ign: Math.sin(fraction(350, 1800) * Math.PI) });
       pulses.forEach((c, i) => { const k = run > 0 && run < 1 ? ((run * 5 + i * .5) % 1) : 0; attr(c, 'r', (28 + 42 * k).toFixed(1)); css(c, 'opacity', run > 0 && run < 1 ? ((1 - k) * .6).toFixed(2) : '0'); });
-      css(link, 'opacity', run > 0 && run < 1 ? '1' : '0');
+      // downlink: the line travels from Thor down to the ground station, then fades when the run ends
+      { const on = run > 0 && run < 1, grow = sm(cl(run / .22)), out = 1 - sm(cl((run - .9) / .1));
+        css(link, 'opacity', on ? out.toFixed(3) : '0'); S.grow = grow; css(link, 'strokeDasharray', `${(LK.L * grow).toFixed(1)} ${(LK.L + 10).toFixed(1)}`); }
       rips.forEach((c, i) => { const k = cl(spl * 1.2 - i * .2 + he * 2); attr(c, 'r', (6 + 50 * Math.min(1, k)).toFixed(1)); css(c, 'opacity', time >= SPLASH && he < .5 ? ((1 - Math.min(1, k)) * .9).toFixed(2) : '0'); });
       txt(H.ph, ph); txt(H.t, met(h)); txt(H.a, `${Math.round(alt)} km`); txt(H.v, `${vel.toFixed(2)} km/s`);
       if (phase !== lastPhase) {
