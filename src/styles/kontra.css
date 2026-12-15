@@ -1382,3 +1382,7 @@ html body #platform .kpm{margin-top:0}
   #evidence .kwb{grid-template-rows:auto minmax(60px,1fr) auto}
   #vision .kvst{min-height:104px}
 }
+/* stages that already happened stay lit: future stages wait dimmed, past ones keep their full line, so the drawing ends complete */
+.klf[data-st="1"] .kbg [data-stage="0"],
+.klf[data-st="2"] .kbg :is([data-stage="0"],[data-stage="1"]),
+.klf[data-st="3"] .kbg :is([data-stage="0"],[data-stage="1"],[data-stage="2"]){--stage-opacity:1}
