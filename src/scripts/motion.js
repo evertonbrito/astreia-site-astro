@@ -217,7 +217,7 @@ function reveal(el) {
   }
 }
 
-// Counter the scroll of the outgoing panel as the next one expands over it.
+// Hold the outgoing panel in place and fade it as the next one expands over it.
 function coverSection(outgoing, incoming) {
   incoming.classList.add('expanding');
   gsap.timeline({
@@ -226,7 +226,7 @@ function coverSection(outgoing, incoming) {
       scrub: true, invalidateOnRefresh: true,
     },
   })
-    .to(outgoing, { y: () => innerHeight, ease: 'none' }, 0)
+    .to(outgoing, { y: () => innerHeight, opacity: 0, ease: 'none' }, 0)
     .fromTo(incoming, { scale: .9 }, { scale: 1, borderRadius: 0, ease: 'sine.inOut' }, 0);
 }
 
