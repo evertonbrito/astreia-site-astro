@@ -228,14 +228,11 @@ function coverSection(outgoing, incoming) {
   });
   tl.to(outgoing, { y: () => innerHeight, duration: 1, ease: 'none' }, 0);
 
-  // Light sheets dim gently. Dark scenes recede into black before the edge reaches the top.
-  if (outgoing.matches('.ksec')) {
-    tl.to(outgoing, { opacity: .74, duration: .5, ease: 'none' }, .5);
-  } else {
-    tl.to(outgoing, {
-      opacity: 0, scale: .9, yPercent: -15, duration: 2 / 3, ease: 'power2.inOut',
-    }, .8 - 2 / 3);
-  }
+  // Ease into the fade over the full overlap, keeping the scene visible until it's covered.
+  const exit = outgoing.matches('.ksec')
+    ? { opacity: .74 }
+    : { opacity: 0, scale: .9, yPercent: -15 };
+  tl.to(outgoing, { ...exit, duration: 1, ease: 'sine.in' }, 0);
 
   // Expand only the edges so the typography stays at its final size.
   tl.fromTo(incoming, {
