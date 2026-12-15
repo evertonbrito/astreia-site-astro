@@ -525,7 +525,10 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       pulses.forEach((c, i) => { const k = run > 0 && run < 1 ? ((run * 5 + i * .5) % 1) : 0; attr(c, 'r', (28 + 42 * k).toFixed(1)); css(c, 'opacity', run > 0 && run < 1 ? ((1 - k) * .6).toFixed(2) : '0'); });
       // downlink: the line travels from Thor down to the ground station, then fades when the run ends
       { const on = run > 0 && run < 1, grow = sm(cl(run / .22)), out = 1 - sm(cl((run - .9) / .1));
-        css(link, 'opacity', on ? out.toFixed(3) : '0'); S.grow = grow; css(link, 'strokeDasharray', `${(LK.L * grow).toFixed(1)} ${(LK.L + 10).toFixed(1)}`); }
+        css(link, 'opacity', on ? out.toFixed(3) : '0'); S.grow = grow;
+        // draw the line itself shorter (dash lengths are screen pixels with non-scaling strokes, so they fell short)
+        if (!link.__seg) { const m = link.getAttribute('d').match(/M\s*([\d.]+)[ ,]([\d.]+)\s*V\s*([\d.]+)/); link.__seg = m ? m.slice(1).map(Number) : null; }
+        if (link.__seg) { const [x0, y0, y1] = link.__seg; attr(link, 'd', `M${x0} ${y0}V${(y0 + (y1 - y0) * grow).toFixed(1)}`); } }
       rips.forEach((c, i) => { const k = cl(spl * 1.2 - i * .2 + he * 2); attr(c, 'r', (6 + 50 * Math.min(1, k)).toFixed(1)); css(c, 'opacity', time >= SPLASH && he < .5 ? ((1 - Math.min(1, k)) * .9).toFixed(2) : '0'); });
       txt(H.ph, ph); txt(H.t, met(h)); txt(H.a, `${Math.round(alt)} km`); txt(H.v, `${vel.toFixed(2)} km/s`);
       if (phase !== lastPhase) {
