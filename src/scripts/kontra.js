@@ -520,7 +520,7 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       attr(cabEl, 'd', `M2 4 V${(4 + Math.max(0, cab)).toFixed(1)}`);
       css(prog, 'strokeDasharray', `${head.toFixed(1)} ${LT + 400}`);
       const suspended = sm(fraction(DEPLOY - 90, DEPLOY + 260)) - sm(fraction(RECOVER - 120, RECOVER + 320));
-      css(prog, 'opacity', (1 - .9 * suspended).toFixed(3));
+      css(prog, 'opacity', '1'); // the travelled path keeps its orange through the parachute descent
       Object.assign(S, { head, comet: moving ? 1 : 0, heat, live: run > 0 && run < 1 ? Math.min(1, Math.sin(run * Math.PI) * 3) : 0, sp: lab, splash: spl, dock: locked, ign: Math.sin(fraction(350, 1800) * Math.PI) });
       pulses.forEach((c, i) => { const k = run > 0 && run < 1 ? ((run * 5 + i * .5) % 1) : 0; attr(c, 'r', (28 + 42 * k).toFixed(1)); css(c, 'opacity', run > 0 && run < 1 ? ((1 - k) * .6).toFixed(2) : '0'); });
       // downlink: the line travels from Thor down to the ground station, then fades when the run ends
