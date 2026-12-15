@@ -1,22 +1,39 @@
 ---
 import '../../styles/knav.css';
+import { article, products, team } from '../../content/inner.js';
 
 interface Props { base?: string; home?: boolean; path?: string }
 const { base = '/v3', home = false, path = '' } = Astro.props;
 const anchor = (id: string) => `${home ? '' : base}#${id}`;
+const link = (name: string, href: string, image: string | string[], layout = '') =>
+  ({ name, href, images: Array.isArray(image) ? image : [image], layout });
 const menus = [
   {
     id: 'products', title: 'Products', image: '/assets/o/hero-poster.webp',
     columns: [
-      { label: 'Vehicles', links: [['Thor', `${base}/thor`], ['Tessera', `${base}/tessera`]] },
-      { label: 'Missions', links: [['How it works', anchor('loop')], ['Why orbit', anchor('evidence')], ['Mission 1', anchor('next')]] },
+      { label: 'Vehicles', links: [
+        link('Thor', `${base}/thor`, products.thor.poster, 'thor'),
+        link('Tessera', `${base}/tessera`, products.tessera.hero, 'tessera'),
+      ] },
+      { label: 'Missions', links: [
+        link('How it works', anchor('loop'), '/assets/flight-profile.jpg', 'diagram'),
+        link('Why orbit', anchor('evidence'), '/assets/o/crystal.webp', 'crystal'),
+        link('Mission 1', anchor('next'), '/assets/o/hero.webp', 'mission'),
+      ] },
     ],
   },
   {
     id: 'company', title: 'Company', image: '/assets/hero.webp',
     columns: [
-      { label: 'Astreia', links: [['About us', `${base}/about-us`], ['Team', `${base}/team`], ['Vision', `${base}/vision`]] },
-      { label: 'Connect', links: [['Updates', `${base}/updates`], ['Join the mission', `${base}/contact`]] },
+      { label: 'Astreia', links: [
+        link('About us', `${base}/about-us`, '/assets/earth-limb.webp', 'brand'),
+        link('Team', `${base}/team`, team.leadership.map(person => person.photo), 'portraits'),
+        link('Vision', `${base}/vision`, '/assets/t3.webp'),
+      ] },
+      { label: 'Connect', links: [
+        link('Updates', `${base}/updates`, article.thumb),
+        link('Join the mission', `${base}/contact`, '/assets/clouds2.webp', 'contact'),
+      ] },
     ],
   },
 ];
@@ -39,12 +56,25 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
           {columns.map(({ label, links }, column) => (
             <div class="kcolumn">
               <span style={`--order:${column}`}>{label}</span>
-              {links.map(([name, href], index) => (
+              {links.map(({ name, href }, index) => (
                 <a href={href} aria-current={path && href === base + path ? 'page' : undefined} style={`--order:${index + column + 1}`}>{name}</a>
               ))}
             </div>
           ))}
-          <div class="kpreview"><img src={image} alt="" decoding="async" fetchpriority="low" /></div>
+          <div class="kpreview" aria-hidden="true">
+            <div class="kpreview-stage">
+              <img src={image} alt="" decoding="async" fetchpriority="low" />
+              <template>
+                {columns.flatMap(column => column.links).map(({ name, images, layout }) => (
+                  <div class:list={['kshot', layout]}>
+                    {images.map(src => <img src={src} alt="" decoding="async" />)}
+                    {layout === 'brand' && <img class="kshot-logo" src="/assets/logo.svg" alt="" />}
+                    {(layout === 'mission' || layout === 'contact') && <span>{name}<i>.</i></span>}
+                  </div>
+                ))}
+              </template>
+            </div>
+          </div>
         </div>
       ))}
     </div>

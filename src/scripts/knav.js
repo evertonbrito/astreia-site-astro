@@ -12,12 +12,56 @@ let hoverOnly = false;
 let closeTimer;
 let switchTimer;
 
+// Mount the illustrations only when the desktop panel is first opened.
+function preparePreviews(panel) {
+  const template = panel.querySelector('.kpreview template');
+  const shots = [...template.content.children];
+  template.replaceWith(template.content);
+  let requested, restoreTimer;
+
+  async function show(shot) {
+    clearTimeout(restoreTimer);
+    requested = shot;
+    if (shot) {
+      try {
+        await Promise.all([...shot.querySelectorAll('img')].map(image => image.decode()));
+      } catch {
+        // Leave the menu cover visible if a preview cannot load.
+        if (requested === shot) show(null);
+        return;
+      }
+      if (requested !== shot) return;
+    }
+    shots.forEach(item => item.classList.toggle('shown', item === shot));
+  }
+
+  // Bridge the small gaps between links without flashing the cover.
+  const restore = () => {
+    clearTimeout(restoreTimer);
+    restoreTimer = setTimeout(() => show(null), 100);
+  };
+  panel.querySelectorAll('.kcolumn a').forEach((link, i) => {
+    link.addEventListener('pointerenter', e => {
+      if (e.pointerType !== 'touch') show(shots[i]);
+    });
+    link.addEventListener('pointerleave', restore);
+    link.addEventListener('focus', () => show(shots[i]));
+    link.addEventListener('blur', restore);
+  });
+  return () => show(null);
+}
+
+const resetPreviews = [];
 function select(index, hover = false) {
   clearTimeout(closeTimer);
   clearTimeout(switchTimer);
   hoverOnly = hover;
   if (index === active) return;
   active = index;
+  if (index !== -1 && !mobile.matches) {
+    resetPreviews[index] ??= preparePreviews(panels[index]);
+    resetPreviews[index]();
+  }
   nav.classList.toggle('expanded', index !== -1);
   choices.inert = mobile.matches && index !== -1;
   sheet.scrollTop = 0;
