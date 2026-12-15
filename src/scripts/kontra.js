@@ -1,4 +1,5 @@
 import { gsap, ScrollTrigger, $, $$, RM, whenReady, lenis, homeNavTop, homeStart } from './motion.js';
+import { initCountdown } from './countdown.js';
 
 /* UTC */
 { const c = $('#kutc'); const t = () => c && (c.textContent = 'UTC ' + new Date().toISOString().slice(11, 19)); t(); setInterval(t, 1000); }
@@ -580,157 +581,11 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
   }
 }
 
-/* Next: countdown to the first mission.
-   Port of "Countdown Vapor Digits" (nikolas-sapa on 21st.dev, MIT): each digit is a field of grains; on change the old
-   grains sublimate into vapour that drifts up a curl-noise flow, and the new digit condenses from that vapour on springs.
-   Same constants and physics; Astreia's font, and a days group in front. */
+/* Mission 1 */
 {
   const root = document.querySelector('.kcd');
   if (root) {
-    const T = Date.parse(root.dataset.target), RMo = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const groups = [...root.querySelectorAll('b[data-u]')];
-    groups.forEach(b => { const n = +b.dataset.n; b.textContent = ''; for (let i = 0; i < n; i++) { const d = document.createElement('span'); d.setAttribute('data-vc-digit', ''); d.textContent = '0'; b.appendChild(d); } });
-    groups.forEach(b => b.setAttribute('aria-hidden', 'true')); // the live text below is what assistive tech reads
-    const digs = [...root.querySelectorAll('[data-vc-digit]')], N = digs.length;
-    const cv = document.createElement('canvas'); cv.className = 'kvc'; cv.setAttribute('aria-hidden', 'true'); root.appendChild(cv);
-    const live = document.createElement('span'); live.className = 'kvh'; root.appendChild(live);
-    // noise
-    const hash2 = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123; return v - Math.floor(v); };
-    const vnoise = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), w = yf * yf * (3 - 2 * yf);
-      const a = hash2(xi, yi), b = hash2(xi + 1, yi), c = hash2(xi, yi + 1), d = hash2(xi + 1, yi + 1); return a + (b - a) * u + (c - a) * w + (a - b - c + d) * u * w; };
-    const noise2 = (x, y) => .65 * vnoise(x, y) + .35 * vnoise(x * 2.1 + 19.7, y * 2.1 + 7.3);
-    // constants (as in the original)
-    const ST = 6, MAXP = 9000, STEP = 3, K = 80, ZETA = .9, DAMP = .965, MAXDT = .032, NS = .008, EPS = .75, PADX = 40, PADT = 110, PADB = 20;
-    const C = 2 * ZETA * Math.sqrt(K);
-    const REST = 1; // resting grain opacity: .5 in the original; raised so the digits pass contrast on the light cards
-    const ctx = cv.getContext('2d');
-    let grain = '#0B0D0C';
-    const updateColor = () => { grain = getComputedStyle(digs[0]).color || grain; };
-    const D = Array.from({ length: N }, () => ({ g: new Float32Array(MAXP * ST), v: new Float32Array(MAXP * ST), gc: 0, vc: 0, active: false }));
-    let DPR = 1, DS = 2, dot = null, fdot = null, vdot = null, glyphs = null, pos = [], cw = 0, ch = 0, rw = 0, rh = 0, raf = 0, last = 0, cur = '0'.repeat(N), dead = false, timer;
-    const remaining = () => Math.max(0, T - Date.now());
-    const toDigits = () => {
-      const R = Math.round(remaining() / 1000), d = Math.min(999, Math.floor(R / 86400)), h = Math.floor(R % 86400 / 3600), m = Math.floor(R % 3600 / 60), s = R % 60;
-      return String(d).padStart(3, '0') + String(h).padStart(2, '0') + String(m).padStart(2, '0') + String(s).padStart(2, '0');
-    };
-    function loop(t) {
-      const dt = Math.min(Math.max((t - last) / 1000, 0), MAXDT); last = t;
-      ctx.clearRect(0, 0, cw, ch); ctx.fillStyle = grain;
-      let any = false;
-      for (let f = 0; f < N; f++) {
-        const S = D[f], g = S.g, v = S.v;
-        if (!S.active) { ctx.globalAlpha = REST; for (let i = 0; i < S.gc; i++) { const o = i * ST; put(g[o], g[o + 1]); } continue; }
-        const fade = 1;
-        any = true; let settled = true;
-        for (let i = 0; i < S.gc; i++) {
-          const o = i * ST; let x = g[o], y = g[o + 1], vx = g[o + 2], vy = g[o + 3]; const tx = g[o + 4], ty = g[o + 5];
-          vx = (vx + (K * (tx - x) - C * vx) * dt) * DAMP; vy = (vy + (K * (ty - y) - C * vy) * dt) * DAMP;
-          x += vx * dt; y += vy * dt; g[o] = x; g[o + 1] = y; g[o + 2] = vx; g[o + 3] = vy;
-          if (Math.abs(x - tx) > .5 || Math.abs(y - ty) > .5 || Math.abs(vx) > 2 || Math.abs(vy) > 2) settled = false;
-          const dd = Math.hypot(tx - x, ty - y); ctx.globalAlpha = fade * (1 - .6 * Math.min(1, dd / 34)); putF(x, y); // moving grains: sub-pixel, soft; they firm up as they land
-        }
-        let i = 0;
-        while (i < S.vc) {
-          const o = i * ST, age = v[o + 4] + dt * 1000, life = v[o + 5];
-          if (age >= life) { const l = (S.vc - 1) * ST; for (let k = 0; k < ST; k++) v[o + k] = v[l + k]; S.vc--; continue; }
-          v[o + 4] = age;
-          let x = v[o], y = v[o + 1], vx = v[o + 2], vy = v[o + 3];
-          const nx = x * NS, ny = y * NS, dx = noise2(nx + EPS, ny) - noise2(nx - EPS, ny);
-          let fx = noise2(nx, ny + EPS) - noise2(nx, ny - EPS), fy = -dx;
-          const len = Math.hypot(fx, fy) || 1, spd = 22 + 30 * hash2(i * 1.31, f * 7.7);
-          fx = fx / len * spd * .6; fy = fy / len * spd * .6 - spd * .8;
-          const a = Math.min(1, dt * 5); vx += (fx - vx) * a; vy += (fy - vy) * a; x += vx * dt; y += vy * dt;
-          v[o] = x; v[o + 1] = y; v[o + 2] = vx; v[o + 3] = vy;
-          const k = 1 - age / life; ctx.globalAlpha = .55 * k * Math.sqrt(k); putV(x, y);
-          i++;
-        }
-        if (S.vc > 0) settled = false;
-        if (settled) { for (let j = 0; j < S.gc; j++) { const o = j * ST; g[o] = g[o + 4]; g[o + 1] = g[o + 5]; g[o + 2] = 0; g[o + 3] = 0; } S.active = false; }
-      }
-      ctx.globalAlpha = 1;
-      raf = any ? requestAnimationFrame(loop) : 0;
-    }
-    function makeDot() {
-      // one identical dot, whole device pixels: a crisp square at low density, a round grain on retina
-      const d = Math.max(2, Math.round(DS * DPR)), px = d < 4 ? d : d + 2; dot = document.createElement('canvas'); dot.width = dot.height = px;
-      const c = dot.getContext('2d'); c.fillStyle = grain;
-      if (d < 4) c.fillRect(0, 0, d, d); else { c.beginPath(); c.arc(px / 2, px / 2, d / 2, 0, Math.PI * 2); c.fill(); }
-      dot._s = px / DPR;
-      // grains in motion: anti-aliased round dots drawn at sub-pixel positions (no stepping); vapour a little finer
-      const mk = (dia) => { const q = Math.ceil(dia * DPR) + 2, cv2 = document.createElement('canvas'); cv2.width = cv2.height = q; const c2 = cv2.getContext('2d'); c2.fillStyle = grain; c2.beginPath(); c2.arc(q / 2, q / 2, dia * DPR / 2, 0, Math.PI * 2); c2.fill(); cv2._s = q / DPR; return cv2; };
-      fdot = mk(Math.max(1.4, DS)); vdot = mk(Math.max(1.1, DS * .75));
-    }
-    const putF = (x, y) => ctx.drawImage(fdot, x - fdot._s / 2, y - fdot._s / 2, fdot._s, fdot._s);
-    const putV = (x, y) => ctx.drawImage(vdot, x - vdot._s / 2, y - vdot._s / 2, vdot._s, vdot._s);
-    const put = (x, y) => ctx.drawImage(dot, Math.round((x - dot._s / 2) * DPR) / DPR, Math.round((y - dot._s / 2) * DPR) / DPR, dot._s, dot._s);
-    const wake = () => { if (!raf && ctx) { last = performance.now(); raf = requestAnimationFrame(loop); } };
-    function transition(f, val) {
-      if (!glyphs) return;
-      const S = D[f], g = S.g, v = S.v; let n = 0;
-      for (let i = 0; i < S.gc && n < MAXP; i++) { const o = i * ST, q = n * ST; v[q] = g[o]; v[q + 1] = g[o + 1]; v[q + 2] = g[o + 2] * .4; v[q + 3] = g[o + 3] * .4 - 12; v[q + 4] = 0; v[q + 5] = 900 + Math.random() * 500; n++; }
-      S.vc = n;
-      const pts = glyphs[val], p = pos[f], cnt = pts.length / 2; S.gc = cnt;
-      for (let i = 0; i < cnt; i++) {
-        const o = i * ST, tx = p.x + pts[i * 2], ty = p.y + pts[i * 2 + 1];
-        if (n > 0) { const r = (Math.random() * n | 0) * ST; g[o] = v[r] + (Math.random() - .5) * 16; g[o + 1] = v[r + 1] + (Math.random() - .5) * 16; g[o + 2] = (Math.random() - .5) * 40; g[o + 3] = -20 - Math.random() * 40; }
-        else { g[o] = tx; g[o + 1] = ty; g[o + 2] = 0; g[o + 3] = 0; }
-        g[o + 4] = tx; g[o + 5] = ty;
-      }
-      S.active = true;
-    }
-    function init() {
-      if (!ctx) return;
-      // every digit gets the same box (our font has proportional figures)
-      const cs = getComputedStyle(digs[0]), m = document.createElement('canvas').getContext('2d');
-      m.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-      root.style.setProperty('--dw', Math.ceil(Math.max(...'0123456789'.split('').map(d => m.measureText(d).width)) + 1) + 'px');
-      const R = root.getBoundingClientRect(), w = Math.round(R.width), h = Math.round(R.height);
-      if (w < 2 || h < 2) return;
-      rw = w; rh = h; cw = w + PADX * 2; ch = h + PADT + PADB;
-      const dpr = Math.min(devicePixelRatio || 1, 3); DPR = dpr;
-      cv.width = cw * dpr; cv.height = ch * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      pos = digs.map(d => { const r = d.getBoundingClientRect(); return { x: r.left - R.left + PADX, y: r.top - R.top + PADT }; });
-      const r0 = digs[0].getBoundingClientRect(), bw = Math.max(2, Math.ceil(r0.width)), bh = Math.max(2, Math.ceil(r0.height));
-      const o = document.createElement('canvas'); o.width = bw; o.height = bh;
-      const oc = o.getContext('2d', { willReadFrequently: true }); if (!oc) return;
-      oc.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; oc.textAlign = 'center'; oc.textBaseline = 'middle'; oc.fillStyle = '#ffffff';
-      glyphs = [];
-      for (let k = 0; k < 10; k++) {
-        oc.clearRect(0, 0, bw, bh); oc.fillText(String(k), bw / 2, bh / 2);
-        const data = oc.getImageData(0, 0, bw, bh).data, pts = [];
-        const fsz = parseFloat(cs.fontSize), stp = fsz < 60 ? 2 : fsz < 120 ? 2.5 : 3; // pitch close to the original's 3px
-        DS = stp * .62; makeDot();
-        for (let yy = 1, r = 0; yy < bh; yy += stp * .866, r++) { const y = Math.round(yy), row = y * bw; for (let xx = 1 + (r & 1) * stp / 2; xx < bw; xx += stp) { const x = Math.round(xx); if (data[(row + x) * 4 + 3] > 128) pts.push(xx, yy); } }
-        const c = pts.length / 2, stride = Math.max(1, Math.ceil(c / MAXP)), out = new Float32Array(Math.ceil(c / stride) * 2); let j = 0;
-        for (let i = 0; i < c; i += stride) { out[j * 2] = pts[i * 2]; out[j * 2 + 1] = pts[i * 2 + 1]; j++; }
-        glyphs.push(out.subarray(0, j * 2));
-      }
-      for (let f = 0; f < N; f++) {
-        const S = D[f], pts = glyphs[+cur.charAt(f)], p = pos[f], c = pts.length / 2; S.gc = c; S.vc = 0; S.active = false;
-        for (let i = 0; i < c; i++) { const q = i * ST, x = p.x + pts[i * 2], y = p.y + pts[i * 2 + 1]; S.g[q] = x; S.g[q + 1] = y; S.g[q + 2] = 0; S.g[q + 3] = 0; S.g[q + 4] = x; S.g[q + 5] = y; }
-      }
-      wake();
-    }
-    const schedule = () => { timer = setTimeout(tick, 1000 - Date.now() % 1000 + 15); };
-    function tick() {
-      const next = toDigits();
-      if (next !== cur) {
-        for (let f = 0; f < N; f++) if (next.charAt(f) !== cur.charAt(f)) { digs[f].textContent = next.charAt(f); if (!RMo) transition(f, +next.charAt(f)); }
-        cur = next; live.textContent = `${+cur.slice(0, 3)} days, ${+cur.slice(3, 5)} hours, ${+cur.slice(5, 7)} minutes, ${+cur.slice(7)} seconds to Mission 1`;
-        if (!RMo) wake();
-      }
-      if (remaining() > 0) schedule();
-    }
-    cur = toDigits(); for (let f = 0; f < N; f++) digs[f].textContent = cur.charAt(f);
-    live.textContent = `${+cur.slice(0, 3)} days, ${+cur.slice(3, 5)} hours, ${+cur.slice(5, 7)} minutes, ${+cur.slice(7)} seconds to Mission 1`;
-    if (remaining() > 0) schedule();
-    if (!RMo && ctx) {
-      updateColor();
-      (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
-        if (dead) return; root.classList.add('kvon'); init();
-        new ResizeObserver(es => { const e = es[0]; if (!e) return; const w = Math.round(e.contentRect.width), h = Math.round(e.contentRect.height); if (w !== rw || h !== rh) init(); }).observe(root);
-      });
-    }
+    initCountdown(root);
     const line = document.querySelector('.knx-line');
     if (line) {
       const A = Date.parse(line.dataset.from), B = Date.parse(line.dataset.to);

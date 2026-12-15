@@ -170,7 +170,7 @@ whenReady(() => {
   /* reveals and cards growing in, tied to the scroll (both ways) */
   const blocks = $$('[data-ip]').flatMap(sec => sec.children.length > 1 ? [...sec.children] : [sec]);
   /* text and blocks come in from a blur: timed (0.5 s, paragraphs 0.7 s), staggered within each batch, and back out when scrolling up past them */
-  const sel = '[data-k], .kmq, .kmkt, .k3top > .khead, .bk-head, .bk-step, .kxp-desc, section.ksec > .brk, .khead .brk, #join > .brk, .kcta > .brk, .kcxl, .kctap, .kcta .kbtns, #join .kbtns, .kback > .brk, section.ksec .khr1, #vision p, #next .knx-top, #next .knx-name, #next .kcdu, #next .knx-line, .k3sec > .brk';
+  const sel = '[data-k], .kmq, .kmkt, .k3top > .khead, .bk-head, .bk-step, .kxp-desc, section.ksec > .brk, .khead .brk, #join > .brk, .kcta > .brk, .kcxl, .kctap, .kcta .kbtns, #join .kbtns, .kback > .brk, section.ksec .khr1, #vision p, .k3sec > .brk';
   const raw = [...$$(sel), ...blocks].filter(el => !el.closest('.kpin.has3d, .khero, .k3hero'));
   const set = new Set(raw), bl = raw.filter(el => { for (let a = el.parentElement; a; a = a.parentElement) if (set.has(a)) return false; return true; });
   const OUT = { opacity: 0, y: 16, filter: 'blur(6px)' };
@@ -181,6 +181,12 @@ whenReady(() => {
     onEnter: b => gsap.to(b, { opacity: 1, y: 0, filter: 'blur(0px)', duration: dur, ease: 'power2.out', stagger: .05, overwrite: true }),
     onLeaveBack: b => gsap.to(b, { ...OUT, duration: .35, ease: 'power1.in', stagger: .04, overwrite: true })
   });
+  // A jump to #next can queue the whole page's stagger ahead of the timer.
+  // Give its three rows independent reveals so the grains are visible on entry.
+  $$('.knxs > *').forEach(el => gsap.fromTo(el, OUT, {
+    opacity: 1, y: 0, filter: 'blur(0px)', duration: .35, ease: 'power2.out',
+    scrollTrigger: { trigger: el, start: 'top bottom-=12', toggleActions: 'play none none reverse' }
+  }));
   $$('.kpin, .kdark, .kfoot, .klf, .kasf').filter(el => !el.parentElement.closest('.kpin, .kdark, .klf, .kasf')).forEach(el => gsap.fromTo(el, { scale: .97 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 75%', scrub: .4 } }));
 
   /* closing call: no special timeline any more; it enters like every other heading (see the shared entrance above) */

@@ -1006,14 +1006,14 @@ html body #platform .kpm{margin-top:auto;border-top:0;padding-top:clamp(16px,2vw
   .knxs .kcd .kcdu b,.knxs .kcd.kvon .kcdu b{font-size:min(8.2vw,40px)}
   .knxs .knx-yrs span:nth-child(2),.knxs .knx-yrs span:nth-child(3){display:none}
 }
-/* countdown: exact vapor port (grains are the digits) */
+/* One canvas aligned to the timer. The text below it reserves the digit cells. */
 .knxs .kcd{position:relative}
-.knxs .kcd .kvc{display:block;position:absolute;left:-40px;top:-110px;width:calc(100% + 80px);height:calc(100% + 130px);pointer-events:none}
+.knxs .kcd .kvc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .knxs .kcd .kcdu b,.knxs .kcd.kvon .kcdu b{display:flex;justify-content:center;color:var(--ink)}
 .knxs .kcd .kcdu b>span[data-vc-digit]{display:inline-block;width:var(--dw,auto);text-align:center}
 .knxs .kcd.kvon .kcdu b>span[data-vc-digit]{display:inline-block;opacity:0}
 .knxs .kcd .kvh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media(prefers-reduced-motion:reduce){.knxs .kcd .kvc{display:none}.knxs .kcd .kcdu b>span[data-vc-digit]{opacity:1}}
+@media(prefers-reduced-motion:reduce){.knxs .kcd.kvon .kvc{display:none}.knxs .kcd.kvon .kcdu b>span[data-vc-digit]{opacity:1}}
 /* countdown: each unit in a card, same as the market cards (bone2, 12px radius, 20px padding) */
 .knxs .kcd{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:10px;width:100%;max-width:1320px;margin-inline:auto}
 .knxs .kcd .kcdu,.knxs .kcd .kcdu+.kcdu{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:clamp(18px,3vh,36px);padding:20px;border:0;border-radius:12px;background:var(--bone2);min-width:0}
@@ -1085,8 +1085,6 @@ html body #platform .kpm{margin-top:auto;border-top:0;padding-top:clamp(16px,2vw
 .knxs .kcd .kcdu b,.knxs .kcd.kvon .kcdu b{font-size:min(9.4vw,19vh,180px)}
 @media(min-width:761px) and (max-width:1100px){.knxs .kcd .kcdu b,.knxs .kcd.kvon .kcdu b{font-size:min(8vw,18vh)}}
 @media(max-width:760px){.knxs .kcd .kcdu b,.knxs .kcd.kvon .kcdu b{font-size:min(11.2vw,8svh,62px)}}
-/* the still digits are real type (sharp at any size); grains only carry the change */
-.knxs .kcd.kvon .kcdu b>span[data-vc-digit]{opacity:0}
 /* Why orbit, v3: one language with the rest of the page: head, a hairline list (as the use cases), one market line */
 #evidence .kwhy{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(36px,4.4vw,72px)}
 #evidence .kwhy div{gap:14px;padding-bottom:4px}
