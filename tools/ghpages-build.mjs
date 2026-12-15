@@ -1,9 +1,10 @@
-// copies dist to out/<base>/ rewriting root-absolute URLs so the site works under https://user.github.io/<base>/
+// Build with `npm run build -- --base /<base>` so Vite prefixes dynamic imports.
+// Then copy dist to out/<base>/ and prefix root-absolute URLs in the site content.
 import fs from 'fs'; import path from 'path';
 const [src, out, base] = process.argv.slice(2);
 const top = fs.readdirSync(src).map(n => n.replace(/\.html$/, '')).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
 const re = new RegExp(`(["'\`(,\\s=])/(?=(${top.join('|')})(?:[/"'\`?#)\\s.,]|$))`, 'g');
-const quot = new RegExp(`(&quot;)/(?=(${top.join('|')})(?:[/&?#]|$))`, 'g');
+const quot = new RegExp(`(&quot;|&#34;)/(?=(${top.join('|')})(?:[/&?#]|$))`, 'g');
 const home = new RegExp(`(href=["'])/(["'#?])`, 'g');
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
 let n = 0;
