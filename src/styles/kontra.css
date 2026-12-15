@@ -1393,3 +1393,7 @@ html body #platform .kpm{margin-top:0}
 #vision .kvd .kst{margin-left:calc(var(--cin) * -1);margin-right:calc(var(--cin) * -1);margin-bottom:calc(var(--pad) * -1);border-radius:0 0 var(--r) var(--r)}
 #vision .kvd .kbtn.light{display:inline-flex!important}
 html body section.ksec#vision{padding-left:var(--fr)!important;padding-right:var(--fr)!important} /* same width as the team card */
+/* the vision card fills its fold like the team card: starts at the section top, reaches its bottom, the picture takes the free height */
+.khome #vision>.kvd{flex:1 1 auto;margin-block:0!important;min-height:0}
+#vision .kvd .kst{flex:1 1 auto}
+#vision .kvd .kvst{flex:1 1 auto}
