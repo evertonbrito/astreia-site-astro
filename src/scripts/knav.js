@@ -117,11 +117,15 @@ function watchContrast() {
       if (entry.isIntersecting) behind.add(entry.target);
       else behind.delete(entry.target);
     }
-    const [surface] = behind;
+    const [section] = behind;
+    const surface = section?.matches('.kloop, [data-cover]') ? section.firstElementChild : section;
     nav.style.setProperty('--section-bg', getComputedStyle(surface ?? document.body).backgroundColor);
     nav.classList.toggle('over-dark', !!surface && !surface.matches('.k3tour'));
   }, { rootMargin: `-${edge}px 0px -${below}px` });
-  surfaces.forEach(card => contrastObserver.observe(card));
+  // A covered panel still intersects the viewport. Its section tracks the visible edge.
+  surfaces.forEach(card => contrastObserver.observe(
+    !reduced.matches && card.parentElement.matches('.kloop, [data-cover]') ? card.parentElement : card
+  ));
 }
 new ResizeObserver(watchContrast).observe(nav);
 window.addEventListener('resize', watchContrast);
@@ -136,6 +140,10 @@ function showBar() {
   nav.classList.remove('offscreen');
 }
 reduced.addEventListener('change', showBar);
+// Restoring a pinned section after rotation is not an upward gesture.
+window.addEventListener('astreia:pin-reflow', () => {
+  pivot = lastY = Math.max(0, scrollY);
+});
 window.addEventListener('scroll', () => {
   const y = Math.max(0, scrollY);
   if (lastY === y) return;

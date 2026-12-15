@@ -749,8 +749,8 @@ html body #platform .kplat .kpimg img,html body #platform .kpimg img{filter:drop
 .kasr p{margin:0;font-size:14.5px;line-height:1.45;color:rgba(241,241,236,.66)}
 @media(max-width:760px){.kasr{grid-template-columns:1fr;gap:16px}.kasr li::before{top:-9px}.kasc b{font-size:18px}}
 /* chamado final: nascer do sol (horizonte, brilho, estrela) e o título sobe palavra por palavra */
-html body #join{position:relative;overflow:hidden}
-#join>*:not(.kdawn){position:relative;z-index:1}
+#join .kcta{position:relative;overflow:hidden}
+#join .kcta>*:not(.kdawn){position:relative;z-index:1}
 .kdawn{position:absolute;left:0;right:0;bottom:0;height:clamp(200px,22vw,340px);pointer-events:none;z-index:0}
 .kdarc{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .kdarc path{fill:none;stroke:rgba(11,13,12,.55);stroke-width:1.2;vector-effect:non-scaling-stroke;stroke-dasharray:1 1;stroke-dashoffset:1}
@@ -1137,6 +1137,45 @@ html body #platform .kpm{margin-top:0}
   padding-block:var(--sec-top) 0;
   scroll-margin-top:calc(var(--view-top) - var(--sec-top))
 }
+/* Each full-screen panel moves inside a stationary section. */
+.khome section[data-cover]{
+  padding:0;scroll-margin-top:0;position:relative
+}
+.khome [data-cover]>div{
+  position:relative;min-height:100vh;min-height:100dvh;border-radius:0
+}
+.khome [data-cover]>.ksec{
+  background:var(--bone);padding-block:var(--view-top) 0;
+  box-shadow:0 0 0 1px var(--bone)
+}
+.khome :is(#platform .kpin,#vision .kvd,#team .kt2){
+  --cin:var(--edge);
+  padding-top:calc(var(--view-top) + min(2 * var(--fr),3svh));
+  box-shadow:0 0 0 1px var(--ink)
+}
+.khome #platform .kpin{box-shadow:0 0 0 1px #030405}
+@media(prefers-reduced-motion:no-preference){
+  .khome #loop{
+    margin-top:var(--sec-top);padding:0;scroll-margin-top:0
+  }
+  /* Override ScrollTrigger's fractional inline top while a panel is fixed. */
+  .khome :is(#loop,[data-cover]){top:0!important}
+  #loop .kline{height:100vh;height:100dvh;box-shadow:0 0 0 1px #000}
+  .khome [data-cover]>.expanding{
+    --cover-radius:calc(var(--r) + var(--fr));
+    border-radius:var(--cover-radius) var(--cover-radius) 0 0;
+    transform-origin:center top
+  }
+}
+/* Leave the controls and flight profile side by side on short landscape screens. */
+@media(prefers-reduced-motion:no-preference) and (min-width:540px) and (max-height:486px){
+  #loop .kline{min-height:320px;gap:4px}
+  #loop .klsw.sch{margin:0;padding-top:64px}
+  #loop .klsw>.kls{width:100%;height:100%}
+  #loop .ktip{width:min(100%,480px);padding:5px 10px;font-size:12px}
+  #loop .mission-footer{display:grid;grid-template-columns:1fr min(43%,280px);gap:12px;--stamp-inset:6px}
+  #loop .kl4 button{font-size:10px}
+}
 .khome .ksec{
   min-height:calc(var(--view-h) + var(--sec-top));
   display:flex;flex-direction:column
@@ -1159,7 +1198,7 @@ html body #platform .kpm{margin-top:0}
 .khome .ksec:not(#team)>:first-child{margin-block-start:var(--content-inset)}
 .khome .ksec:not(#team)>:last-child{margin-block-end:var(--content-inset)}
 
-#platform .kpin{min-height:var(--view-h);display:flex;flex-direction:column}
+#platform .kpin{display:flex;flex-direction:column}
 #platform .kpg{flex:1 0 auto}
 #evidence .kwb-c:not(.kwb-img){min-height:min-content;overflow:visible}
 #evidence .kwb-panel{padding-top:16px}
@@ -1285,9 +1324,42 @@ html body #platform .kpm{margin-top:0}
 }
 @media(max-width:700px) and (max-height:700px){
   .khome .ksec:not(#team){--content-inset:10px}
+  #platform .kpg{grid-template-rows:auto auto minmax(90px,1fr);gap:8px}
+  #platform .kpl,#platform .kpi{gap:10px}
+  #platform .kpit{font-size:26px}
+  html body #platform .kpi p{font-size:14px;line-height:1.35}
+  #platform .kspecs div{padding:8px}
+  html body #platform .kpm{padding-top:4px}
   .khome #mission .kintro{padding-block:14px}
   #evidence .kwb{grid-template-rows:auto minmax(60px,1fr) auto}
+  .khome :is(#vision .kvd,#team .kt2){padding-top:var(--view-top)}
+  #vision .kasf{padding-block:14px}
+  #vision .kasc{top:14px}
   #vision .kvst{min-height:104px}
+  #team .kt2h{display:grid;grid-template-columns:1fr auto;align-items:center}
+  #team .kt2h .kbtn{grid-area:1/2}
+  #team .kt2h .kl2{grid-column:1/-1}
+  #team .kt2img{min-height:108px}
+  #team .kt2b>div{padding:8px}
+}
+/* Short landscape screens have room for the vehicle beside its details. */
+@media(min-width:560px) and (max-height:620px) and (orientation:landscape){
+  .khome #platform .kpin{padding-block:var(--view-top) 12px}
+  #platform .kpg{grid-template-columns:minmax(0,.95fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:8px 3vw}
+  #platform .kpl{grid-area:1/1;gap:8px}
+  #platform .kplist{flex-direction:row;padding:0;gap:2vw}
+  #platform .kplist .kpk{font-size:clamp(24px,3.5vw,38px)}
+  #platform .kptrack{display:none}
+  #platform .kpimg{grid-area:2/1;aspect-ratio:auto;align-self:stretch}
+  #platform .kpimg img[src*="tessera"]{left:0;width:100%}
+  #platform .kptx{grid-area:1/2/3/3}
+  #platform .kpi{gap:clamp(6px,2svh,12px)}
+  #platform .kpit{max-width:none;font-size:clamp(20px,6svh,32px)}
+  html body #platform .kpi p{font-size:14px;line-height:1.35}
+  #platform .kspecs{gap:6px}
+  #platform .kspecs div{padding:6px;gap:4px}
+  #platform .kspecs dd{font-size:16px}
+  html body #platform .kpm{padding-top:0}
 }
 /* stages that already happened stay lit: future stages wait dimmed, past ones keep their full line, so the drawing ends complete */
 .klf[data-st="1"] .kbg [data-stage="0"],
@@ -1297,10 +1369,8 @@ html body #platform .kpm{margin-top:0}
 #vision .kvd{display:flex;flex-direction:column}
 #vision .kvd .khead .kl2{color:var(--fg)}
 #vision .kvd .khr p{color:rgba(241,241,236,.72)}
-#vision .kvd .kst{margin-left:calc(var(--cin) * -1);margin-right:calc(var(--cin) * -1);margin-bottom:calc(var(--pad) * -1);border-radius:0 0 var(--r) var(--r)}
+#vision .kvd .kst{margin-left:calc(var(--cin) * -1);margin-right:calc(var(--cin) * -1);margin-bottom:calc(var(--pad) * -1)}
 #vision .kvd .kbtn.light{display:inline-flex!important}
-html body section.ksec#vision{padding-left:var(--fr)!important;padding-right:var(--fr)!important} /* same width as the team card */
-/* the vision card fills its fold like the team card: starts at the section top, reaches its bottom, the picture takes the free height */
-.khome #vision>.kvd{flex:1 1 auto;margin-block:0!important;min-height:0}
+#vision .kvd .kasf{border-radius:0;background:var(--ink)}
 #vision .kvd .kst{flex:1 1 auto}
 #vision .kvd .kvst{flex:1 1 auto}

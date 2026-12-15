@@ -1,29 +1,42 @@
-import { gsap, ScrollTrigger, $, $$, RM, whenReady, lenis, homeNavTop, homeStart } from './motion.js';
+import { gsap, ScrollTrigger, $, $$, RM, whenReady, lenis, homeNavTop, homeStart, homePanels } from './motion.js';
 import { initCountdown } from './countdown.js';
 
 /* UTC */
 { const c = $('#kutc'); const t = () => c && (c.textContent = 'UTC ' + new Date().toISOString().slice(11, 19)); t(); setInterval(t, 1000); }
 
-/* Pin only cards that fit below the fixed nav. The trigger measures the
-   section's padding so the incoming card can stay in normal flow. */
+/* Pin only cards that fit in the space available to their section. */
 const cards = [];
 function watchCard(card, setup) {
   if (!card || RM) return;
   const section = card.parentElement;
-  let pinned, trigger;
+  let pinned, trigger, height;
   cards.push({ card, update() {
-    const fits = card.offsetHeight <= innerHeight - homeNavTop() + 2;
-    if (fits === pinned) return false;
+    const previousHeight = height;
+    height = card.offsetHeight;
+    const fits = height <= innerHeight - homeNavTop(section) + 2;
+    if (fits === pinned) return height !== previousHeight;
     pinned = fits;
     trigger?.kill();
     delete section.dataset.snap;
     trigger = setup(fits ? {
       trigger: section, pin: true, pinSpacing: true, refreshPriority: 1,
-      start: () => 'top+=' + parseFloat(getComputedStyle(section).paddingTop) + ' ' + homeNavTop() + 'px',
+      start: () => 'top+=' + parseFloat(getComputedStyle(section).paddingTop) + ' ' + homeNavTop(section) + 'px',
       onRefresh: s => { section.dataset.snap = Math.round(s.start) + ',' + Math.round(s.end); }
     } : null);
     return true;
   } });
+}
+
+// Give each panel a moment at full size before the next one covers it.
+function holdPanel(card, onEnter) {
+  watchCard(card, pin => pin && ScrollTrigger.create({
+    ...pin, onEnter, onEnterBack: onEnter,
+    end: () => '+=' + Math.round(innerHeight * (innerWidth < 1101 || innerHeight < 700 ? .3 : .35))
+  }));
+}
+// Products has its own pin for switching vehicles.
+for (const { panel, hold } of homePanels) {
+  if (hold && !panel.matches('.kpin')) holdPanel(panel);
 }
 
 /* platform tabs */
@@ -96,8 +109,8 @@ if (!RM && $('.kmimg .thr')) gsap.fromTo('.kmimg .thr', { xPercent: 30, yPercent
 /* faq: one open at a time */
 $$('.kqi').forEach(d => d.addEventListener('toggle', () => { if (d.open) $$('.kqi').forEach(o => o !== d && (o.open = false)); }));
 
-/* Recheck fit after layout changes. ResizeObserver watches the cards, not
-   GSAP's spacers. Only a changed pin mode needs another trigger refresh. */
+/* Observe the panels themselves. A taller tab also shifts later sections
+   when the panel is too tall to pin. */
 const settled = new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true })).then(() => document.fonts.ready);
 settled.then(() => {
   let width = document.documentElement.clientWidth, timer;
@@ -566,14 +579,12 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       });
     });
     set(RM ? stills[2] : 0);
-    if (!RM) new IntersectionObserver(([e]) => { e.isIntersecting ? start() : stop(); }, { threshold: .15 }).observe(card);
+    // The drawing stays behind How it works after its section leaves.
+    if (!RM) new IntersectionObserver(([e]) => { e.isIntersecting ? start() : stop(); }, { threshold: .15 }).observe(card.parentElement);
     const restart = () => {
       if (!open || source === 'auto') { elapsed = 0; lastPhase = -1; seekStart = -Infinity; }
     };
-    watchCard(card, pin => pin && ScrollTrigger.create({
-      ...pin, onEnter: restart, onEnterBack: restart,
-      end: () => '+=' + Math.round(innerHeight * (innerWidth < 1101 || innerHeight < 700 ? .3 : .35))
-    }));
+    holdPanel(card, restart);
   }
 }
 

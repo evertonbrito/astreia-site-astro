@@ -201,15 +201,18 @@ function particleDisplay(root, digits, reduce) {
     root.style.setProperty('--dw', Math.ceil(widest + 1) + 'px');
     const box = root.getBoundingClientRect();
     if (!box.width || !box.height) return;
+    // Sample glyphs in local pixels even while the section scales into view.
+    const width = root.clientWidth, height = root.clientHeight;
+    const sx = width / box.width, sy = height / box.height;
     cells = digits.map((digit, index) => {
       const r = digit.getBoundingClientRect();
-      return { index, x: r.left - box.left, y: r.top - box.top, width: r.width, height: r.height };
+      return { index, x: (r.left - box.left) * sx, y: (r.top - box.top) * sy, width: r.width * sx, height: r.height * sy };
     });
     const dpr = Math.max(2, Math.min(3, devicePixelRatio));
-    canvas.width = Math.round(box.width * dpr);
-    canvas.height = Math.round(box.height * dpr);
-    scaleX = canvas.width / box.width;
-    scaleY = canvas.height / box.height;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    scaleX = canvas.width / width;
+    scaleY = canvas.height / height;
     ctx.fillStyle = style.color;
     font = sampleFont(face, size, cells[0].width, cells[0].height);
     cache.clear();

@@ -20,6 +20,14 @@ export const whenReady = fn => (window.__astreiaReady || !hasLoader()) ? fn() : 
 /* smooth scroll + anchors */
 const home = $('main.khome');
 const v3 = !!(home || $('main.k3, [data-bk]'));
+// A shared background scrolls straight through, without a hold or an expanding edge.
+const panels = home ? $$('[data-cover]', home).map(section => section.firstElementChild) : [];
+const backgrounds = panels.map(panel => getComputedStyle(panel).backgroundColor);
+export const homePanels = panels.map((panel, i) => ({
+  panel,
+  expand: backgrounds[i] !== backgrounds[i - 1],
+  hold: backgrounds[i] !== backgrounds[i + 1],
+}));
 export let lenis = null;
 if (!RM) {
   lenis = new Lenis({ lerp: v3 ? .10 : .075, smoothWheel: true, wheelMultiplier: v3 ? 1 : .85, touchMultiplier: 1.1 });
@@ -27,9 +35,9 @@ if (!RM) {
   window.lenis = lenis;
   if (!window.__astreiaReady && hasLoader()) { lenis.stop(); whenReady(() => lenis.start()); }
 }
-/* The home aligns each section's content below the fixed nav. Its footer has
-   an outside margin, so the card's own top edge is the destination. */
-export const homeNavTop = () => {
+/* Full-screen sections include the nav clearance inside their content. */
+export const homeNavTop = section => {
+  if (section?.matches('[data-cover]') || (!RM && section?.matches('#loop'))) return 0;
   const nav = $('.knav');
   return Math.round(nav.offsetHeight + 2 * parseFloat(getComputedStyle(nav).top));
 };
@@ -37,7 +45,7 @@ export const homeStart = el => {
   if (el.matches('.khero')) return 0;
   if (el.dataset.snap) return Number(el.dataset.snap.split(',')[0]);
   const padding = el.matches('footer') ? 0 : parseFloat(getComputedStyle(el).paddingTop);
-  return Math.round(el.offsetTop + padding - homeNavTop());
+  return Math.round(el.offsetTop + padding - homeNavTop(el));
 };
 
 // V3 scrolls continuously. Preserve the position inside a pinned sequence
@@ -52,11 +60,18 @@ if (home && lenis) {
       return { el, start, end };
     });
   });
-  addEventListener('resize', () => {
+  // WebKit can refresh the pin bounds before dispatching the resize event.
+  let width = innerWidth, height = innerHeight;
+  function preservePin() {
+    if (width === innerWidth && height === innerHeight) return;
+    width = innerWidth;
+    height = innerHeight;
     if (!resizing) {
       const pin = pins.find(p => y >= p.start && y <= p.end);
       if (pin) position = { el: pin.el, progress: (y - pin.start) / (pin.end - pin.start) };
     }
+    // The browser may already have adjusted scrollY to keep its own anchor.
+    if (position) dispatchEvent(new Event('astreia:pin-reflow'));
     clearTimeout(resizing);
     resizing = setTimeout(() => {
       resizing = 0;
@@ -64,11 +79,14 @@ if (home && lenis) {
         const { el, progress } = position;
         const [a, b = a] = el.dataset.snap?.split(',').map(Number) ?? [homeStart(el)];
         lenis.scrollTo(a + (b - a) * progress, { immediate: true });
+        dispatchEvent(new Event('astreia:pin-reflow'));
       }
       position = null;
       y = scrollY;
     }, 300);
-  });
+  }
+  addEventListener('resize', preservePin);
+  ScrollTrigger.addEventListener('refreshInit', preservePin);
 }
 
 // Earlier versions have proximity snapping on their section boundaries.
@@ -172,11 +190,20 @@ function reveal(el) {
   const sequence = el.matches('.kproof, .kedge, .kt2b, .kfg2');
   const items = sequence ? [...el.children] : [el];
   const picture = el.matches('.kpimg,.kwb-img,.kvst,.kt2f,.k3person,.k3advc,.kpimg2,.klsw');
+  const frame = el.closest('#loop, [data-cover]');
   const tl = gsap.timeline({
     defaults: { ease: 'power3.out' },
     scrollTrigger: {
-      trigger: el, start: 'top bottom-=10', end: 'bottom top+=12',
-      toggleActions: 'play reverse play reverse',
+      // Measure from the stationary section even when its content is translated.
+      trigger: frame || el,
+      start: frame ? () => {
+        let offset = 0;
+        for (let node = el; node && node !== frame.firstElementChild; node = node.offsetParent) offset += node.offsetTop;
+        return 'top+=' + offset + ' bottom-=10';
+      } : 'top bottom-=10',
+      end: 'bottom top+=12',
+      // Pinned sections stay visible past the elements' original bounds.
+      toggleActions: frame ? 'play none none reverse' : 'play reverse play reverse',
     },
   });
   tl.fromTo(items, { opacity: 0, y: heading ? 36 : 18, filter: picture ? 'blur(5px)' : 'blur(8px)' },
@@ -190,6 +217,19 @@ function reveal(el) {
   }
 }
 
+// Counter the scroll of the outgoing panel as the next one expands over it.
+function coverSection(outgoing, incoming) {
+  incoming.classList.add('expanding');
+  gsap.timeline({
+    scrollTrigger: {
+      trigger: incoming.parentElement, start: 'top bottom', end: 'top top',
+      scrub: true, invalidateOnRefresh: true,
+    },
+  })
+    .to(outgoing, { y: () => innerHeight, ease: 'none' }, 0)
+    .fromTo(incoming, { scale: .9 }, { scale: 1, borderRadius: 0, ease: 'sine.inOut' }, 0);
+}
+
 function revealSections() {
   const targets = $$([
     '[data-k]', '.kback>*', '.ksec>.brk', '.kintro>.kmsub', '.kintro>.kbtn', '.khead .brk',
@@ -201,8 +241,20 @@ function revealSections() {
   ].join(','));
   for (const el of targets) reveal(el);
 
-  // Scale the frame independently from its contents and the pinned section.
-  for (const card of $$('#platform .kpin, .khome .kdark, .kfoot, .klf')) {
+  // Measure the stationary section, not the scaling diagram inside it.
+  const diagram = $('#loop .kline');
+  if (diagram) {
+    gsap.fromTo(diagram, { scale: .9 }, {
+      scale: 1, borderRadius: 0, ease: 'sine.inOut',
+      scrollTrigger: { trigger: diagram.parentElement, start: 'top bottom', end: 'top top', scrub: true },
+    });
+    let previous = diagram;
+    for (const { panel, expand } of homePanels) {
+      if (expand) coverSection(previous, panel);
+      previous = panel;
+    }
+  }
+  for (const card of $$('.kfoot')) {
     gsap.fromTo(card, { scale: .94 }, {
       scale: 1, ease: 'power1.out',
       scrollTrigger: { trigger: card, start: 'top bottom', end: 'top 46%', scrub: .28 },
