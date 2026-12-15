@@ -577,10 +577,10 @@ html.slots .knext [data-slot]{outline:1.5px dashed var(--or);outline-offset:4px}
   background:#111213;border-radius:4px;box-shadow:0 6px 20px #0005;
   color:#d7d7d3;font:300 13px/1.42 var(--text);visibility:hidden;opacity:0;pointer-events:none;transition:opacity .22s,visibility 0s .22s}
 .ktip.on{visibility:visible;opacity:1;pointer-events:auto;transition:opacity .22s}
-.ktip header{display:flex;align-items:center;gap:8px;margin-bottom:5px;font:400 10px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.085em}
+.ktip header{display:flex;align-items:center;gap:8px;margin-bottom:5px;font:300 10px/1.3 var(--disp);text-transform:uppercase;letter-spacing:.085em}
 .ktip header small{font:inherit;color:#aaa}
 .ktip header small:empty{display:none}
-.ktip header b{font-weight:400;color:#fff}
+.ktip header b{font:inherit;color:#fff}
 
 /* Keep the title block clear of the coordinate strips on both axes. */
 .mission-footer{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 310px;align-items:center;gap:20px;
