@@ -1386,3 +1386,10 @@ html body #platform .kpm{margin-top:0}
 .klf[data-st="1"] .kbg [data-stage="0"],
 .klf[data-st="2"] .kbg :is([data-stage="0"],[data-stage="1"]),
 .klf[data-st="3"] .kbg :is([data-stage="0"],[data-stage="1"],[data-stage="2"]){--stage-opacity:1}
+/* The vision as a dark card, like the team: the page alternates light and dark */
+#vision .kvd{display:flex;flex-direction:column}
+#vision .kvd .khead .kl2{color:var(--fg)}
+#vision .kvd .khr p{color:rgba(241,241,236,.72)}
+#vision .kvd .kst{margin-left:calc(var(--cin) * -1);margin-right:calc(var(--cin) * -1);margin-bottom:calc(var(--pad) * -1);border-radius:0 0 var(--r) var(--r)}
+#vision .kvd .kbtn.light{display:inline-flex!important}
+html body section.ksec#vision{padding-left:var(--fr)!important;padding-right:var(--fr)!important} /* same width as the team card */
