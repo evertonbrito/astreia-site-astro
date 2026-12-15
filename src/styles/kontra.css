@@ -27,8 +27,8 @@ i{font-style:normal}
 .kbtn{display:inline-flex;align-items:center;gap:12px;height:42px;padding:0 6px 0 16px;border-radius:9px;font:400 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;transition:transform .4s var(--ease),background .3s}
 .kbtn b{display:grid;place-items:center;width:28px;height:28px;border-radius:6px;background:var(--or);color:var(--ink)}
 .kbtn b svg{width:11px;height:11px}
-.kbtn:hover{transform:translateY(-2px)}
-.kbtn:hover b svg{transform:rotate(-45deg)}
+.kbtn:not(.knav *):hover{transform:translateY(-2px)}
+.kbtn:not(.knav *):hover b svg{transform:rotate(-45deg)}
 .kbtn b svg{transition:transform .4s var(--ease)}
 .kbtn.light{background:var(--bone);color:var(--ink);box-shadow:inset 0 1px 0 #fff}
 .kbtn.dark{background:var(--ink);color:var(--fg)}
@@ -309,12 +309,11 @@ i{font-style:normal}
 .klinks{align-items:center}
 .kdd{position:relative}
 .kdd>button{display:inline-flex;align-items:center;gap:8px;font:400 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fmut);padding:10px 4px;transition:color .3s}
-.kdd>button i{width:6px;height:6px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .3s var(--ease)}
-.kdd:hover>button,.kdd.open>button,.kdd.on>button{color:var(--fg)}
-.kdd:hover>button i,.kdd.open>button i{transform:translateY(1px) rotate(225deg)}
-.kddm{position:absolute;top:calc(100% + 12px);left:50%;min-width:180px;padding:6px;border-radius:10px;background:rgba(18,20,19,.97);border:1px solid var(--fline);display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translate(-50%,-6px);transition:opacity .25s var(--ease),transform .25s var(--ease),visibility .25s;box-shadow:0 20px 40px -10px rgba(0,0,0,.5)}
+.kdd>button i{width:6px;height:6px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.kdd:hover>button,.kdd.open>button,.kdd:focus-within>button{color:var(--fg)}
+.kddm{position:absolute;top:calc(100% + 12px);left:50%;min-width:180px;padding:7px;border-radius:10px;background:rgba(18,20,19,.97);display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translateX(-50%);transition:opacity .25s var(--ease),visibility .25s;box-shadow:0 20px 40px -10px rgba(0,0,0,.5)}
 .kddm::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}
-.kdd:hover .kddm,.kdd.open .kddm,.kdd:focus-within .kddm{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.kdd:hover .kddm,.kdd.open .kddm,.kdd:focus-within .kddm{opacity:1;visibility:visible}
 .kddm a{padding:11px 12px;border-radius:7px;font:300 14px/1 var(--text);color:var(--fmut);text-transform:none;letter-spacing:0;white-space:nowrap}
 .kddm a:hover{background:rgba(241,241,236,.07);color:var(--fg)}
 .khbar a{color:var(--fmut);transition:color .3s}
@@ -658,7 +657,7 @@ html.slots .knext [data-slot]{outline:1.5px dashed var(--or);outline-offset:4px}
 .kplate{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;pointer-events:none;z-index:0}.klsw:not(.cam)>.kplate{display:none}
 /* menu: preto sólido no topo; vidro com desfoque só depois de rolar por cima das seções */
 .knav{background:#0B0D0C;backdrop-filter:none;transition:background .45s var(--ease),box-shadow .45s var(--ease),backdrop-filter .45s var(--ease)}
-.knav.scr{background:rgba(11,13,12,.8);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 10px 30px -12px rgba(0,0,0,.45),inset 0 0 0 1px rgba(241,241,236,.06)}
+.knav.scr{background:rgba(11,13,12,.8);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 10px 30px -12px rgba(0,0,0,.45)}
 .klhud{border-radius:8px;background:rgba(20,21,24,.85);box-shadow:inset 0 0 0 1px rgba(241,241,236,.08)}
 /* grupos de botões */
 .kbtns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -853,13 +852,13 @@ html body #join{position:relative;overflow:hidden}
   .klinks{display:none!important}
   .knav{grid-template-columns:1fr auto!important}
   .kright{display:flex;align-items:center;gap:8px}
-  .kburg{display:grid;place-content:center;gap:5px;width:42px;height:42px;border-radius:9px;background:rgba(241,241,236,.06);box-shadow:inset 0 0 0 1px rgba(241,241,236,.1)}
+  .kburg{display:grid;place-content:center;gap:5px;width:42px;height:42px;border-radius:9px;background:rgba(241,241,236,.06)}
   .kburg i{display:block;width:16px;height:1.4px;background:var(--fg);border-radius:1px;transition:transform .4s var(--ease)}
   .knav.mopen .kburg i:first-child{transform:translateY(3.2px) rotate(45deg)}
   .knav.mopen .kburg i:last-child{transform:translateY(-3.2px) rotate(-45deg)}
   .knav.mopen{background:rgba(11,13,12,.94)}
   .kmenu{display:flex;flex-direction:column;gap:28px;position:absolute;left:0;right:0;top:calc(100% + 8px);max-height:calc(100svh - 58px - var(--fr) * 3);overflow:auto;
-    padding:26px 22px 22px;border-radius:12px;background:rgba(11,13,12,.94);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:inset 0 0 0 1px rgba(241,241,236,.07),0 24px 50px -20px rgba(0,0,0,.6);
+    padding:26px 22px 22px;border-radius:12px;background:rgba(11,13,12,.94);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 24px 50px -20px rgba(0,0,0,.6);
     opacity:0;transform:translateY(-8px);filter:blur(6px);transition:opacity .4s var(--ease),transform .4s var(--ease),filter .4s var(--ease)}
   .kmenu[hidden]{display:none}
   .kmenu.on{opacity:1;transform:none;filter:none}
