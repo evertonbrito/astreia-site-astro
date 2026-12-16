@@ -12,6 +12,7 @@ Object.assign(window, { gsap, ScrollTrigger }); /* loop3d.js uses the global gsa
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const PHONE = matchMedia('(max-width: 760px)').matches;
 document.documentElement.classList.add('js');
 /* pages with the preloader wait for it; pages without one start at once */
 const hasLoader = () => !!document.getElementById('apre');
@@ -270,7 +271,7 @@ function revealSections() {
     });
     let previous = diagram;
     for (const { panel, expand } of homePanels) {
-      if (expand) coverSection(previous, panel);
+      if (expand && !PHONE) coverSection(previous, panel); // phones scroll the page straight through
       previous = panel;
     }
   }

@@ -1384,3 +1384,23 @@ html body #platform .kpm{margin-top:0}
 #vision .kvd .kasf{border-radius:0;background:var(--ink)}
 #vision .kvd .kst{flex:1 1 auto}
 #vision .kvd .kvst{flex:1 1 auto}
+
+/* ===== Phones: the home reads as a page, not as a deck of full-screen folds =====
+   Sections take the height of their content and keep the shared 64px step; cards that frame a scene keep their frame. */
+@media(max-width:760px){
+  .khome .ksec{min-height:0}
+  .khome #mission .kintro,.khome #join .kcxl{margin-block:0}
+  .khome .kloophead .khead{flex:none}
+  .khome .kloophead .kedge{flex:none}
+}
+@media(max-width:760px){
+  /* no full-screen panels on phones: each block takes its content's height, light sheets and dark cards alternate with the same 64px step */
+  .khome [data-cover]>div{min-height:0}
+  .khome section[data-cover]{padding:var(--sec-top) var(--fr) 0}
+  .khome [data-cover]>.ksec{padding:0 calc(var(--edge) - var(--fr));background:none;box-shadow:none}
+  .khome [data-cover]>.kdark,.khome [data-cover]>.kpin{border-radius:var(--r)}
+  .khome :is(#platform .kpin,#vision .kvd,#team .kt2){padding-top:var(--pad)}
+  .khome .ksec:not(#team)>:first-child{margin-block-start:0}
+  .khome .ksec:not(#team)>:last-child{margin-block-end:0}
+}
+@media(max-width:760px){.khome #loop{padding-inline:var(--fr)}.khome #loop .kline{border-radius:var(--r);overflow:hidden}}

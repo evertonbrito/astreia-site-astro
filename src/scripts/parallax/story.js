@@ -4,6 +4,9 @@ import { createDrawing } from './drawing.js';
 import { clamp, phase, sequence, filmLayout } from './timeline.js';
 import { followPatientProgress } from './sample.js';
 
+// Phones get the story as still drawings with their captions, read at the reader's own pace (no long pinned film).
+const STILL = RM || matchMedia('(max-width: 760px)').matches;
+
 // The same heading stays on screen as the narration advances underneath it.
 function prepareCaption(figure) {
   const heading = $('h2', figure);
@@ -91,7 +94,7 @@ export function initParallaxStory(watchCard) {
         const response = await fetch(artUrl);
         if (!response.ok) throw Error('Illustrations unavailable');
         const art = await response.json();
-        if (RM) stills(card, art);
+        if (STILL) stills(card, art);
         else draw = createDrawing(ctx, art);
       } catch {
         // Leave the server-rendered explanation readable without a long empty pin.
@@ -111,7 +114,8 @@ export function initParallaxStory(watchCard) {
     { rootMargin: '180% 0px' },
   );
   near.observe(section);
-  if (RM) return;
+  // Reserve the stills' height now, so everything below is measured at its final place.
+  if (STILL) { card.setAttribute('data-stills', ''); ScrollTrigger.refresh(); return; }
 
   const copy = $('.story-copy', card);
   const figures = $$('.story-caption', card);

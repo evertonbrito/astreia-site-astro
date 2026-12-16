@@ -1,4 +1,4 @@
-import { gsap, ScrollTrigger, $, $$, RM, whenReady, lenis, homeNavTop, homeStart, homePanels } from './motion.js';
+import { gsap, ScrollTrigger, $, $$, RM, PHONE, whenReady, lenis, homeNavTop, homeStart, homePanels } from './motion.js';
 import { initCountdown } from './countdown.js';
 import { initParallaxStory } from './parallax/story.js';
 
@@ -37,7 +37,7 @@ function holdPanel(card, onEnter) {
 }
 // Products and the Parallax sequence drive their own pins.
 for (const { panel, hold } of homePanels) {
-  if (hold && !panel.matches('.kpin, .parallax-story')) holdPanel(panel);
+  if (hold && !PHONE && !panel.matches('.kpin, .parallax-story')) holdPanel(panel);
 }
 initParallaxStory(watchCard);
 
