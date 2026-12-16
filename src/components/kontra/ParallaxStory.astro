@@ -52,27 +52,18 @@ const chapters = [
   </div>
 </section>
 <style>
-  @font-face {
-    font-family: 'Parallax Display';
-    font-weight: 400;
-    font-display: swap;
-    src: url('../../assets/parallax/HelveticaNowDisplay.woff2') format('woff2');
-  }
   #parallax .parallax-story {
     --cin: 0px;
     --copy-bottom: 34px;
     --nav-clearance: calc(90px + env(safe-area-inset-top, 0px));
-    color: #efe4cb;
-    font-family: 'Parallax Display', var(--text);
-    -webkit-font-smoothing: auto;
     background: #0a0a0a;
     box-shadow: 0 0 0 1px #0a0a0a;
     overflow: clip;
     padding-block: 0;
   }
   .story-caption { text-align: center; text-wrap: balance }
-  h2 { font: 400 clamp(24px, 2.1vw, 32px)/1.24 'Parallax Display', var(--text); letter-spacing: 0; margin-bottom: 14px }
-  .story-lines { max-width: 44em; margin: auto; font: 400 14px/1.5 'Parallax Display', var(--text); color: #e0d9c8 }
+  h2 { font: 300 clamp(21px, 1.75vw, 28px)/1.16 var(--disp); letter-spacing: -.035em; color: #fff; margin-bottom: 12px }
+  .story-lines { max-width: 44em; margin: auto; font: 300 13px/1.5 var(--text); color: #bdbdbd }
   .story-copy { margin-inline: 6% }
   .story-stage, .story-still { display: none }
   .parallax-story:not([data-animated]) { padding-block: var(--view-top) 5svh }
@@ -105,8 +96,8 @@ const chapters = [
       --nav-clearance: calc(78px + env(safe-area-inset-top, 0px));
       --copy-bottom: calc(clamp(28px, 6dvh, 52px) + env(safe-area-inset-bottom, 0px));
     }
-    h2 { font-size: clamp(21px, 6.4vw, 25px) }
-    .story-lines { font-size: 13px; max-width: 34em }
+    h2 { font-size: clamp(18px, 5.2vw, 22px) }
+    .story-lines { font-size: 12.5px; max-width: 34em }
     [data-stills] .story-still { height: min(56svh, 115vw) }
   }
   @media (max-height: 500px) and (orientation: landscape) {
@@ -114,7 +105,7 @@ const chapters = [
       --copy-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
       --nav-clearance: calc(58px + env(safe-area-inset-top, 0px));
     }
-    h2 { font-size: 22px; margin-bottom: 8px }
+    h2 { font-size: 18px; margin-bottom: 8px }
     .story-lines { font-size: 12px; line-height: 1.4 }
   }
 </style>
