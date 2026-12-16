@@ -1,75 +1,112 @@
 ---
-import Solid from './IsoBlock.astro';
 import PlateControl from './PlateControl.astro';
-import { at, line, range, quad, ring, onPlane, depthSort } from './projection.js';
-const vials = depthSort(range(6).map(i=>({
-  x:16*(i%3-1), y:i<3 ? -8 : 8, z:9, w:14, d:14, h:25,
-})));
+import { createIso } from './isometric.js';
+
+// Register the live instruments to the original 1536 × 1024 plate.
+const stage = createIso({ origin:[502,407] });
+const tray = createIso({ origin:[797,705] });
+const probe = createIso({ origin:[1010,606] });
+const tip = probe.cylinder({ x:0, y:0, z:0, radius:2.2, h:19 });
+const drop = probe.shift(0,0,-15);
+const well = tray.ring('top',[0,0,0],13);
 ---
-<path class="etch" d={line([-56,94,0],[94,94,0])+line([94,94,0],[94,-51,0])}/>
-<!-- Optical column, stage and objective -->
-<g transform={at(-56,94)}>
-  <PlateControl action="inspect" label="Magnify sample" x={-66} y={-75} width={132} height={119}>
-    <Solid x={-40} y={-28} z={0} w={80} d={56} h={9} r={7}/>
-    <Solid x={-34} y={-18} z={9} w={19} d={36} h={57} r={3}/>
-    <path d={ring('y',[-25,18,36],7)} fill="var(--right)"/>
-    <Solid x={-15} y={-23} z={14} w={49} d={46} h={5}/>
-    <path d={ring('top',[11,0,19],16)} class="signal"/>
-    <use href="#od-mark-earth" transform={onPlane('top',[11,0,19])}/>
-    <Solid x={11} y={0} z={33} radius={7} h={15}/>
-    <Solid x={11} y={0} z={45} radius={13} h={8}/>
-    <Solid x={-35} y={-18} z={53} w={64} d={36} h={16} r={4}/>
-    <Solid x={11} y={0} z={69} radius={14} h={7}/>
-    {[-8,8].map(y=>(
-      <g>
-        <Solid x={11} y={y} z={76} radius={6} h={13}/>
-        <path d={ring('top',[11,y,89],4)} fill="var(--line)"/>
-      </g>
-    ))}
-  </PlateControl>
-</g>
-<g transform={at(84,84)}>
-  <PlateControl action="slide" label="Scan reference slide" x={-73} y={-56} width={146} height={102}>
-    <Solid x={-38} y={-38} z={0} w={76} d={76} r={7} h={10}/>
-    <path d={quad(-32,-32,64,64,10)} fill="var(--right)"/>
-    <Solid x={-26} y={-30} z={10} w={52} d={60} h={4} r={3}/>
-    <path class="signal" d={ring('top',[0,0,14],21)}/>
-    <use href="#od-mark-earth" transform={onPlane('top',[0,0,14])}/>
-    <path class="sweep" d={line([-19,0,14],[19,0,14])} stroke="var(--or)" opacity="0"/>
-  </PlateControl>
-</g>
-<!-- Motorized sample loader -->
-<g transform={at(94,-51)}>
-  <PlateControl action="load" label="Load next sample" x={-83} y={-68} width={152} height={132}>
-    <Solid x={-29} y={-31} z={0} w={58} d={62} h={9} r={6}/>
-    <Solid x={0} y={0} z={9} radius={24} h={12}/>
-    <Solid x={0} y={0} z={21} radius={15} h={28}/>
-    <g transform={at(0,0,49)}>
-      <g class="joint">
-        <Solid x={-12} y={-12} z={0} w={24} d={60} h={14} r={5}/>
-        <Solid x={0} y={0} z={14} radius={9} h={4}/>
-        <g transform={at(0,38,14)}>
-          <g class="wrist">
-            <Solid x={-34} y={-9} z={0} w={43} d={18} h={10} r={4}/>
-            <path class="signal" d={ring('top',[0,0,10],5)}/>
-            <Solid x={-26} y={0} z={-16} radius={7} h={16}/>
-            <Solid x={-26} y={0} z={-27} radius={3} h={11}/>
-          </g>
-        </g>
-      </g>
+<g class="bench" fill="none" stroke="var(--or)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <clipPath id="od-monitor">
+      <path d="M398 581 529 610 506 693 378 663Z"/>
+    </clipPath>
+    <clipPath id="od-grip">
+      <path d="M1004 605 1040 602V630H1004Z"/>
+    </clipPath>
+  </defs>
+
+  <PlateControl action="inspect" label="Magnify sample" x={270} y={94} width={340} height={650}>
+    <g class="feedback">
+      <path d="M485 379 478 405Q502 419 526 405L518 379Q502 386 485 379" fill="var(--or)" fill-opacity=".1" stroke="none"/>
+      <path d={stage.ring('top',[0,0,0],17)}/>
+      <path d="M471 345C476 358 530 358 534 345"/>
     </g>
-    <g transform={at(-5,67)}>
-      <Solid x={-28} y={-20} z={0} w={56} d={40} h={9} r={3}/>
-      {vials.map(({x,y})=>(
-        <g>
-          <Solid x={x} y={y} radius={6} z={9} h={19}/>
-          <Solid x={x} y={y} radius={7} z={28} h={5}/>
+    <g clip-path="url(#od-monitor)">
+      <!-- Retain the original cell micrograph and swap in the matching reference for other fields. -->
+      <g class="monitor">
+        <rect x="374" y="578" width="160" height="119" fill="var(--sheet)" stroke="none"/>
+        <use href="#od-sample-earth" transform="matrix(1.08 .25 -.2 .79 453 636)" opacity=".78"/>
+      </g>
+      <path class="read" d="M385 621 518 652"/>
+    </g>
+  </PlateControl>
+
+  <PlateControl action="slide" label="Scan reference slide" x={610} y={210} width={307} height={580}>
+    <path class="feedback" d="M762 361 782 366"/>
+    <path d={well} stroke="#b4aea7" stroke-width="2"/>
+    <path class="well" d={well} fill="var(--or)" fill-opacity=".08"/>
+    <path class="sweep" d="M650 694H844" opacity="0"/>
+    <path class="transfer" pathLength="100" d="M964 348C1023 357 1025 374 995 391L918 444Q908 449 908 459V542Q908 551 898 556L868 571Q859 576 849 576H765Q751 576 751 590V636"/>
+  </PlateControl>
+
+  <PlateControl action="load" label="Load next sample" x={917} y={213} width={385} height={517}>
+    <g class="feedback">
+      <ellipse cx="1205" cy="295" rx="22" ry="31" transform="rotate(23 1205 295)"/>
+      <path d="M1005 494Q1023 501 1040 492"/>
+    </g>
+    <g class="loader" style={`--drop:${drop.y}px`}>
+      <g clip-path="url(#od-grip)">
+        <g class="fingers" stroke-width="1.2">
+          {[0,22].map(x=>(
+            <g transform={`translate(${x} ${x?-2:0})`}>
+              <path d={tip.left} fill="var(--sheet)" stroke="none"/>
+              <path d={tip.right} fill="var(--metal)" stroke="none"/>
+              <path d={tip.edges} stroke="var(--pen)"/>
+            </g>
+          ))}
         </g>
-      ))}
+      </g>
+      <path class="cap" d={probe.ring('top',[0,0,-14],9)} fill="var(--or)" fill-opacity=".14"/>
     </g>
   </PlateControl>
 </g>
+
 <style>
-  .signal { fill:var(--left); stroke:var(--highlight,var(--line)) }
-  :global([data-action][aria-pressed=true]) .signal { stroke:var(--or) }
+  .feedback, .loader, .read, .transfer { opacity:0 }
+  :global([data-action][aria-pressed=true]) .feedback,
+  :global([data-action]:focus-visible) .feedback,
+  :global([data-action]:active) .feedback,
+  :global([data-loading]) .loader { opacity:1 }
+  @media (hover:hover) {
+    :global([data-action]:hover) .feedback { opacity:1 }
+  }
+  .monitor { opacity:var(--formulation,var(--materials,0)) }
+  :global(#data:not([data-layer="1"])) :is(.transfer,.read) { visibility:hidden }
+  :global(#data[data-field="1"]) .well { transform:translateX(-62px) }
+  :global(#data[data-field="2"]) .well { transform:translateX(-125px) }
+
+  @media (prefers-reduced-motion:no-preference) {
+    .well { transition:transform .42s var(--ease) }
+    .monitor, .feedback { transition:opacity .25s }
+    .read { animation:read-screen 5s ease-in-out infinite var(--activity,paused) }
+    .transfer {
+      stroke-dasharray:6 94;
+      animation:reader-transfer 5s ease-in-out infinite var(--activity,paused);
+    }
+    :global([data-loading]) .fingers { animation:seat-probe 1.15s ease-in-out }
+    :global([data-loading]) .cap { animation:check-vial 1.15s ease-in-out }
+    @keyframes read-screen {
+      0%,35% { opacity:0; transform:translateY(-42px) }
+      42%,64% { opacity:.75 }
+      71%,100% { opacity:0; transform:translateY(42px) }
+    }
+    @keyframes reader-transfer {
+      0%,74% { opacity:0; stroke-dashoffset:0 }
+      78%,96% { opacity:.9 }
+      100% { opacity:0; stroke-dashoffset:-94 }
+    }
+    @keyframes seat-probe {
+      0%,100% { transform:translateY(0) }
+      34%,64% { transform:translateY(var(--drop)) }
+    }
+    @keyframes check-vial {
+      0%,29%,84%,100% { opacity:0 }
+      45%,67% { opacity:1 }
+    }
+  }
 </style>

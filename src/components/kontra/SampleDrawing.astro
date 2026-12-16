@@ -1,5 +1,5 @@
 ---
-const sites = ['earth','orbit'];
+const sites = ['orbit','earth'];
 ---
 <svg viewBox="-96 -82 192 164" aria-hidden="true">
   <defs>
@@ -17,7 +17,7 @@ const sites = ['earth','orbit'];
       <circle r="62" stroke-dasharray="1 4"/>
     </g>
     <g class="orbit">
-      <use href="#od-sample-orbit"/>
+      <g class="aperture"><g class="magnification"><use href="#od-sample-orbit"/></g></g>
       <use href="#od-frame" stroke="var(--or)" stroke-width="1.1"/>
     </g>
     <g class="earth">
@@ -37,7 +37,7 @@ const sites = ['earth','orbit'];
       <g transform={`translate(${i?43:-43} 0)`}>
         <rect x="-38" y="-44" width="76" height="88" fill="var(--sheet)" fill-opacity=".74"/>
         <use href={`#od-sample-${site}`} transform="scale(.61)"/>
-        <text y="-52">{i?'Orbit':'Earth'}</text>
+        <text y="-52">{i?'Earth':'Orbit'}</text>
         <path d="M-31 35h17m-17-2v4m17-4v4"/>
         <path class="scan" d="M-38 0H38"/>
       </g>

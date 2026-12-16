@@ -1,86 +1,96 @@
 ---
-import Solid from './IsoBlock.astro';
 import PlateControl from './PlateControl.astro';
-import { at, line, ring, range, quad, extrude, onPlane } from './projection.js';
+import { createIso } from './isometric.js';
+
+// Register the projected controls to the instrument centres on the 1536 × 1024 plate.
 const samples = [
-  ['cells','Cell spheroids',12,103],
-  ['crystals','Antibody crystals',81,81],
-  ['particles','Particle clusters',103,12],
+  {label:'Cell spheroids', x:700, well:[449,625], active:'var(--discovery,0)'},
+  {label:'Antibody crystals', x:769.5, well:[463,633], active:'var(--formulation,0)'},
+  {label:'Particle clusters', x:839, well:[477,640], active:'var(--materials,0)'},
 ];
-const body = [[-36,-20],[-20,-36],[20,-36],[36,-20],[36,20],[20,36],[-20,36],[-36,20]];
+const cassette = createIso({origin:[445,594]});
+const stage = createIso({origin:[1034,695]});
+const scan = stage.shift(0,15,0);
 ---
-<defs>
-  {[-1,1].map(side=>(
-    <g id={`od-wing-${side>0?'near':'far'}`}>
-      <Solid x={-4} y={side>0 ? 34 : -133} z={62} w={8} d={99} h={5}/>
-      {(side>0 ? [55,95,135] : [-172,-132,-92]).map(y=>(
-        <g>
-          <Solid x={-32} y={y} z={67} w={64} d={37} h={3}/>
-          <path d={quad(-29,y+3,58,31,70)} fill="var(--recess)"/>
-          <g class="etch">
-            {[-19,-10,0,10,19].map(x=><path d={line([x,y+3,70],[x,y+34,70])}/>)}
-            {[11,19,27].map(d=><path d={line([-29,y+d,70],[29,y+d,70])}/>)}
-          </g>
-        </g>
-      ))}
-    </g>
+<g class="tessera" pointer-events="none" fill="none" stroke="var(--or)" stroke-width="2.6">
+  <!-- Sweep the deployed cells without moving the station or its hinges. -->
+  <clipPath id="od-arrays">
+    <path d="M255 453 618 351 669 465 305 574Z M874 286 1249 182 1292 298 921 408Z"/>
+  </clipPath>
+  <g clip-path="url(#od-arrays)">
+    <path class="sunlight" d="M144 290 306 693" stroke="white" stroke-width="55"/>
+  </g>
+  <!-- Only the foreground arc is exposed. Three branches follow the etched signal paths. -->
+  <path class="orbit" pathLength="100" d="M540 528 A228 87 0 0 0 996 528"/>
+  <path class="feed" pathLength="100" d="M768 615 V636 Q768 668 707 668 H641 Q617 668 598 675"/>
+  <path class="feed" pathLength="100" d="M768 615 V636 Q768 668 829 668 H903 Q946 668 979 689"/>
+  <path class="feed" pathLength="100" d="M768 615 V724"/>
+</g>
+
+<PlateControl action="tessera" label="View Tessera-1" x={656} y={213} width={222} height={380}>
+  <!-- Extend the body target over the two arrays without blocking the empty plate. -->
+  <path fill="transparent" stroke="none" pointer-events="fill"
+    d="M247 449 622 342 677 471 300 581Z M866 279 1255 173 1301 304 914 416Z"/>
+  <ellipse class="detail" cx="746" cy="286" rx="72" ry="56" transform="rotate(-12 746 286)"/>
+</PlateControl>
+
+<PlateControl action="cassette" label="Load next orbital sample" x={353} y={585} width={300} height={186}>
+  <path class="detail" d={cassette.outline(0,0,104,78,5,0)}/>
+  {samples.map(({well:[x,y],active})=>(
+    <ellipse class="signal" style={{opacity:active}}
+      cx={x} cy={y} rx="6.6" ry="4.2" fill="var(--or)" fill-opacity=".25" stroke="var(--or)" stroke-width="2"/>
   ))}
-</defs>
-<g class="etch">
-  <path d={ring('top',[0,0,0],108,80)} stroke-dasharray="5 4"/>
-  {range(24).map(i=>{
-    const a=i*Math.PI/12, x=Math.cos(a), y=Math.sin(a);
-    return <path d={line([104*x,104*y,0],[112*x,112*y,0])}/>;
-  })}
-</g>
-<g class="tessera">
-  <g class="drift">
-    <use href="#od-wing-far"/>
-    <Solid x={0} y={0} z={5} radius={33} h={9}/>
-    <Solid shape={extrude(body,14,80)}/>
-    <g transform={onPlane('left',[0,36,54])}>
-      <rect x="-16" y="-33" width="32" height="66" rx="2" fill="var(--right)"/>
-      {range(9).map(i=><path d={`M-12 ${i*7-28}h24`} class="etch"/>)}
-    </g>
-    <g transform={onPlane('right',[36,0,54])}>
-      <rect x="-16" y="-33" width="32" height="66" rx="2"/>
-      <circle r="13" cy="-12" fill="var(--line)"/>
-      <circle r="9" cy="-12" fill="var(--left)"/>
-      <circle r="5" cy="-12" fill="var(--recess)"/>
-      {[10,16,22].map(y=><path d={`M-10 ${y}h20`}/>)}
-    </g>
-    <Solid x={0} y={0} z={94} radius={36} h={6}/>
-    <path d={ring('top',[0,0,100],31)} fill="var(--line)"/>
-    <Solid x={0} y={0} z={100} radius={26} h={4}/>
-    <path d={ring('top',[0,0,104],21)} class="rim" fill="var(--left)"/>
-    {range(6).map(i=>{
-      const a=i*Math.PI/3;
-      return <path d={line([6*Math.cos(a),6*Math.sin(a),104],[21*Math.cos(a+.65),21*Math.sin(a+.65),104])}/>;
-    })}
-    <path d={ring('top',[0,0,104],6)} fill="var(--line)"/>
-    <use href="#od-wing-near"/>
-  </g>
-</g>
-{samples.map(([symbol,label,x,y],i)=>(
-  <g transform={at(x,y)}>
-    <PlateControl action={`sample-${i}`} label={label} x={-40} y={-44} width={80} height={68}>
-      <g class="cartridge">
-        <Solid x={-24} y={-24} z={0} w={48} d={48} r={6} h={7}/>
-        <Solid x={0} y={0} z={7} radius={29} h={6}/>
-        <path class="seal" d={ring('top',[0,0,13],24)} fill="var(--left)"/>
-        <use href={`#od-${symbol}-orbit`} transform={onPlane('top',[0,0,13])} fill="var(--sheet)"/>
-      </g>
+</PlateControl>
+
+<PlateControl action="optics" label="Inspect orbital sample" x={959} y={571} width={188} height={191}>
+  <ellipse class="detail" cx="1038" cy="651" rx="22" ry="28" transform="rotate(-26 1038 651)"/>
+  <path class="read" d={stage.seg(stage.iso(-8,0), stage.iso(8,0))}
+    style={`--dx:${scan.x}px;--dy:${scan.y}px`} stroke="var(--or)" stroke-width="2.6"/>
+</PlateControl>
+
+{samples.map(({label,x,active},i)=>{
+  const dish = createIso({origin:[x,774]});
+  const band = dish.cylinder({x:0,y:0,z:0,radius:24.8,h:8.6});
+  const seal = band.left + band.right;
+  return (
+    <PlateControl action={`sample-${i}`} label={label} x={650+i*80} y={714} width={80} height={110}>
+      <!-- The printed crystal seal is neutral when another sample is selected. -->
+      {i===1 && <path d={seal} stroke="none" fill="#e6e2db"/>}
+      <path class="signal" d={seal} stroke="none" fill="var(--or)" fill-opacity=".8" style={{opacity:active}}/>
+      <path class="detail" d={dish.ring('z',[0,0,17],24.6,48)}/>
     </PlateControl>
-  </g>
-))}
+  );
+})}
 <style>
-  .seal { stroke:var(--highlight,var(--line)) }
-  :global([data-action][aria-pressed=true]) .seal,
-  :global(#data[data-layer="0"]) .rim { stroke:var(--iso-accent); fill:color-mix(in srgb,var(--or) 14%,var(--sheet)) }
-  :global([data-action][aria-pressed=true]) .cartridge { transform:translateY(-6px) }
+  .detail { fill:none; stroke:var(--highlight,transparent); stroke-width:2.6 }
+  .read, .orbit, .feed, .sunlight { opacity:0 }
+  :global(#data:not([data-layer="0"])) :is(.tessera,.read) { visibility:hidden }
   @media(prefers-reduced-motion:no-preference) {
-    .cartridge { transition:transform .45s var(--ease) }
-    .drift { animation:orbital-drift 11s ease-in-out infinite var(--activity,paused) }
-    @keyframes orbital-drift { 50% { transform:translateY(-4px) } }
+    .detail,.signal { transition:stroke .24s,opacity .24s }
+    .orbit,.feed,.read { animation:uplink 8s linear infinite var(--activity,paused) }
+    .orbit { stroke-dasharray:6 94 }
+    .feed { stroke-dasharray:10 90; animation-name:transmit }
+    .read { animation-name:read-slide }
+    .sunlight { animation:reflect 8s ease-in-out infinite var(--activity,paused) }
+    @keyframes reflect {
+      0%,53% { opacity:0; transform:translate(0,0) }
+      59%,82% { opacity:.52 }
+      90%,100% { opacity:0; transform:translate(1170px,-334px) }
+    }
+    @keyframes uplink {
+      0% { opacity:0; stroke-dashoffset:6 }
+      6%,74% { opacity:.85 }
+      80%,100% { opacity:0; stroke-dashoffset:-100 }
+    }
+    @keyframes transmit {
+      0%,40% { opacity:0; stroke-dashoffset:10 }
+      44%,61% { opacity:.85 }
+      65%,100% { opacity:0; stroke-dashoffset:-100 }
+    }
+    @keyframes read-slide {
+      0%,62% { opacity:0; transform:translate(calc(var(--dx) * -.5),calc(var(--dy) * -.5)) }
+      65%,77% { opacity:1 }
+      80%,100% { opacity:0; transform:translate(calc(var(--dx) * .5),calc(var(--dy) * .5)) }
+    }
   }
 </style>

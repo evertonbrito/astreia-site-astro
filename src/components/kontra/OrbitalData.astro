@@ -62,8 +62,14 @@ const fields = [
         ))}
       </div>
       <div class="data-stack">
-        <DataStack />
-        <span class="action-hint" aria-hidden="true" hidden></span>
+        <div class="drawing">
+          <DataStack />
+          <span class="action-hint" aria-hidden="true" hidden></span>
+        </div>
+        <button class="enlarge" type="button" aria-haspopup="dialog" aria-controls="plate-detail">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4V9M15 4H20V9M4 15V20H9M15 20H20V15"/></svg>
+          <span>Enlarge</span>
+        </button>
       </div>
       <article aria-label="Illustrative data record">
         <div class="fields" role="group" aria-label="Research application">
@@ -96,6 +102,7 @@ const fields = [
         {layers.map((_, i) => (
           <g data-route={i}>
             <path/>
+            <path class="packet" pathLength="100"/>
             <circle class="inlet"/>
             <circle class="outlet"/>
           </g>
@@ -103,6 +110,22 @@ const fields = [
       </svg>
     </div>
   </div>
+  <dialog id="plate-detail" aria-label="Explore Parallax" data-lenis-prevent>
+    <div class="detail-bar">
+      <div role="group" aria-label="View layer">
+        {layers.map(({title},i)=><button type="button" data-detail-step={i}>{title}</button>)}
+      </div>
+      <button type="button" class="zoom" aria-label="Zoom in" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="10" cy="10" r="7"/><path d="M15 15L21 21M7 10H13"/><path class="plus" d="M10 7V13"/>
+        </svg>
+      </button>
+      <button type="button" class="close-detail" aria-label="Close enlarged view" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg>
+      </button>
+    </div>
+    <div class="viewport"></div>
+  </dialog>
 </section>
 <script>
   const section = document.querySelector<HTMLElement>('#data')!;
@@ -113,6 +136,15 @@ const fields = [
   const routes = section.querySelector<SVGSVGElement>('.data-routes')!;
   const sample = section.querySelector<HTMLElement>('.sample-window')!;
   const target = sample.querySelector<SVGCircleElement>('[data-reticle]')!;
+  const stack = section.querySelector<HTMLElement>('.data-stack')!;
+  const drawing = stack.querySelector<HTMLElement>('.drawing')!;
+  const layers = drawing.querySelector<SVGSVGElement>('.layers')!;
+  const overview = layers.getAttribute('viewBox')!;
+  const detail = section.querySelector<HTMLDialogElement>('#plate-detail')!;
+  const detailSteps = detail.querySelectorAll<HTMLButtonElement>('[data-detail-step]');
+  const viewport = detail.querySelector<HTMLElement>('.viewport')!;
+  const zoom = detail.querySelector<HTMLButtonElement>('.zoom')!;
+  const recordPanel = section.querySelector('article')!;
   const links = steps.map((step, i) => {
     const plate = section.querySelector<SVGGElement>(`[data-plate="${i}"]`)!;
     const link = routes.querySelector<SVGGElement>(`[data-route="${i}"]`)!;
@@ -125,7 +157,7 @@ const fields = [
       inlet: plate.querySelector<SVGCircleElement>('[data-inlet]')!,
       outlet: plate.querySelector<SVGCircleElement>('[data-outlet]')!,
       link,
-      path: link.querySelector('path')!,
+      paths: link.querySelectorAll('path'),
       dots: link.querySelectorAll('circle'),
     };
   });
@@ -137,6 +169,7 @@ const fields = [
   }
   function drawRoutes() {
     frame = 0;
+    if (detail.open) return;
     const box = routes.getBoundingClientRect();
     if (!box.width) return;
     const sampleLeft = sample.getBoundingClientRect().left - box.left;
@@ -163,7 +196,7 @@ const fields = [
       return { d:left+right, points:[a,b] };
     });
     paths.forEach(({ d, points }, i) => {
-      links[i].path.setAttribute('d', d);
+      links[i].paths.forEach(path=>path.setAttribute('d', d));
       links[i].dots.forEach((dot, j) => {
         dot.setAttribute('cx', String(points[j].x));
         dot.setAttribute('cy', String(points[j].y));
@@ -188,28 +221,90 @@ const fields = [
   // Paint the active route over the common output.
   routes.append(links[0].link);
 
-  const stack = section.querySelector<HTMLElement>('.data-stack')!;
-  const hint = stack.querySelector<HTMLElement>('.action-hint')!;
+  const hint = drawing.querySelector<HTMLElement>('.action-hint')!;
   function showHint(control: SVGGElement) {
-    const box = control.getBoundingClientRect();
-    const bounds = stack.getBoundingClientRect();
+    const box = control.querySelector('.target')!.getBoundingClientRect();
+    const bounds = drawing.getBoundingClientRect();
     hint.textContent = control.getAttribute('aria-label');
     hint.hidden = false;
     const pad = hint.offsetWidth / 2;
     const position = box.left + box.width/2 - bounds.left;
     hint.style.left = `${Math.max(pad, Math.min(bounds.width - pad, position))}px`;
-    hint.style.top = `${box.top - bounds.top}px`;
+    hint.style.top = `${Math.max(hint.offsetHeight,box.top - bounds.top)}px`;
   }
   function hideHint() { hint.hidden = true; }
+
+  // Reuse the live drawing and report. Keeping one SVG preserves instrument
+  // state and avoids duplicate IDs for the microscopy and clip paths.
+  function setZoom(on:boolean) {
+    hideHint();
+    zoom.setAttribute('aria-pressed', String(on));
+    zoom.setAttribute('aria-label', on ? 'Zoom out' : 'Zoom in');
+    viewport.toggleAttribute('data-zoom',on);
+    viewport.scrollTo((viewport.scrollWidth-viewport.clientWidth)/2,
+      (viewport.scrollHeight-viewport.clientHeight)/2);
+  }
+  function frameLayer(index:number) {
+    links.forEach(({plate},i) => plate.toggleAttribute('data-current',i===index));
+    detailSteps.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
+    layers.setAttribute('viewBox', links[index].plate.dataset.frame!);
+  }
+  function openDetail() {
+    hideHint();
+    layers.toggleAttribute('data-detail',true);
+    frameLayer(Number(section.dataset.layer));
+    // A keyboard user opening Tessera must also return to the overview.
+    if (drawing.contains(document.activeElement)) {
+      stack.querySelector<HTMLButtonElement>('.enlarge')!.focus({preventScroll:true});
+    }
+    viewport.append(drawing);
+    detail.append(recordPanel);
+    detail.showModal();
+  }
+  stack.querySelector('.enlarge')!.addEventListener('click',openDetail);
+  zoom.addEventListener('click',()=>setZoom(!viewport.hasAttribute('data-zoom')));
+  // Touch uses native panning. A mouse drag also pans when zoomed in.
+  let drag: {x:number,y:number,left:number,top:number} | undefined;
+  viewport.addEventListener('pointerdown',event=>{
+    if (!viewport.hasAttribute('data-zoom') || event.pointerType !== 'mouse' || event.button !== 0) return;
+    drag = {x:event.clientX, y:event.clientY, left:viewport.scrollLeft, top:viewport.scrollTop};
+  });
+  viewport.addEventListener('pointermove',event=>{
+    if (!drag || !event.buttons) return;
+    const dx = event.clientX-drag.x, dy = event.clientY-drag.y;
+    if (!viewport.hasPointerCapture(event.pointerId)) {
+      if (Math.hypot(dx,dy)<5) return;
+      viewport.setPointerCapture(event.pointerId);
+      hideHint();
+    }
+    viewport.scrollTo(drag.left-dx,drag.top-dy);
+  });
+  for (const type of ['pointerup','pointercancel','pointerleave']) {
+    viewport.addEventListener(type,()=>{drag = undefined;});
+  }
+  detailSteps.forEach((button,i)=>button.addEventListener('click',()=>{
+    setZoom(false);
+    select(String(i));
+  }));
+  detail.querySelector('.close-detail')!.addEventListener('click',()=>detail.close());
+  detail.addEventListener('close',()=>{
+    setZoom(false);
+    stack.prepend(drawing);
+    stack.after(recordPanel);
+    layers.removeAttribute('data-detail');
+    layers.setAttribute('viewBox',overview);
+    queueRoutes();
+  });
 
   // The two Parallax inputs can be inspected without leaving the data plate.
   function select(layer = section.dataset.layer!, field = section.dataset.field!, action?: string) {
     const readout = action === 'earth' ? '1' : action === 'orbit' ? '0' : layer;
-    const inspect = action === 'inspect';
+    const inspect = action === 'inspect' || action === 'optics';
     const selected = layer === '0' ? `sample-${field}`
       : layer === '1' ? (inspect ? 'inspect' : 'slide') : (action || 'compare');
     hideHint();
     section.dataset.layer = layer;
+    if (detail.open) frameLayer(Number(layer));
     section.dataset.field = field;
     section.dataset.readout = readout;
     section.toggleAttribute('data-inspect', inspect);
@@ -222,8 +317,8 @@ const fields = [
       const active = i === Number(layer);
       controls.forEach(control => {
         control.tabIndex = active ? 0 : -1;
-        if (control.dataset.action !== 'load') {
-          control.setAttribute('aria-pressed', String(active && control.dataset.action === selected));
+        if (!['load','cassette','tessera'].includes(control.dataset.action!)) {
+          control.setAttribute('aria-pressed', String(active && (control.dataset.action === 'optics' ? inspect : control.dataset.action === selected)));
         }
       });
     });
@@ -236,24 +331,33 @@ const fields = [
 
   steps.forEach(button => button.addEventListener('click', () => select(button.dataset.step)));
   fields.forEach(button => button.addEventListener('click', () => {
-    const active = stack.querySelector<SVGGElement>('[data-action][aria-pressed="true"]');
+    // Keep the chosen optical view while changing the specimen.
+    const active = drawing.querySelector<SVGGElement>('[aria-pressed="true"]:not([data-action^="sample-"])');
     select(undefined, button.dataset.area, active?.dataset.action);
   }));
+  let loadingTimer = 0;
   links.forEach(({plate,controls}) => {
     const activate = (control?: SVGGElement) => {
       let action = control?.dataset.action;
       let field = section.dataset.field!;
       if (action?.startsWith('sample-')) field = action.slice(7);
-      if (action === 'inspect' && section.hasAttribute('data-inspect')) action = 'slide';
-      if (action === 'load') field = String((Number(field)+1) % fields.length);
+      if (section.hasAttribute('data-inspect') && section.dataset.layer === plate.dataset.plate) {
+        if (action === 'inspect') action = 'slide';
+        if (action === 'optics') action = undefined;
+      }
+      if (action === 'load' || action === 'cassette') field = String((Number(field)+1) % fields.length);
       select(plate.dataset.plate, field, action);
+      if (action === 'tessera') {
+        if (detail.open) setZoom(!viewport.hasAttribute('data-zoom'));
+        else openDetail();
+      }
       if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
       if (action === 'slide') {
         const timing = { duration:1050, easing:'ease-in-out' };
         plate.querySelector('.sweep')?.animate([
-          { transform:'translateY(-9px)', opacity:0 },
+          { transform:'translateY(-40px)', opacity:0 },
           { opacity:1, offset:.15 }, { opacity:1, offset:.85 },
-          { transform:'translateY(9px)', opacity:0 }
+          { transform:'translateY(40px)', opacity:0 }
         ], timing);
         sample.querySelector('.gauge')?.animate([
           { transform:'translateY(0)' }, { transform:'translateY(-30px)' },
@@ -261,13 +365,9 @@ const fields = [
         ], timing);
       }
       if (action === 'load') {
-        const timing = { duration:850, easing:'ease-in-out' };
-        for (const [part,angle] of [['.joint',-13],['.wrist',13]] as const) {
-          plate.querySelector(part)?.animate([{}, {transform:`rotate(${angle}deg)`}, {}], timing);
-        }
-        plate.querySelector('[data-action="slide"] .part')?.animate([
-          {transform:'translate(13px,-9px)', opacity:.35}, {transform:'translate(0,0)', opacity:1}
-        ], timing);
+        clearTimeout(loadingTimer);
+        plate.toggleAttribute('data-loading',true);
+        loadingTimer = window.setTimeout(()=>plate.removeAttribute('data-loading'),1200);
       }
     };
     plate.addEventListener('click', event => {
@@ -342,9 +442,21 @@ const fields = [
     flex:1 0 auto; padding-block:1.2svh 3.4svh;
   }
   .data-stack {
-    align-self:stretch; position:relative; min-width:0;
+    grid-template:100% / 100%; align-self:stretch; position:relative; min-width:0;
     min-height:min(360px,48vw); container-type:size;
     display:grid; place-items:center;
+  }
+  .drawing { position:relative; width:100%; height:100%; min-width:0; min-height:0 }
+  .enlarge {
+    display:flex; align-items:center; gap:6px; position:absolute; right:5%; bottom:4%;
+    color:var(--print); min-height:44px; padding-inline:10px; z-index:3;
+    font:300 clamp(13px,1vw,18px) var(--text);
+  }
+  :is(.enlarge,.detail-bar) svg {
+    width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:round
+  }
+  @media(orientation:portrait), (max-width:559px) {
+    .enlarge { right:0; bottom:0; padding:0 4px; font-size:12px; gap:3px }
   }
   .action-hint {
     position:absolute; z-index:3; pointer-events:none; transform:translate(-50%,-100%);
@@ -360,6 +472,18 @@ const fields = [
   [data-route] circle { r:clamp(2.5px,.3vw,5.5px); fill:currentColor; stroke:var(--bone); stroke-width:1 }
   [data-route]:last-child { color:var(--or) }
   [data-route]:last-child path { stroke-opacity:1 }
+  .packet { display:none }
+  @media(prefers-reduced-motion:no-preference) {
+    [data-route]:last-child .packet {
+      display:block; stroke-dasharray:.15 101; stroke-width:4; stroke:var(--or);
+      animation:downlink 5s ease-in-out infinite var(--play,paused);
+    }
+    @keyframes downlink {
+      0%,10% { stroke-dashoffset:0; opacity:0 }
+      15%,70% { opacity:1 }
+      76%,100% { stroke-dashoffset:-100; opacity:0 }
+    }
+  }
   .data-layers { display:grid; grid-template-rows:repeat(3,1fr); padding-right:6%; height:min(100%,45vw,68svh); min-height:min-content }
   .data-step { position:relative; display:flex; flex-direction:column; justify-content:center; gap:clamp(8px,1.35vh,24px); padding-block:8px }
   .layer-heading::before { content:""; position:absolute; inset:0 }
@@ -497,5 +621,43 @@ const fields = [
   }
   @media(prefers-reduced-motion:reduce) {
     #data .khead, .layer-heading, .report, .report a svg, .fields button, .fields::after, [data-route], [data-route] path { transition:none }
+  }
+  :global(html:has(#plate-detail[open])) { overflow:hidden }
+  #plate-detail {
+    position:fixed; inset:0; padding:0; margin:0; border:0;
+    width:100%; height:100dvh; max-width:none; max-height:none;
+    background:var(--sheet); color:var(--ink); overscroll-behavior:contain;
+    grid-template-columns:minmax(0,1fr) clamp(265px,24vw,500px);
+    grid-template-rows:auto minmax(0,1fr);
+  }
+  #plate-detail[open] { display:grid }
+  #plate-detail::backdrop { background:var(--bone) }
+  .detail-bar {
+    display:flex; align-items:center; border-bottom:1px solid var(--draft);
+    padding:0 3vw; grid-column:1/-1;
+  }
+  .detail-bar div { display:flex; gap:3vw; margin-right:auto }
+  .detail-bar button { display:grid; place-items:center; min-height:44px; min-width:44px }
+  .detail-bar [data-detail-step] {
+    font:300 clamp(15px,1.45vw,26px) var(--disp); letter-spacing:-.035em;
+    color:var(--print); height:clamp(52px,8svh,92px);
+  }
+  .detail-bar [data-detail-step][aria-pressed=true] { color:var(--ink); box-shadow:inset 0 -2px var(--or) }
+  .zoom[aria-pressed=true] .plus { display:none }
+  #plate-detail .viewport { overflow:auto; overscroll-behavior:contain }
+  .viewport[data-zoom] .drawing { width:max(155%,840px); height:auto; aspect-ratio:1.5; min-height:100% }
+  .viewport[data-zoom] { cursor:grab }
+  .viewport[data-zoom]:active { cursor:grabbing }
+  #plate-detail article { align-self:center; margin:0 3vw 0 0 }
+  @media(hover:hover) {
+    .enlarge:hover,.detail-bar button:hover { color:var(--rust) }
+  }
+  @media(orientation:portrait), (max-width:559px) {
+    #plate-detail { grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr) auto }
+    #plate-detail article { margin:0 5vw 3svh }
+    .detail-bar [data-detail-step] { font-size:clamp(11px,3.42vw,19px) }
+    .detail-bar div { gap:2.6vw }
+    .detail-bar { padding:0 2vw 0 4vw }
+    .detail-bar :is(.close-detail,.zoom) { min-width:38px }
   }
 </style>

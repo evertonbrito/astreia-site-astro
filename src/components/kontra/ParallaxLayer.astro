@@ -1,63 +1,96 @@
 ---
-import Solid from './IsoBlock.astro';
 import PlateControl from './PlateControl.astro';
-import { at, range, line, onPlane, outline, quad, depthSort } from './projection.js';
+import { createIso } from './isometric.js';
+
+// Register the comparison windows and etched traces to the 1536 × 1024 artwork.
 const inputs = [
-  {site:'earth',label:'Earth',x:-76,y:70},
-  {site:'orbit',label:'Orbit',x:70,y:-76},
+  {site:'orbit', label:'Orbit', cx:434},
+  {site:'earth', label:'Earth', cx:1102},
 ];
-const tiles = depthSort(range(9).map(i=>({
-  x:(i%3-1)*14-6, y:(Math.floor(i/3)-1)*14-6, z:15, w:12, d:12, h:4, i,
-})));
+const traces = [
+  'M513 619 L558 645 H655',
+  'M500 626 L554 657 H650',
+  'M488 634 L548 669 H655',
+];
+
+// Each projected lattice step is one node. The lit path rises through two faces.
+const graph = createIso({ origin:[768,389.5], scale:59.5 });
+const signal = graph.pathOf([
+  graph.iso(0,2,0), graph.iso(0,0,0), graph.iso(2,0,3)
+],false);
 ---
-{inputs.map(({site,label,x,y})=>(
-  <g>
-    {[-12,0,12].map(d=>(
-      <g>
-        <path class="etch" d={line([x+d,y+d,0],[70+d,70+d,0])}/>
-        <path class="pulse" pathLength="100" d={line([x+d,y+d,0],[70+d,70+d,0])}/>
+<g class="comparison" fill="none" stroke="var(--or)" stroke-width="3" stroke-linecap="round">
+  {inputs.map(({site,label,cx},i)=>{
+    const lens = createIso({ origin:[cx,471.5], scale:1.52 });
+    return (
+      <g class={site}>
+        <g pointer-events="none" transform={i ? 'translate(1536 0) scale(-1 1)' : undefined}>
+          {traces.map((d,j)=><path class="transfer" d={d} pathLength="100" style={`--delay:${j*.22}s`}/>)}
+        </g>
+        <PlateControl action={site} label={`Inspect ${label} data`} x={cx-181} y={358} width={362} height={321}>
+          <!-- Keep the original microscopy for Discovery. Only the inner glass changes. -->
+          <g class="alternate">
+            <clipPath id={`od-window-${site}`}><ellipse cx={cx} cy="471.5" rx="104.5" ry="63.5"/></clipPath>
+            <g clip-path={`url(#od-window-${site})`}>
+              <ellipse cx={cx} cy="471.5" rx="106" ry="65" fill="var(--sheet)" stroke="none"/>
+              <use href={`#od-sample-${site}`} transform={`${lens.onPlane('top',[0,0,0])} rotate(-45)`} opacity=".78"/>
+            </g>
+          </g>
+          <ellipse class="rim" cx={cx} cy="471.5" rx="105" ry="64"/>
+        </PlateControl>
       </g>
-    ))}
-    <g transform={at(x,y)}>
-      <PlateControl action={site} label={`Inspect ${label} data`} x={-66} y={-63} width={132} height={110}>
-        {[0,10,20].map(z=>(
-          <Solid x={-32} y={-32} z={z} w={64} d={64} h={7} r={5}/>
-        ))}
-        <path class="signal" d={outline(-26,-26,52,52,4,27)} fill="var(--left)"/>
-        <use href={`#od-mark-${site}`} transform={onPlane('top',[0,0,27])}/>
-        <text transform={site==='earth' ? onPlane('top',[0,48,0]) : onPlane('top',[48,0,0])+' rotate(-90)'}>{label}</text>
-      </PlateControl>
+    );
+  })}
+  <PlateControl action="compare" label="Compare both datasets" x={615} y={195} width={306} height={635}>
+    <path class="chip" d="M712 623 768 591 824 623 768 655Z"/>
+    <path class="relay" d={signal} pathLength="100" stroke-width="9"/>
+    <g class="plot" stroke-width="2">
+      <path d="M656 802 C694 794 700 736 723 733 C754 737 750 799 849 802" stroke="var(--pen)"/>
+      <path d="M656 802 C751 800 762 748 795 746 C818 744 836 792 880 802"/>
     </g>
-  </g>
-))}
-<g transform={at(74,74)}>
-  <PlateControl action="compare" label="Compare both datasets" x={-82} y={-71} width={164} height={123}>
-    <Solid x={-39} y={-39} z={0} w={78} d={78} h={8} r={4}/>
-    {range(8).map(i=>{
-      const t=i*9-33;
-      return <path d={quad(t,39,4,8,2)+quad(39,t,8,4,2)} fill="var(--right)"/>;
-    })}
-    <Solid x={-30} y={-30} z={8} w={60} d={60} h={7} r={4}/>
-    <path class="signal" d={quad(-24,-24,48,48,15)} fill="var(--line)"/>
-    {tiles.map(({i,...tile})=>(
-      <g class="tile" style={`--delay:${i*30}ms`}>
-        <Solid {...tile}/>
-        {i===4 && <path class="signal" d={quad(-6,-6,12,12,19)} fill="var(--right)"/>}
-      </g>
-    ))}
   </PlateControl>
 </g>
 <style>
-  text { fill:var(--line); stroke:none; text-anchor:middle; font:500 14px var(--mono) }
-  .signal { stroke:var(--highlight,var(--line)) }
-  :global([data-action][aria-pressed=true]) .signal { stroke:var(--or) }
-  :global([data-action][aria-pressed=true]) .tile { transform:translateY(-7px) }
-  :global([data-action][aria-pressed=true]) .tile .signal { fill:var(--or) }
-  .pulse { stroke:var(--or); opacity:0; stroke-dasharray:14 86 }
-  :global(#data[data-layer="2"][data-readout="2"]) .pulse { opacity:1; stroke-dashoffset:-43 }
+  .alternate { opacity:var(--formulation,var(--materials,0)) }
+  .chip,.rim,.plot { opacity:0 }
+  :global([data-action][aria-pressed=true]) .rim,
+  :global([data-action]:focus-visible) :is(.rim,.chip,.plot) { opacity:1 }
+  @media(hover:hover) {
+    :global([data-action]:hover) :is(.rim,.chip,.plot) { opacity:1 }
+  }
+  .transfer,.relay { opacity:0 }
   @media(prefers-reduced-motion:no-preference) {
-    .tile { transition:transform .4s var(--ease) var(--delay) }
-    .pulse { animation:pair-data 2.2s linear infinite var(--activity,paused) }
-    @keyframes pair-data { from { stroke-dashoffset:0 } to { stroke-dashoffset:-100 } }
+    .alternate,.rim,.chip,.plot { transition:opacity .28s ease }
+    :global(#data[data-readout="0"]) .orbit,
+    :global(#data[data-readout="1"]) .earth,
+    :global(#data[data-readout="2"]) .comparison { --sending:1 }
+    :global(#data[data-layer="2"]) .transfer {
+      opacity:var(--sending,0);
+      stroke-dasharray:13 100;
+      animation:receive 4.8s var(--delay) linear infinite both var(--activity,paused);
+    }
+    :global(#data[data-layer="2"]) .relay {
+      stroke-dasharray:.01 104;
+      animation:relay 4.8s linear infinite both var(--activity,paused);
+    }
+    :global([data-action][aria-pressed=true]) .plot {
+      animation:compare-curves 4.8s linear infinite var(--activity,paused);
+    }
+    @keyframes compare-curves {
+      0%,78% { stroke-dasharray:280; stroke-dashoffset:280; opacity:0 }
+      81% { opacity:1 }
+      95% { stroke-dashoffset:0; opacity:1 }
+      100% { stroke-dasharray:280; stroke-dashoffset:0; opacity:0 }
+    }
+    @keyframes receive {
+      0% { stroke-dashoffset:13 }
+      29%,100% { stroke-dashoffset:-102 }
+    }
+    @keyframes relay {
+      0%,39% { stroke-dashoffset:0; opacity:0 }
+      44% { opacity:1 }
+      81% { stroke-dashoffset:-100; opacity:1 }
+      87%,100% { stroke-dashoffset:-100; opacity:0 }
+    }
   }
 </style>

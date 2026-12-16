@@ -3,87 +3,74 @@ import OrbitalLab from './OrbitalLab.astro';
 import Specimens from './Specimens.astro';
 import GroundLab from './GroundLab.astro';
 import ParallaxLayer from './ParallaxLayer.astro';
-
-import Solid from './IsoBlock.astro';
-import { deck, frame, levels, at, iso, outline, ring, line, range, shift } from './projection.js';
-const span = shift(0,0,levels[0]).y * -1;
-const travel = shift(0,0,20).y;
+import { frame, guides, lift, span, stack } from './projection.js';
 ---
-<svg viewBox={`0 0 ${frame.width} ${frame.height}`} class="layers" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Explore lab instruments and data"
-  style={`--travel:${travel}px;--stretch:${1-travel/span}`}>
-  <defs>
-    <Specimens/>
-    <g id="od-deck">
-      <Solid {...deck}/>
-      <g class="etch">
-        <path d={outline(-131,-131,262,262,8,0)}/>
-        {[-119,119].map(x=>[-119,119].map(y=><path d={ring('top',[x,y,0],4)}/>))}
-        {range(21).map(i=>{
-          const v = i*10-100, end = i%5 ? 127 : 123;
-          return <path d={line([v,131,0],[v,end,0])+line([131,v,0],[end,v,0])}/>;
-        })}
-      </g>
-    </g>
-  </defs>
-  <g transform={`translate(${frame.origin.join(' ')})`}>
-    <g class="rulers" pointer-events="none">
-      {[[140,-140],[-140,140],[140,140]].map(([x,y])=><path d={line([x,y,0],[x,y,levels[0]])}/>)}
-    </g>
-    {[2,1,0].map(i => (
-      <g transform={at(0,0,levels[i])} data-plate={i}>
-        <g class="lift">
-          <g class="deck">
-            <use href="#od-deck"/>
-            <path class="edge" d={line([-134,140,-4],[140,140,-4])+line([140,140,-4],[140,-134,-4])}/>
-            {i === 0 && <OrbitalLab/>}
-            {i === 1 && <GroundLab/>}
-            {i === 2 && <ParallaxLayer/>}
-          </g>
-          <circle data-inlet cx={iso(-137,137)[0]} r="1" visibility="hidden"/>
-          <circle data-outlet cx={iso(137,-137)[0]} r="1" visibility="hidden"/>
-        </g>
-      </g>
-    ))}
+<svg viewBox={`0 0 ${frame.width} ${frame.height}`} class="layers" xmlns="http://www.w3.org/2000/svg"
+  role="group" aria-label="Explore lab instruments and data"
+  style={`--travel:${lift}px;--stretch:${1+lift/span};--ground:${frame.origin[1]}px`}>
+  <defs><Specimens/></defs>
+  <g class="rulers" pointer-events="none">
+    {guides.map(d=><path d={d}/>)}
   </g>
+  {stack.map(({i,y,asset,mask,extension,rim})=>(
+    <g transform={`translate(0 ${y})`} data-plate={i} data-frame={`0 ${y} 1536 1024`}>
+      <g class="lift">
+        <g class="deck">
+          <clipPath id={`od-plate-${i}`}>
+            <path d={mask}/>
+            <path d={mask} transform="translate(0 3)"/>
+            {extension && <path d={extension}/>}
+          </clipPath>
+          <image href={asset} width="1536" height="1024" clip-path={`url(#od-plate-${i})`} decoding="async"/>
+          <path class="edge" d={rim} pointer-events="none"/>
+          {i === 0 && <OrbitalLab/>}
+          {i === 1 && <GroundLab/>}
+          {i === 2 && <ParallaxLayer/>}
+        </g>
+        <circle data-inlet cx="89" cy="536" r="1" visibility="hidden"/>
+        <circle data-outlet cx="1447" cy="536" r="1" visibility="hidden"/>
+      </g>
+    </g>
+  ))}
 </svg>
-
 <style>
   .layers {
     --top:0px; --middle:0px;
-    --iso-ink:var(--pen); --iso-surface:var(--sheet); --iso-accent:var(--or);
-    --line:var(--iso-ink);
-    --left:color-mix(in srgb,var(--sheet),var(--line) 6%);
-    --right:color-mix(in srgb,var(--sheet),var(--line) 14%);
-    --etch:color-mix(in srgb,var(--sheet),var(--line) 56%);
-    --recess:color-mix(in srgb,var(--sheet),var(--line) 24%);
-    display:block; width:88cqw; height:95cqh; overflow:visible;
-    stroke:var(--line); fill:none; stroke-width:1.22; stroke-linejoin:round; stroke-linecap:round;
+    display:block; width:100%; height:100%; overflow:visible;
+    fill:none; stroke-linejoin:round; stroke-linecap:round;
   }
+  /* Preserve fine lines when downsampled and retain the original tones in detail. */
+  .layers:not([data-detail]) image { filter:brightness(.75) contrast(2) }
+  .layers[data-detail] image { clip-path:none }
   [data-plate] { cursor:pointer }
-  @media(min-width:560px) and (orientation:landscape) {
-    .layers { width:70cqw; height:87cqh }
-  }
-  @media(min-width:560px) and (max-height:520px) and (orientation:landscape) {
-    .layers { width:78cqw; height:94cqh }
+  .layers[data-detail] [data-plate] { cursor:inherit }
+  .layers:not([data-detail]) :global(.part .feedback),
+  .layers:not([data-detail]) :global(.tessera),
+  .layers:not([data-detail]) :global(.comparison),
+  .layers:not([data-detail]) :global(.bench) { stroke-width:4 }
+  .rulers {
+    stroke:var(--pen); stroke-dasharray:9 14; stroke-opacity:.42;
+    stroke-width:2.6; transform-origin:0 var(--ground);
+    transform:scaleY(var(--extension,1));
   }
   :global(#data[data-layer="1"]) .layers { --top:var(--travel) }
   :global(#data[data-layer="2"]) .layers { --top:var(--travel); --middle:var(--travel) }
+  :global(#data:not([data-layer="0"])) .layers { --extension:var(--stretch) }
   [data-plate="0"] .lift { transform:translateY(var(--top)) }
   [data-plate="1"] .lift { transform:translateY(var(--middle)) }
-  .layers :global(.etch) { stroke:var(--etch) }
-  .rulers {
-    stroke-dasharray:3 5; stroke-opacity:.48;
-    transform:scaleY(var(--extension,1));
-  }
-  :global(#data:not([data-layer="0"])) .layers { --extension:var(--stretch) }
-  .lift,.rulers { transition:transform .7s var(--ease) }
-  .edge { stroke:var(--or);  opacity:var(--selected,0); transition:opacity .35s }
+  .edge { stroke:var(--accent,var(--pen)); stroke-width:3.5; opacity:var(--selected,.32) }
   :global(#data[data-layer="0"]) [data-plate="0"],
   :global(#data[data-layer="1"]) [data-plate="1"],
   :global(#data[data-layer="2"]) [data-plate="2"] {
-    --selected:1;
+    --selected:1; --accent:var(--or);
     --activity:var(--play,paused);
   }
-  @media (hover:hover) { [data-plate]:hover .edge { opacity:var(--selected,.5) } }
-  @media (prefers-reduced-motion:reduce) { .edge,.lift,.rulers { transition:none } }
+  .layers[data-detail] [data-plate]:not([data-current]),
+  .layers[data-detail] :is(.rulers,.edge) { display:none }
+  .layers[data-detail] .lift { transform:none }
+  @media(hover:hover) { [data-plate]:hover .edge { stroke:var(--or); opacity:var(--selected,.64) } }
+  @media(prefers-reduced-motion:no-preference) {
+    .layers:not([data-detail]) :is(.lift,.rulers) { transition:transform .7s var(--ease) }
+    .edge { transition:opacity .35s,stroke .35s }
+  }
 </style>
