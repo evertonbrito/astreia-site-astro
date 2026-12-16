@@ -12,7 +12,6 @@ import Kontra from '../layouts/Kontra.astro';
 import word from '../../public/assets/logo-word.svg?raw';
 
 const products = [['Thor', '#thor'], ['Tessera', '#tessera']];
-const company = [['About us', '#mission'], ['Team', '#team'], ['Vision', '#vision'], ['Updates', '#updates']];
 const versions = [['V1', '/anterior'], ['V2', '/'], ['V3', '/v3']];
 const JOIN = '/v3/contact';
 const BOOK = '/v3/book';
@@ -77,11 +76,6 @@ const work = [
   { tag: 'Materials and optics', n: '01', name: 'Glass, fibers and lenses with fewer defects', img: '/assets/o/fibre.webp', alt: 'Optical fibre ends, illustrative render', ex: 'Optical fibers · Laser crystals · Infrared lenses' },
   { tag: 'Electronics', n: '02', name: 'Crystals that grow in a more ordered way', img: '/assets/o/crystal.webp', alt: 'Crystal cluster, illustrative render', ex: 'Semiconductors · X-ray detectors · Photonic filters' },
   { tag: 'Life sciences', n: '03', name: 'Proteins and tissue that take shape in three dimensions', img: '/assets/o/spheroid.webp', alt: 'Cell spheroid, illustrative render', ex: 'Protein crystals · Organoids · Tissue scaffolds', wide: true },
-];
-const vision = [
-  ['One', 'Tessera-1', 'The first autonomous lab in orbit.', '/assets/t1.webp'],
-  ['Two', 'Tessera-2', 'Two modules, docked and working together.', '/assets/t2.webp'],
-  ['Many', 'Tessera-3', 'A full station, built module by module.', '/assets/t3.webp'],
 ];
 const updates = [{ title: 'Building the Infrastructure in Low Earth Orbit to Revolutionize Life on Earth', date: 'October 19, 2026', img: '/assets/o/tessera-new.webp' }];
 const faqs = [
@@ -253,33 +247,6 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
 
 <OrbitalData />
 <ParallaxStory />
-
-<!-- 7 VISION -->
-<section id="vision" data-cover>
-  <div class="kdark kvd">
-  <div class="khead">
-    <div><span class="brk light">[ The vision ]</span><h2 class="kl2" data-k>It starts with one module<i>.</i></h2></div>
-    <div class="khr"><p>Each Tessera docks to the next. One becomes two, and two become a station that keeps growing.</p><a class="kbtn light" href="/v3/vision">Read our vision <b set:html={arrow}></b></a></div>
-  </div>
-  <div class="kst kvx-station" data-kvis><div class="kstin">
-    <div class="kasf">
-      <span class="kasl brk light">[ Assembly · LEO 400 km ]</span>
-      <div class="kasc" aria-hidden="true"><span class="brk light">Modules</span><b data-count>01</b></div>
-      <div class="kvst" aria-live="polite">
-        <img class="kvearth" src="/assets/earth-limb.webp" alt="" aria-hidden="true" loading="lazy" />
-        <img class="kvimg on" src="/assets/o/station-1.webp" alt="Tessera-1, one module in orbit, illustrative render" data-n="01" loading="lazy" decoding="async" />
-        <img class="kvimg" src="/assets/o/station-2.webp" alt="Tessera-2, two modules docked, illustrative render" data-n="02" loading="lazy" decoding="async" />
-        <img class="kvimg" src="/assets/o/station-3.webp" alt="Tessera-3, a station of four modules, illustrative render" data-n="04" loading="lazy" decoding="async" />
-      </div>
-      <ol class="kasr">
-        <li class="on"><button type="button"><span class="brk light">01 · One module</span><h3>Tessera-1<i>.</i></h3><p>The first autonomous lab in orbit.</p></button></li>
-        <li><button type="button"><span class="brk light">02 · Two modules</span><h3>Tessera-2<i>.</i></h3><p>Two modules, docked and working together.</p></button></li>
-        <li><button type="button"><span class="brk light">03 · A full station</span><h3>Tessera-3<i>.</i></h3><p>A full station, built module by module.</p></button></li>
-      </ol>
-    </div>
-  </div></div>
-  </div>
-</section>
 
 <!-- 8 TEAM: dark card -->
 <section id="team" data-cover>
