@@ -86,11 +86,7 @@ const chapters = [
     transition: opacity .4s ease, filter .4s ease;
   }
   [data-animated] p[data-current] { opacity: 1; filter: none }
-  /* Keep the existing V3 navigation in the clear strip above the drawing. */
   :global(body:has(#parallax[data-in-view])::after) { opacity: 0 }
-  @media (min-height: 501px) {
-    :global(body:has(#parallax[data-in-view]) .knav.offscreen) { transform: none; pointer-events: auto }
-  }
   @media (max-width: 760px), (max-aspect-ratio: 1/1) {
     #parallax .parallax-story {
       --nav-clearance: calc(78px + env(safe-area-inset-top, 0px));
