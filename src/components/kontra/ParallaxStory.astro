@@ -1,0 +1,131 @@
+---
+const steps = [
+  ['One experiment, two labs.', 'One set of cells will stay on Earth. A matching set will fly to Tessera.'],
+  ['Follow the cells in well B3.', 'Cameras in both labs will photograph the same wells at the same times.'],
+  ['What changed in orbit?', 'Parallax will pair the two B3 images so researchers can compare the size and shape of the cell clusters.'],
+  ['From paired images to training data.', 'Researchers could use the paired measurements to train an AI model to predict cell growth in orbit.'],
+  ['How close was the prediction?', 'Researchers could compare predictions with new observations to decide what to test next.'],
+];
+---
+<section id="parallax" data-cover aria-label="How Parallax will work">
+  <div class="kdark parallax-story">
+    <div class="story-plate">
+      <div class="story-stage" aria-hidden="true"></div>
+      <div class="story-key">Parallax <span>/</span> Cell study</div>
+      <div class="story-nav" role="group" aria-label="Parallax steps">
+        <span aria-hidden="true">01 / 05</span>
+        {steps.map(([title],i) => (
+          <button type="button" aria-label={title} aria-current={i === 0 ? 'step' : 'false'}></button>
+        ))}
+      </div>
+      <span class="story-note">Illustration</span>
+    </div>
+    <div class="story-copy">
+      {steps.map(([title, copy], i) => (
+        <figure class="story-caption" data-current={i === 0 ? '' : undefined}>
+          <div class="story-still" aria-hidden="true"></div>
+          <figcaption>
+            <h2>{title}</h2>
+            <p>{copy}</p>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>
+<style>
+  #parallax {
+    --iso-surface:#090909;
+    --iso-ink:#f3e8d0;
+    --iso-accent:#e8aa55;
+    --signal:#76d6c7;
+    --ground:#acb6b5;
+    --edge-line:color-mix(in srgb,var(--iso-accent) 56%,transparent);
+    --story-font:clamp(10px,.79vw,16px);
+  }
+  #parallax .parallax-story {
+    color:var(--iso-ink);
+    background:var(--iso-surface);
+    box-shadow:0 0 0 1px var(--iso-surface);
+    display:grid;
+    padding-block:calc(var(--view-top) + 2svh) 5svh;
+    overflow:clip;
+  }
+  .story-plate { position:relative; min-height:0; color:var(--iso-accent); font:400 var(--story-font)/1 var(--mono); text-transform:uppercase; letter-spacing:.045em }
+  .story-key,.story-nav,.story-note { position:absolute; display:flex; align-items:center }
+  .story-key { top:20px; left:22px; gap:.9em }
+  .story-key span { opacity:.55 }
+  .story-nav { right:20px; top:3px; display:none; height:44px }
+  .story-nav span { margin-right:1em }
+  .story-nav button { width:clamp(26px,2.35vw,48px); height:44px; padding:0 3px; position:relative }
+  .story-nav button::after { content:""; display:block; background:currentColor; height:2px; opacity:.28; transition:opacity .24s }
+  .story-nav button:is(:hover,[aria-current=step])::after { opacity:1 }
+  .story-nav button:focus-visible { outline:1px solid currentColor }
+  .story-note { right:22px; bottom:18px; color:#999791 }
+  .story-caption { text-align:center; text-wrap:balance }
+  h2 { font:300 clamp(28px,min(2.85vw,5.1svh),76px)/1.08 var(--text); letter-spacing:-.038em }
+  p { color:#dfd9cb; font:300 clamp(15px,min(1.18vw,2.1svh),28px)/1.38 var(--text); margin:1em auto 0; max-width:60ch; letter-spacing:-.008em }
+  [data-animated] .story-still { display:none }
+  :global(html.js) .story-still { height:min(55svh,60vw); margin-block:4svh }
+  .parallax-story:not([data-animated]) .story-caption { padding:5svh 0 }
+  .parallax-story:not([data-animated]) .story-plate { height:48px }
+  .parallax-story:not([data-animated]) .story-note { bottom:auto; top:20px }
+  [data-animated] {
+    height:100dvh;
+    grid-template-rows:minmax(0,1fr) auto;
+    row-gap:4svh;
+  }
+  [data-animated] .story-plate {
+    background:
+      linear-gradient(var(--edge-line) 0 0) left top,
+      linear-gradient(var(--edge-line) 0 0) left top,
+      linear-gradient(var(--edge-line) 0 0) right top,
+      linear-gradient(var(--edge-line) 0 0) right top,
+      linear-gradient(var(--edge-line) 0 0) left bottom,
+      linear-gradient(var(--edge-line) 0 0) left bottom,
+      linear-gradient(var(--edge-line) 0 0) right bottom,
+      linear-gradient(var(--edge-line) 0 0) right bottom;
+    background-size:15px 1px,1px 15px;
+    background-repeat:no-repeat;
+  }
+  .story-stage { position:absolute; inset:18px 0 }
+  [data-animated] .story-nav { display:flex }
+  [data-animated] .story-copy { display:grid }
+  [data-animated] .story-caption { grid-area:1/1; transition:opacity .24s ease, transform .36s var(--ease) }
+  [data-animated] .story-caption:not([data-current]) { opacity:0; pointer-events:none; transform:translateY(8px); transition-duration:.12s }
+  :is(.story-stage,.story-still) :global(svg) {
+    display:block; width:100%; height:100%; color:var(--iso-accent); fill:none;
+    stroke:currentColor; stroke-linejoin:round; stroke-linecap:round;
+    --surface:var(--iso-surface); --top:#171613; --left:#11110f; --right:#0d0d0c;
+  }
+  #parallax :global(svg :is(path,circle,ellipse,line,rect)) { vector-effect:non-scaling-stroke; stroke-width:1px }
+  #parallax :global(svg text) { fill:currentColor; stroke:none; text-transform:none; font:400 var(--story-font)/1 var(--mono); letter-spacing:.045em }
+  @media (prefers-reduced-motion:no-preference) {
+    .story-stage :global(.px-flow) { animation:sample-link 2.4s linear infinite }
+    @keyframes sample-link { to { stroke-dashoffset:-36 } }
+  }
+  @media (orientation:portrait),(max-width:680px) {
+    #parallax .parallax-story { padding-inline:4vw!important; padding-block:calc(var(--view-top) + 1svh) 5svh }
+    .story-stage { inset:45px 0 36px }
+    .story-nav { right:10px; top:-1px }
+    .story-nav span { display:none }
+    .story-key { top:16px; left:14px; gap:.55em }
+    .story-note { right:14px; bottom:14px }
+    :global(html.js) .story-still { height:min(59svh,130vw) }
+    h2 { font-size:clamp(26px,6.8vw,46px) }
+    p { max-width:42ch; font-size:clamp(15px,3.1vw,20px) }
+    [data-animated] { row-gap:3.5svh }
+  }
+  @media (max-height:580px) {
+    #parallax .parallax-story { padding-block:var(--view-top) 3svh }
+    [data-animated] { row-gap:2.4svh }
+    .story-stage { inset:26px 0 12px }
+    @media (orientation:portrait) { .story-stage { inset:38px 0 30px } }
+    .story-nav span { display:none }
+    .story-key { left:12px; top:12px }
+    .story-nav { top:-5px; right:10px }
+    .story-note { right:12px; bottom:10px }
+    h2 { font-size:clamp(20px,5svh,28px) }
+    p { font-size:14px; margin-top:.5em }
+  }
+</style>
