@@ -14,6 +14,8 @@ const company = [['About us', '#mission'], ['Team', '#team'], ['Vision', '#visio
 const versions = [['V1', '/anterior'], ['V2', '/'], ['V3', '/v3']];
 const JOIN = '/v3/contact';
 const BOOK = '/v3/book';
+const heroLines = ['The Next Frontier', 'of Intelligence', 'Is in Orbit'];
+const heroTitle = heroLines.join(' ') + '.';
 const backers = [
   ['/assets/b-onshape-outline.png', 'Onshape Startup Program', 104],
   ['/assets/b-nvidia2.png', 'NVIDIA Inception Program', 118],
@@ -88,7 +90,7 @@ const faqs = [
 ];
 const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4v5H4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>`;
 ---
-<Kontra title="Astreia — Orbit, For All Mankind (V3)" description="Astreia is building the first autonomous lab station in orbit, with a ride home.">
+<Kontra title={`Astreia — ${heroTitle} (V3)`} description="Astreia is building the first autonomous lab station in orbit, with a ride home.">
 
 <KNav home />
 
@@ -102,7 +104,9 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
     <div class="khin">
       <span class="brk">[ Orbital infrastructure ]</span>
       <div class="khrow">
-        <h1 class="khtitle" aria-label="Orbit, For All Mankind"><span class="ln"><span>Orbit, for all</span></span><span class="ln"><span>mankind<i>.</i></span></span></h1>
+        <h1 class="khtitle" aria-label={heroTitle}>{heroLines.map((line, i) => (
+          <span class="ln"><span>{line}{i === heroLines.length - 1 ? <i>.</i> : ' '}</span></span>
+        ))}</h1>
         <div class="khside">
           <p>We’re building the first autonomous lab station in orbit, with a ride home.</p>
           <div class="kbtns"><a class="kbtn acc" href={BOOK}>Book your mission <b set:html={arrow}></b></a></div>

@@ -56,9 +56,14 @@ i{font-style:normal}
 .khin>.brk{color:var(--fmut);font-family:var(--disp)}
 .khero .kbtn,.knav .kbtn{font:300 12px/1 var(--text);letter-spacing:.09em}
 .khrow{display:flex;justify-content:space-between;align-items:flex-start;gap:40px;margin-top:clamp(14px,1.6vw,22px)}
-.khtitle{font:300 clamp(48px,7.2vw,124px)/.92 var(--disp);letter-spacing:-.045em;text-transform:uppercase}
+.khtitle{font:300 min(5.15vw,98px)/.92 var(--disp);letter-spacing:-.045em;text-transform:uppercase;text-shadow:0 1px 12px rgba(0,0,0,.5)}
 .khtitle .ln{display:block;overflow:hidden;padding-bottom:.05em}
 .khtitle .ln>span{display:block}
+@media(max-width:1000px){.khtitle{font-size:min(7.3vw,60px)}}
+@media(max-width:560px){
+  .khtitle{font-size:10.4vw;line-height:1.04}
+  .khtitle .ln,.khtitle .ln>span{display:contents}
+}
 .khside{max-width:300px;display:flex;flex-direction:column;gap:18px;padding-top:.6em}
 .khside p{font-size:16px;line-height:1.5;color:rgba(241,241,236,.86)}
 .khbar{margin-top:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:20px;padding-top:16px;border-top:1px solid var(--fline);font:300 11px/1 var(--text);letter-spacing:.12em;text-transform:uppercase;color:var(--fmut)}
@@ -1119,7 +1124,11 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
 .khin>.khrow{margin-top:auto;align-items:flex-end}
 .khin>.khrow .khside{padding-top:0;padding-bottom:.4em}
 .khin>.khbar{margin-top:clamp(16px,2vw,24px)}
-@media(max-width:760px){.khin>.khrow{align-items:flex-start}}
+@media(max-width:1000px){.khin>.khrow{align-items:flex-start}}
+@media(min-width:561px) and (max-width:1000px) and (max-height:500px){
+  .khin>.khrow{flex-direction:row;align-items:flex-end;gap:20px}
+  .khtitle{flex-shrink:0;font-size:4.5vw}
+}
 .khero .khbar{display:none!important}
 
 /* products: title, text, specs and the button sit together at the bottom right of the card */
