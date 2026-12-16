@@ -57,7 +57,7 @@ const fields = [
             <button class="layer-heading" type="button" data-step={i} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls="data-example" aria-describedby={`layer-role-${i}`}>
               <span>{title}</span>
             </button>
-            <p class="layer-copy" id={`layer-role-${i}`}>{role}</p>
+            <p class="layer-copy" id={`layer-role-${i}`}><span>{role}</span></p>
           </div>
         ))}
       </div>
@@ -144,11 +144,14 @@ const fields = [
   const links = steps.map((step, i) => {
     const plate = section.querySelector<SVGGElement>(`[data-plate="${i}"]`)!;
     const link = routes.querySelector<SVGGElement>(`[data-route="${i}"]`)!;
+    const copy = section.querySelector<HTMLElement>(`#layer-role-${i}`)!;
     return {
       plate,
       controls: Array.from(plate.querySelectorAll<SVGGElement>('[data-action]')),
+      row: step.parentElement!,
       title: step.querySelector('span')!,
-      copy: section.querySelector<HTMLElement>(`#layer-role-${i}`)!,
+      copy,
+      text: copy.querySelector('span')!,
       lift: plate.querySelector<SVGGElement>('.lift')!,
       inlet: plate.querySelector<SVGCircleElement>('[data-inlet]')!,
       outlet: plate.querySelector<SVGCircleElement>('[data-outlet]')!,
@@ -174,24 +177,23 @@ const fields = [
       return { x: rect.left + rect.width/2 - box.left, y: rect.top + rect.height/2 - box.top };
     }
     const c = center(target);
-    const paths = links.map(({title, copy, inlet, outlet}) => {
-      const word = title.getBoundingClientRect();
+    const paths = links.map(({row, copy, text, inlet, outlet}) => {
       const a = center(inlet), b = center(outlet);
-      const x = word.right - box.left + Math.min(18, word.height * .52);
-      const y = word.top + word.height/2 - box.top;
-      // Keep the bend clear of the description underneath the heading.
-      const bend = Math.max(x, copy.getBoundingClientRect().right - box.left);
-      const span = (a.x - bend) * .56;
+      // offsetTop ignores the row's translation as the plate lifts.
+      const lineHeight = parseFloat(getComputedStyle(copy).lineHeight);
+      const shift = a.y - (row.offsetTop + copy.offsetTop + lineHeight / 2);
+      const x = text.getClientRects()[0].right - box.left + Math.min(18, lineHeight * .7);
       // All three outputs merge just before the sample and share the last segment.
       const gap = sampleLeft - b.x;
       const end = b.x + gap * .86;
       const start = b.x + gap * .14;
       const run = gap * .39;
-      const left = `M${x} ${y}H${bend}C${bend+span} ${y} ${a.x-span} ${a.y} ${a.x} ${a.y}`;
+      const left = `M${x} ${a.y}H${a.x}`;
       const right = `M${b.x} ${b.y}H${start}C${start+run} ${b.y} ${end-run} ${c.y} ${end} ${c.y}H${c.x}`;
-      return { d:left+right, points:[a,b] };
+      return { d:left+right, points:[a,b], shift };
     });
-    paths.forEach(({ d, points }, i) => {
+    paths.forEach(({ d, points, shift }, i) => {
+      links[i].row.style.setProperty('--layer-shift', `${shift}px`);
       links[i].paths.forEach(path=>path.setAttribute('d', d));
       links[i].dots.forEach((dot, j) => {
         dot.setAttribute('cx', String(points[j].x));
@@ -520,6 +522,7 @@ const fields = [
     .report a:hover svg { transform:translate(2px,-2px) }
   }
   @media(min-width:560px) and (orientation:landscape) {
+    .data-step { translate:0 var(--layer-shift,0px) }
     article { display:grid; grid-template-rows:auto auto auto; align-items:center }
     #data-example { display:contents }
   }
