@@ -1,150 +1,278 @@
-import { createIso, depthSort } from '../../components/kontra/isometric.js';
-import { at, dot, fmt, group, label, line, move, point, series, show, smooth, trace } from './drawing.js';
-
-const k = createIso({ precision: 1 });
-const polar = (r, a) => at(r * Math.cos(a), r * Math.sin(a));
-
-// Rounded, slightly irregular cell membrane on the tangent plane.
-function membrane(radius, phase) {
-  const pts = Array.from({ length: 9 }, (_, i) => {
-    const a = (i * 2 * Math.PI) / 9;
-    return polar(radius * (1 + 0.09 * Math.sin(3 * a + phase) + 0.04 * Math.cos(5 * a)), a);
-  });
-  const mid = (i) => pts[i].map((v, j) => (v + pts[(i + 1) % pts.length][j]) / 2);
-  return `M${point(mid(8))}` + pts.map((p, i) => `Q${point(p)} ${point(mid(i))}`).join('') + 'Z';
+import { mix, clamp } from './timeline.js';
+export const AMBER = '#d7a35c',
+  EMBER = '#C8622A',
+  CONTROL = '#B8B8B8';
+const TAU = Math.PI * 2;
+export const ramp = (p, a, b) => clamp((p - a) / (b - a));
+const smooth = (v) => v * v * (3 - 2 * v);
+export function diseaseThreshold(p, seconds = 0, reduced = false) {
+  return 1 - 0.55 * ramp(p, 0.2, 0.5) + (reduced ? 0 : 0.01 * Math.sin(seconds * TAU * 0.3)) * ramp(p, 0.2, 0.5);
 }
-
-export function cells() {
-  const count = 48;
-  const membraneShapes = series(
-    3,
-    (i) =>
-      `<g id="px-cell-${i}">
-      ${line(membrane(22.5, i * 2), 'fill="var(--top)"')}
-      ${line(membrane(20, i * 2), 'stroke-dasharray="18 5 8 45" opacity=".54"')}
-      ${line(membrane(10, i + 2), 'fill="currentColor" fill-opacity=".06"')}
-      ${dot(at(-1, 1), 6, 'opacity=".65"')}
-      ${dot(at(1, 0), 1.7)}
-      ${series(11, (j) => dot(polar(12 + ((j * 3.75) % 6), j * 2.4 + i), 0.38 + (j % 3) * 0.2))}
-    </g>`
-  );
-  // Fibonacci distribution on the visible hemisphere. A tangent disk's
-  // radial axis foreshortens by its normal's component toward the viewer.
-  function surface(n, detail) {
-    return series(n, (i) => {
-      const z = (i + 0.5) / n;
-      const a = i * 2.399963;
-      const centre = polar(96 * Math.sqrt(1 - z * z), a);
-      const tilt = `${move(centre)} rotate(${fmt((a * 180) / Math.PI)}) scale(${fmt(0.26 + 0.74 * z)} 1)`;
-      const face = detail
-        ? `<use href="#px-cell-${i % 3}"/>`
-        : dot(at(0, 0), 29, 'fill="var(--surface)"') + dot(at(0, 0), 13, 'opacity=".79"');
-      return `<g transform="${tilt}" opacity="${fmt(0.45 + 0.55 * z)}">${face}</g>`;
-    });
-  }
-  return `${membraneShapes}
-    <g id="px-sphere">${surface(count, true)}</g>
-    <g id="px-small">${surface(25, false)}</g>
-    <g id="px-flat">${series(15, (i) => {
-      const centre = polar(Math.sqrt(i) * 21, i * 2.4);
-      return `<g transform="${move(centre)} rotate(${i * 41}) scale(1.45 .74)"><use href="#px-cell-${i % 3}"/></g>`;
-    })}</g>`;
-}
-
-// A small capped sample vial and its etched scale.
-function vial() {
-  const body = { x: 0, y: 0, z: 0, radius: 8, h: 32 };
-  const cap = { ...body, z: 32, radius: 9.5, h: 7 };
-  const shells = depthSort([body, cap], (p) => ({
-    ...p,
-    x: -p.radius,
-    y: -p.radius,
-    w: 2 * p.radius,
-    d: 2 * p.radius,
-  }));
-  return (
-    shells
-      .map((part) => {
-        const shell = k.cylinder(part);
-        return (
-          line(shell.left + shell.right, 'fill="var(--top)" stroke="none"') +
-          line(shell.edges) +
-          line(shell.top, 'fill="var(--top)"')
-        );
-      })
-      .join('') +
-    line(k.ring('z', [0, 0, 39], 6.5) + k.ring('z', [0, 0, 6], 8), 'opacity=".6"') +
-    series(7, (i) =>
-      line(k.seg(k.iso(1, 7.9, i * 3 + 10), k.iso(i % 2 ? 3 : 4, 7.4, i * 3 + 10)), 'opacity=".72"')
-    )
-  );
-}
-
-export function sample(w, h, landing) {
-  const tall = w / h < 1.25;
-  const r = tall ? Math.min(w * 0.32, h * 0.255) : Math.min(w * 0.2, h * 0.404);
-  const cx = tall ? w * 0.5 : w * 0.414,
-    cy = tall ? h * 0.32 : h * 0.5;
-  const small = r * (tall ? 0.34 : 0.265);
-  const vialScale = Math.max(0.52, r / 145);
-  const top = 48 * vialScale + 3;
-  const feed = tall
-    ? at(cx - r * 1.17, Math.max(top, cy - r * 0.96))
-    : at(cx - Math.max(r * 1.74, r + 54), Math.max(top, cy - r * 0.53));
-  const anchor = at(cx - r * 0.74, cy - r * 0.66);
-  const routes = [0, 1]
-    .map((i) => {
-      const sign = i ? 1 : -1;
-      const x = tall ? cx + sign * w * 0.245 : cx + Math.min(w * 0.365, r * 2.38);
-      const y = tall
-        ? Math.min(h - small - 26, h * 0.808)
-        : cy + sign * Math.min(h * 0.25, h / 2 - small - 26);
-      const caption = h < 181 ? at(x + small + 10, y + 4) : at(x, y + small + 21);
-      const start = tall ? at(cx + sign * r * 0.48, cy + r * 0.87) : at(cx + r * 0.946, cy + sign * r * 0.32);
-      const end = tall ? at(x, y - small) : at(x - small, y);
-      const d = trace(start, end);
-      return `<g color="var(--${i ? 'iso-accent' : 'ground'})">
-      ${line(d, 'opacity=".54"')}
-      ${line(d, 'class="px-flow" stroke-dasharray="1 11"')}
-      ${dot(start, 2)}
-      ${group(at(x, y), '<use href="#px-small"/>', small / 100)}
-      ${label(caption, i ? 'TESSERA  ·  µg' : 'EARTH  ·  1g', h < 181 ? 'start' : 'middle')}
-    </g>`;
-    })
-    .join('');
-  const ticks = series(120, (i) => {
-    const a = (i * Math.PI) / 60;
-    return k.seg(polar(115, a), polar(i % 10 === 0 ? 120 : 116, a));
-  });
-  const source =
-    line(trace(feed, at(anchor[0], feed[1]), anchor), 'opacity=".58"') +
-    dot(anchor, 2.3) +
-    group(feed, vial(), vialScale) +
-    (tall ? '' : label(at(feed[0], feed[1] + 30), 'CELL SAMPLE'));
+export function aggregatePose(l, p = 0) {
+  const start = l.mobile ? (l.w < 360 ? 0.41 : 0.46) : 0.42;
   return {
-    markup: `<g class="px-sample">
-      <g class="px-branches">${source}${routes}</g>
-      <g class="px-specimen">
-        ${dot(at(0, 0), 110, 'stroke-dasharray="2 6" opacity=".35"')}
-        ${line(ticks, 'opacity=".55"')}
-        <use href="#px-sphere"/>
-      </g>
-    </g>`,
-    bind(root) {
-      const stage = root.querySelector('.px-sample');
-      const branches = stage.querySelector('.px-branches');
-      const body = stage.querySelector('.px-specimen');
-      return (t) => {
-        const exit = smooth(t, 0.09, 0.85);
-        show(stage, 1 - smooth(t, 0.57, 0.84));
-        if (t >= 0.84) return;
-        show(branches, 1 - smooth(t, 0.06, 0.4));
-        const position = at(cx + (landing[0] - cx) * exit, cy + (landing[1] - cy) * exit);
-        body.setAttribute(
-          'transform',
-          move(position, (r / 100) * (1 - 0.95 * exit)) + ` rotate(${fmt(16 * t + 17 * exit)})`
+    x: l.w * (start + (0.5 - start) * smooth(ramp(p, 0.8, 1))),
+    y: l.top + l.height * 0.53 + (l.mobile ? Math.min(32, l.height * 0.15) : 0),
+    r: Math.min(l.unit, l.w * 0.24),
+  };
+}
+// One persistent sample becomes well B3; the other 23 split from its pose.
+// Shrink before separation so large overlapping copies never fill the frame.
+export function assayArrival(start, target, p, index) {
+  const shrink = smooth(ramp(p, 0, 0.085)),
+    spread = smooth(ramp(p, 0.04, 0.2));
+  return {
+    x: start.x + (target.x - start.x) * spread,
+    y: start.y + (target.y - start.y) * spread,
+    r: start.r + (target.r * 0.78 - start.r) * shrink,
+    alpha: index === 8 ? 1 : smooth(ramp(p, 0.095, 0.17)),
+    dish: smooth(ramp(p, 0.12, 0.2)),
+  };
+}
+export function patientState(p) {
+  const out = smooth(ramp(p, 0.5, 0.62)),
+    back = smooth(ramp(p, 0.8, 0.9));
+  return {
+    travel: out * (1 - back),
+    copies: ramp(p, 0.5, 0.515) * (1 - ramp(p, 0.88, 0.9)),
+    guides: ramp(p, 0.5, 0.515) * (1 - ramp(p, 0.88, 0.9)),
+    delta: ramp(p, 0.66, 0.68) * (1 - ramp(p, 0.84, 0.86)),
+    marker: ramp(p, 0.32, 0.34) * (1 - ramp(p, 0.76, 0.78)),
+    vial: 1 - ramp(p, 0.88, 0.9),
+
+    active:
+      p >= 0.2 && p < 0.5 ? 'ember' : p >= 0.5 && p < 0.66 ? 'copies' : p >= 0.66 && p < 0.8 ? 'delta' : 'none',
+  };
+}
+export function followPatientProgress(current, target, dt, reduced = false) {
+  return reduced ? target : current + (target - current) * (1 - Math.pow(0.9, Math.max(0, dt) * 60));
+}
+function patientGuides(pose, targets) {
+  return targets.map((target) => {
+    const a = Math.atan2(target.y - pose.y, target.x - pose.x);
+    const start = pose.surface(a);
+    return [start, [target.x - Math.cos(a) * target.r * 1.08, target.y - Math.sin(a) * target.r * 1.08]];
+  });
+}
+export function createPatientScene() {
+  let lastTime = null,
+    markerStart = null,
+    markerWasVisible = false;
+  const weights = { ember: 0, copies: 0, delta: 0, neutral: 1 };
+  return {
+    reset() {
+      lastTime = null;
+      markerStart = null;
+      markerWasVisible = false;
+    },
+    draw(ctx, l, p, seconds, reduced, helpers) {
+      const { path, dot, text, aggregate: drawAggregate } = helpers,
+        state = patientState(p),
+        main = aggregatePose(l, p);
+      const dt = lastTime == null ? 0 : Math.max(0, Math.min(0.1, seconds - lastTime));
+      lastTime = seconds;
+      for (const key of Object.keys(weights)) {
+        const target = key === 'neutral' ? (state.active === 'none' ? 1 : 0) : state.active === key ? 1 : 0;
+        if (reduced || dt === 0) weights[key] = target;
+        else
+          weights[key] += Math.sign(target - weights[key]) * Math.min(Math.abs(target - weights[key]), dt / 0.4);
+      }
+      const dim = (key) => 0.35 + 0.65 * Math.max(weights.neutral, weights[key]);
+      const body = drawAggregate(ctx, {
+        ...main,
+        seconds,
+        reduced,
+        disease: p,
+        annotate: true,
+        emberAlpha: dim('ember'),
+        neutralAlpha: 0.35 + 0.65 * weights.neutral,
+        halo: state.active === 'ember' ? weights.ember * 0.6 : 0,
+      });
+      // Tube: 40 CSS px, rounded base, two cap strokes and a 60% fill.
+      const vx = l.gutter + 18,
+        vy = l.top + 8,
+        vial = state.vial;
+      if (vial > 0) {
+        const outline = [
+          [vx - 9, vy + 4],
+          [vx - 9, vy + 31],
+        ];
+        for (let i = 0; i <= 12; i++) {
+          const a = Math.PI - (i * Math.PI) / 12;
+          outline.push([vx + Math.cos(a) * 9, vy + 31 + Math.sin(a) * 9]);
+        }
+        outline.push([vx + 9, vy + 4], [vx - 9, vy + 4]);
+        path(outline, AMBER, vial, ramp(p, 0.02, 0.055), 0.85);
+        path(
+          [
+            [vx - 11, vy],
+            [vx + 11, vy],
+          ],
+          AMBER,
+          vial,
+          ramp(p, 0.055, 0.065),
+          0.85,
         );
-      };
+        path(
+          [
+            [vx - 11, vy + 4],
+            [vx + 11, vy + 4],
+          ],
+          AMBER,
+          vial,
+          ramp(p, 0.065, 0.075),
+          0.85,
+        );
+        path(
+          [
+            [vx - 8, vy + 17],
+            [vx + 8, vy + 17],
+          ],
+          AMBER,
+          vial,
+          ramp(p, 0.075, 0.085),
+          0.75,
+        );
+        for (let i = 0; i < 24 * ramp(p, 0.085, 0.1); i++)
+          dot(vx + Math.sin(i * 2.399) * 6, vy + 19 + ((i * 0.618) % 1) * 15, 0.6, AMBER, vial * 0.7);
+        ['PATIENT-DERIVED', 'RARE DISEASE', 'n = 1'].forEach((line, i) =>
+          text(
+            line,
+            l.gutter + 4,
+            vy + 57 + i * 15,
+            AMBER,
+            vial * ramp(p, 0.1 + i * 0.03, 0.12 + i * 0.03),
+            'left',
+            10,
+          ),
+        );
+        const end = body.surface(-2.05);
+        // From the mouth along the exterior upper-left corridor, not to the label.
+        const guide = ramp(p, 0.08, 0.1) * vial;
+        const lineX = l.mobile ? Math.max(l.gutter + 98, end[0]) : end[0];
+        path(
+          [[vx + 11, vy], [lineX, Math.min(vy, end[1] - 24)], [lineX, end[1] - 12], end],
+          AMBER,
+          0.55 * guide,
+          1,
+          0.75,
+        );
+        if (guide > 0) dot(...end, 1.5, AMBER, guide);
+      }
+      const visible = state.marker > 0;
+      if (visible && !markerWasVisible) markerStart = seconds;
+      if (!visible) markerStart = null;
+      markerWasVisible = visible;
+      if (visible) {
+        // Anchor stays on the visible contour of the upper-left diseased lobe.
+        const angle = -2.35,
+          anchor = body.surface(angle);
+        const compact = !l.mobile && l.height < 220;
+        const lx = l.mobile ? l.w * 0.66 : body.x - body.r * 1.08 - (compact ? 10 : 24),
+          ly = l.mobile ? Math.max(l.top + 96, body.y - body.r * 1.08 - 24) : compact ? l.top + 43 : anchor[1];
+        const elapsed = reduced ? 10 : Math.max(0, seconds - markerStart);
+        const sequence = Math.min(ramp(p, 0.32, 0.36), elapsed / 0.35),
+          opacity = 0.85 * state.marker;
+        const end = l.mobile ? [lx, ly + 7] : [lx + 8, ly];
+        path(
+          l.mobile ? [anchor, [anchor[0], ly + 7], end] : [anchor, end],
+          EMBER,
+          opacity,
+          Math.min(1, sequence * 2),
+          0.75,
+        );
+        dot(...anchor, 1.5, EMBER, opacity);
+        path(
+          l.mobile
+            ? [
+                [lx - 8, ly + 7],
+                [lx + 8, ly + 7],
+              ]
+            : [
+                [lx + 8, ly - 5],
+                [lx + 8, ly + 5],
+              ],
+          EMBER,
+          opacity,
+          ramp(sequence, 0.5, 1),
+          0.75,
+        );
+        const chars = reduced
+          ? 14
+          : Math.min(14, Math.floor(Math.max(0, elapsed - 0.35) * 40), Math.floor(ramp(p, 0.34, 0.39) * 14));
+        ctx.save();
+        ctx.letterSpacing = '0.12em';
+        text(
+          (compact ? 'MARKER' : 'DISEASE MARKER').slice(0, chars),
+          lx,
+          l.mobile ? ly - 5 : ly - 9,
+          EMBER,
+          opacity,
+          l.mobile ? 'center' : 'right',
+          compact ? 10 : l.mobile ? 11 : 12,
+        );
+        ctx.restore();
+      }
+      const gap = Math.min(l.height * 0.33, Math.max(main.r * 0.65, main.r * 0.22 + 46)),
+        copyX = l.mobile ? Math.min(l.w * 0.82, l.w - l.gutter - 46) : l.w * 0.78;
+      const targets = [
+        { x: copyX, y: main.y - gap, r: main.r * 0.22 },
+        { x: copyX, y: main.y + gap, r: main.r * 0.22 },
+      ];
+      const guides = patientGuides(body, targets);
+      if (state.guides > 0)
+        guides.forEach((guide, i) => path(guide, i ? AMBER : CONTROL, state.guides * 0.5, 1, 0.75));
+      if (state.copies > 0)
+        targets.forEach((target, i) => {
+          const travel = state.travel,
+            x = mix(main.x, target.x, travel),
+            y = mix(main.y, target.y, travel),
+            r = main.r * mix(1, 0.22, travel);
+          const alpha = state.copies * dim('copies');
+          ctx.save();
+          ctx.shadowColor = i ? AMBER : CONTROL;
+          ctx.shadowBlur = state.active === 'copies' ? 8 * weights.copies : 0;
+          drawAggregate(ctx, {
+            x,
+            y,
+            r,
+            seconds,
+            reduced,
+            ink: i ? AMBER : CONTROL,
+            disease: i ? p : 0,
+            moving: !!i,
+            alpha,
+            halo: 0,
+            groupGlow: state.active === 'copies' ? weights.copies : 0,
+          });
+          ctx.restore();
+          const captionAlpha = ramp(p, i ? 0.64 : 0.62, i ? 0.66 : 0.64) * (1 - ramp(p, 0.8, 0.84));
+          text(
+            i ? 'ORBIT SAMPLE' : 'EARTH CONTROL',
+            target.x,
+            Math.min(l.bottom + 5, target.y + target.r * 1.15 + (l.height < 180 ? 11 : 17)),
+            i ? AMBER : CONTROL,
+            captionAlpha,
+            'center',
+            l.mobile ? 9 : 11,
+          );
+        });
+      if (state.delta > 0) {
+        const amplitude = p >= 0.7 && p <= 0.8 ? 0.2 : 0.1,
+          pulse = reduced ? 1 : 1 + amplitude * Math.sin(seconds * TAU * 0.5),
+          x = copyX,
+          y = main.y + 7;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(pulse, pulse);
+        ctx.shadowColor = AMBER;
+        ctx.shadowBlur = state.active === 'delta' ? 8 : 0;
+        text('Δ', 0, 0, AMBER, state.delta * (state.active === 'delta' ? 0.6 : dim('delta')), 'center', 24);
+        ctx.shadowBlur = 0;
+        text('Δ', 0, 0, AMBER, state.delta * dim('delta'), 'center', 24);
+        ctx.restore();
+      }
+      return state;
     },
   };
 }
