@@ -135,14 +135,14 @@ export function sample(w, h, landing) {
       const branches = stage.querySelector('.px-branches');
       const body = stage.querySelector('.px-specimen');
       return (t) => {
-        const exit = smooth(t, 0.17, 0.77);
-        show(stage, 1 - smooth(t, 0.6, 0.77));
-        if (t >= 0.77) return;
-        show(branches, 1 - smooth(t, 0.18, 0.5));
+        const exit = smooth(t, 0.09, 0.85);
+        show(stage, 1 - smooth(t, 0.57, 0.84));
+        if (t >= 0.84) return;
+        show(branches, 1 - smooth(t, 0.06, 0.4));
         const position = at(cx + (landing[0] - cx) * exit, cy + (landing[1] - cy) * exit);
         body.setAttribute(
           'transform',
-          move(position, (r / 100) * (1 - 0.95 * exit)) + ` rotate(${fmt(22 * t + 20 * exit)})`
+          move(position, (r / 100) * (1 - 0.95 * exit)) + ` rotate(${fmt(16 * t + 17 * exit)})`
         );
       };
     },

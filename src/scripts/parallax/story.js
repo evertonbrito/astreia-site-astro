@@ -1,4 +1,4 @@
-import { ScrollTrigger, lenis, RM, $, $$ } from '../motion.js';
+import { ScrollTrigger, gsap, RM, $, $$ } from '../motion.js';
 import { sheet } from './drawing.js';
 import { sample, cells } from './sample.js';
 import { cassettes } from './cassette.js';
@@ -27,24 +27,20 @@ export function initParallaxStory(watchCard) {
   if (!card) return;
   const stage = $('.story-stage', card);
   const captions = $$('.story-caption', card);
-  const buttons = $$('.story-nav button', card);
-  const counter = $('.story-nav span', card);
   const last = captions.length - 1;
-  // Each integer is a resting view. Leave a little space at either end
-  // before the adjacent panel begins to cover the illustration.
-  const pad = 0.2;
-  let step = 0,
-    time = 0,
+  const playhead = { time: 0 };
+  let current = 0,
     render;
-  function update({ progress }) {
-    time = Math.max(0, Math.min(last, progress * (last + 2 * pad) - pad));
+  function update() {
+    const { time } = playhead;
     render?.(time);
-    const current = Math.round(time);
-    if (current === step) return;
-    step = current;
-    captions.forEach((el, i) => el.toggleAttribute('data-current', i === step));
-    buttons.forEach((el, i) => el.setAttribute('aria-current', i === step ? 'step' : 'false'));
-    counter.textContent = `0${step + 1} / 0${captions.length}`;
+    const next = Math.round(time);
+    if (current === next) return;
+    current = next;
+    captions.forEach((el, i) => {
+      el.toggleAttribute('data-past', i < current);
+      el.toggleAttribute('data-current', i === current);
+    });
   }
 
   // No work for the initial hero. Build the SVG as the reader approaches.
@@ -53,7 +49,7 @@ export function initParallaxStory(watchCard) {
       if (!target.clientHeight || !target.clientWidth) continue;
       if (target === stage) {
         render = draw(stage);
-        render(time);
+        render(playhead.time);
       } else {
         const i = captions.indexOf(target.closest('figure'));
         draw(target, i)(i);
@@ -72,25 +68,27 @@ export function initParallaxStory(watchCard) {
   nearby.observe(card.parentElement);
   if (RM) return;
   card.setAttribute('data-animated', '');
-  let trigger;
+  new IntersectionObserver(([entry]) => {
+    stage.style.setProperty('--play', entry.isIntersecting ? 'running' : 'paused');
+  }).observe(stage);
+  // One playhead keeps the drawings and captions aligned as ScrollTrigger
+  // smooths wheel and touch input in either direction.
   watchCard(card, (pin) => {
     if (!pin) return;
-    trigger = ScrollTrigger.create({
+    return ScrollTrigger.create({
       ...pin,
-      end: () => '+=' + Math.round(innerHeight * (last + 2 * pad) * 0.88),
-      onUpdate: update,
-      onRefresh(s) {
-        pin.onRefresh(s);
-        update(s);
-      },
+      end: () => '+=' + Math.round(innerHeight * last * 0.88),
+      scrub: 0.36,
+      animation: gsap.fromTo(
+        playhead,
+        { time: 0 },
+        {
+          time: last,
+          ease: 'none',
+          paused: true,
+          onUpdate: update,
+        }
+      ),
     });
-    return trigger;
   });
-  buttons.forEach((button, i) =>
-    button.addEventListener('click', () => {
-      if (!trigger) return;
-      const target = (i + pad) / (last + 2 * pad);
-      lenis.scrollTo(trigger.start + (trigger.end - trigger.start) * target);
-    })
-  );
 }

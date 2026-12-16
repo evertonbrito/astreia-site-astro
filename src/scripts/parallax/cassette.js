@@ -118,15 +118,18 @@ export function cassettes(w, h) {
     const start = world(active, c, paired);
     const content = i ? 'small' : 'flat';
     return `<g color="var(--${i ? 'iso-accent' : 'ground'})">
-      ${line(trace(start, at(x, y)), 'stroke="var(--signal)" stroke-dasharray="3 5"')}
+      <g class="px-lens">
+      ${line(trace(start, at(x, y)), 'class="px-flow" stroke="var(--signal)" stroke-dasharray="3 9"')}
       ${dot(start, 2.5, 'fill="var(--signal)" stroke="none"')}
       ${dot(at(x, y), r, 'fill="var(--surface)"')}
       ${dot(at(x, y), r * 1.09, 'stroke-dasharray="1 4" opacity=".52"')}
       ${group(at(x, y), `<use href="#px-${content}"/>`, r * 0.008)}
+      </g>
       ${label(at(c[0] - frame.width * paired * 0.35, y - 9), i ? 'TESSERA' : 'EARTH')}
       ${label(at(c[0] - frame.width * paired * 0.35, y + 8), 'B3')}
     </g>`;
   };
+  const drift = k.shift(6, 0);
   const scanner =
     line(k.quad(-66, -45, 3, 90, 1), 'fill="currentColor" fill-opacity=".12"') +
     line(
@@ -147,7 +150,12 @@ export function cassettes(w, h) {
     markup: `<defs>${cassette(w < 520 || h < 300)}</defs>
       <g class="px-cassettes">
         <g color="var(--ground)" class="px-earth"><use href="#px-tray"/></g>
-        <g class="px-orbit"><use href="#px-tray"/><g class="px-scan" color="var(--signal)">${scanner}</g></g>
+        <g class="px-orbit">
+          <use href="#px-tray"/>
+          <g class="px-scan" color="var(--signal)">
+            <g class="px-sweep" style="--scan-x:${drift.x}px;--scan-y:${drift.y}px">${scanner}</g>
+          </g>
+        </g>
         <g class="px-notes">${notes}</g>
         <g class="px-pair">${magnified(0)}${magnified(1)}</g>
       </g>`,
@@ -155,26 +163,33 @@ export function cassettes(w, h) {
       const stage = root.querySelector('.px-cassettes');
       const [earth, orbit, notes, pair] = stage.children;
       const beam = stage.querySelector('.px-scan');
+      const lenses = pair.querySelectorAll('.px-lens');
+      const anchors = [0, 1].map((i) => world(active, target(i), paired));
       return (t) => {
-        const enter = smooth(t, 0.35, 0.75),
-          split = smooth(t, 1.21, 1.82),
-          exit = smooth(t, 2.18, 2.5);
-        const visible = smooth(t, 0.35, 0.68) * (1 - smooth(t, 2.32, 2.58));
+        const enter = smooth(t, 0.27, 0.87),
+          split = smooth(t, 1.07, 1.91);
+        const visible = smooth(t, 0.27, 0.7) * (1 - smooth(t, 2.24, 2.6));
         show(stage, visible);
         if (!visible) return;
         const s = (full + (paired - full) * split) * (0.76 + 0.24 * enter);
-        const location = (i) => {
-          const c = target(i).map((v, j) => centre[j] + (v - centre[j]) * split);
-          return move(origin(c, s), s);
-        };
-        show(orbit, 1, location(1));
-        show(earth, smooth(split, 0.05, 0.55), location(0));
-        show(notes, smooth(enter, 0.75, 1) * (1 - smooth(split, 0, 0.25)));
-        show(pair, smooth(split, 0.74, 1) * (1 - smooth(exit, 0, 0.3)));
-        const sweep = k.shift(smooth(t, 0.63, 1.41) * 132, 0);
+        const centres = [0, 1].map((i) => target(i).map((v, j) => centre[j] + (v - centre[j]) * split));
+        show(orbit, 1, move(origin(centres[1], s), s));
+        show(earth, smooth(split, 0.05, 0.55), move(origin(centres[0], s), s));
+        show(notes, smooth(t, 0.68, 0.96) * (1 - smooth(t, 1.04, 1.32)));
+        // Grow each magnification from its own B3 well, then return to it
+        // as the paired grids lift off. The leaders stay attached.
+        show(pair, smooth(t, 1.68, 1.96) * (1 - smooth(t, 2.08, 2.41)));
+        lenses.forEach((lens, i) => {
+          const zoom = smooth(t, 1.6 + i * 0.055, 1.99) * (1 - smooth(t, 2.01, 2.48));
+          const scale = 0.25 + 0.75 * zoom;
+          const [x, y] = anchors[i];
+          const [cx, cy] = world(active, centres[i], s);
+          lens.setAttribute('transform', move(at(cx - x * scale, cy - y * scale), scale));
+        });
+        const sweep = k.shift(smooth(t, 0.57, 1.46) * 132, 0);
         show(
           beam,
-          smooth(t, 0.67, 0.85) * (1 - smooth(t, 1.35, 1.51)),
+          smooth(t, 0.58, 0.84) * (1 - smooth(t, 1.19, 1.45)),
           `translate(${fmt(sweep.x)} ${fmt(sweep.y)})`
         );
       };

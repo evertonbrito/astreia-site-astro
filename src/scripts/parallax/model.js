@@ -1,5 +1,5 @@
 import { createIso, fit } from '../../components/kontra/isometric.js';
-import { at, callout, dot, group, label, line, series, show, smooth, trace } from './drawing.js';
+import { at, callout, dot, fmt, group, label, line, series, show, smooth, trace } from './drawing.js';
 
 // The 6 x 4 paired wells form two sheets. Refine the same grid into
 // an illustrative prediction surface, then plot independent observations.
@@ -29,6 +29,25 @@ export function model(w, h, plates) {
       series(ny + 1, (i) => row(nx, (u) => pos(u, i / ny, height(u, i / ny))))
     );
   };
+  // Projection is fixed. Cache the screen coordinates and vertical
+  // displacement once so the morph only interpolates each vertex's y.
+  function surface() {
+    const n = h < 230 ? 3 : tall ? 5 : 7;
+    const nx = 5 * n,
+      ny = 3 * n;
+    const rows = Array.from({ length: ny + 1 }, (_, j) =>
+      Array.from({ length: nx + 1 }, (_, i) => {
+        const u = i / nx,
+          v = j / ny;
+        const [x, y] = pos(u, v, 0);
+        return { x: fmt(x), y, dy: k.shift(0, 0, heightAt(u, v)).y };
+      })
+    );
+    const columns = rows[0].map((_, i) => rows.map((row) => row[i]));
+    const lines = [...rows, ...columns];
+    return (bend) =>
+      lines.map((row) => 'M' + row.map((p) => p.x + ' ' + fmt(p.y + p.dy * bend)).join('L')).join('');
+  }
   function layer(z) {
     return (
       line(
@@ -49,7 +68,7 @@ export function model(w, h, plates) {
         line(k.seg(foot, actual)) +
         dot(foot, 3, 'fill="var(--surface)"') +
         dot(actual, 3.5) +
-        dot(actual, 7, 'opacity=".66"')
+        dot(actual, 7, 'class="px-pulse" opacity=".66"')
       );
     })
     .join('');
@@ -67,8 +86,8 @@ export function model(w, h, plates) {
     line(path, 'class="px-flow" stroke-dasharray="1 11"') +
     dot(b3(-24), 3) +
     dot(b3(24), 3) +
-    dot(b3(-24), 7, 'opacity=".7"') +
-    dot(b3(24), 7, 'opacity=".7"');
+    dot(b3(-24), 7, 'class="px-pulse" opacity=".7"') +
+    dot(b3(24), 7, 'class="px-pulse" opacity=".7"');
   // The layers start on the actual cassette wells. Only after they align
   // do the vertical lines connect each well to its counterpart.
   const ratio = plates.spacing / k.shift(width / 5, 0).x;
@@ -105,26 +124,23 @@ export function model(w, h, plates) {
       const stage = root.querySelector('.px-model');
       const [plot, training, validation] = stage.children;
       const [earth, links, orbit, markers, mesh, data] = plot.children;
-      let last;
+      let last, morph;
       return (t) => {
-        const enter = smooth(t, 2.46, 2.91),
-          bend = smooth(t, 3.19, 3.94);
-        show(stage, smooth(t, 2.31, 2.5));
-        if (t <= 2.31) return;
+        const enter = smooth(t, 2.38, 3.0),
+          bend = smooth(t, 3.05, 4);
+        show(stage, smooth(t, 2.19, 2.48));
+        if (t <= 2.19) return;
         show(earth, 1 - bend, layerPosition(0, enter, bend));
         show(orbit, 1 - bend, layerPosition(1, enter, bend));
-        show(links, smooth(enter, 0.83, 1) * (1 - smooth(bend, 0, 0.18)));
-        show(markers, smooth(enter, 0.65, 1) * (1 - smooth(bend, 0, 0.25)));
-        show(training, smooth(enter, 0.87, 1) * (1 - smooth(bend, 0, 0.38)));
-        show(validation, smooth(bend, 0.82, 1));
-        show(mesh, smooth(bend, 0, 0.45));
-        show(data, smooth(bend, 0.79, 1));
+        show(links, smooth(t, 2.81, 3) * (1 - smooth(t, 3.03, 3.28)));
+        show(markers, smooth(t, 2.79, 3) * (1 - smooth(t, 3.06, 3.31)));
+        show(training, smooth(t, 2.77, 3) * (1 - smooth(t, 3.08, 3.36)));
+        show(validation, smooth(t, 3.7, 4));
+        show(mesh, smooth(t, 3.05, 3.62));
+        show(data, smooth(t, 3.65, 3.95));
         if (bend && bend !== last) {
-          const n = h < 230 ? 3 : tall ? 5 : 7;
-          mesh.setAttribute(
-            'd',
-            grid(5 * n, 3 * n, (u, v) => bend * heightAt(u, v))
-          );
+          morph ??= surface();
+          mesh.setAttribute('d', morph(bend));
         }
         last = bend;
       };
