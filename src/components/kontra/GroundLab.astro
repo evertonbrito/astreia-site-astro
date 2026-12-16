@@ -1,0 +1,128 @@
+---
+import IsoBlock from './IsoBlock.astro';
+import PlateControl from './PlateControl.astro';
+---
+<g class="ground-lab">
+  <defs>
+    <g id="od-joint">
+      <circle r="10.5" fill="var(--sheet)"/>
+      <circle r="5" fill="var(--metal)"/>
+    </g>
+    <g id="od-eyepiece">
+      <path d="M-6 0V-16H6V0Q0 6-6 0Z" fill="var(--sheet)"/>
+      <ellipse cy="-16" rx="6" ry="3.4" fill="var(--metal)"/>
+      <ellipse cy="-16" rx="3.8" ry="2" fill="var(--line)" stroke="none"/>
+    </g>
+    <g id="od-vial" fill="var(--sheet)">
+      <path d="M-6-22V-1a6 3.46 0 0 0 12 0V-22Z"/>
+      <path d="M-6-8a6 3.46 0 0 0 12 0M-6-21a6 3.46 0 0 0 12 0" fill="none"/>
+      <ellipse cy="-25" rx="6.3" ry="3.64" fill="var(--metal)"/>
+      <path d="M-6.3-25V-21a6.3 3.64 0 0 0 12.6 0V-25a6.3 3.64 0 0 1-12.6 0Z" fill="var(--metal)"/>
+    </g>
+  </defs>
+
+  <path d="M-154 6 0 95 154 6" stroke-width=".85" opacity=".6"/>
+  <!-- Optical bench -->
+  <PlateControl action="inspect" label="Magnify sample" x={-217} y={-61} width={115} height={120}>
+    <g transform="translate(-157 27) scale(.885)">
+      <path d="M-55.5 1.82 5.5 37.04 55.5 8.18-5.5-27.04Z" class="shadow"/>
+      <IsoBlock w={61} d={50} h={8}/>
+      <g fill="var(--sheet)">
+        <path d="M-18-5-35-15V-44Q-35-71-12-72L5-62-18-44Z" fill="var(--metal)"/>
+        <path d="M-18-5V-40Q-18-65 3-64H13V-51H4Q-7-51-7-37V-11Z"/>
+        <circle cx="-16" cy="-31" r="8"/>
+        <circle cx="-16" cy="-31" r="4.5" fill="var(--metal)"/>
+        <path d="M4-11V-24H25V-11Q16-4 4-11Z" fill="var(--metal)"/>
+      </g>
+      <g transform="translate(14 -19)">
+        <IsoBlock w={33} d={38} h={4}>
+          <circle slot="top" cx="16.5" cy="19" r="10" fill="var(--metal)" class="focus-ring"/>
+          <use slot="top" href="#od-mark-earth" transform="translate(16.5 19) scale(.48)"/>
+        </IsoBlock>
+      </g>
+      <g class="objective" fill="var(--sheet)">
+        <path d="M7-49V-37Q14-32 21-37V-49Z"/>
+        <path d="M10-36V-32Q14-29 18-32V-36Z" fill="var(--line)"/>
+        <path d="M1-54V-48Q14-38 27-48V-54Z" fill="var(--metal)"/>
+      </g>
+      <g transform="translate(4 -55)">
+        <IsoBlock w={28} d={20} h={14}/>
+        <use href="#od-eyepiece" transform="translate(-2 -14) rotate(-37)"/>
+        <use href="#od-eyepiece" transform="translate(-15 -7) rotate(-37)"/>
+      </g>
+    </g>
+  </PlateControl>
+
+  <g transform="translate(-81 54)">
+    <IsoBlock w={36} d={16} h={5}/>
+    {[-12,0,12].map(x=><use href="#od-vial" x={x} y={x/Math.sqrt(3)-6}/>)}
+  </g>
+
+  <!-- One reference sample on an isometric slide -->
+  <PlateControl action="slide" label="Scan reference slide" x={-67} y={44} width={134} height={96}>
+    <g transform="translate(0 95)">
+      <path d="M-66.5 13.37-14.5 43.4 66.5-3.37 14.5-33.4Z" class="shadow"/>
+      <IsoBlock w={52} d={81} h={6}>
+        <g slot="top">
+          <circle cx="26" cy="40.5" r="21" fill="var(--metal)" class="slide-ring"/>
+          <circle cx="26" cy="40.5" r="18" fill="var(--sheet)"/>
+          <use href="#od-mark-earth" x="26" y="40.5"/>
+          <path d="M10 40.5H42" stroke="var(--or)" stroke-width="1.5" class="sweep" opacity="0"/>
+          <path d="M13 69H39M13 73H31" stroke-width=".82"/>
+        </g>
+      </IsoBlock>
+    </g>
+  </PlateControl>
+
+  <PlateControl action="load" label="Load next sample" x={67} y={-48} width={139} height={120}>
+    <g transform="translate(93 55)">
+      <IsoBlock w={26} d={32} h={8}>
+        <g slot="top">
+          <rect x="3" y="3" width="20" height="26" fill="var(--metal)"/>
+          {[9,17].map(x=>[9,16,23].map(y=><circle cx={x} cy={y} r="2.7" fill="var(--sheet)"/>))}
+        </g>
+      </IsoBlock>
+    </g>
+    <!-- The gripper stays vertical as the forearm pivots. -->
+    <g transform="translate(150 24) scale(.91)" fill="var(--sheet)">
+      <ellipse cy="5" rx="39" ry="22.52" class="shadow"/>
+      <path d="M-39 0V-9H39V0a39 22.52 0 0 1-78 0" fill="var(--metal)"/>
+      <ellipse cy="-9" rx="39" ry="22.52"/>
+      <path d="M-18-10V-25H18V-10a18 10.39 0 0 1-36 0Z"/>
+      <ellipse cy="-25" rx="18" ry="10.39" fill="var(--metal)"/>
+      <path d="M-9-34 14-66 30-57 9-24Z"/>
+      <path d="M4-23 26-60 30-57 9-24Z" fill="var(--metal)"/>
+      <use href="#od-joint" y="-29"/>
+      <g transform="translate(21 -62)">
+        <g class="joint">
+          <path d="M-3-8-24-7-86 28-78 41-18 9 2 8Z"/>
+          <path d="M-3-8-24-7-86 28-90 25-27-11-8-12Z" fill="var(--metal)"/>
+          <use href="#od-joint"/>
+          <g transform="translate(-82 34)">
+            <g class="wrist">
+              <path d="M-7 0V14H7V0Z"/>
+              <use href="#od-joint" transform="scale(.79)"/>
+              <path d="M-4 14-11 23-7 30M4 14 11 23 7 30" stroke-width="1.65" fill="none"/>
+              <path d="M-6 11H6" class="focus-ring"/>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  </PlateControl>
+</g>
+<style>
+  .shadow { fill:var(--line); opacity:.095; stroke:none }
+  .focus-ring,.slide-ring { stroke:var(--highlight,var(--line)); stroke-width:1.15 }
+  :global([data-action][aria-pressed=true]) .slide-ring { stroke:var(--or); stroke-width:1.5 }
+  :global(#data[data-layer="1"]) .focus-ring { stroke:var(--or); stroke-width:1.9 }
+  @media(prefers-reduced-motion:no-preference) {
+    .focus-ring { transition:stroke .35s }
+    .joint,.wrist,.objective { animation:lab-lower 9s ease-in-out infinite var(--activity,paused) }
+    .joint { --angle:-9deg }
+    .wrist { --angle:9deg }
+    .objective { animation-name:lab-focus }
+    @keyframes lab-lower { 0%,12%,80%,100% { transform:rotate(0) } 38%,50% { transform:rotate(var(--angle)) } }
+    @keyframes lab-focus { 0%,42%,100% { transform:translateY(0) } 68%,78% { transform:translateY(3px) } }
+  }
+</style>

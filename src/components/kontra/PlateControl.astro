@@ -1,0 +1,30 @@
+---
+interface Props {
+  action: string;
+  label: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+const { action, label, x, y, width, height } = Astro.props;
+---
+<g data-action={action} role="button" aria-label={label} aria-controls="data-example" tabindex="-1">
+  <rect class="target" x={x} y={y} width={width} height={height} rx={action.startsWith('sample-') ? 38 : 16}/>
+  <g class="part"><slot/></g>
+</g>
+<style>
+  [data-action] { cursor:pointer; outline:none; touch-action:manipulation }
+  .target { fill:transparent; stroke:none }
+  .part { pointer-events:none }
+  [data-action]:focus-visible .target { stroke:var(--rust); stroke-width:1.8; stroke-dasharray:5 4 }
+  [data-action]:focus-visible, [data-action]:active { --highlight:var(--or) }
+  @media (hover:hover) {
+    [data-action]:hover { --highlight:var(--or); --raise:-4px }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .part { transform:translateY(var(--raise,0px)); transition:transform .32s var(--ease) }
+    [data-action]:focus-visible { --raise:-4px }
+    [data-action]:active .part { transform:translateY(1px); transition-duration:.1s }
+  }
+</style>

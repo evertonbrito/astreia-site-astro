@@ -1,0 +1,501 @@
+---
+import DataStack from './DataStack.astro';
+import SampleDrawing from './SampleDrawing.astro';
+
+const layers = [
+  { title: 'Space Lab', role: 'Tessera will track samples in microgravity.', view: 'Orbit' },
+  { title: 'Ground Lab', role: 'Matched samples on Earth will set the baseline at 1g.', view: 'Earth' },
+  { title: 'Parallax', role: 'Parallax will pair both datasets to train and test AI models.', view: 'Comparison' },
+];
+
+const fields = [
+  {
+    name: 'Discovery', compact: 'Cells', subject: 'Cell spheroids',
+    source: 'https://www.nature.com/articles/s41526-024-00435-y',
+    reference: 'Mozneb et al., 2024',
+    records: [
+      'Cells can form 3D clusters as settling slows.',
+      'Cells can spread across a surface as they grow.',
+      'Compare cell shapes to select models for drug discovery.',
+    ],
+  },
+  {
+    name: 'Formulation', compact: 'Crystals', subject: 'Antibody crystals',
+    source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6889310/',
+    reference: 'Merck, 2019',
+    records: [
+      'Reduced convection can change how evenly crystals grow.',
+      'Track crystal sizes as particles settle.',
+      'Compare size distributions to prioritize formulations.',
+    ],
+  },
+  {
+    name: 'Materials', compact: 'Particles', subject: 'Particle clusters',
+    source: 'https://pubmed.ncbi.nlm.nih.gov/40826628/',
+    reference: 'Research on colloidal gels in microgravity',
+    records: [
+      'When settling slows, do particles still form clusters?',
+      'Track how particles cluster and settle over time at 1g.',
+      'Compare cluster growth to select dispersions for testing.',
+    ],
+  },
+];
+---
+<section id="data" data-cover aria-labelledby="data-heading" data-layer="0" data-field="0" data-readout="0">
+  <div class="ksec">
+    <div class="khead">
+      <div>
+        <span class="brk">[ Orbital data ]</span>
+        <h2 class="kl2" id="data-heading">Meet Parallax</h2>
+      </div>
+      <p class="khr1">We’re building two labs to compare results on Earth and in orbit.</p>
+    </div>
+    <div class="data-sheet" data-k>
+      <div class="data-layers" role="group" aria-label="Data layers">
+        {layers.map(({ title, role }, i) => (
+          <div class="data-step">
+            <button class="layer-heading" type="button" data-step={i} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls="data-example" aria-describedby={`layer-role-${i}`}>
+              <span>{title}</span>
+            </button>
+            <p class="layer-copy" id={`layer-role-${i}`}>{role}</p>
+          </div>
+        ))}
+      </div>
+      <div class="data-stack">
+        <DataStack />
+        <span class="action-hint" aria-hidden="true" hidden></span>
+      </div>
+      <article aria-label="Illustrative data record">
+        <div class="fields" role="group" aria-label="Research application">
+          {fields.map(({ name, compact }, i) => (
+            <button type="button" data-area={i} aria-controls="data-example" aria-pressed={i === 0 ? 'true' : 'false'}>
+              <span>{name}</span><span class="compact">{compact}</span>
+            </button>
+          ))}
+        </div>
+        <div id="data-example">
+          <div class="sample-window">
+            <SampleDrawing />
+            <span class="view-code" aria-hidden="true">{layers.map(({view}, i) => <span data-view={i} hidden={i !== 0}>{view} · Schematic</span>)}</span>
+          </div>
+          <div class="reports" aria-live="polite" aria-atomic="true">
+            {fields.map(({subject, records, source, reference}, j) => records.map((text, i) => (
+              <div class="report" data-record={`${i}-${j}`} aria-hidden={i !== 0 || j !== 0 ? 'true' : 'false'} inert={i !== 0 || j !== 0}>
+                <h3>
+                  <a href={source} target="_blank" rel="noopener noreferrer" aria-label={`${subject}, ${reference} (opens in a new tab)`}>
+                    {subject}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14 14 2M3 2h11v11" /></svg>
+                  </a>
+                </h3>
+                <p>{text}</p>
+              </div>
+            )))}
+          </div>
+        </div>
+      </article>
+      <svg class="data-routes" aria-hidden="true">
+        {layers.map((_, i) => (
+          <g data-route={i}>
+            <path/>
+            <circle class="inlet"/>
+            <circle class="outlet"/>
+          </g>
+        ))}
+      </svg>
+    </div>
+  </div>
+</section>
+<script>
+  const section = document.querySelector<HTMLElement>('#data')!;
+  const steps = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-step]'));
+  const fields = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-area]'));
+  const records = section.querySelectorAll<HTMLElement>('[data-record]');
+  const views = section.querySelectorAll<HTMLElement>('[data-view]');
+  const routes = section.querySelector<SVGSVGElement>('.data-routes')!;
+  const sample = section.querySelector<HTMLElement>('.sample-window')!;
+  const target = sample.querySelector<SVGCircleElement>('[data-reticle]')!;
+  const links = steps.map((step, i) => {
+    const plate = section.querySelector<SVGGElement>(`[data-plate="${i}"]`)!;
+    const link = routes.querySelector<SVGGElement>(`[data-route="${i}"]`)!;
+    return {
+      plate,
+      controls: Array.from(plate.querySelectorAll<SVGGElement>('[data-action]')),
+      title: step.querySelector('span')!,
+      copy: section.querySelector<HTMLElement>(`#layer-role-${i}`)!,
+      lift: plate.querySelector<SVGGElement>('.lift')!,
+      inlet: plate.querySelector<SVGCircleElement>('[data-inlet]')!,
+      outlet: plate.querySelector<SVGCircleElement>('[data-outlet]')!,
+      link,
+      path: link.querySelector('path')!,
+      dots: link.querySelectorAll('circle'),
+    };
+  });
+
+  // Measure both drawings in the overlay's local coordinates, including the SVG letterboxing.
+  let frame = 0;
+  function queueRoutes() {
+    if (!frame) frame = requestAnimationFrame(drawRoutes);
+  }
+  function drawRoutes() {
+    frame = 0;
+    const box = routes.getBoundingClientRect();
+    if (!box.width) return;
+    const sampleLeft = sample.getBoundingClientRect().left - box.left;
+    function center(mark: SVGCircleElement) {
+      const rect = mark.getBoundingClientRect();
+      return { x: rect.left + rect.width/2 - box.left, y: rect.top + rect.height/2 - box.top };
+    }
+    const c = center(target);
+    const paths = links.map(({title, copy, inlet, outlet}) => {
+      const word = title.getBoundingClientRect();
+      const a = center(inlet), b = center(outlet);
+      const x = word.right - box.left + Math.min(18, word.height * .52);
+      const y = word.top + word.height/2 - box.top;
+      // Keep the bend clear of the description underneath the heading.
+      const bend = Math.max(x, copy.getBoundingClientRect().right - box.left);
+      const span = (a.x - bend) * .56;
+      // All three outputs merge just before the sample and share the last segment.
+      const gap = sampleLeft - b.x;
+      const end = b.x + gap * .86;
+      const start = b.x + gap * .14;
+      const run = gap * .39;
+      const left = `M${x} ${y}H${bend}C${bend+span} ${y} ${a.x-span} ${a.y} ${a.x} ${a.y}`;
+      const right = `M${b.x} ${b.y}H${start}C${start+run} ${b.y} ${end-run} ${c.y} ${end} ${c.y}H${c.x}`;
+      return { d:left+right, points:[a,b] };
+    });
+    paths.forEach(({ d, points }, i) => {
+      links[i].path.setAttribute('d', d);
+      links[i].dots.forEach((dot, j) => {
+        dot.setAttribute('cx', String(points[j].x));
+        dot.setAttribute('cy', String(points[j].y));
+      });
+    });
+    if (links.some(({lift}) => lift.getAnimations().length)) queueRoutes();
+  }
+  // The overlay is absolute. Update it before the resized plates paint, even on rotation.
+  const resize = new ResizeObserver(() => {
+    if (frame) cancelAnimationFrame(frame);
+    drawRoutes();
+  });
+  resize.observe(section.querySelector('.data-sheet')!);
+  resize.observe(section.querySelector('.data-stack')!);
+  resize.observe(sample);
+  links.forEach(({title, copy, lift}) => {
+    resize.observe(title);
+    resize.observe(copy);
+    lift.addEventListener('transitionrun', queueRoutes);
+  });
+  document.fonts.ready.then(queueRoutes);
+  // Paint the active route over the common output.
+  routes.append(links[0].link);
+
+  const stack = section.querySelector<HTMLElement>('.data-stack')!;
+  const hint = stack.querySelector<HTMLElement>('.action-hint')!;
+  function showHint(control: SVGGElement) {
+    const box = control.getBoundingClientRect();
+    const bounds = stack.getBoundingClientRect();
+    hint.textContent = control.getAttribute('aria-label');
+    hint.hidden = false;
+    const pad = hint.offsetWidth / 2;
+    const position = box.left + box.width/2 - bounds.left;
+    hint.style.left = `${Math.max(pad, Math.min(bounds.width - pad, position))}px`;
+    hint.style.top = `${box.top - bounds.top}px`;
+  }
+  function hideHint() { hint.hidden = true; }
+
+  // The two Parallax inputs can be inspected without leaving the data plate.
+  function select(layer = section.dataset.layer!, field = section.dataset.field!, action?: string) {
+    const readout = action === 'earth' ? '1' : action === 'orbit' ? '0' : layer;
+    const inspect = action === 'inspect';
+    const selected = layer === '0' ? `sample-${field}`
+      : layer === '1' ? (inspect ? 'inspect' : 'slide') : (action || 'compare');
+    hideHint();
+    section.dataset.layer = layer;
+    section.dataset.field = field;
+    section.dataset.readout = readout;
+    section.toggleAttribute('data-inspect', inspect);
+    routes.append(links[Number(layer)].link);
+    queueRoutes();
+    steps.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.step === layer)));
+    fields.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.area === field)));
+    views.forEach(view => view.hidden = view.dataset.view !== readout);
+    links.forEach(({controls}, i) => {
+      const active = i === Number(layer);
+      controls.forEach(control => {
+        control.tabIndex = active ? 0 : -1;
+        if (control.dataset.action !== 'load') {
+          control.setAttribute('aria-pressed', String(active && control.dataset.action === selected));
+        }
+      });
+    });
+    records.forEach(record => {
+      const inactive = record.dataset.record !== `${readout}-${field}`;
+      record.inert = inactive;
+      record.setAttribute('aria-hidden', String(inactive));
+    });
+  }
+
+  steps.forEach(button => button.addEventListener('click', () => select(button.dataset.step)));
+  fields.forEach(button => button.addEventListener('click', () => {
+    const active = stack.querySelector<SVGGElement>('[data-action][aria-pressed="true"]');
+    select(undefined, button.dataset.area, active?.dataset.action);
+  }));
+  links.forEach(({plate,controls}) => {
+    const activate = (control?: SVGGElement) => {
+      let action = control?.dataset.action;
+      let field = section.dataset.field!;
+      if (action?.startsWith('sample-')) field = action.slice(7);
+      if (action === 'inspect' && section.hasAttribute('data-inspect')) action = 'slide';
+      if (action === 'load') field = String((Number(field)+1) % fields.length);
+      select(plate.dataset.plate, field, action);
+      if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+      if (action === 'slide') {
+        const timing = { duration:1050, easing:'ease-in-out' };
+        plate.querySelector('.sweep')?.animate([
+          { transform:'translateY(-9px)', opacity:0 },
+          { opacity:1, offset:.15 }, { opacity:1, offset:.85 },
+          { transform:'translateY(9px)', opacity:0 }
+        ], timing);
+        sample.querySelector('.gauge')?.animate([
+          { transform:'translateY(0)' }, { transform:'translateY(-30px)' },
+          { transform:'translateY(30px)' }, { transform:'translateY(0)' }
+        ], timing);
+      }
+      if (action === 'load') {
+        const timing = { duration:850, easing:'ease-in-out' };
+        for (const [part,angle] of [['.joint',-13],['.wrist',13]] as const) {
+          plate.querySelector(part)?.animate([{}, {transform:`rotate(${angle}deg)`}, {}], timing);
+        }
+        plate.querySelector('[data-action="slide"] .part')?.animate([
+          {transform:'translate(13px,-9px)', opacity:.35}, {transform:'translate(0,0)', opacity:1}
+        ], timing);
+      }
+    };
+    plate.addEventListener('click', event => {
+      const target = event.target as Element;
+      activate(target.closest<SVGGElement>('[data-action]') ?? undefined);
+    });
+    controls.forEach(control => {
+      control.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse') showHint(control);
+      });
+      control.addEventListener('pointerleave', hideHint);
+      control.addEventListener('focus', () => {
+        if (control.matches(':focus-visible')) showHint(control);
+      });
+      control.addEventListener('blur', hideHint);
+      control.addEventListener('keydown', event => {
+        if (event.key === 'Escape') hideHint();
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        if (!event.repeat) activate(control);
+      });
+    });
+  });
+  select();
+
+  new IntersectionObserver(([entry]) => {
+    section.style.setProperty('--play', entry.isIntersecting ? 'running' : 'paused');
+  }).observe(section);
+</script>
+
+<style>
+  /* The engineering grid spans the page. The artwork scales to the space below the title. */
+  #data {
+    --pen:#202220; --sheet:#fdfdf9; --metal:#dfdfd9; --shade:#a7a8a4;
+    --head-gap:0px;
+    --print:rgb(11 13 12 / 72%);
+    --draft:rgb(11 13 12 / 20%);
+    --rust:#b44013;
+    --column:22%;
+    --inset:clamp(24px,3.25vw,100px);
+  }
+  #data[data-field="0"] { --discovery:1 }
+  #data[data-field="1"] { --formulation:1 }
+  #data[data-field="2"] { --materials:1 }
+  #data > .ksec {
+    isolation:isolate;
+    max-width:none;
+    padding:0 var(--inset);
+    min-height:100dvh;
+    overflow:clip;
+    --content-inset:0px;
+  }
+  #data > .ksec::before {
+    content:""; position:absolute; z-index:-1; inset:0; pointer-events:none;
+    background:center / clamp(104px,10vw,196px) auto repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 83.138'%3E%3Cpath d='M0 0L144 83.138M0 83.138L144 0' stroke='%230b0d0c' stroke-opacity='.3' stroke-width='.8' stroke-dasharray='1 1.6'/%3E%3C/svg%3E");
+    mask-image:radial-gradient(ellipse 65% 78% at 50% 58%, #000 22%, #0005 59%, transparent 88%);
+  }
+  #data .khead {
+    grid-template-columns:1fr var(--column); align-items:end; gap:0;
+    padding-top:var(--view-top);
+    transition:padding-top .44s var(--ease);
+  }
+  #data .khead .kl2 { font:300 clamp(46px,min(6.1vw,10.4svh),156px)/.98 var(--disp); letter-spacing:-.05em; margin-top:12px }
+  #data .khead .khr1, .layer-copy, .report p {
+    font:300 clamp(16px,min(1.34vw,2.3svh),32px)/1.34 var(--text);
+    letter-spacing:-.012em; color:var(--print); text-wrap:pretty;
+  }
+  #data .khead .khr1 { padding-left:7%; margin-bottom:.22em; max-width:none }
+  .data-sheet {
+    display:grid; grid-template-columns:var(--column) minmax(0,1fr) var(--column);
+    align-items:center; position:relative;
+    flex:1 0 auto; padding-block:1.2svh 3.4svh;
+  }
+  .data-stack {
+    align-self:stretch; position:relative; min-width:0;
+    min-height:min(360px,48vw); container-type:size;
+    display:grid; place-items:center;
+  }
+  .action-hint {
+    position:absolute; z-index:3; pointer-events:none; transform:translate(-50%,-100%);
+    font:300 clamp(12px,1vw,18px)/1.25 var(--text); color:var(--sheet); background:var(--ink);
+    padding:.45em .8em; white-space:nowrap; border-radius:4px;
+  }
+  .data-routes {
+    position:absolute; z-index:2; inset:0; width:100%; height:100%;
+    pointer-events:none; fill:none; stroke-linecap:round;
+  }
+  [data-route] { color:var(--ink); transition:color .35s }
+  [data-route] path { stroke:currentColor; stroke-width:1; stroke-opacity:.31; transition:stroke-opacity .35s }
+  [data-route] circle { r:clamp(2.5px,.3vw,5.5px); fill:currentColor; stroke:var(--bone); stroke-width:1 }
+  [data-route]:last-child { color:var(--or) }
+  [data-route]:last-child path { stroke-opacity:1 }
+  .data-layers { display:grid; grid-template-rows:repeat(3,1fr); padding-right:6%; height:min(100%,45vw,68svh); min-height:min-content }
+  .data-step { position:relative; display:flex; flex-direction:column; justify-content:center; gap:clamp(8px,1.35vh,24px); padding-block:8px }
+  .layer-heading::before { content:""; position:absolute; inset:0 }
+  .layer-heading {
+    display:flex; align-items:center;
+    font:300 clamp(24px,2.55vw,72px)/1.04 var(--disp); white-space:nowrap;
+    letter-spacing:-.04em; color:rgb(11 13 12 / 58%); transition:color .35s;
+  }
+  .view-code {
+    font:400 clamp(10px,.84vw,18px)/1.2 var(--mono); text-transform:uppercase; letter-spacing:.055em;
+  }
+  .layer-heading[aria-pressed=true] { color:var(--ink) }
+  .layer-copy { max-width:25ch }
+  .data-sheet :is(button,a):focus-visible { outline:2px solid var(--rust); outline-offset:4px; border-radius:4px }
+  article { margin-left:7%; position:relative; z-index:1 }
+  .fields {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+    position:relative; border-bottom:1px solid var(--draft);
+  }
+  .fields::after {
+    content:""; position:absolute; bottom:-1px; width:calc(100% / 3); height:2px;
+    background:var(--or); transition:transform .48s var(--ease);
+  }
+  [data-field="1"] .fields::after { transform:translateX(100%) }
+  [data-field="2"] .fields::after { transform:translateX(200%) }
+  .fields button {
+    font:300 clamp(12px,1.04vw,24px)/1.15 var(--text); letter-spacing:-.018em;
+    min-height:44px; padding-block:.85em; color:rgb(11 13 12 / 58%); transition:color .3s;
+  }
+  .fields [aria-pressed=true] { color:var(--ink) }
+  .fields .compact { display:none }
+  .sample-window {
+    position:relative; display:grid; place-items:center;
+    aspect-ratio:1.2; max-height:32svh;
+    margin:0 auto; width:100%;
+  }
+  .view-code { position:absolute; bottom:6%; left:5%; color:var(--print); font-size:clamp(9px,.7vw,14px) }
+  .reports { display:grid; padding-top:clamp(16px,1.6vw,36px) }
+  .report { grid-area:1/1; transition:opacity .4s ease, transform .52s var(--ease) }
+  .report[aria-hidden=true] { opacity:0; visibility:hidden; transform:translateY(7px) }
+  .report h3 { font:300 clamp(18px,1.75vw,48px)/1.1 var(--disp); letter-spacing:-.035em }
+  .report a { display:inline-flex; align-items:center; gap:.44em }
+  .report a svg { width:.55em; height:.55em; stroke:var(--rust); stroke-width:1.6; fill:none; transition:transform .32s var(--ease) }
+  .report p { margin-top:.6em }
+  @media(hover:hover) {
+    .data-step:hover .layer-heading, .fields button:hover { color:var(--ink) }
+    .report a:hover svg { transform:translate(2px,-2px) }
+  }
+  @media(min-width:560px) and (orientation:landscape) {
+    article { display:grid; grid-template-rows:auto auto auto; align-items:center }
+    #data-example { display:contents }
+  }
+  @media(min-width:560px) and (max-width:1100px) and (orientation:landscape) {
+    #data { --column:24% }
+    .data-layers { height:min(100%,46vw) }
+    .layer-heading { font-size:2.65vw }
+  }
+  @media(min-width:560px) and (max-width:900px) and (orientation:landscape) {
+    #data .khead .khr1, .layer-copy,.report p { font-size:clamp(13px,1.8vw,16px) }
+    .fields button { font-size:clamp(11px,1.45vw,13px) }
+    .fields button span:first-child { display:none }
+    .fields button .compact { display:inline }
+    .report h3 { font-size:clamp(14px,2vw,18px) }
+  }
+  @media(min-width:560px) and (max-height:660px) and (orientation:landscape) {
+    .data-sheet { padding:1.2svh 0 2svh }
+    .data-stack { min-height:180px }
+    .data-layers { height:100%; min-height:0 }
+    .layer-heading { font-size:clamp(16px,min(2.55vw,5.6svh),32px) }
+    .data-step { padding-block:2px; gap:4px }
+    .layer-copy,.report p { font-size:clamp(12px,min(1.85vw,3.3svh),16px); line-height:1.25 }
+    .sample-window { max-height:26svh }
+    .reports { padding-top:clamp(6px,2svh,14px) }
+    .report p { margin-top:4px }
+    .fields button { padding-block:6px; min-height:38px }
+  }
+  @media(min-width:560px) and (max-height:560px) and (orientation:landscape) {
+    #data .khead .kl2 { font-size:clamp(25px,7.8svh,44px); margin:0 }
+    #data .khead .khr1 { display:none }
+    #data .khead > div { display:flex; grid-column:1/-1; align-items:center; gap:20px; flex-direction:row-reverse; justify-content:end }
+    #data .brk { font-size:9px }
+    .view-code { display:none }
+  }
+  @media(min-width:560px) and (max-width:780px) and (max-height:420px) {
+    #data { --column:26%; --inset:16px }
+    .sample-window { max-height:clamp(46px,50svh - 116px,92px) }
+    .reports { padding-top:4px }
+    .report p,.layer-copy { line-height:1.17 }
+    .data-step { padding-block:0; gap:3px }
+    .data-layers { grid-template-rows:repeat(3,minmax(0,1fr)) }
+    .report h3 { font-size:clamp(12px,2vw,14px) }
+    .layer-copy,.report p { text-wrap:initial }
+  }
+  @media(orientation:portrait), (max-width:559px) {
+    .data-routes { display:none }
+    #data { --inset:clamp(18px,5vw,42px) }
+    #data .khead { display:block }
+    #data .khead .kl2 { font-size:clamp(26px,8.85vw,74px); margin-top:9px }
+    #data .khead .khr1 { display:none }
+    #data > .ksec::before { mask-image:radial-gradient(ellipse 86% 41% at 50% 39%,#000 0%,#000b 55%,transparent 90%) }
+    .data-sheet { grid-template-columns:1fr; grid-template-rows:minmax(220px,1fr) auto auto; gap:1.7svh; padding:1svh 0 2.8svh }
+    .data-stack { grid-row:1; min-height:0 }
+    .data-layers { height:auto; padding:0; grid-template-rows:auto }
+    .layer-heading { font-size:clamp(12px,3.86vw,27px) }
+    .layer-copy, .report p { font-size:clamp(15px,2.5vw,21px); line-height:1.3 }
+    :global(html.js) .data-layers { grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:auto auto }
+    :global(html.js) .data-step { display:contents }
+    :global(html.js) .layer-heading::before { display:none }
+    :global(html.js) .layer-heading {
+      grid-row:1; justify-content:center;
+      min-height:clamp(44px,5.5svh,66px); border-bottom:1px solid var(--draft)
+    }
+    :global(html.js) .layer-heading[aria-pressed=true] { box-shadow:0 1px var(--or); border-color:var(--or) }
+    :global(html.js) .layer-copy { grid-area:2/1/3/-1; padding-top:12px; max-width:none; text-align:center; text-wrap:balance }
+    :global(html.js) .layer-heading[aria-pressed=false]+.layer-copy { visibility:hidden }
+    article { margin:0 }
+    .fields { width:min(100%,450px); margin-inline:auto }
+    .fields button { font-size:clamp(14px,2.8vw,19px); padding-block:.5em }
+    #data-example { display:grid; grid-template-columns:38% 1fr; align-items:center; gap:4%; padding-top:1.5svh }
+    .sample-window { max-height:18svh; aspect-ratio:1.05 }
+    .view-code { display:none }
+    .reports { padding:0 }
+    .report h3 { font-size:clamp(16px,3.65vw,27px) }
+    .report p { margin-top:.45em; text-wrap:pretty }
+  }
+  @media(orientation:portrait) and (max-height:720px), (max-width:559px) and (max-height:720px) {
+    .data-sheet { grid-template-rows:minmax(158px,1fr) auto auto; gap:.5svh; padding:0 0 1.8svh }
+    #data .khead .kl2 { font-size:8.55vw; margin-top:5px }
+    .layer-copy,.report p { font-size:14px }
+    :global(html.js) .layer-copy { padding-top:8px }
+    #data-example { padding-top:1svh }
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    :global(.knav.offscreen ~ .khome) #data .khead { padding-top:clamp(24px,5.5svh,68px) }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    #data .khead, .layer-heading, .report, .report a svg, .fields button, .fields::after, [data-route], [data-route] path { transition:none }
+  }
+</style>

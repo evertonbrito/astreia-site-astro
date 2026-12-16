@@ -1,0 +1,77 @@
+---
+import OrbitalLab from './OrbitalLab.astro';
+import Specimens from './Specimens.astro';
+import GroundLab from './GroundLab.astro';
+import ParallaxLayer from './ParallaxLayer.astro';
+
+// The 280 × 280 board is projected at 30° on each side of the vertical.
+const levels = [202, 340, 478];
+const rise = 280 / Math.sqrt(3);
+const edge = `M-280 0 0 ${rise} 280 0`;
+---
+<svg viewBox="-300 0 600 680" class="layers" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Explore lab instruments and data">
+  <defs>
+    <Specimens/>
+    <g id="od-glass">
+      <path d={`M0 ${-rise} 280 0 0 ${rise} -280 0Z`} fill="var(--sheet)" fill-opacity=".86"/>
+      <path d={`${edge}v4L0 ${rise+4} -280 4Z`} fill="var(--sheet)"/>
+      <path d={`M0 ${rise}v4`}/>
+    </g>
+  </defs>
+  <g transform={`translate(0 ${levels[0]})`} pointer-events="none">
+    <path class="rulers" d="M-280 6V275 M280 6V275"/>
+    <g transform={`translate(0 ${rise})`}>
+      <path class="rulers" d="M0 6V275"/>
+    </g>
+  </g>
+  {[2,1,0].map(i => (
+    <g transform={`translate(0 ${levels[i]})`} data-plate={i}>
+      <g class="lift">
+        <g class="deck">
+          {i < 2 && <use href="#od-glass"/>}
+          {i === 2 && <ParallaxLayer/>}
+          <path d={edge} class="edge"/>
+          {i === 0 && <OrbitalLab/>}
+          {i === 1 && <GroundLab/>}
+        </g>
+        <circle data-inlet cx="-280" r="1" visibility="hidden"/>
+        <circle data-outlet cx="280" r="1" visibility="hidden"/>
+      </g>
+    </g>
+  ))}
+</svg>
+
+<style>
+  .layers {
+    --top:0; --middle:0; --base:0;
+    --line:#363834; --metal:#ecece7; --shade:#cacbc6;
+    display:block; width:88cqw; height:95cqh; overflow:visible;
+    stroke:var(--line); fill:none; stroke-width:.96; stroke-linejoin:round; stroke-linecap:round;
+  }
+  [data-plate] { cursor:pointer }
+  @media(min-width:560px) and (orientation:landscape) {
+    .layers { width:70cqw; height:87cqh }
+  }
+  @media(min-width:560px) and (max-height:520px) and (orientation:landscape) {
+    .layers { width:78cqw; height:94cqh }
+  }
+  :global(#data[data-layer="1"]) .layers { --top:-18; --base:6 }
+  :global(#data[data-layer="2"]) .layers { --top:-12; --middle:-12; --base:6 }
+  [data-plate="0"] .lift { transform:translateY(calc(var(--top) * 1px)) }
+  [data-plate="1"] .lift { transform:translateY(calc(var(--middle) * 1px)) }
+  [data-plate="2"] .lift { transform:translateY(calc(var(--base) * 1px)) }
+  .rulers {
+    stroke-dasharray:3 5; stroke-width:.85; stroke-opacity:.48;
+    transform:translateY(calc(var(--top) * 1px)) scaleY(calc(1 + (var(--base) - var(--top)) / 276));
+  }
+  .lift,.rulers { transition:transform .7s var(--ease) }
+  .edge { stroke:var(--or); stroke-width:1.3; opacity:var(--selected,0); transition:opacity .35s }
+  :global(#data[data-layer="0"]) [data-plate="0"],
+  :global(#data[data-layer="1"]) [data-plate="1"],
+  :global(#data[data-layer="2"]) [data-plate="2"] {
+    --selected:1;
+    --activity:var(--play,paused);
+  }
+  @media (hover:hover) { [data-plate]:hover .edge { opacity:var(--selected,.5) } }
+  @media (prefers-reduced-motion:reduce) { .edge,.lift,.rulers { transition:none } }
+</style>

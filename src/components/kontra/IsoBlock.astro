@@ -1,0 +1,22 @@
+---
+// Project a solid onto the same 30° axes as the decks.
+interface Props { w: number; d: number; h: number; }
+const { w, d, h } = Astro.props;
+const span = (w + d) / 2;
+const offset = (w - d) / 2;
+const slope = 1 / Math.sqrt(3);
+---
+<g transform={`translate(0 ${-h})`}>
+  <g transform={`matrix(1 ${slope} -1 ${slope} ${-offset} ${-span*slope})`}>
+    <rect width={w} height={d} fill="var(--sheet)"/>
+    <slot name="top"/>
+  </g>
+  <g transform={`matrix(1 ${slope} 0 1 ${-span} ${-offset*slope})`}>
+    <rect width={w} height={h} fill="var(--metal)"/>
+    <slot name="front"/>
+  </g>
+  <g transform={`matrix(1 ${-slope} 0 1 ${offset} ${span*slope})`}>
+    <rect width={d} height={h} fill="var(--sheet)"/>
+    <slot name="side"/>
+  </g>
+</g>

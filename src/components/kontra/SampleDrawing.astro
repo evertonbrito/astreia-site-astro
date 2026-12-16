@@ -1,0 +1,70 @@
+---
+const sites = ['earth','orbit'];
+---
+<svg viewBox="-96 -82 192 164" aria-hidden="true">
+  <defs>
+    <g id="od-frame">
+      <path d="M-69-33V-44H-58M69-33V-44H58M69 33V44H58M-69 33V44H-58"/>
+    </g>
+    <clipPath id="od-lens"><circle r="57"/></clipPath>
+  </defs>
+  <circle data-reticle cx="-87" r="1" visibility="hidden"/>
+  <path d="M-87 0H87" stroke-dasharray="4 4" opacity=".56"/>
+  <g class="single">
+    <g opacity=".56">
+      <path d="M0-74V74" stroke-dasharray="4 4"/>
+      <path d="M-77-40V-55H-62M77-40V-55H62M77 40V55H62M-77 40V55H-62"/>
+      <circle r="62" stroke-dasharray="1 4"/>
+    </g>
+    <g class="orbit">
+      <use href="#od-sample-orbit"/>
+      <use href="#od-frame" stroke="var(--or)" stroke-width="1.1"/>
+    </g>
+    <g class="earth">
+      <g class="aperture">
+        <g class="magnification"><use href="#od-sample-earth"/></g>
+      </g>
+      <circle class="lens" r="57" stroke="var(--or)" stroke-width="1.1"/>
+      <path class="gauge" d="M-55-15V15M55-15V15M-55 0H55M-49-4-55 0-49 4M49-4 55 0 49 4"/>
+      <g transform="translate(86 -42)">
+        <path d="M0 0V84M-5 0H4M-5 84H4M-5 42H4"/>
+        {Array.from({length:12},(_,i)=><path d={`M0 ${i*7}h3`} stroke-width=".75"/>)}
+      </g>
+    </g>
+  </g>
+  <g class="paired">
+    {sites.map((site,i)=>(
+      <g transform={`translate(${i?43:-43} 0)`}>
+        <rect x="-38" y="-44" width="76" height="88" fill="var(--sheet)" fill-opacity=".74"/>
+        <use href={`#od-sample-${site}`} transform="scale(.61)"/>
+        <text y="-52">{i?'Orbit':'Earth'}</text>
+        <path d="M-31 35h17m-17-2v4m17-4v4"/>
+        <path class="scan" d="M-38 0H38"/>
+      </g>
+    ))}
+    <path d="M-81 54H81M-81 51v6m162-6v6"/>
+    <circle class="seek" cy="54" r="2.4" stroke="none" fill="var(--or)"/>
+  </g>
+  <path d="M67 67h16m-8-8v16"/>
+</svg>
+<style>
+  svg { position:absolute; inset:0; display:block; width:100%; height:100%; stroke:var(--pen); fill:none; stroke-width:.8; stroke-linejoin:round; stroke-linecap:round }
+  text { font:400 8px var(--mono); text-transform:uppercase; letter-spacing:.08em; fill:var(--pen); stroke:none; text-anchor:middle }
+  .orbit,.earth,.paired { opacity:0; transform:scale(.9) }
+  .scan,.gauge { stroke:var(--or); stroke-width:1.1 }
+  :global(#data[data-readout="0"]) .orbit,
+  :global(#data[data-readout="1"]) .earth,
+  :global(#data[data-readout="2"]) .paired { opacity:1; transform:scale(1) }
+  :global(#data[data-readout="2"]) .single, .lens { opacity:0 }
+  :global(#data[data-inspect]) .lens { opacity:1 }
+  :global(#data[data-inspect]) .aperture { clip-path:url(#od-lens) }
+  :global(#data[data-inspect]) .magnification { transform:scale(1.85) }
+  :global(#data[data-inspect]) .gauge { opacity:0 }
+  @media(prefers-reduced-motion:no-preference) {
+    .orbit,.earth,.paired,.single,.magnification,.gauge,.lens { transition:opacity .35s var(--ease),transform .55s var(--ease) }
+    :global(#data[data-readout="2"]) .scan { animation:paired-scan 7s ease-in-out infinite var(--play,paused) }
+    :global(#data[data-readout="2"]) .seek { animation:paired-seek 7s ease-in-out infinite var(--play,paused) }
+    @keyframes paired-scan { 0%,100% { transform:translateY(-29px) } 50% { transform:translateY(29px) } }
+    @keyframes paired-seek { 0%,100% { transform:translateX(-71px) } 50% { transform:translateX(71px) } }
+  }
+</style>

@@ -1,0 +1,109 @@
+---
+// Schematic pairs in one coordinate system. The lab windows and comparison
+// view reference these same silhouettes so each selection follows the stack.
+const series = (n:number) => Array.from({length:n}, (_,i) => i);
+const cells = series(59).map(i => {
+  const depth = (i + .5) / 59;
+  const radius = Math.sqrt(1-depth*depth)*49;
+  return `rotate(${(i*137.508%360).toFixed(2)}) translate(${radius.toFixed(2)} 0) scale(${(.32+.7*depth).toFixed(2)} .9)`;
+});
+const colony = [
+  [-32,-24,-36],[-9,-34,5],[15,-34,29],[31,-18,56],[-19,-13,-12],[8,-14,15],
+  [-40,2,-69],[-13,6,21],[16,5,-64],[37,8,88],[-31,24,42],[-6,27,-28],[20,28,23],[3,42,12]
+];
+const orbitCrystals = [[-23,-31,46],[8,-36,-69],[35,-21,8],[-39,-1,20],[-10,-3,-18],[17,-4,37],[38,17,18],[-25,28,-15],[7,32,63]];
+const earthCrystals = [[-36,-11,34,.62],[-9,-16,8,1.76],[29,-29,-40,.66],[25,4,22,1.45],[-32,21,-24,1.03],[-12,30,48,.59],[8,37,67,.8],[31,31,43,.54]];
+const orbitClusters = [[-31,-22,0],[9,-30,18],[35,-9,81],[-9,0,175],[-34,14,152],[20,18,41],[-8,36,-70]];
+const earthClusters = [[-32,13,11],[0,14,48],[32,8,90],[-24,34,-30],[7,39,-68],[28,27,63]];
+---
+<g fill="var(--sheet)" stroke="var(--pen)" stroke-width=".9">
+  <g id="od-cell">
+    <path d="M-9-5Q-6-11 1-10L7-8Q11-4 10 1L8 7Q3 12-4 10Q-11 7-10 0Z"/>
+    <path d="M4-7Q10-5 7 3" stroke-width=".55" fill="none"/>
+    <ellipse rx="3.9" ry="4.5" cx="-1.1" cy=".6" fill="var(--metal)" stroke-opacity=".6" stroke-width=".6"/>
+  </g>
+  <g id="od-spread">
+    <path d="M-15 1Q-12-2-10-6C-6-10 2-9 6-6Q10-4 16-2Q12 1 10 5Q5 10-4 8Q-9 6-15 1Z"/>
+    <ellipse rx="5.4" ry="4" fill="var(--metal)" stroke-width=".7"/>
+    <path d="M-8 2Q-5 7 3 6M-9-3Q-4-8 3-5M8-2l4 .5" stroke-width=".48" fill="none"/>
+  </g>
+  <g id="od-prism">
+    <path d="M-9-12-2-17 7-14 9 12 3 17-7 14Z" stroke-width=".75"/>
+    <path d="M-9-12 1-9 7-14 9 12 3 17 1-9" fill="var(--metal)"/>
+    <path d="M-8-11 0-16 6-14M-6-8-5 8M-4-2-3 12M-6 11 1 13M3-8 4 11" stroke-width=".57" fill="none"/>
+  </g>
+  <g id="od-cluster">
+    {[[0,-9],[-6,-3],[3,-2],[10,-6],[-3,5],[5,8],[-11,5]].map(([x,y])=>(
+      <g transform={`translate(${x} ${y})`}>
+        <circle r="5.6"/>
+        <path d="M-2 3Q3 5 4 0" fill="none" stroke-width=".8"/>
+      </g>
+    ))}
+  </g>
+</g>
+{['orbit','earth'].map((site,i)=>(
+  <g id={`od-sample-${site}`} fill="var(--sheet)" stroke="var(--pen)" stroke-width=".9">
+    <g class="discovery">
+      {i===0 ? cells.map(t=><use href="#od-cell" transform={t}/>) :
+        colony.map(([x,y,r])=><use href="#od-spread" transform={`translate(${x} ${y}) rotate(${r})`}/>)}
+    </g>
+    <g class="formulation">
+      {(i===0?orbitCrystals:earthCrystals).map(([x,y,r,k=1])=>(
+        <use href="#od-prism" transform={`translate(${x} ${y}) rotate(${r}) scale(${k})`}/>
+      ))}
+    </g>
+    <g class="materials">
+      {(i===0?orbitClusters:earthClusters).map(([x,y,r])=>(
+        <use href="#od-cluster" transform={`translate(${x} ${y}) rotate(${r})`}/>
+      ))}
+      {[[27,-35],[-30,-2],[1,19],[-10,-26],[40,5],[9,-10],[-44,-18],[-22,24]].map(([x,y])=>(
+        <circle cx={x} cy={y} r="3.8"/>
+      ))}
+    </g>
+  </g>
+))}
+<style>
+  .discovery { opacity:var(--discovery,0) }
+  .formulation { opacity:var(--formulation,0) }
+  .materials { opacity:var(--materials,0) }
+  @media(prefers-reduced-motion:no-preference) {
+    .discovery,.formulation,.materials { transition:opacity .28s ease }
+  }
+</style>
+
+<!-- Small marks for the plates. The inspection window retains the full drawings. -->
+{['orbit','earth'].map((site, i) => (
+  <g id={`od-mark-${site}`} fill="var(--sheet)" stroke-width=".85">
+    <g class="discovery">
+      <g id={`od-cells-${site}`}>
+        {i === 0 ? (
+          <>
+            {[[1,-10],[-7,-7],[8,-5],[-10,1],[10,4],[4,10],[-5,9],[-2,1],[4,-1]].map(([x,y])=>(
+              <circle cx={x} cy={y} r="5.2"/>
+            ))}
+          </>
+        ) : [[-6,-8,-15],[8,-4,-60],[-7,2,30],[5,8,-18]].map(([x,y,r])=>(
+          <ellipse transform={`translate(${x} ${y}) rotate(${r})`} rx="6.8" ry="4.2"/>
+        ))}
+      </g>
+    </g>
+    <g class="formulation">
+      <g id={`od-crystals-${site}`}>
+        {(i === 0 ? [[-8,-5,-30,1],[7,-5,40,1],[0,9,73,1]] :
+          [[-6,0,14,1.55],[7,-8,55,.66],[8,6,-25,.83]]).map(([x,y,r,k])=>(
+          <path transform={`translate(${x} ${y}) rotate(${r}) scale(${k})`} d="M-3-5 0-8 3-5V5L0 8-3 5ZM0-4V8M-3-5 0-4 3-5"/>
+        ))}
+      </g>
+    </g>
+    <g class="materials">
+      <g id={`od-particles-${site}`}>
+        {(i === 0 ? [[-8,-8],[6,-6],[-3,7],[9,5]] :
+          [[-10,3],[-2,9],[6,8],[10,-1]]).map(([x,y])=>(
+          <g transform={`translate(${x} ${y})`}>
+            <circle cy="-2.6" r="2.8"/><circle cx="-2.7" cy="2" r="2.8"/><circle cx="2.7" cy="2" r="2.8"/>
+          </g>
+        ))}
+      </g>
+    </g>
+  </g>
+))}
