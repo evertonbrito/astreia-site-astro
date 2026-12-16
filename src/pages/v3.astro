@@ -16,6 +16,7 @@ const JOIN = '/v3/contact';
 const BOOK = '/v3/book';
 const heroLines = ['The Next Frontier', 'of Intelligence', 'Is in Orbit'];
 const heroTitle = heroLines.join(' ') + '.';
+const heroDescription = 'We’re building autonomous orbital labs that turn biological and materials experiments in microgravity into training data for the next generation of Super Intelligence.';
 const backers = [
   ['/assets/b-onshape-outline.png', 'Onshape Startup Program', 104],
   ['/assets/b-nvidia2.png', 'NVIDIA Inception Program', 118],
@@ -90,7 +91,7 @@ const faqs = [
 ];
 const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4v5H4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>`;
 ---
-<Kontra title={`Astreia — ${heroTitle} (V3)`} description="Astreia is building the first autonomous lab station in orbit, with a ride home.">
+<Kontra title={`Astreia — ${heroTitle} (V3)`} description={heroDescription}>
 
 <KNav home />
 
@@ -108,7 +109,7 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
           <span class="ln"><span>{line}{i === heroLines.length - 1 ? <i>.</i> : ' '}</span></span>
         ))}</h1>
         <div class="khside">
-          <p>We’re building the first autonomous lab station in orbit, with a ride home.</p>
+          <p>{heroDescription}</p>
           <div class="kbtns"><a class="kbtn acc" href={BOOK}>Book your mission <b set:html={arrow}></b></a></div>
         </div>
       </div>
