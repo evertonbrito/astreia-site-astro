@@ -569,22 +569,3 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
     }
   }
 }
-
-
-/* Why orbit: three advantages as tabs; hover (fine pointers), click or arrow keys switch the picture and the text */
-{
-  const box = document.querySelector('#evidence .kwb');
-  if (box) {
-    const tabs = [...box.querySelectorAll('[role=tab]')];
-    const set = (i, focus) => {
-      box.querySelectorAll('[data-wi]').forEach(el => { const on = +el.dataset.wi === i; if (el.getAttribute('role') === 'tab') { el.setAttribute('aria-selected', on); el.tabIndex = on ? 0 : -1; } else if (el.getAttribute('role') === 'tabpanel') { el.hidden = !on; el.classList.toggle('on', on); } else el.classList.toggle('on', on); });
-      if (focus) tabs[i].focus();
-    };
-    const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => set(i));
-      if (fine) t.addEventListener('mouseenter', () => set(i));
-      t.addEventListener('keydown', e => { const k = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (k) { e.preventDefault(); set((i + k + tabs.length) % tabs.length, true); } else if (e.key === 'Home') { e.preventDefault(); set(0, true); } else if (e.key === 'End') { e.preventDefault(); set(tabs.length - 1, true); } });
-    });
-  }
-}

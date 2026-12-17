@@ -190,7 +190,7 @@ function reveal(el) {
   const heading = el.matches('h1,h2,.kbig,.knx-name .kl2');
   const sequence = el.matches('.kproof, .product-cards, .kt2b, .kfg2');
   const items = sequence ? [...el.children] : [el];
-  const picture = el.matches('.kpimg,.kwb-img,.kvst,.kt2f,.k3person,.k3advc,.kpimg2,.klsw');
+  const picture = el.matches('.kpimg,.kvst,.kt2f,.k3person,.k3advc,.kpimg2,.klsw');
   const frame = el.closest('#loop, [data-cover]');
   const tl = gsap.timeline({
     defaults: { ease: 'power3.out' },
