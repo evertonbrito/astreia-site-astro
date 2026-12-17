@@ -24,19 +24,16 @@ i{font-style:normal}
 .brk.light{color:var(--fmut)}
 .brk.dk{color:rgba(11,13,12,.7)}
 .brk.center{display:block;text-align:center;margin-top:24px}
-.kbtn{display:inline-flex;align-items:center;gap:12px;height:42px;padding:0 6px 0 16px;border-radius:9px;font:400 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;transition:transform .4s var(--ease),background .3s}
-.kbtn b{display:grid;place-items:center;width:28px;height:28px;border-radius:6px;background:var(--or);color:var(--ink)}
-.kbtn b svg{width:11px;height:11px}
-.kbtn:not(.knav *, .khome *):hover{transform:translateY(-2px)}
-.kbtn:not(.knav *, .khome *):hover b svg{transform:rotate(-45deg)}
-.kbtn b svg{transition:transform .4s var(--ease)}
+.kbtn{display:inline-flex;align-items:center;gap:12px;height:42px;padding:0 6px 0 16px;border-radius:9px;font:400 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;transition:background .3s}
+.kbtn .flight-arrow,.kread .flight-arrow{width:28px;border-radius:6px;background:var(--or);color:var(--ink)}
+.ktl .flight-arrow{width:20px;border-radius:4px}
 .khome .kbtn{font:300 11px/1 var(--disp);letter-spacing:.05em;transition:none}
 .kbtn.light{background:var(--bone);color:var(--ink);box-shadow:inset 0 1px 0 #fff}
 .kbtn.dark{background:var(--ink);color:var(--fg)}
 .kbtn.acc{background:var(--or);color:#fff}
-.kbtn.acc b{background:#fff;color:var(--or)}
+.kbtn.acc .flight-arrow{background:#fff;color:var(--or)}
 .kbtn.big{height:52px;padding-left:22px;font-size:12px}
-.kbtn.big b{width:38px;height:38px}
+.kbtn.big .flight-arrow{width:38px}
 .chip{position:absolute;z-index:2;padding:6px 9px;border-radius:6px;background:rgba(11,13,12,.55);backdrop-filter:blur(8px);color:var(--fg);font:300 11px/1 var(--text);letter-spacing:.12em;text-transform:uppercase}
 .chip.tl{top:14px;left:14px}.chip.tr{top:14px;right:14px}.chip.bl{bottom:14px;left:14px}
 .mut{color:var(--mut)}
@@ -302,8 +299,6 @@ i{font-style:normal}
 .kptx2 .brk{color:var(--fmut)}
 .kptx2 h3{font:300 clamp(26px,2.6vw,44px)/1.06 var(--disp);letter-spacing:-.035em}
 .kread{display:inline-flex;align-items:center;gap:12px;font:400 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase}
-.kread b{display:grid;place-items:center;width:28px;height:28px;border-radius:6px;background:var(--or);color:var(--ink)}
-.kread b svg{width:11px;height:11px}
 .kcxl{font-size:clamp(44px,7.4vw,128px)}
 .kctap{max-width:30em;color:var(--mut);font-size:clamp(16px,1.3vw,19px);margin:-8px 0 28px}
 .kfg2 h3{max-width:14em}
@@ -347,7 +342,7 @@ html,body{overflow-x:clip}
 .kt2h{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(18px,2vw,28px);padding:clamp(4px,1vw,12px) 0}
 .kt2h .kl2{max-width:14em;font-size:clamp(32px,3.6vw,60px);line-height:1}
 .kt2h .kbtn{margin-top:auto}
-.kt2h .kbtn b{color:#fff}
+.kt2h .kbtn .flight-arrow{color:#fff}
 .kt2p{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .kt2f{display:flex;flex-direction:column;gap:16px}
 @supports(grid-template-rows:subgrid){

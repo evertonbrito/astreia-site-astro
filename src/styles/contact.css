@@ -77,11 +77,13 @@
 .dd-list li[aria-selected=true]{color:var(--accent)}
 .dd-list :is(i,b){display:none}
 .contact-submit{
+  display:inline-flex;align-items:center;justify-content:center;gap:12px;
   align-self:flex-start;letter-spacing:.12em;text-transform:uppercase;line-height:1.35;
   font-size:clamp(10.88px,.9vw,13.12px);margin-top:clamp(8px,1.5vh,14px);
   padding:clamp(12px,1.6vh,14px) clamp(24px,3vw,32px);
   border:1px solid #000;transition:color .3s,border-color .3s,background .35s
 }
+.contact-submit .flight-arrow{width:22px;border-radius:5px}
 .contact-submit:is(:hover,:focus-visible){color:#fff;background:var(--accent);border-color:var(--accent)}
 .contact-draft{font-size:15px;line-height:1.55;scroll-margin:100px}
 .contact-draft a,.contact-draft button{text-decoration:underline;text-underline-offset:3px}

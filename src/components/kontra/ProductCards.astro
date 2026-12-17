@@ -1,4 +1,5 @@
 ---
+import ButtonArrow from './ButtonArrow.astro';
 const products = [
   { name: 'Thor', role: 'Reusable return vehicle', image: '/assets/o/thor-new.webp', href: '/v3/thor' },
   { name: 'Tessera', role: 'Autonomous orbital lab', image: '/assets/o/tessera-new.webp', href: '/v3/tessera' },
@@ -26,9 +27,7 @@ const products = [
             <p>{role}</p>
           </div>
           <span class="arrow" aria-hidden="true">
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
-              <path d="M4 16 16 4M4 4h12v12"/>
-            </svg>
+            <ButtonArrow />
           </span>
         </a>
       ))}
@@ -105,7 +104,6 @@ const products = [
     place-items: center;
     background: var(--accent, var(--bone));
   }
-  .arrow svg { width: 44% }
   .product:is(:focus-visible, [data-pressed]) {
     --gray: 0;
     --accent: var(--or);

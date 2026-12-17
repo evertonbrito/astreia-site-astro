@@ -1,10 +1,10 @@
 ---
+import ButtonArrow from '../../components/kontra/ButtonArrow.astro';
 /* V3 · Book your mission: the Tessera configurator, in the V3 identity. A preview: nothing is charged or sent. */
 import Kontra from '../../layouts/Kontra.astro';
 import { missions } from '../../content/missions.js';
 import '../../styles/k3inner.css';
 import '../../styles/kbook.css';
-const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4v5H4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>`;
 const missionOptions = missions.map(flight => `${flight.name} · ${flight.label} (target)`);
 const STAGE = ['Tessera-1', 'Primary structure', 'Solar arrays', 'Array drive', 'Access doors', 'Payload cassettes', 'Cassette carrier'];
 const payloads = ['Bioink', 'Retinal film', 'Tissue scaffold', 'Liver organoid', 'Crystallization sample'];
@@ -15,7 +15,7 @@ const num = (label: string, unit: string, id: string, hint = '') => '<label clas
 <Kontra title="Book your mission · Astreia" description="Configure a Tessera mission: fly a payload or reserve an orbital dataset." loader={false}>
   <header class="bk-top">
     <a class="bk-logo" href="/v3" aria-label="Astreia, home"><img src="/assets/logo.svg" alt="Astreia" width="86" height="30"></a>
-    <div class="bk-topr"><a class="kbtn dark bk-back" href="/v3"><b class="bk-bk" aria-hidden="true">←</b>Back</a></div>
+    <div class="bk-topr"><a class="kbtn dark bk-back" href="/v3"><ButtonArrow />Back</a></div>
   </header>
   <main class="bk" id="top">
     <aside class="bk-stage" data-stage>
@@ -99,7 +99,7 @@ const num = (label: string, unit: string, id: string, hint = '') => '<label clas
             <span>Deposit today</span>
             <span>Est. total <b data-p="total2">—</b></span>
           </div>
-          <button type="button" class="kbtn acc" data-reserve>Reserve now <b set:html={arrow}></b></button>
+          <button type="button" class="kbtn acc" data-reserve>Reserve now <ButtonArrow /></button>
         </div>
         <p class="bk-toast" data-toast hidden>Reservations open soon. Our team will reach out to confirm your slot.</p>
       </div>

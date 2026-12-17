@@ -1,4 +1,5 @@
 ---
+import ButtonArrow from '../components/kontra/ButtonArrow.astro';
 import FootMeta from '../components/FootMeta.astro';
 import KNav from '../components/kontra/KNav.astro';
 import KFoot from '../components/kontra/KFoot.astro';
@@ -68,7 +69,6 @@ const faqs = [
   ['Does anyone live on board?', 'No. Robots and AI run the lab while teams follow along from Earth.'],
   ['Where is it today?', 'Tessera and Thor are both in development.'],
 ];
-const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4v5H4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>`;
 ---
 <Kontra title={`Astreia — ${heroTitle} (V3)`} description={heroDescription}>
 
@@ -89,7 +89,7 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
         ))}</h1>
         <div class="khside">
           <p>{heroDescription}</p>
-          <div class="kbtns"><a class="kbtn acc" href={BOOK}>Book your mission <b set:html={arrow}></b></a></div>
+          <div class="kbtns"><a class="kbtn acc" href={BOOK}>Book your mission <ButtonArrow /></a></div>
         </div>
       </div>
       <div class="khbar"><span class="sc">(Scroll to explore ↓)</span></div>
@@ -118,7 +118,7 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
   <div class="kintro">
     <p class="kbig" data-k>For decades, space was a place to visit: a few crews, a few hours of lab time, months of waiting for samples. <em>We’re making space a place to work.</em></p>
     <p class="kmsub">Astreia is building the first AI-powered station for real manufacturing&nbsp;in&nbsp;space.</p>
-    <a class="kbtn acc" href="/v3/about-us">About Astreia <b set:html={arrow}></b></a>
+    <a class="kbtn acc" href="/v3/about-us">About Astreia <ButtonArrow /></a>
   </div>
   <dl class="kproof" data-k aria-label="Use cases">{proof.map(([k, v]) => <div><dt class="brk">{k}</dt><dd>{v}</dd></div>)}</dl>
 </section>
@@ -179,7 +179,7 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
     <div class="kt2h">
       <span class="brk light">[ The team ]</span>
       <h2 class="kl2" data-k>Builders who’ve shipped hypersonic experiments, heavy-lift drones, robotics and AI<i>.</i></h2>
-      <a class="kbtn light" href="/v3/team">Meet the team <b set:html={arrow}></b></a>
+      <a class="kbtn light" href="/v3/team">Meet the team <ButtonArrow /></a>
     </div>
     <div class="kt2p">
       <figure class="kt2f" data-k><div class="kt2img"><img src="/inner/company/gabriel-leal-960.webp" alt="Gabriel Leal" loading="lazy"></div>
@@ -245,7 +245,7 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
     <span class="brk">[ Join the mission ]</span>
     <h2 class="kcxl"><span>There's a spot for you</span> <span class="g">on this mission<i>.</i></span></h2>
     <p class="kctap">Whether you want to fly, build, partner or invest, we’d like to hear from you.</p>
-    <div class="kbtns c"><a class="kbtn acc big" href={BOOK}>Book your mission <b set:html={arrow}></b></a><a class="kbtn dark big" href={JOIN}>Join the mission <b set:html={arrow}></b></a></div>
+    <div class="kbtns c"><a class="kbtn acc big" href={BOOK}>Book your mission <ButtonArrow /></a><a class="kbtn dark big" href={JOIN}>Join the mission <ButtonArrow /></a></div>
   </div>
 </section>
 
