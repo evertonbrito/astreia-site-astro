@@ -2,7 +2,9 @@
 // Distances are in small viewport heights. End before the flight home.
 export function sequence(portrait) {
   const lengths = portrait ? [240, 270, 240, 300] : [360, 400, 360, 450];
-  const span = lengths[0] + lengths[1] + lengths[2] + lengths[3] * 0.75;
+  // Release the pin when the crystals finish growing or the desktop insets close.
+  const endOfFormulation = portrait ? 0.6 : 0.72;
+  const span = lengths[0] + lengths[1] + lengths[2] + lengths[3] * endOfFormulation;
   return {
     span,
     at(progress) {

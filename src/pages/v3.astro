@@ -7,6 +7,7 @@ import MissionDrawing from '../components/kontra/MissionDrawing.astro';
 import ProductCards from '../components/kontra/ProductCards.astro';
 import OrbitalData from '../components/kontra/OrbitalData.astro';
 import ParallaxStory from '../components/kontra/ParallaxStory.astro';
+import { team } from '../content/inner.js';
 import { missions } from '../content/missions.js';
 /* V3 — structure after the Kontra template; Astreia content, type and colours.
    Copy: "Astreia: estrutura da nova home" (Dec 10, 2026). Pages that do not exist yet point to their section here. */
@@ -186,9 +187,17 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
       <figure class="kt2f" data-k><div class="kt2img"><img src="/inner/company/artur-ulsenheimer-960.webp" alt="Artur Ulsenheimer" loading="lazy"></div>
         <figcaption><span class="brk light">Co-founder</span><b>Artur Ulsenheimer</b><p>Tests materials at extreme temperatures at Ohio State.</p></figcaption></figure>
     </div>
-    <div class="kdbot kt2b">
-      <div><span class="brk light">Recognition</span><h3>NASA Human Lander Challenge</h3><p>Best Prototype, 2025. Awarded to Artur’s team for autonomous cryogenic propellant transfer.</p></div>
-      <div><span class="brk light">Advisors</span><h3>NASA · DARPA · Hypersonics</h3><p>Dr. Larry DeLucas, former astronaut. Dr. Gordon Roesler, former DARPA program manager. Dr. Iain Boyd, hypersonic reentry.</p></div>
+    <div class="kt2b" role="group" aria-label="Advisors">
+      {team.advisors.map(({ name, photo, role, specialty }) => (
+        <figure class="advisor">
+          <div class="advisor-photo"><img src={photo} alt={name} loading="lazy" decoding="async" /></div>
+          <figcaption>
+            <span class="brk light">{role}</span>
+            <h3>{name}</h3>
+            <p>{specialty}</p>
+          </figcaption>
+        </figure>
+      ))}
     </div>
   </div>
 </section>

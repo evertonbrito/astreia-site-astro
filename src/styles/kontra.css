@@ -132,10 +132,6 @@ i{font-style:normal}
 .kpolimg span{display:block;padding:10px 2px 12px;font:300 11px/1 var(--text);letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
 .kpol figcaption{font:300 22px/1.2 var(--disp);letter-spacing:-.02em;margin-top:10px}
 .kpol .brk{color:var(--fmut)}
-.kdbot{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
-.kdbot>div{border-radius:14px;background:var(--ink2);padding:clamp(20px,2vw,32px);display:flex;flex-direction:column;gap:14px}
-.kdbot h3{font:300 clamp(24px,2.2vw,34px)/1.05 var(--disp);letter-spacing:-.03em}
-.kdbot p{color:var(--fmut);font-size:15px;line-height:1.55}
 
 /* method: draggable rail */
 .ktrack{overflow:hidden;margin:0 calc((var(--pad) - 14px) * -1);padding:0 calc(var(--pad) - 14px);cursor:grab}
@@ -213,7 +209,7 @@ i{font-style:normal}
   .kintro{max-width:100%}
   .khead{grid-template-columns:1fr}
   .kgrid{grid-template-columns:1fr}.kcard.wide{aspect-ratio:4/3.1}
-  .kdg,.kdbot{grid-template-columns:1fr}
+  .kdg{grid-template-columns:1fr}
   .kmg{grid-template-columns:1fr}
   .kfg{grid-template-columns:1fr}.kfg>div:first-child{position:static}
   .kfg2{grid-template-columns:1fr 1fr}
@@ -295,8 +291,6 @@ i{font-style:normal}
 .kdh .kl2{max-width:18em;font-size:clamp(32px,3.6vw,60px)}
 .kstats b.no::after{content:""}
 .kpol figcaption{font-size:20px}
-.kdbot.three{grid-template-columns:repeat(3,1fr)}
-.kdbot.three h3{font-size:clamp(20px,1.7vw,26px)}
 .kbtn.mt{margin-top:clamp(24px,2.4vw,36px)}
 .kpost{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:center;padding:clamp(12px,1.2vw,18px);border-radius:var(--r);background:var(--ink);color:var(--fg)}
 .kpimg2{aspect-ratio:16/10;border-radius:12px;overflow:hidden}
@@ -313,7 +307,7 @@ i{font-style:normal}
 .kfg2 h3{max-width:14em}
 .fnote2{font-size:13px;color:var(--fmut)}
 @media(max-width:1000px){
-  .kvis{grid-template-columns:1fr}.kdbot.three{grid-template-columns:1fr}.kpost{grid-template-columns:1fr}
+  .kvis{grid-template-columns:1fr}.kpost{grid-template-columns:1fr}
 }
 @media(max-width:560px){.vsw{display:none}}
 
@@ -346,21 +340,48 @@ html,body{overflow-x:clip}
   .kfg2>div:first-child{grid-column:1/-1}
   .kfg2 .kfc:last-child{grid-column:1/-1}
 }
-/* team: words left, two matching portraits right, two facts under both */
+/* Founders above a row of three advisor portraits. */
 .kt2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px clamp(24px,4vw,72px)}
 .kt2h{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(18px,2vw,28px);padding:clamp(4px,1vw,12px) 0}
 .kt2h .kl2{max-width:14em;font-size:clamp(32px,3.6vw,60px);line-height:1}
 .kt2h .kbtn{margin-top:auto}
 .kt2p{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .kt2f{display:flex;flex-direction:column;gap:16px}
+@supports(grid-template-rows:subgrid){
+  .kt2p{grid-template-rows:1fr auto}
+  .kt2f{display:grid;grid-template-rows:subgrid;grid-row:span 2}
+}
 .kt2img{aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:var(--ink2)}
-.kt2img img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;filter:grayscale(1) contrast(1.08) brightness(.95);transition:filter .8s var(--ease),transform 1.2s var(--ease)}
-.kt2f:hover .kt2img img{filter:grayscale(0) contrast(1) brightness(1);transform:scale(1.03)}
+.kt2img img,.advisor-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;filter:grayscale(1) contrast(1.08) brightness(.95);transition:filter .8s var(--ease),transform 1.2s var(--ease)}
+.kt2f:hover .kt2img img,.advisor:hover .advisor-photo img{filter:grayscale(0) contrast(1) brightness(1);transform:scale(1.03)}
 .kt2f figcaption{display:flex;flex-direction:column;gap:8px}
 .kt2f figcaption b{font:300 clamp(22px,1.9vw,30px)/1.05 var(--disp);letter-spacing:-.03em}
 .kt2f figcaption p{color:var(--fmut);font-size:14px;line-height:1.5}
-.kt2b{grid-column:1/-1;margin-top:clamp(14px,2vw,28px)}
-@media(max-width:900px){.kt2{grid-template-columns:1fr}.kt2h .kbtn{margin-top:4px}}
+.kt2b{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:clamp(14px,2vw,28px)}
+.advisor{
+  display:grid;align-items:center;grid-template-columns:clamp(84px,min(9vw,15svh),160px) 1fr;
+  gap:clamp(14px,1.4vw,24px);border-radius:var(--r);background:var(--ink2);padding:clamp(10px,1vw,16px)
+}
+.advisor-photo{aspect-ratio:1;overflow:hidden;border-radius:10px;background:var(--ink3)}
+.advisor figcaption{display:grid;gap:8px}
+.advisor h3{font:300 clamp(17px,1.45vw,26px)/1.1 var(--disp);letter-spacing:-.03em;text-wrap:balance}
+.advisor p{font-size:14px;line-height:1.35;color:var(--fmut);text-wrap:balance}
+@media(min-width:761px) and (orientation:portrait){
+  .advisor{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-items:start}
+  .advisor-photo{aspect-ratio:4/3.4}
+  .advisor figcaption{padding:2px 4px 6px}
+}
+@media(max-width:760px){
+  .kt2b{grid-template-columns:1fr;gap:10px}
+  .advisor{grid-template-columns:clamp(82px,22vw,116px) 1fr;padding:10px;gap:14px}
+  .advisor figcaption{gap:5px}
+  .advisor h3{font-size:clamp(16px,4.5vw,22px)}
+  .advisor p{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){
+  .kt2img img,.advisor-photo img{transition:none}
+  .kt2f:hover .kt2img img,.advisor:hover .advisor-photo img{transform:none}
+}
 @media(max-width:560px){.kt2h .kbtn.light{display:inline-flex}}
 @media(max-width:480px){.kt2p{gap:10px}.kt2f figcaption p{font-size:13px}}
 
@@ -1018,16 +1039,15 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
 @media(max-width:1100px){
   .khome .khead{gap:20px}
 }
-@media(max-width:900px){
-  #team .kt2{grid-template-rows:auto 1fr auto}
+@media(max-width:900px),(orientation:portrait){
+  #team .kt2{grid-template-columns:1fr;grid-template-rows:auto 1fr auto}
   #team .kt2h{padding:0}
+  #team .kt2h .kl2{max-width:none}
+  #team .kt2h .kbtn{margin-top:4px}
   #team .kt2b{margin-top:0}
 }
 @media(max-width:760px){
   .khome #mission .kintro{gap:16px}
-}
-@media(min-width:701px) and (max-width:1100px){
-  #team .kt2b{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:700px){
   .khome .khead{gap:12px}
@@ -1049,14 +1069,12 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
   #team .kt2h{gap:12px}
   #team .kt2h .kl2{margin:0;max-width:none;font-size:clamp(22px,6vw,32px)}
   #team .kt2h .kbtn{margin-top:0}
-  #team .kt2img{min-height:130px}
+  #team .kt2img{min-height:clamp(130px,34vw,240px)}
   #team .kt2f{gap:10px}
   #team .kt2f figcaption{gap:4px}
   #team .kt2f figcaption b{font-size:clamp(16px,4.5vw,22px)}
-  #team .kt2f figcaption p,#team .kt2b p{font-size:13px;line-height:1.35}
+  #team .kt2f figcaption p{font-size:13px;line-height:1.35}
   #team .kt2b{gap:8px}
-  #team .kt2b>div{padding:12px;gap:5px}
-  #team .kt2b h3{font-size:17px}
 }
 
 /* Shorter screens keep the same outer gaps and use less space inside the panels. */
@@ -1070,7 +1088,6 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
   #team .kt2h{gap:14px;padding:0}
   #team .kt2h .kl2{margin-top:0;font-size:clamp(26px,min(3.6vw,6svh),46px)}
   #team .kt2b{margin-top:0}
-  #team .kt2b>div{padding:18px;gap:10px}
 }
 @media(max-width:700px) and (max-height:820px){
   /* Share a line between each module's title and label on shorter phones. */
@@ -1088,7 +1105,6 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
   #vision .kasr button{gap:2px}
   #team .kt2{gap:12px;padding-block:12px}
   #team .kt2h{gap:8px}
-  #team .kt2b>div{padding:10px;gap:3px}
   :is(.khome,.contact-page) + .kfoot .kfg2{gap:16px}
   :is(.khome,.contact-page) + .kfoot .kfc{gap:6px}
   :is(.khome,.contact-page) + .kfoot .kfbot{gap:8px;padding-block:12px}
@@ -1103,8 +1119,7 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
   #team .kt2h{display:grid;grid-template-columns:1fr auto;align-items:center}
   #team .kt2h .kbtn{grid-area:1/2}
   #team .kt2h .kl2{grid-column:1/-1}
-  #team .kt2img{min-height:108px}
-  #team .kt2b>div{padding:8px}
+  #team .kt2img{min-height:clamp(108px,34vw,220px)}
 }
 /* stages that already happened stay lit: future stages wait dimmed, past ones keep their full line, so the drawing ends complete */
 .klf[data-st="1"] .kbg [data-stage="0"],
@@ -1133,8 +1148,15 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
   .khome #next{padding-top:calc(var(--view-top) + var(--fr))}
   .khome [data-cover]>.ksec{padding:0 calc(var(--edge) - var(--fr));background:none;box-shadow:none}
   .khome [data-cover]>.kdark{border-radius:var(--r)}
+  /* Keep the Parallax story and the team inside one continuous dark frame. */
+  .khome #parallax>.kdark{border-radius:var(--r) var(--r) 0 0}
+  .khome #team[data-cover]{padding-top:0}
+  .khome #team>.kt2{border-radius:0 0 var(--r) var(--r)}
   .khome :is(#vision .kvd,#team .kt2){padding-top:var(--pad)}
   .khome .ksec:not(#team)>:first-child{margin-block-start:0}
   .khome .ksec:not(#team)>:last-child{margin-block-end:0}
+}
+@media(max-width:760px) and (prefers-reduced-motion:reduce){
+  .khome #team>.kt2{padding-top:var(--view-top)}
 }
 @media(max-width:760px){.khome #loop{padding-inline:var(--fr)}.khome #loop .kline{border-radius:var(--r);overflow:hidden}}

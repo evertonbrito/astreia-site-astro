@@ -56,8 +56,8 @@ const chapters = [
     --cin: 0px;
     --copy-bottom: 34px;
     --nav-clearance: calc(90px + env(safe-area-inset-top, 0px));
-    background: #0a0a0a;
-    box-shadow: 0 0 0 1px #0a0a0a;
+    /* Share the team's .kdark surface so both sections scroll together. */
+    box-shadow: 0 0 0 1px var(--ink);
     overflow: clip;
     padding-block: 0;
   }
