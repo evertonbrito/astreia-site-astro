@@ -186,7 +186,7 @@ i{font-style:normal}
 .kcxl .g{color:rgba(11,13,12,.26)}
 
 /* footer */
-.kfoot{margin:0 var(--fr) var(--fr);border-radius:var(--r);background:var(--ink);color:var(--fg);padding:clamp(44px,5.5vw,88px) var(--pad) 0;overflow:hidden;position:relative}
+.kfoot{margin:0 var(--fr) var(--fr);border-radius:var(--r);background:#1b1d1c;color:var(--fg);padding:clamp(44px,5.5vw,88px) var(--pad) 0;overflow:hidden;position:relative}
 .kfg2{display:grid;grid-template-columns:2fr 1fr 1fr;gap:28px}
 .kfg2 h3{font:300 clamp(24px,2.2vw,34px)/1.1 var(--text);letter-spacing:-.03em;margin-bottom:14px}
 .kfg2 p{color:var(--fmut);font-size:14px;max-width:26em;margin-bottom:14px}
@@ -197,10 +197,10 @@ i{font-style:normal}
 .fst{display:inline-flex;align-items:center;gap:8px;font-size:14px}
 .fst i{width:6px;height:6px;border-radius:50%;background:var(--or);box-shadow:0 0 10px rgba(229,96,42,.6);animation:kp 2.4s ease-in-out infinite}
 @keyframes kp{50%{opacity:.35}}
-/* Clip the bottom quarter of the 1494 × 792 wordmark at the copyright rule. */
-.kfword{position:relative;overflow:hidden;width:min(100%,1800px);aspect-ratio:1494/594;margin:clamp(20px,3svh,40px) auto 0;color:#cdcdca;opacity:.18;line-height:0}
-.kfword svg{position:absolute;bottom:0;left:0;width:100%;height:auto;max-height:calc(100% / .75);transform:translateY(25%)}
-.kfbot{display:flex;justify-content:space-between;gap:20px;padding:18px 0;border-top:1px solid var(--fline);font:300 11px/1 var(--text);letter-spacing:.12em;text-transform:uppercase;color:var(--fmut);position:relative;background:var(--ink)}
+/* Level the lettering and center the visible strokes of the cropped 1494 × 792 mark. */
+.kfword{position:relative;overflow:hidden;width:100%;aspect-ratio:25/9;margin:clamp(20px,3svh,40px) auto 0;color:#636563;line-height:0}
+.kfword svg{position:absolute;bottom:0;left:50%;width:108%;height:auto;transform:translate(-46.37%,42%) rotate(7.5deg)}
+.kfbot{display:flex;justify-content:space-between;gap:20px;padding:18px 0;border-top:1px solid var(--fline);font:300 11px/1 var(--text);letter-spacing:.12em;text-transform:uppercase;color:var(--fmut);position:relative}
 
 @media(max-width:1000px){
   .khrow{flex-direction:column}.khbar{grid-template-columns:1fr 1fr}.khbar span:nth-child(n+3){display:none}
@@ -1043,7 +1043,7 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
 #team .kt2img{aspect-ratio:auto;position:relative;flex:1;min-height:180px}
 #team .kt2img img{position:absolute;inset:0}
 :is(.khome,.contact-page) + .kfoot{display:flex;flex-direction:column;min-height:var(--view-h);scroll-margin-top:var(--view-top)}
-:is(.khome,.contact-page) + .kfoot .kfword{flex:1;aspect-ratio:auto;min-height:clamp(84px,13svh,110px)}
+:is(.khome,.contact-page) + .kfoot .kfword{flex:1 0 auto}
 
 @media(max-width:1100px){
   .khome .khead{gap:20px}
