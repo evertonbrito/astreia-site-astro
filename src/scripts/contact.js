@@ -1,5 +1,6 @@
 // Use the shared V3 listboxes and their keyboard controls.
 import './inner.js';
+import clickUrl from '../assets/click.mp3?url';
 
 const form = document.getElementById('contactForm');
 const intent = form.querySelector('#contact-intent');
@@ -7,6 +8,43 @@ const message = form.querySelector('#contact-message');
 const draft = form.querySelector('.contact-draft');
 const compose = draft.querySelector('[data-compose]');
 const copy = draft.querySelector('[data-copy]');
+
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let audioContext;
+
+async function playClick() {
+  if (reducedMotion.matches) return;
+  try {
+    await new Audio(clickUrl).play();
+  } catch {
+    // Playback is optional, including in browsers with audio disabled.
+  }
+}
+
+// The same two-note cue as the official form, just after the submit click.
+function playDraftReady() {
+  const Context = window.AudioContext || window.webkitAudioContext;
+  if (reducedMotion.matches || !Context) return;
+  try {
+    audioContext ??= new Context();
+    const ctx = audioContext;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    const start = ctx.currentTime + 0.1;
+    for (const [hz, offset, duration, level] of [[880, 0, 0.12, 0.15], [1320, 0.1, 0.18, 0.12]]) {
+      const tone = ctx.createOscillator();
+      const volume = ctx.createGain();
+      const at = start + offset;
+      tone.frequency.setValueAtTime(hz, at);
+      volume.gain.setValueAtTime(level, at);
+      volume.gain.exponentialRampToValueAtTime(0.001, at + duration);
+      tone.connect(volume).connect(ctx.destination);
+      tone.start(at);
+      tone.stop(at + duration);
+    }
+  } catch {
+    // The draft still works when the browser blocks audio.
+  }
+}
 
 // Let long option lists scroll independently of the page.
 for (const list of form.querySelectorAll('.dd-list')) {
@@ -31,6 +69,10 @@ if (['tessera', 'thor', 'astreia'].includes(booking)) {
 updateFields();
 intent.addEventListener('change', updateFields);
 window.addEventListener('pageshow', updateFields);
+// Listen after the booking preset so a deep link opens silently.
+form.addEventListener('change', event => {
+  if (event.target instanceof HTMLSelectElement) playClick();
+});
 
 form.addEventListener('invalid', event => {
   const field = event.target;
@@ -62,10 +104,12 @@ function body() {
 }
 form.addEventListener('submit', event => {
   event.preventDefault();
+  playClick();
   const subject = encodeURIComponent('Astreia — ' + intent.value);
   compose.href = 'mailto:contact@astreia.space?subject=' + subject + '&body=' + encodeURIComponent(body());
   draft.hidden = false;
   draft.focus();
+  playDraftReady();
 });
 copy.addEventListener('click', async () => {
   try {

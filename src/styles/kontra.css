@@ -1140,7 +1140,7 @@ html body #platform .kpm{margin-top:0}
 
 /* V3 home. One screen below the fixed nav, with the same frame on all sides.
    Use minimums so taller content can always scroll on short screens. */
-.khome,.khome + .kfoot{
+.khome,:is(.khome,.contact-page) + .kfoot{
   --view-top:calc(var(--nav-h) + 2 * var(--fr));
   --view-h:calc(100svh - var(--view-top) - var(--fr))
 }
@@ -1216,8 +1216,8 @@ html body #platform .kpm{margin-top:0}
 #team .kt2{flex:1;grid-template-rows:1fr auto}
 #team .kt2img{aspect-ratio:auto;position:relative;flex:1;min-height:180px}
 #team .kt2img img{position:absolute;inset:0}
-.khome + .kfoot{display:flex;flex-direction:column;min-height:var(--view-h);scroll-margin-top:var(--view-top)}
-.khome + .kfoot .kfword{flex:1;aspect-ratio:auto;min-height:clamp(84px,13svh,110px)}
+:is(.khome,.contact-page) + .kfoot{display:flex;flex-direction:column;min-height:var(--view-h);scroll-margin-top:var(--view-top)}
+:is(.khome,.contact-page) + .kfoot .kfword{flex:1;aspect-ratio:auto;min-height:clamp(84px,13svh,110px)}
 
 @media(max-width:1100px){
   .khome .khead{gap:20px}
@@ -1328,9 +1328,9 @@ html body #platform .kpm{margin-top:0}
   #team .kt2{gap:12px;padding-block:12px}
   #team .kt2h{gap:8px}
   #team .kt2b>div{padding:10px;gap:3px}
-  .khome + .kfoot .kfg2{gap:16px}
-  .khome + .kfoot .kfc{gap:6px}
-  .khome + .kfoot .kfbot{gap:8px;padding-block:12px}
+  :is(.khome,.contact-page) + .kfoot .kfg2{gap:16px}
+  :is(.khome,.contact-page) + .kfoot .kfc{gap:6px}
+  :is(.khome,.contact-page) + .kfoot .kfbot{gap:8px;padding-block:12px}
 }
 @media(max-width:700px) and (max-height:700px){
   .khome .ksec:not(#team){--content-inset:10px}

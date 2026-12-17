@@ -1,5 +1,6 @@
-body:has(.contact-page){--bone:#fff;background:#fff}
-body:has(.contact-page)::after{display:none}
+/* Keep the white form above the grain, leaving the home footer textured. */
+body:has(.contact-page)::after{z-index:0}
+.knav:has(+ .contact-page):not(.over-dark)::before{--section-bg:#fff;--bone:#fff}
 .contact-page{
   --gutter:3.8vw;
   --accent:#ff6a00;
