@@ -188,13 +188,18 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
         <figcaption><span class="brk light">Co-founder</span><b>Artur Ulsenheimer</b><p>Tests materials at extreme temperatures at Ohio State.</p></figcaption></figure>
     </div>
     <div class="kt2b" role="group" aria-label="Advisors">
-      {team.advisors.map(({ name, photo, role, specialty }) => (
+      {team.advisors.map(({ name, photo, role, specialty, affiliations }) => (
         <figure class="advisor">
           <div class="advisor-photo"><img src={photo} alt={name} loading="lazy" decoding="async" /></div>
           <figcaption>
             <span class="brk light">{role}</span>
             <h3>{name}</h3>
             <p>{specialty}</p>
+            <div class="advisor-logos" role="group" aria-label="Affiliations">
+              {affiliations.map(([organization, logo]) => (
+                <img src={logo} alt={organization} loading="lazy" decoding="async" />
+              ))}
+            </div>
           </figcaption>
         </figure>
       ))}

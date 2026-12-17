@@ -82,6 +82,14 @@ export const vision = {
     'Astreia’s steps are small. They are the first of an ambitious species on its way to the stars.'],
 };
 
+// Shared by the advisor cards and the full alumni list.
+const darpa = ['DARPA', '/inner/team/darpa.webp', ['Gordon Roesler · Program manager']];
+const mit = ['Massachusetts Institute of Technology', '/inner/team/mit.webp', ['Gordon Roesler · Ph.D.']];
+const nasa = ['NASA', '/inner/team/nasa-worm.webp', ['Larry DeLucas · Astronaut']];
+const uab = ['University of Alabama at Birmingham', '/inner/team/uab.webp', ['Larry DeLucas · Professor']];
+const boulder = ['University of Colorado Boulder', '/inner/team/boulder.webp', ['Iain Boyd · Professor']];
+const michigan = ['University of Michigan', '/inner/team/michigan.webp', ['Iain Boyd · Professor']];
+
 export const team = {
   label: 'Team', h: 'Dream Team',
   leadership: [
@@ -93,30 +101,33 @@ export const team = {
       email: 'artur.leonel@astreia.space', links: [['Gradient temperature creep — Preprint', 'https://doi.org/10.21203/rs.3.rs-6728451/v1'], ['NASA Human Lander Challenge 2025', 'https://mae.osu.edu/news/2025/07/student-team-wins-best-prototype-nasa-human-lander-challenge']] },
   ],
   alumni: [
-    ['DARPA', '/inner/team/darpa.webp', ['Gordon Roesler · Program manager']],
-    ['Massachusetts Institute of Technology', '/inner/team/mit.webp', ['Gordon Roesler · Ph.D.']],
+    darpa,
+    mit,
     ['Psyche Aerospace', '/inner/team/psyche.webp', ['Gabriel Leal · Founder', 'Artur Ulsenheimer · Intern']],
     ['The Ohio State University', '/inner/team/osu.webp', ['Artur Ulsenheimer · B.S.']],
     ['Embraer', '/inner/team/embraer.webp', ['Artur Ulsenheimer · Materials intern']],
-    ['NASA', '/inner/team/nasa-worm.webp', ['Larry DeLucas · Astronaut']],
-    ['University of Colorado Boulder', '/inner/team/boulder.webp', ['Iain Boyd · Professor']],
-    ['University of Alabama at Birmingham', '/inner/team/uab.webp', ['Larry DeLucas · Professor']],
+    nasa,
+    boulder,
+    uab,
     ['Cornell University', '/inner/team/cornell.webp', ['Iain Boyd · Professor']],
-    ['University of Michigan', '/inner/team/michigan.webp', ['Iain Boyd · Professor']],
+    michigan,
     ['United States Navy', '/inner/team/navy.webp', ['Gordon Roesler · Submarine officer']],
     ['University of Southern California', '/inner/team/usc.webp', ['Gordon Roesler · Center director']],
   ],
   advisors: [
     { name: 'Dr. Gordon Roesler', role: 'Advisor', photo: '/inner/company/gordon-roesler.webp',
       specialty: 'Former DARPA program manager',
+      affiliations: [darpa, mit],
       bio: 'Former DARPA program manager who led Robotic Servicing of Geosynchronous Satellites (RSGS). Created SUMO, which demonstrated autonomous spacecraft grappling in the lab, and initiated FREND, which developed a prototype robotic arm for spaceflight. President of Robots in Space with a PhD in Physics from MIT, bringing space robotics and mission development experience to Astreia’s orbital infrastructure.',
       links: [['Robots in Space', 'https://robots-in.space/'], ['DARPA RSGS — IEEE Spectrum', 'https://spectrum.ieee.org/inside-darpas-mission-to-send-a-repair-robot-to-geosynchronous-orbit']] },
     { name: 'Dr. Larry DeLucas', role: 'Advisor', photo: '/inner/company/larry-delucas-flight-suit.webp',
       specialty: 'Former NASA astronaut',
+      affiliations: [nasa, uab],
       bio: 'Former NASA astronaut and payload specialist on Space Shuttle Columbia’s STS-50 mission (1992), where he conducted protein crystal growth experiments in orbit. Led ISS protein crystallization studies and developed spaceflight hardware and protein technologies commercialized through biotech ventures. Brings decades of experience in structural biology and drug discovery to Astreia’s mission of advancing pharmaceutical research in microgravity.',
       links: [['STS-50 — NASA', 'https://www.nasa.gov/mission/sts-50/'], ['Biotech ventures — UAB', 'https://www.uab.edu/cas/news/arts-sciences-magazine/seeds-of-success']] },
     { name: 'Dr. Iain Boyd', role: 'Advisor', photo: '/inner/company/iain-boyd.webp',
-      specialty: 'Hypersonic reentry',
+      specialty: 'CU Boulder professor who studies hypersonic flight',
+      affiliations: [boulder, michigan],
       bio: 'Iain Boyd co-developed MONACO with Stefan Dietrich to simulate how gas molecules move and collide around spacecraft in the thin upper atmosphere. A professor of aerospace engineering at the University of Colorado Boulder, Boyd also led ACCESS, a NASA-funded institute studying how heat shields protect spacecraft during atmospheric entry. He brings that expertise to Astreia as it develops Thor to return research samples from orbit.',
       links: [['Faculty profile — CU Boulder', 'https://www.colorado.edu/aerospace/iain-boyd'], ['ACCESS research institute', 'https://www.colorado.edu/engineering/2021/03/30/cu-boulder-lead-new-15m-nasa-space-tech-research-institute']] },
   ],
