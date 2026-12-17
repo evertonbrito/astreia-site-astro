@@ -1,8 +1,8 @@
 ---
 const products = [
-  { name: 'Tessera', role: 'Autonomous orbital lab', image: '/assets/o/tessera-new.webp', href: '/v3/tessera' },
   { name: 'Thor', role: 'Reusable return vehicle', image: '/assets/o/thor-new.webp', href: '/v3/thor' },
-  { name: 'Parallax', role: 'Orbital data platform', image: '/assets/parallax/product.webp', href: '#data' },
+  { name: 'Tessera', role: 'Autonomous orbital lab', image: '/assets/o/tessera-new.webp', href: '/v3/tessera' },
+  { name: 'Parallax', role: 'Orbital data platform', image: '/assets/parallax/overview.webp', href: '#data' },
 ];
 ---
 <section id="products" data-cover aria-labelledby="products-label">
@@ -10,7 +10,7 @@ const products = [
     <div class="khead">
       <div>
         <span class="brk" id="products-label">[ Products ]</span>
-        <h2 class="kl2">Up. Run. Home<i>.</i></h2>
+        <h2 class="kl2">Up, Run, Data<i>.</i></h2>
       </div>
       <p class="khr1">Thor carries samples to Tessera and back. Parallax compares results from orbit with those from Earth.</p>
     </div>
@@ -19,7 +19,7 @@ const products = [
         <a class="product" href={href}>
           <span class="number" aria-hidden="true">[ 0{i + 1} ]</span>
           <div class="visual">
-            <img src={image} alt="" loading="lazy" decoding="async" />
+            <img data-product={name} src={image} alt="" loading="lazy" decoding="async" />
           </div>
           <div class="caption">
             <h3>{name}</h3>
@@ -82,12 +82,18 @@ const products = [
     position: absolute;
     inset: 0;
     margin: auto;
-    width: 82%;
+    width: 100%;
     height: 92%;
     object-fit: contain;
     filter: grayscale(var(--gray, 1)) drop-shadow(0 14px 12px rgb(11 13 12 / .12));
   }
-  .product:first-child img { width: 100% }
+  img[data-product="Thor"] { width: 82% }
+  img[data-product="Parallax"] {
+    width: auto;
+    height: auto;
+    max-height: 92%;
+    border-radius: 2% / 3.5%;
+  }
   .caption h3 { font: 300 clamp(26px, 3.15vw, 56px)/1 var(--disp); letter-spacing: -.045em }
   .caption p { margin-top: 8px; color: var(--mut); font-size: clamp(14px, 1.12vw, 18px); line-height: 1.3 }
   .arrow {
