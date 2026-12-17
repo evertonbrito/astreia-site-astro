@@ -1,39 +1,37 @@
 ---
 import ButtonArrow from './ButtonArrow.astro';
 import '../../styles/knav.css';
-import { article, products, team } from '../../content/inner.js';
 
 interface Props { base?: string; home?: boolean; path?: string }
 const { base = '/v3', home = false, path = '' } = Astro.props;
 const anchor = (id: string) => `${home ? '' : base}#${id}`;
-const link = (name: string, href: string, image: string | string[], layout = '') =>
-  ({ name, href, images: Array.isArray(image) ? image : [image], layout });
+const link = (name: string, href: string, clip: string) => ({ name, href, clip });
 const menus = [
   {
-    id: 'products', title: 'Products', image: '/assets/o/hero-poster.webp',
+    id: 'products', title: 'Products',
     columns: [
       { label: 'Vehicles', links: [
-        link('Thor', `${base}/thor`, products.thor.poster, 'thor'),
-        link('Tessera', `${base}/tessera`, products.tessera.hero, 'tessera'),
+        link('Thor', `${base}/thor`, 'thor'),
+        link('Tessera', `${base}/tessera`, 'tessera'),
       ] },
       { label: 'Missions', links: [
-        link('How it works', anchor('loop'), '/assets/flight-profile.jpg', 'diagram'),
-        link('Orbital data', anchor('data'), '/assets/o/spheroid.webp', 'crystal'),
-        link('Mission 1', anchor('next'), '/assets/o/hero.webp', 'mission'),
+        link('How it works', anchor('loop'), 'flight'),
+        link('Orbital data', anchor('data'), 'data'),
+        link('Mission 1', anchor('next'), 'mission'),
       ] },
     ],
   },
   {
-    id: 'company', title: 'Company', image: '/assets/hero.webp',
+    id: 'company', title: 'Company',
     columns: [
       { label: 'Astreia', links: [
-        link('About us', `${base}/about-us`, '/assets/earth-limb.webp', 'brand'),
-        link('Team', `${base}/team`, team.leadership.map(person => person.photo), 'portraits'),
-        link('Vision', `${base}/vision`, '/assets/t3.webp'),
+        link('About us', `${base}/about-us`, 'about'),
+        link('Team', `${base}/team`, 'team'),
+        link('Vision', `${base}/vision`, 'vision'),
       ] },
       { label: 'Connect', links: [
-        link('Updates', `${base}/updates`, article.thumb),
-        link('Join the mission', `${base}/contact`, '/assets/clouds2.webp', 'contact'),
+        link('Updates', `${base}/updates`, 'updates'),
+        link('Join the mission', `${base}/contact`, 'join'),
       ] },
     ],
   },
@@ -50,7 +48,7 @@ const menus = [
       ))}
     </div>
     <div class="ksheet">
-      {menus.map(({ id, title, columns, image }) => (
+      {menus.map(({ id, title, columns }) => (
         <div class="kpanel" id={`panel-${id}`} aria-labelledby={`nav-${id}`} role="group" inert>
           <button type="button" class="kreturn" aria-label="Back to main menu">{title}</button>
           {columns.map(({ label, links }, column) => (
@@ -63,13 +61,12 @@ const menus = [
           ))}
           <div class="kpreview" aria-hidden="true">
             <div class="kpreview-stage">
-              <img src={image} alt="" decoding="async" fetchpriority="low" />
               <template>
-                {columns.flatMap(column => column.links).map(({ name, images, layout }) => (
-                  <div class:list={['kshot', layout]}>
-                    {images.map(src => <img src={src} alt="" decoding="async" />)}
-                    {layout === 'brand' && <img class="kshot-logo" src="/assets/logo.svg" alt="" />}
-                    {(layout === 'mission' || layout === 'contact') && <span>{name}<i>.</i></span>}
+                {[{ clip: id, name: title }, ...columns.flatMap(column => column.links)].map(({ name, clip }) => (
+                  <div class="kshot" data-clip={clip}>
+                    <video data-src={`/video/nav/${clip}.mp4`} muted loop playsinline preload="none" disablepictureinpicture></video>
+                    {clip === 'about' && <img class="kshot-logo" src="/assets/logo.svg" alt="" />}
+                    {(clip === 'mission' || clip === 'join') && <span>{name}<i>.</i></span>}
                   </div>
                 ))}
               </template>

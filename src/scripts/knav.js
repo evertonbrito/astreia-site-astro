@@ -12,56 +12,88 @@ let hoverOnly = false;
 let closeTimer;
 let switchTimer;
 
-// Mount the illustrations only when the desktop panel is first opened.
+// The cover and link previews are mounted on the first desktop open. Only
+// the requested video gets a source, and the previous one plays until it is ready.
 function preparePreviews(panel) {
   const template = panel.querySelector('.kpreview template');
-  const shots = [...template.content.children];
+  const [cover, ...clips] = template.content.querySelectorAll('video');
   template.replaceWith(template.content);
-  let requested, restoreTimer;
+  let selected = cover;
+  let visible;
 
-  async function show(shot) {
-    clearTimeout(restoreTimer);
-    requested = shot;
-    if (shot) {
-      try {
-        await Promise.all([...shot.querySelectorAll('img')].map(image => image.decode()));
-      } catch {
-        // Leave the menu cover visible if a preview cannot load.
-        if (requested === shot) show(null);
-        return;
-      }
-      if (requested !== shot) return;
-    }
-    shots.forEach(item => item.classList.toggle('shown', item === shot));
+  const isOpen = () => !panel.inert && !mobile.matches && !document.hidden;
+  function cancelPending() {
+    if (selected === visible || !selected.src) return;
+    selected.removeAttribute('src');
+    selected.load();
   }
 
-  // Bridge the small gaps between links without flashing the cover.
-  const restore = () => {
-    clearTimeout(restoreTimer);
-    restoreTimer = setTimeout(() => show(null), 100);
-  };
+  function reveal(video) {
+    if (!isOpen() || selected !== video || visible === video) return;
+    visible?.pause();
+    visible?.parentElement.classList.remove('shown');
+    visible = video;
+    video.parentElement.classList.add('shown');
+  }
+
+  function showFrame(video) {
+    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) reveal(video);
+    else video.addEventListener('loadeddata', () => reveal(video), { once: true });
+  }
+
+  function sync() {
+    if (!isOpen()) {
+      cancelPending();
+      visible?.pause();
+      return;
+    }
+    const video = selected;
+    if (!video.src) {
+      video.muted = true;
+      video.preload = 'auto';
+      video.src = video.dataset.src;
+    }
+    if (reduced.matches) {
+      visible?.pause();
+      video.pause();
+      showFrame(video);
+    } else {
+      video.classList.remove('blocked');
+      video.play().then(() => reveal(video)).catch(error => {
+        // Animate the first frame if the browser blocks even muted playback.
+        if (error.name !== 'NotAllowedError' || selected !== video || !isOpen()) return;
+        video.classList.add('blocked');
+        showFrame(video);
+      });
+    }
+  }
+
+  function choose(video) {
+    if (!isOpen() || selected === video) return;
+    cancelPending();
+    selected = video;
+    sync();
+  }
+
+  // Leaving a link (including crossing a gap) keeps the last selection playing.
   panel.querySelectorAll('.kcolumn a').forEach((link, i) => {
     link.addEventListener('pointerenter', e => {
-      if (e.pointerType !== 'touch') show(shots[i]);
+      if (e.pointerType !== 'touch') choose(clips[i]);
     });
-    link.addEventListener('pointerleave', restore);
-    link.addEventListener('focus', () => show(shots[i]));
-    link.addEventListener('blur', restore);
+    link.addEventListener('focus', () => choose(clips[i]));
   });
-  return () => show(null);
+  document.addEventListener('visibilitychange', sync);
+  reduced.addEventListener('change', sync);
+  return sync;
 }
 
-const resetPreviews = [];
+const syncPreviews = [];
 function select(index, hover = false) {
   clearTimeout(closeTimer);
   clearTimeout(switchTimer);
   hoverOnly = hover;
   if (index === active) return;
   active = index;
-  if (index !== -1 && !mobile.matches) {
-    resetPreviews[index] ??= preparePreviews(panels[index]);
-    resetPreviews[index]();
-  }
   nav.classList.toggle('expanded', index !== -1);
   choices.inert = mobile.matches && index !== -1;
   sheet.scrollTop = 0;
@@ -70,6 +102,8 @@ function select(index, hover = false) {
     button.setAttribute('aria-expanded', String(i === index));
     panels[i].inert = i !== index;
     panels[i].classList.toggle('active', i === index);
+    if (i === index && !mobile.matches) syncPreviews[i] ??= preparePreviews(panels[i]);
+    syncPreviews[i]?.();
   });
 }
 

@@ -85,28 +85,37 @@
 .kpreview-stage,.kshot{position:absolute;inset:0}
 .kpreview-stage{transform:scale(1.38);transition:transform 0s .24s}
 .active .kpreview-stage{transform:none;transition:transform .86s cubic-bezier(.165,.84,.44,1) .08s}
-.kpreview img{width:100%;height:100%;min-width:0;object-fit:cover}
+.active .kpreview-stage:not(:has(.shown))::before{
+  content:"";position:absolute;inset:0;margin:auto;width:54px;height:54px;
+  border:1px solid #ffffff38;border-top-color:var(--or);border-radius:50%;
+  animation:preview-orbit 1.3s linear infinite;
+}
+@keyframes preview-orbit{to{transform:rotate(1turn)}}
 .kshot{
-  display:flex;background:#000;opacity:0;transform:scale(1.06);filter:blur(4px);
-  transition:opacity .18s ease-in,transform 0s .2s,filter 0s .2s;
+  background:#000;opacity:0;transform:scale(1.04);filter:blur(3px);
+  transition:opacity .25s ease-in,transform 0s .26s,filter 0s .26s;
 }
 .kshot.shown{
   z-index:1;opacity:1;transform:none;filter:none;
   transition:opacity .25s var(--unfold),transform .55s var(--unfold),filter .32s var(--unfold);
 }
-.kshot:is(.diagram,.thor,.tessera,.crystal) img{object-fit:contain}
-.kshot.thor img{transform:translateY(11%) scale(1.06)}
-.kshot.tessera img{transform:translateY(15%) scale(1.12)}
-.kshot.crystal img{transform:scale(1.38)}
-.kshot.portraits img{width:50%;object-position:50% 18%;filter:grayscale(1) contrast(1.08)}
-.kshot.brand img:first-child{object-position:15% 50%}
+.kshot video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.active .kshot.shown video.blocked{animation:preview-drift 5s ease-in-out infinite alternate}
+@keyframes preview-drift{to{transform:scale(1.06)}}
+.kshot:is([data-clip=flight],[data-clip=data],[data-clip=thor],[data-clip=tessera]) video{object-fit:contain}
+.kshot[data-clip=team] video{object-position:50% 15%}
+.kshot:is([data-clip=about],[data-clip=mission],[data-clip=join])::after{
+  content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(0,0,0,.76),transparent 70%)
+}
+.kshot[data-clip=join]::after{background:rgba(0,0,0,.42)}
+.kshot .kshot-logo,.kshot span{z-index:1}
 .kshot .kshot-logo{position:absolute;top:15%;left:8%;width:30%;height:auto}
 .kshot span{
   position:absolute;left:7%;top:22%;color:var(--fg);
   font:300 clamp(24px,3.1vw,54px)/1 var(--disp);letter-spacing:-.055em
 }
 .kshot span i{color:var(--or);font-style:normal}
-.kshot.contact span{top:37%;inset-inline:0;text-align:center}
+.kshot[data-clip=join] span{top:50%;transform:translateY(-50%);inset-inline:0;text-align:center}
 
 @media(max-width:1000px){
   .klinks{justify-self:center;margin-right:0}
@@ -171,6 +180,6 @@
   .knav .kright .kbtn{padding-left:9px;gap:5px}
 }
 @media(prefers-reduced-motion:reduce){
-  .knav,.knav *,.knav::before{animation:none!important;transition:none!important}
+  .knav,.knav *,.knav::before,.kpreview-stage::before{animation:none!important;transition:none!important}
 }
 html.nav-locked,html.nav-locked body{overflow:hidden}
