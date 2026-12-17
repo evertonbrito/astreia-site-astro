@@ -599,7 +599,6 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
     if (line) {
       const A = Date.parse(line.dataset.from), B = Date.parse(line.dataset.to);
       line.style.setProperty('--f', Math.max(0, Math.min(1, (Date.now() - A) / (B - A))).toFixed(4));
-      line.querySelectorAll('.knx-yrs span:not(.knx-m1)').forEach(s => { const y = Date.parse(s.textContent + '-01-01T00:00:00Z'); s.style.left = (((y - A) / (B - A)) * 100).toFixed(2) + '%'; });
     }
   }
 }

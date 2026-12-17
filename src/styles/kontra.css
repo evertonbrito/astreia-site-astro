@@ -830,27 +830,52 @@ html body #platform .kplat .kpimg img,html body #platform .kpimg img{filter:drop
 .kcdu>span{font:300 10px/1 var(--text);letter-spacing:.14em;text-transform:uppercase;color:rgba(241,241,236,.45)}
 .kcdu:last-child b .kdg{background:linear-gradient(180deg,rgba(229,96,42,.16),rgba(229,96,42,.05));box-shadow:inset 0 0 0 1px rgba(229,96,42,.28)}
 .kvh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.knx-line{position:relative;padding-bottom:22px}
-.knx-track{position:relative;height:1px;background:rgba(241,241,236,.14)}
-.knx-done{position:absolute;left:0;top:0;height:1px;width:calc(var(--f,0) * 100%);background:linear-gradient(90deg,rgba(229,96,42,0),var(--or))}
-.knx-now{position:absolute;top:50%;left:calc(var(--f,0) * 100%);width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--or);box-shadow:0 0 0 4px rgba(229,96,42,.18),0 0 14px rgba(229,96,42,.6)}
-.knx-now::after{content:"Today";position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font:300 10px/1 var(--text);letter-spacing:.14em;text-transform:uppercase;color:var(--or);white-space:nowrap}
-.knx-end{position:absolute;right:0;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--ink);box-shadow:inset 0 0 0 1px var(--fg)}
-.knx-yrs{position:absolute;left:0;right:0;top:12px;height:12px}
-.knx-yrs span{position:absolute;top:0;font:300 10px/1 var(--text);letter-spacing:.14em;color:rgba(241,241,236,.4)}
-.knx-yrs span::before{content:"";position:absolute;left:0;top:-12px;width:1px;height:7px;background:rgba(241,241,236,.25)}
-.knx-yrs .knx-m1{right:0;left:auto;color:var(--fg);text-transform:uppercase}
-.knx-yrs .knx-m1::before{display:none}
+/* Mission windows and the current date share a proportional UTC axis. */
+.knx-line{position:relative;flex:none;padding:24px 0 44px}
+.knx-track{position:relative;height:1px;background:var(--line)}
+.knx-done{position:absolute;inset:0 auto 0 0;width:calc(var(--f,0) * 100%);background:linear-gradient(90deg,transparent,var(--or))}
+.knx-now{position:absolute;inset:0;z-index:1}
+.knx-now::before,.knx-flights li::before{
+  content:"";position:absolute;top:50%;width:9px;height:9px;border-radius:50%;transform:translate(-50%,-50%)
+}
+.knx-now::before{left:calc(var(--f,0) * 100%);background:var(--or);box-shadow:0 0 0 4px rgba(229,96,42,.18),0 0 14px rgba(229,96,42,.6)}
+.knx-now::after{
+  content:"Today";position:absolute;left:clamp(20px,calc(var(--f,0) * 100%),100% - 20px);bottom:12px;
+  transform:translateX(-50%);font:300 10px/1 var(--text);letter-spacing:.14em;text-transform:uppercase
+}
+.knx-year,.knx-flights li>div{
+  position:absolute;top:12px;white-space:nowrap;
+  font:300 11px/1.15 var(--text);letter-spacing:.1em;text-transform:uppercase
+}
+.knx-year{color:rgba(11,13,12,.66)}
+.knx-year::before{content:"";position:absolute;left:0;top:-12px;width:1px;height:7px;background:var(--line)}
+.knx-flights{position:relative;margin:-1px 0 0;padding:0;height:1px;list-style:none}
+.knx-flights li{position:absolute;top:0;height:100%;width:0}
+.knx-flights li::before{left:0;background:var(--bone);border:1px solid var(--ink)}
+.knx-flights li>div{right:0;text-align:right;color:var(--ink)}
+.knx-flights time{display:block;margin-top:4px;color:rgba(11,13,12,.66);font-size:12px;letter-spacing:.02em;text-transform:none}
+/* Keep the final two flights three months apart even on narrow screens. */
+@media(max-width:1050px){
+  .knx-line{padding-top:60px}
+  .knx-now::after{bottom:49px}
+  .knx-done::after{content:"";position:absolute;bottom:7px;right:0;width:1px;height:35px;background:var(--or);opacity:.32}
+  .knx-flights li:nth-child(even)>div{top:auto;bottom:12px}
+}
 @media(max-width:760px){
   .knx-mid{flex-direction:column;align-items:flex-start}
-  .kcd{gap:12px}.kcdu b{font-size:28px;gap:3px}
-  .knx-yrs span:nth-child(2){display:none}
+  .kcd{gap:12px}.kcdu b{gap:3px}
+  .knx-year{font-size:10px}
+  .knx-year+.knx-year{display:none}
+  .knx-flights li>div{font-size:10px;letter-spacing:.07em}
+  .knx-flights time{font-size:11px;letter-spacing:0}
+}
+@media(max-width:360px){
+  .knx-flights time{font-size:10px}
 }
 .kdg{width:1em}
 .kdg::after{background:rgba(11,13,12,.35)}
 .kcdu b{font-size:clamp(32px,3.8vw,58px)}
-@media(max-width:760px){.kcdu b{font-size:27px}.knx-yrs span:nth-child(3){display:none}}
-@media(max-width:760px){.knx-line{margin-top:16px}}
+@media(max-width:760px){.kcdu b{font-size:27px}}
 /* hero foot: only the scroll cue, no rule above it */
 .khbar{display:flex;justify-content:flex-end;border-top:0;padding-top:0}
 @media(max-width:760px){.khbar{justify-content:flex-start}.khbar .sc{display:inline!important}}
@@ -888,11 +913,6 @@ html body #platform .kpm{margin-top:auto;border-top:0;padding-top:clamp(16px,2vw
 .knext.klt .kcd.kvon .kcdu b{color:transparent}
 .knext.klt .kcdu>span{color:var(--mut)}
 .knext.klt .kcd .kcdu+.kcdu{border-left-color:var(--line)}
-.knext.klt .knx-track{background:var(--line)}
-.knext.klt .knx-end{background:var(--bone);box-shadow:inset 0 0 0 1px var(--ink)}
-.knext.klt .knx-yrs span{color:var(--mut)}
-.knext.klt .knx-yrs span::before{background:var(--line)}
-.knext.klt .knx-yrs .knx-m1{color:var(--ink)}
 
 /* ── NEXT: a full screen of its own, light, countdown at the centre ── */
 .knxs{gap:clamp(20px,3.4vh,44px)}
@@ -908,16 +928,9 @@ html body #platform .kpm{margin-top:auto;border-top:0;padding-top:clamp(16px,2vw
 .knxs .kcd.kvon .kcdu b{color:transparent}
 .knxs .kcd .kcdu+.kcdu{padding-left:clamp(14px,2.6vw,48px);border-left:1px solid var(--line)}
 .knxs .kcdu>span{color:var(--mut)}
-.knxs .knx-line{position:relative;padding-bottom:22px}
-.knxs .knx-track{background:var(--line)}
-.knxs .knx-end{background:var(--bone);box-shadow:inset 0 0 0 1px var(--ink)}
-.knxs .knx-yrs span{color:var(--mut)}
-.knxs .knx-yrs span::before{background:var(--line)}
-.knxs .knx-yrs .knx-m1{color:var(--ink)}
 @media(max-width:760px){
   .knxs .kcd{gap:10px}.knxs .kcd .kcdu+.kcdu{padding-left:10px}
   .knxs .kcd .kcdu b,.knxs .kcd.kvon .kcdu b{font-size:min(8.2vw,40px)}
-  .knxs .knx-yrs span:nth-child(2),.knxs .knx-yrs span:nth-child(3){display:none}
 }
 /* One canvas aligned to the timer. The text below it reserves the digit cells. */
 .knxs .kcd{position:relative}
@@ -957,7 +970,6 @@ html body #platform .kpm{margin-top:auto;border-top:0;padding-top:clamp(16px,2vw
 .knxs .knx-t,.knxs .knx-now::after{color:var(--or-t)}
 .knxs .kcdu>span{color:rgba(11,13,12,.68);font-size:clamp(11px,.8vw,12px)}
 .knxs .knx-sub{color:rgba(11,13,12,.66)}
-.knxs .knx-yrs span{color:rgba(11,13,12,.66);font-size:11px}
 .knxs .kcd .kcdu b,.knxs .kcd.kvon .kcdu b{font-size:clamp(40px,min(8.6vw,20vh),260px)}
 @media(min-width:761px) and (max-width:1100px){.knxs .kcd .kcdu b,.knxs .kcd.kvon .kcdu b{font-size:min(7.4vw,20vh)}}
 @media(max-width:760px){
@@ -1397,6 +1409,7 @@ html body #platform .kpm{margin-top:0}
   /* no full-screen panels on phones: each block takes its content's height, light sheets and dark cards alternate with the same 64px step */
   .khome [data-cover]>div{min-height:0}
   .khome section[data-cover]{padding:var(--sec-top) var(--fr) 0}
+  .khome #next{padding-top:calc(var(--view-top) + var(--fr))}
   .khome [data-cover]>.ksec{padding:0 calc(var(--edge) - var(--fr));background:none;box-shadow:none}
   .khome [data-cover]>.kdark,.khome [data-cover]>.kpin{border-radius:var(--r)}
   .khome :is(#platform .kpin,#vision .kvd,#team .kt2){padding-top:var(--pad)}

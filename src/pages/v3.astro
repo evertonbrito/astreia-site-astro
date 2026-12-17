@@ -6,6 +6,7 @@ import MissionFrame from '../components/kontra/MissionFrame.astro';
 import MissionDrawing from '../components/kontra/MissionDrawing.astro';
 import OrbitalData from '../components/kontra/OrbitalData.astro';
 import ParallaxStory from '../components/kontra/ParallaxStory.astro';
+import { missions } from '../content/missions.js';
 /* V3 — structure after the Kontra template; Astreia content, type and colours.
    Copy: "Astreia: estrutura da nova home" (Dec 10, 2026). Pages that do not exist yet point to their section here. */
 import Kontra from '../layouts/Kontra.astro';
@@ -15,6 +16,11 @@ const products = [['Thor', '#thor'], ['Tessera', '#tessera']];
 const versions = [['V1', '/anterior'], ['V2', '/'], ['V3', '/v3']];
 const JOIN = '/v3/contact';
 const BOOK = '/v3/book';
+const firstFlight = missions[0];
+const timelineStart = '2026-01-01T00:00:00Z';
+const timelineEnd = missions[missions.length - 1].start;
+const duration = Date.parse(timelineEnd) - Date.parse(timelineStart);
+const position = (date: string) => (Date.parse(date) - Date.parse(timelineStart)) / duration * 100 + '%';
 const heroLines = ['The Next Frontier', 'of Intelligence', 'Is in Orbit'];
 const heroTitle = heroLines.join(' ') + '.';
 const heroDescription = 'We’re building autonomous orbital labs that turn biological and materials experiments in microgravity into training data for the next generation of Super Intelligence.';
@@ -272,19 +278,31 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
 <!-- NEXT: Mission 1 countdown, a full screen of its own -->
 <section id="next" data-cover>
   <div class="ksec knxs">
-    <div class="knx-top"><span class="brk">[ Next ]</span><span class="brk knx-t">T&minus; &middot; Target June 2028</span></div>
+    <div class="knx-top"><span class="brk">[ Next ]</span><span class="brk knx-t">T&minus; &middot; Target {firstFlight.label}</span></div>
     <div class="knx-mid">
-      <div class="knx-name"><p class="kl2">Mission 1<i>.</i></p><p class="knx-sub">Tessera-1 and Thor, first flight.</p></div>
-      <div class="kcd" data-target="2028-06-01T00:00:00Z" role="timer" aria-label="Countdown to Mission 1, target June 2028">
+      <div class="knx-name"><p class="kl2">{firstFlight.name}<i>.</i></p><p class="knx-sub">Tessera-1 and Thor, first flight.</p></div>
+      <div class="kcd" data-target={firstFlight.start} role="timer" aria-label={`Countdown to ${firstFlight.name}, target ${firstFlight.label}`}>
         <div class="kcdu"><b data-u="d" data-n="3">000</b><span>Days</span></div>
         <div class="kcdu"><b data-u="h" data-n="2">00</b><span>Hours</span></div>
         <div class="kcdu"><b data-u="m" data-n="2">00</b><span>Minutes</span></div>
         <div class="kcdu"><b data-u="s" data-n="2">00</b><span>Seconds</span></div>
       </div>
     </div>
-    <div class="knx-line" data-from="2026-01-01T00:00:00Z" data-to="2028-06-01T00:00:00Z" aria-hidden="true">
-      <div class="knx-track"><i class="knx-done"></i><i class="knx-now"></i><i class="knx-end"></i></div>
-      <div class="knx-yrs"><span>2026</span><span>2027</span><span>2028</span><span class="knx-m1">Mission 1</span></div>
+    <div class="knx-line" data-from={timelineStart} data-to={timelineEnd}>
+      <div class="knx-track" aria-hidden="true">
+        <i class="knx-done"></i><i class="knx-now"></i>
+        <!-- The January flight marks the start of 2028. -->
+        {[2026, 2027].map(year => (
+          <span class="knx-year" style={{ left: position(year + '-01-01T00:00:00Z') }}>{year}</span>
+        ))}
+      </div>
+      <ol class="knx-flights" aria-label="Target mission windows">
+        {missions.map(flight => (
+          <li style={{ left: position(flight.start) }}>
+            <div>{flight.name}<time datetime={flight.month}>{flight.label}</time></div>
+          </li>
+        ))}
+      </ol>
     </div>
   </div>
 </section>
