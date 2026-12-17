@@ -1,0 +1,83 @@
+---
+import Kontra from '../../layouts/Kontra.astro';
+import KNav from '../../components/kontra/KNav.astro';
+import ContactFooter from '../../components/kontra/ContactFooter.astro';
+import { contact, linkify, meta } from '../../content/inner.js';
+import '../../styles/contact.css';
+
+const { title, description } = meta.contact;
+const fieldIds: Record<string, string> = {
+  'Full name': 'name', 'Work email': 'email', 'I want to…': 'intent',
+  'Payload stage': 'stage', 'Partnership type': 'partnership', 'Government / country': 'government',
+  'Agency / program': 'agency', 'VC / fund': 'vc', 'Investor type': 'investor', Stage: 'round',
+  'Headquarters:': 'work-location', 'Portfolio / LinkedIn': 'portfolio', 'Media org name': 'outlet',
+};
+const selectHints: Record<string, string> = {
+  stage: 'stage', round: 'stage', partnership: 'type', investor: 'type',
+};
+const autocomplete: Record<string, string> = {
+  name: 'name', email: 'email', company: 'organization', organization: 'organization',
+  vc: 'organization', outlet: 'organization', portfolio: 'url',
+};
+const maxLength: Record<string, number> = { name: 120, email: 254, agency: 1000, portfolio: 1000 };
+const groups = [
+  { l: '', fields: [...contact.base, [contact.intentLabel, contact.intents.map(i => i.l)]] },
+  ...contact.intents.filter(i => i.fields.length),
+];
+---
+<Kontra title={title} description={description} loader={false}>
+  <KNav path="/contact" />
+  <main class="k3 contact-page" id="top">
+    <header class="contact-intro">
+      <span class="contact-brand">[{contact.label}]</span>
+      <h1>{contact.h}</h1>
+      <p set:html={linkify(contact.intro.replace('you’re', "you're"), '/v3')} />
+    </header>
+    <div class="contact-body">
+      <form id="contactForm" method="post" action="mailto:contact@astreia.space" enctype="text/plain">
+        {groups.map(group => (
+          <div class="contact-fields" data-intent={group.l} hidden={!!group.l}>
+            {group.fields.map(([label, type, placeholder]) => {
+              const caption = String(label);
+              const key = fieldIds[caption] || caption.toLowerCase();
+              const id = 'contact-' + key;
+              const name = key === 'work-location' ? 'Work location' : caption;
+              return (
+                <label class="contact-field" for={id}>
+                  <span>{caption}</span>
+                  {Array.isArray(type) ? (
+                    <span class="k3sel">
+                      <select id={id} name={name} required disabled={!!group.l}>
+                        {key !== 'work-location' && <option value="" selected disabled>
+                          {key === 'intent' ? contact.select : 'Select ' + (selectHints[key] || key)}
+                        </option>}
+                        {type.map(option => <option>{option}</option>)}
+                      </select>
+                    </span>
+                  ) : (
+                    <input id={id} name={name} type={type === 'email' ? 'email' : 'text'}
+                      placeholder={String(placeholder)} maxlength={maxLength[key] || 240}
+                      autocomplete={autocomplete[key] || 'off'} required={key !== 'university'} disabled={!!group.l} />
+                  )}
+                </label>
+              );
+            })}
+          </div>
+        ))}
+        <label class="contact-field" for="contact-message" hidden>
+          <span>{contact.message}</span>
+          <textarea id="contact-message" name={contact.message} rows="5" maxlength="6000" required disabled></textarea>
+        </label>
+        <button class="contact-submit" type="submit">{contact.submit}</button>
+        <div class="contact-draft" role="status" tabindex="-1" hidden>
+          <p>Your message is ready. Send it from your email app or use the <a href="https://astreia.space/contact/" target="_blank" rel="noopener">official contact form</a>.</p>
+          <a data-compose>Open email draft</a>
+          <button type="button" data-copy>Copy message</button>
+        </div>
+      </form>
+      <noscript><a href="https://astreia.space/contact/">Open the contact form on astreia.space</a></noscript>
+    </div>
+  </main>
+  <ContactFooter />
+</Kontra>
+<script src="../../scripts/contact.js"></script>

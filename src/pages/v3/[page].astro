@@ -6,7 +6,9 @@ import KFoot from '../../components/kontra/KFoot.astro';
 import K3Body from '../../components/inner/K3Body.astro';
 import { PAGES, meta } from '../../content/inner.js';
 import '../../styles/k3inner.css';
-export function getStaticPaths() { return PAGES.map(page => ({ params: { page } })); }
+export function getStaticPaths() {
+  return PAGES.filter(page => page !== 'contact').map(page => ({ params: { page } }));
+}
 const { page } = Astro.params;
 const m = meta[page];
 ---

@@ -1,6 +1,6 @@
 ---
 /* V3 inner pages: the same content as the live site, drawn with the V3 home pieces (framed dark hero, cards, orange tour card). */
-import { about, signature, vision, team, article, status, products, FRAMES, contact, linkify } from '../../content/inner.js';
+import { about, signature, vision, team, article, status, products, FRAMES, linkify } from '../../content/inner.js';
 interface Props { page: string }
 const { page } = Astro.props;
 const base = '/v3';
@@ -8,12 +8,7 @@ const L = (s: string) => linkify(s, base);
 const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4v5H4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>`;
 const n2 = (i: number) => String(i + 1).padStart(2, '0');
 const BOOK = '/v3/book';
-/* V3: flying a payload has its own path (Book); the contact form covers every other conversation */
-const talk = contact.intents.filter(x => x.k !== 'payload');
 const prod = page === 'tessera' || page === 'thor' ? products[page as 'tessera' | 'thor'] : null;
-const opt = (o: string) => '<option>' + o + '</option>';
-const sel = (label: string, opts: string[], id: string) => '<label class="k3f" for="' + id + '"><span>' + label + '</span><span class="k3sel"><select id="' + id + '" name="' + label + '" required><option value="">' + contact.select + '</option>' + opts.map(opt).join('') + '</select></span></label>';
-const inp = (label: string, type: string, ph: string, id: string) => '<label class="k3f" for="' + id + '"><span>' + label + '</span><input id="' + id + '" type="' + type + '" name="' + label + '" placeholder="' + ph + '"></label>';
 const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#' + s.id]);
 ---
 <main class="k3" id="top">
@@ -159,29 +154,6 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
       <div class="kdark k3band"><div><span class="brk light">[ Join the mission ]</span><h2 class="kl2">Bring your research to orbit<i>.</i></h2></div><a class="kbtn light big" href={`${base}/contact`}>Talk to the team <b set:html={arrow}></b></a></div>
     </section>
   </article>
-)}
-
-{page === 'contact' && (
-  <section class="k3hero k3contact">
-    <div class="kdark k3cgrid">
-      <div class="k3ctx">
-        <span class="brk light">[ {contact.label} ]</span>
-        <h1 class="k3title">{contact.h}<i>.</i></h1>
-        <p set:html={L(contact.intro)} />
-      </div>
-      <form class="k3form" id="contactForm" action="#" novalidate data-ipform>
-        <Fragment set:html={contact.base.map(([l, t, ph], i) => inp(l, t, ph, `cf-b${i}`)).join('')} />
-        <Fragment set:html={sel(contact.intentLabel, talk.map(x => x.l), 'cf-intent')} />
-        <p class="k3booknote">Ready to fly a payload? <a class="ktl" href={BOOK}>Book your mission</a></p>
-        {talk.map((x, j) => (
-          <div class="ip-branch" data-intent={x.l} hidden>
-            <Fragment set:html={x.fields.map(([l, t, ph], i) => Array.isArray(t) ? sel(l, t, `cf-${j}-${i}`) : inp(l, t, ph || '', `cf-${j}-${i}`)).join('')} />
-          </div>))}
-        <label class="k3f" for="cf-msg" hidden data-msg><span>{contact.message}</span><textarea id="cf-msg" name="Message" rows="4"></textarea></label>
-        <button type="submit" class="kbtn acc big k3submit">{contact.submit} <b set:html={arrow}></b></button>
-      </form>
-    </div>
-  </section>
 )}
 
 {prod && (
