@@ -1,10 +1,5 @@
 <span class="flight-arrow" aria-hidden="true">
   <svg viewBox="0 0 48 48" focusable="false">
-    <g class="plasma" fill="none" stroke-linecap="round">
-      <path class="wake" stroke="#ffc790" stroke-width="1.3" d="M10 32 Q5 20 7 -8 M38 33 Q44 19 41 -5"/>
-      <path class="wake fine" stroke="#adceff" d="M15 21 13 -8 M32 17 34 -9 M22 11 22 -6"/>
-      <path stroke="#fff5bf" stroke-width="1.6" d="M9 31 Q15 44 24 44 T39 31"/>
-    </g>
     <path class="formation" d="M12 18 18 12H24V18L18 24V18Z M24 18 30 12H36V18L30 24V18Z M12 30 18 24H24V30L18 36V30Z M24 30 30 24H36V30L30 36V30Z"/>
   </svg>
 </span>
@@ -20,36 +15,54 @@
     overflow: hidden;
     pointer-events: none;
   }
-  svg { position: absolute; inset: 0; width: 100%; height: 100% }
-  /* The luminous bow sits just below the leading point. The wake flows upward. */
-  .flight-arrow::before {
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1 }
+  .formation {
+    transform-origin: center;
+    transform: rotate(calc(var(--heading, 0deg) + var(--ignition, 0) * var(--turn, 90deg)));
+    fill: color-mix(in srgb, currentColor, white calc(var(--ignition, 0) * 100%));
+  }
+
+  /* Two seamless tiles per layer let the light flow diagonally behind the mark. */
+  .flight-arrow::before, .flight-arrow::after {
     content: "";
     position: absolute;
-    inset: 0;
-    background: radial-gradient(ellipse 49% 87% at 50% 13%,
-      #29396b, #171326 45%, #6d1d2e 67%, #ff5514 82%, #ffcd66 91%, #ff5014 96%, #a6250c);
+    left: -30%;
+    top: -30%;
+    width: 160%;
+    height: 320%;
+    transform-origin: 50% 25%;
+    transform: rotate(-45deg);
+    opacity: var(--ignition, 0);
+    background-size: 100% 50%;
   }
-  .flight-arrow::before, .plasma { opacity: var(--ignition, 0) }
-  .wake { stroke-dasharray: 7 14 }
-  .fine { stroke-dasharray: 3 18 }
+  .flight-arrow::before {
+    background-image:
+      radial-gradient(ellipse 85% 50% at 0 55%, #54102b 25%, #e13913 47%, #ff9841 54%, #ff5118 62%, transparent 84%),
+      radial-gradient(ellipse 85% 52% at 100% 42%, #20112e 19%, #9c1b33 43%, #ff6121 55%, transparent 76%),
+      linear-gradient(#28112d, #7c1930 30%, #c02a13 58%, #28112d);
+  }
+  .flight-arrow::after {
+    background-image:
+      radial-gradient(ellipse 81% 48% at 90% 54%, transparent 38%, #ff541c99 53%, #ffb75bba 58%, transparent 71%),
+      radial-gradient(ellipse 62% 32% at 18% 36%, #ff6325a6, transparent 88%);
+  }
   :global(:is(a,button):is(:focus-visible,:active,[data-pressed])) .flight-arrow {
     --ignition: 1; --flow: running;
   }
   @media (hover: hover) {
     :global(:is(a,button):hover) .flight-arrow { --ignition: 1; --flow: running }
   }
-  .formation {
-    transform-origin: center;
-    transform: translateY(calc(var(--ignition, 0) * 3px))
-      rotate(calc(var(--heading, 0deg) + var(--ignition, 0) * var(--turn, 135deg)))
-      scale(calc(1 - var(--ignition, 0) * .18));
-    fill: color-mix(in srgb, currentColor, white calc(var(--ignition, 0) * 100%));
-  }
   @media (prefers-reduced-motion: no-preference) {
     .formation { transition: transform .56s cubic-bezier(.34,0,.16,1), fill .25s }
-    .flight-arrow::before, .plasma { transition: opacity .34s ease }
-    .wake { animation: stream .68s linear infinite; animation-play-state: var(--flow, paused) }
-    .fine { animation-duration: .48s }
-    @keyframes stream { to { stroke-dashoffset: -21 } }
+    .flight-arrow::before, .flight-arrow::after {
+      transition: opacity .34s ease;
+      animation: flow 2.6s linear infinite;
+      animation-play-state: var(--flow, paused);
+    }
+    .flight-arrow::after { animation-duration: 1.7s }
+    @keyframes flow {
+      from { transform: rotate(-45deg) translateY(-50%) }
+      to { transform: rotate(-45deg) translateY(0) }
+    }
   }
 </style>
