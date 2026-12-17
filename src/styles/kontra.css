@@ -187,17 +187,16 @@ i{font-style:normal}
 
 /* footer */
 .kfoot{margin:0 var(--fr) var(--fr);border-radius:var(--r);background:var(--ink);color:var(--fg);padding:clamp(44px,5.5vw,88px) var(--pad) 0;overflow:hidden;position:relative}
-.kfg2{display:grid;grid-template-columns:1.4fr .7fr .8fr .8fr;gap:28px}
-.kfg2 h3{font:300 clamp(24px,2.2vw,34px)/1.1 var(--disp);letter-spacing:-.03em;margin-bottom:14px}
+.kfg2{display:grid;grid-template-columns:2fr 1fr 1fr;gap:28px}
+.kfg2 h3{font:300 clamp(24px,2.2vw,34px)/1.1 var(--text);letter-spacing:-.03em;margin-bottom:14px}
 .kfg2 p{color:var(--fmut);font-size:14px;max-width:26em;margin-bottom:14px}
 .kfc{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
-.kfc .brk{margin-bottom:6px}
+.kfc .brk{font-family:var(--disp);margin-bottom:6px}
 .kfc a{color:var(--fmut);font-size:15px;transition:color .3s}
 .kfc a:hover{color:var(--fg)}
 .fst{display:inline-flex;align-items:center;gap:8px;font-size:14px}
 .fst i{width:6px;height:6px;border-radius:50%;background:var(--or);box-shadow:0 0 10px rgba(229,96,42,.6);animation:kp 2.4s ease-in-out infinite}
 @keyframes kp{50%{opacity:.35}}
-.utc{font:400 12px/1 var(--mono);letter-spacing:.08em;color:var(--fmut)}
 /* Clip the bottom quarter of the 1494 × 792 wordmark at the copyright rule. */
 .kfword{position:relative;overflow:hidden;width:min(100%,1800px);aspect-ratio:1494/594;margin:clamp(20px,3svh,40px) auto 0;color:#cdcdca;opacity:.18;line-height:0}
 .kfword svg{position:absolute;bottom:0;left:0;width:100%;height:auto;max-height:calc(100% / .75);transform:translateY(25%)}
@@ -212,6 +211,7 @@ i{font-style:normal}
   .kmg{grid-template-columns:1fr}
   .kfg{grid-template-columns:1fr}.kfg>div:first-child{position:static}
   .kfg2{grid-template-columns:1fr 1fr}
+  .kfg2>div:first-child{grid-column:1/-1}
 }
 @media(max-width:560px){.kbtn.light{display:none}.kdh{flex-direction:column;align-items:flex-start}.kqi p{padding-left:0}}
 @media(prefers-reduced-motion:reduce){
@@ -331,11 +331,6 @@ html,body{overflow-x:clip}
 @media(max-width:700px){
   /* hero copy stays readable over the photo */
   .khglow{background:linear-gradient(180deg,rgba(11,13,12,.15) 0%,rgba(11,13,12,.55) 45%,rgba(11,13,12,.85) 100%)!important;opacity:1!important}
-}
-@media(max-width:480px){
-  .kfg2{grid-template-columns:1fr 1fr!important}
-  .kfg2>div:first-child{grid-column:1/-1}
-  .kfg2 .kfc:last-child{grid-column:1/-1}
 }
 /* Founders above a row of three advisor portraits. */
 .kt2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px clamp(24px,4vw,72px)}

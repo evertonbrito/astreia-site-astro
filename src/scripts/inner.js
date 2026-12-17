@@ -47,9 +47,13 @@ if (form) {
   form.addEventListener('submit', e => e.preventDefault());
 }
 
-/* footer UTC clock */
-const clocks = [$('#futc'), $('#kutc')].filter(Boolean);
-if (clocks.length) { const tick = () => { const t = new Date().toISOString().slice(11, 19); clocks.forEach(c => { c.textContent = c.id === 'kutc' ? `UTC ${t}` : t; }); }; tick(); setInterval(tick, 1000); }
+/* Earlier site versions still show the footer clock. */
+const clock = $('#futc');
+if (clock) {
+  const tick = () => { clock.textContent = new Date().toISOString().slice(11, 19); };
+  tick();
+  setInterval(tick, 1000);
+}
 
 /* V3 product tour: one part is always shown; the view, name and description follow it */
 $$('[data-k3tour]').forEach(t => {

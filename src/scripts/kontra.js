@@ -2,9 +2,6 @@ import { gsap, ScrollTrigger, $, $$, RM, PHONE, whenReady, lenis, homeNavTop, ho
 import { initCountdown } from './countdown.js';
 import { initParallaxStory } from './parallax/story.js';
 
-/* UTC */
-{ const c = $('#kutc'); const t = () => c && (c.textContent = 'UTC ' + new Date().toISOString().slice(11, 19)); t(); setInterval(t, 1000); }
-
 /* Pin only cards that fit in the space available to their section. */
 const cards = [];
 function watchCard(card, setup) {
