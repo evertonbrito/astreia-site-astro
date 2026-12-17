@@ -379,6 +379,7 @@ html,body{overflow-x:clip}
 .advisor-logos img[src$="/uab.webp"]{
   clip-path:inset(11% 25% 54%);transform:scale(2.06) translate(-.5%,21%)
 }
+.advisor-logos:has(img[src$="/boulder.webp"]){grid-template-columns:repeat(2,1.7em)}
 .advisor-logos img[src$="/boulder.webp"]{aspect-ratio:104/94;object-fit:cover;object-position:left;filter:grayscale(1) invert(1)}
 .advisor-logos img[src$="/michigan.webp"]{aspect-ratio:122/89;object-fit:cover;object-position:left}
 @media(min-width:761px) and (orientation:portrait){
