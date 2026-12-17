@@ -37,9 +37,21 @@ function holdPanel(card, onEnter) {
 }
 // The Parallax sequence controls its own pin.
 for (const { panel, hold } of homePanels) {
-  if (hold && !PHONE && !panel.matches('.parallax-story')) holdPanel(panel);
+  if (hold && !PHONE && !panel.matches('.parallax-story') && panel.parentElement.id !== 'data') holdPanel(panel);
 }
 initParallaxStory(watchCard);
+// Meet Parallax: the page holds while the scroll walks through the three layers (Space Lab, Ground Lab, Parallax), both ways.
+{
+  const card = $('#data > .ksec'), steps = $$('#data [data-step]');
+  if (card && steps.length && !PHONE) watchCard(card, pin => pin && ScrollTrigger.create({
+    ...pin,
+    end: () => '+=' + Math.round(innerHeight * 1.8),
+    onUpdate: s => {
+      const i = Math.min(steps.length - 1, Math.floor(s.progress * steps.length * .999));
+      if (steps[i].getAttribute('aria-pressed') !== 'true') steps[i].click();
+    },
+  }));
+}
 
 /* the loop: pinned frame drives our real-time 3D (loop3d.js) through 7 steps, both ways */
 {

@@ -1174,3 +1174,14 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
   .khome #team>.kt2{padding-top:var(--view-top)}
 }
 @media(max-width:760px){.khome #loop{padding-inline:var(--fr)}.khome #loop .kline{border-radius:var(--r);overflow:hidden}}
+/* Meet Parallax: one layer in focus at a time; all content stays, the rest steps back */
+#data .data-routes [data-route]:not(:last-child){opacity:0;transition:opacity .35s}
+#data .data-routes [data-route]:last-child{opacity:1;transition:opacity .35s}
+#data .layers [data-plate]{transition:opacity .45s ease}
+#data[data-layer="0"] .layers [data-plate]:not([data-plate="0"]),
+#data[data-layer="1"] .layers [data-plate]:not([data-plate="1"]),
+#data[data-layer="2"] .layers [data-plate]:not([data-plate="2"]){opacity:.28}
+#data .layer-heading[aria-pressed=false]+.layer-copy{opacity:.32;transition:opacity .35s}
+#data .layer-heading[aria-pressed=true]+.layer-copy{opacity:1;transition:opacity .35s}
+@media(min-width:761px){#data .view-code{display:none}}
+@media(max-width:760px){#data .layers [data-plate]{opacity:1!important}}
