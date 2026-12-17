@@ -126,7 +126,7 @@ export const team = {
       bio: 'Former NASA astronaut and payload specialist on Space Shuttle Columbia’s STS-50 mission (1992), where he conducted protein crystal growth experiments in orbit. Led ISS protein crystallization studies and developed spaceflight hardware and protein technologies commercialized through biotech ventures. Brings decades of experience in structural biology and drug discovery to Astreia’s mission of advancing pharmaceutical research in microgravity.',
       links: [['STS-50 — NASA', 'https://www.nasa.gov/mission/sts-50/'], ['Biotech ventures — UAB', 'https://www.uab.edu/cas/news/arts-sciences-magazine/seeds-of-success']] },
     { name: 'Dr. Iain Boyd', role: 'Advisor', photo: '/inner/company/iain-boyd.webp',
-      specialty: 'CU Boulder professor who studies hypersonic flight',
+      specialty: 'Hypersonic reentry expert, CU Boulder',
       affiliations: [boulder, michigan],
       bio: 'Iain Boyd co-developed MONACO with Stefan Dietrich to simulate how gas molecules move and collide around spacecraft in the thin upper atmosphere. A professor of aerospace engineering at the University of Colorado Boulder, Boyd also led ACCESS, a NASA-funded institute studying how heat shields protect spacecraft during atmospheric entry. He brings that expertise to Astreia as it develops Thor to return research samples from orbit.',
       links: [['Faculty profile — CU Boulder', 'https://www.colorado.edu/aerospace/iain-boyd'], ['ACCESS research institute', 'https://www.colorado.edu/engineering/2021/03/30/cu-boulder-lead-new-15m-nasa-space-tech-research-institute']] },

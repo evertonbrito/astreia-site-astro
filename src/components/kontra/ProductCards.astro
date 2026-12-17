@@ -119,9 +119,18 @@ const products = [
     }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .product { transition: flex-grow .68s var(--ease) }
-    img { transition: filter .55s ease }
-    .arrow { transition: background .4s var(--ease) }
+    .product {
+      --card-ease: cubic-bezier(.42, 0, .34, 1);
+      transition: flex-grow 1.05s var(--card-ease);
+    }
+    img { transition: filter .85s var(--card-ease) }
+    .arrow { transition: background-color .65s var(--card-ease) }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    /* Keep the row from closing while the pointer crosses the gap between cards. */
+    .product-cards:not(:has(.product:is(:hover, :focus-visible, [data-pressed]))) :is(.product, img, .arrow) {
+      transition-delay: 70ms;
+    }
   }
   @media (min-width: 761px) and (orientation: landscape) {
     .product-cards { --active-grow: 3.1 }
