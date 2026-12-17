@@ -188,7 +188,7 @@ function reveal(el) {
     return;
   }
   const heading = el.matches('h1,h2,.kbig,.knx-name .kl2');
-  const sequence = el.matches('.kproof, .kedge, .kt2b, .kfg2');
+  const sequence = el.matches('.kproof, .product-cards, .kt2b, .kfg2');
   const items = sequence ? [...el.children] : [el];
   const picture = el.matches('.kpimg,.kwb-img,.kvst,.kt2f,.k3person,.k3advc,.kpimg2,.klsw');
   const frame = el.closest('#loop, [data-cover]');
@@ -255,7 +255,7 @@ function revealSections() {
   const targets = $$([
     '[data-k]', '.kback>*', '.ksec>.brk', '.kintro>.kmsub', '.kintro>.kbtn', '.khead .brk',
     '.khead .khr1', '.khead .khr', '.khead h2', '.khead h1', '.klsw', '.mission-footer',
-    '.kpl', '.kpimg', '#platform .kptx', '.kvst', '.kasr', '.kt2h>.brk', '.kt2h>.kbtn', '.kt2b',
+    '.kpimg', '.kvst', '.kasr', '.kt2h>.brk', '.kt2h>.kbtn', '.kt2b',
     '.knx-top', '.knx-name>*', '.kcd', '.knx-line', '.kcxl', '.kcta .kbtns', '.kctap', '.kfg2',
     '.k3sec>.brk', '.k3storyin>*', '.k3read>*', '.k3prose>*', '.k3rh>*', '.k3sign', '.k3person',
     '.k3alumni>li', '.k3advc', '.kpost>*', '.k3band', '.bk-head', '.bk-step-s:not([hidden])>h2',

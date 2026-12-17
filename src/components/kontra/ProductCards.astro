@@ -1,0 +1,145 @@
+---
+const products = [
+  { name: 'Tessera', role: 'Autonomous orbital lab', image: '/assets/o/tessera-new.webp', href: '/v3/tessera' },
+  { name: 'Thor', role: 'Reusable return vehicle', image: '/assets/o/thor-new.webp', href: '/v3/thor' },
+  { name: 'Parallax', role: 'Orbital data platform', image: '/assets/parallax/product.webp', href: '#data' },
+];
+---
+<section id="products" data-cover aria-labelledby="products-label">
+  <div class="ksec">
+    <div class="khead">
+      <div>
+        <span class="brk" id="products-label">[ Products ]</span>
+        <h2 class="kl2">Up. Run. Home<i>.</i></h2>
+      </div>
+      <p class="khr1">Thor carries samples to Tessera and back. Parallax compares results from orbit with those from Earth.</p>
+    </div>
+    <div class="product-cards" data-k>
+      {products.map(({ name, role, image, href }, i) => (
+        <a class="product" href={href}>
+          <span class="number" aria-hidden="true">[ 0{i + 1} ]</span>
+          <div class="visual">
+            <img src={image} alt="" loading="lazy" decoding="async" />
+          </div>
+          <div class="caption">
+            <h3>{name}</h3>
+            <p>{role}</p>
+          </div>
+          <span class="arrow" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M4 16 16 4M4 4h12v12"/>
+            </svg>
+          </span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  // Touch browsers can defer :active until the finger lifts. Keep native taps and scrolling.
+  for (const card of document.querySelectorAll<HTMLAnchorElement>('#products .product')) {
+    card.addEventListener('pointerdown', event => {
+      if (event.pointerType === 'touch') card.setAttribute('data-pressed', '');
+    });
+    const release = () => card.removeAttribute('data-pressed');
+    card.addEventListener('pointerup', release);
+    card.addEventListener('pointercancel', release);
+  }
+</script>
+
+<style>
+  .product-cards {
+    display: flex;
+    flex: 1 0 auto;
+    gap: clamp(10px, 1vw, 16px);
+    min-height: clamp(320px, 30vw, 510px);
+  }
+  .product {
+    --inset: clamp(18px, 2vw, 32px);
+    flex: 1 1 0px;
+    min-width: 0;
+    min-height: 0;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: var(--inset);
+    background: var(--bone2);
+    border-radius: var(--r);
+    outline-offset: -3px;
+    overflow: hidden;
+  }
+  .product:focus-visible { outline: 2px solid #b8441a }
+  .number { font: 400 12px/1.3 var(--mono); color: var(--mut); letter-spacing: .04em }
+  .visual {
+    grid-column: 1 / -1;
+    position: relative;
+    align-self: stretch;
+    margin-block: 12px;
+  }
+  img {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 82%;
+    height: 92%;
+    object-fit: contain;
+    filter: grayscale(var(--gray, 1)) drop-shadow(0 14px 12px rgb(11 13 12 / .12));
+  }
+  .product:first-child img { width: 100% }
+  .caption h3 { font: 300 clamp(26px, 3.15vw, 56px)/1 var(--disp); letter-spacing: -.045em }
+  .caption p { margin-top: 8px; color: var(--mut); font-size: clamp(14px, 1.12vw, 18px); line-height: 1.3 }
+  .arrow {
+    width: clamp(34px, 3vw, 48px);
+    aspect-ratio: 1;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    background: var(--accent, var(--bone));
+  }
+  .arrow svg { width: 44% }
+  .product:is(:focus-visible, [data-pressed]) {
+    --gray: 0;
+    --accent: var(--or);
+    flex-grow: 1.65;
+  }
+  @media (hover: hover) {
+    .product-cards:not(:has(:focus-visible)) .product:hover {
+      --gray: 0;
+      --accent: var(--or);
+      flex-grow: 1.65;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .product { transition: flex-grow .68s var(--ease) }
+    img { transition: filter .55s ease }
+    .arrow { transition: background .4s var(--ease) }
+  }
+  @media (max-width: 970px) {
+    .arrow { grid-area: 1 / 2 }
+    .caption { grid-column: 1 / -1 }
+  }
+  @media (min-width: 600px) and (max-aspect-ratio: 1/1), (min-width: 600px) and (max-width: 760px) {
+    .product-cards { flex-direction: column; flex-basis: 570px }
+    .product {
+      grid-template-columns: 32% 1fr auto;
+      grid-template-rows: 1fr auto;
+      column-gap: 3vw;
+    }
+    .number { align-self: start }
+    .visual { grid-area: 1 / 2 / 3 / 3; margin: 0 }
+    .caption { grid-area: 2 / 1 }
+    .caption h3 { font-size: 4.2vw }
+    .arrow { grid-area: 2 / 3 }
+  }
+  @media (max-width: 599px) {
+    .product-cards { flex-direction: column; height: clamp(740px, 210vw, 1120px) }
+    .product { grid-template-rows: 1fr auto; position: relative }
+    .number { position: absolute; inset: var(--inset) auto auto var(--inset); font-size: 11px }
+    .visual { margin: 10px 6% }
+    .caption { grid-column: 1 }
+    .caption p { margin-top: 4px }
+    .arrow { grid-area: 2 / 2 }
+  }
+</style>

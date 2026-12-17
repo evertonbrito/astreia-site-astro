@@ -35,44 +35,11 @@ function holdPanel(card, onEnter) {
     end: () => '+=' + Math.round(innerHeight * (innerWidth < 1101 || innerHeight < 700 ? .3 : .35))
   }));
 }
-// Products and the Parallax sequence drive their own pins.
+// The Parallax sequence controls its own pin.
 for (const { panel, hold } of homePanels) {
-  if (hold && !PHONE && !panel.matches('.kpin, .parallax-story')) holdPanel(panel);
+  if (hold && !PHONE && !panel.matches('.parallax-story')) holdPanel(panel);
 }
 initParallaxStory(watchCard);
-
-/* platform tabs */
-{
-  const b = $$('.kplist button'), im = $$('.kpimg img'), tx = $$('.kpi');
-  const show = i => { if (!st) $('.kplist')?.style.setProperty('--p', b.length > 1 ? i / (b.length - 1) : 0); b.forEach((x, j) => x.classList.toggle('on', i === j)); im.forEach((x, j) => x.classList.toggle('on', i === j)); tx.forEach((x, j) => x.classList.toggle('on', i === j)); };
-  const byId = id => { const i = b.findIndex(x => x.parentElement.id === id); if (i > -1) show(i); };
-  $$('a[href="#thor"], a[href="#tessera"]').forEach(a => a.addEventListener('click', () => byId(a.getAttribute('href').slice(1))));
-  /* the card holds still while the page scrolls: Tessera first, then Thor, both ways */
-  let st = null;
-  const card = $('#platform .kpin');
-  watchCard(card, pin => {
-    if (!pin) {
-      st = null;
-      return ScrollTrigger.create({ trigger: card, start: 'top 60%', end: 'bottom 60%', onUpdate: x => {
-        show(Math.min(b.length - 1, Math.floor(x.progress * b.length)));
-        $('.kplist').style.setProperty('--p', x.progress.toFixed(3));
-      } });
-    }
-    st = ScrollTrigger.create({
-      ...pin, end: () => '+=' + Math.round(innerHeight * .9 * (b.length - 1)),
-      onUpdate: s => {
-        show(Math.round(s.progress * (b.length - 1)));
-        $('.kplist').style.setProperty('--p', s.progress.toFixed(3));
-      }
-    });
-    return st;
-  });
-  const go = i => {
-    if (st && st.end > st.start) lenis.scrollTo(st.start + (st.end - st.start) * i / Math.max(1, b.length - 1));
-    show(i);
-  };
-  b.forEach((x, i) => { x.addEventListener('click', () => go(i)); });
-}
 
 /* the loop: pinned frame drives our real-time 3D (loop3d.js) through 7 steps, both ways */
 {

@@ -4,6 +4,7 @@ import KNav from '../components/kontra/KNav.astro';
 import KFoot from '../components/kontra/KFoot.astro';
 import MissionFrame from '../components/kontra/MissionFrame.astro';
 import MissionDrawing from '../components/kontra/MissionDrawing.astro';
+import ProductCards from '../components/kontra/ProductCards.astro';
 import OrbitalData from '../components/kontra/OrbitalData.astro';
 import ParallaxStory from '../components/kontra/ParallaxStory.astro';
 import { missions } from '../content/missions.js';
@@ -12,7 +13,6 @@ import { missions } from '../content/missions.js';
 import Kontra from '../layouts/Kontra.astro';
 import word from '../../public/assets/logo-word.svg?raw';
 
-const products = [['Thor', '#thor'], ['Tessera', '#tessera']];
 const versions = [['V1', '/anterior'], ['V2', '/'], ['V3', '/v3']];
 const JOIN = '/v3/contact';
 const BOOK = '/v3/book';
@@ -45,7 +45,6 @@ const proof = [
   ['Electronics', 'Semiconductor crystals that grow more ordered.'],
   ['Optics', 'Fibers and lenses with fewer defects.'],
 ]
-const edge = [['01', 'No crew on board', 'Robots and AI run the lab around the clock.'], ['02', 'Results come home', 'Thor brings the samples back to Earth.'], ['03', 'Built to repeat', 'A reusable loop, flight after flight.']];
 const seaLevel = 530;
 // The hull extends 20 units below the deck. Leave room for the wave crests.
 const recoveryDeck = seaLevel - 23;
@@ -59,10 +58,6 @@ const market = [
   ['$6B', 'In-space manufacturing market expected by 2034, up from $1.5B in 2025.', 'Fortune Business Insights, 2026'],
   ['90 h', 'Crew time per year NASA first set aside for commercial work on the ISS.', 'NASA, 2019'],
   ['$130k', 'Price of one hour of ISS crew time at NASA’s full-value rate.', 'NASA, 2021'],
-];
-const platform = [
-  { id: 'tessera', k: 'Tessera', tag: 'The lab', title: 'AI-Powered Manufacturing Space Station', img: '/assets/o/tessera-new.webp', d: 'An autonomous station that manufactures in orbit. Robots handle the work, AI runs the operation, and no one has to be on board.', specs: [['Crew', 'None'], ['Operation', '24/7'], ['Dock', 'Universal']], link: 'Explore Tessera' },
-  { id: 'thor', k: 'Thor', tag: 'The ride home', title: 'Reusable Orbital Return Vehicle', img: '/assets/o/thor-new.webp', d: 'A reusable vehicle that carries payloads up, docks with Tessera and brings the results back to Earth, flight after flight.', specs: [['Payload', '50 kg'], ['Recovery', 'Ocean'], ['Design', 'Reusable']], link: 'Explore Thor' },
 ];
 const why = [
   { t: 'Bigger crystals', k: 'Crystal growth', img: '/assets/o/crystal.webp', alt: 'Crystal cluster, illustrative render',
@@ -192,35 +187,7 @@ const arrow = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 4
   </div>
 </section>
 
-<!-- HOW IT WORKS -->
-<section id="how-it-works" data-cover>
-  <div class="ksec kloophead">
-    <span class="brk">[ How it works ]</span>
-    <div class="khead tight"><h2 class="kxl" data-k>Up. Run. Home<i>.</i></h2><p class="khr1">Two vehicles, one loop. Thor makes the trip, Tessera does the work.</p></div>
-    <ol class="kedge" data-k>{edge.map(([n, k, d]) => <li><span class="brk">{n}</span><b>{k}</b><span>{d}</span></li>)}</ol>
-  </div>
-</section>
-
-<!-- 4 TESSERA · 5 THOR -->
-<section class="kplat" id="platform" data-cover>
-  <div class="kpin">
-    <div class="kpg">
-      <div class="kpl">
-      <span class="brk dk">[ Products ]</span>
-      <ol class="kplist" role="tablist" style="--p:0"><span class="kptrack" aria-hidden="true"><i></i></span>{platform.map((p, i) => <li id={p.id}><button role="tab" class={i === 0 ? 'on' : ''} data-i={i}><span class="kpk">{p.k}</span></button></li>)}</ol>
-      </div>
-      <div class="kpimg">{platform.map((p, i) => <img src={p.img} alt={p.k} class={i === 0 ? 'on' : ''} loading="lazy">)}</div>
-      <div class="kptx">{platform.map((p, i) => (
-        <div class={`kpi ${i === 0 ? 'on' : ''}`}>
-          <h3 class="kl2 dk kpit">{p.title}<i>.</i></h3>
-          <p>{p.d}</p>
-          <dl class="kspecs">{p.specs.map(([k, x]) => <div><dt>{k}</dt><dd>{x}</dd></div>)}</dl>
-          <div class="kpm"><a class="kbtn kexp" href={`/v3/${p.id}`}>{p.link} <b set:html={arrow}></b></a></div>
-        </div>
-      ))}</div>
-    </div>
-  </div>
-</section>
+<ProductCards />
 
 <!-- 6 APPLICATIONS: why orbit (evidence) + one lab, many fields -->
 <section id="evidence" data-cover>
