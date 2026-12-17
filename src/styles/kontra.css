@@ -832,16 +832,30 @@ html body #platform .kplat .kpimg img,html body #platform .kpimg img{filter:drop
 .kvh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 /* Mission windows and the current date share a proportional UTC axis. */
 .knx-line{position:relative;flex:none;padding:24px 0 44px}
-.knx-track{position:relative;height:1px;background:var(--line)}
-.knx-done{position:absolute;inset:0 auto 0 0;width:calc(var(--f,0) * 100%);background:linear-gradient(90deg,transparent,var(--or))}
+.knx-track{--today-x:calc(var(--f,0) * 100%);position:relative;height:1px;background:var(--line)}
+.knx-done{position:absolute;inset:0 auto 0 0;width:var(--today-x);background:linear-gradient(90deg,transparent,var(--or))}
 .knx-now{position:absolute;inset:0;z-index:1}
 .knx-now::before,.knx-flights li::before{
   content:"";position:absolute;top:50%;width:9px;height:9px;border-radius:50%;transform:translate(-50%,-50%)
 }
-.knx-now::before{left:calc(var(--f,0) * 100%);background:var(--or);box-shadow:0 0 0 4px rgba(229,96,42,.18),0 0 14px rgba(229,96,42,.6)}
+.knx-now::before{left:var(--today-x);background:var(--or);box-shadow:0 0 0 4px rgba(229,96,42,.18),0 0 14px rgba(229,96,42,.6)}
 .knx-now::after{
-  content:"Today";position:absolute;left:clamp(20px,calc(var(--f,0) * 100%),100% - 20px);bottom:12px;
+  content:"Today";position:absolute;left:clamp(20px,var(--today-x),100% - 20px);bottom:12px;
   transform:translateX(-50%);font:300 10px/1 var(--text);letter-spacing:.14em;text-transform:uppercase
+}
+@media(prefers-reduced-motion:no-preference){
+  .knx-now::after{bottom:18px}
+  .knx-track::before,.knx-track::after{
+    content:"";position:absolute;left:var(--today-x);top:50%;pointer-events:none;
+    width:38px;height:38px;border-radius:50%;border:1.5px solid var(--or);
+    background:rgba(229,96,42,.12);animation:knx-radar 2.8s linear infinite
+  }
+  .knx-track::after{animation-delay:-1.4s}
+  @keyframes knx-radar{
+    0%{transform:translate(-50%,-50%) scale(.22);opacity:0}
+    10%{opacity:.9}
+    100%{transform:translate(-50%,-50%) scale(1);opacity:0}
+  }
 }
 .knx-year,.knx-flights li>div{
   position:absolute;top:12px;white-space:nowrap;
