@@ -243,6 +243,11 @@ const fields = [
     return t && t !== 'none' ? new DOMMatrix(t).a : 1;
   }
   function frameCamera() {
+    if (section.hasAttribute('data-overview') && wide.matches && !detail.open) {
+      drawing.style.transform = 'translate(0px,0px) scale(1)';
+      section.style.setProperty('--cam-s', '1');
+      return;
+    }
     if (!wide.matches || detail.open) {
       drawing.style.transform = '';
       section.style.removeProperty('--cam-s');
@@ -262,6 +267,8 @@ const fields = [
     section.style.setProperty('--cam-s', String(s));
   }
   new ResizeObserver(() => frameCamera()).observe(stack);
+  // The scroll opens on the whole stack (data-overview), then zooms into each layer.
+  new MutationObserver(() => frameCamera()).observe(section, { attributes:true, attributeFilter:['data-overview'] });
   wide.addEventListener('change', frameCamera);
   requestAnimationFrame(() => { frameCamera(); requestAnimationFrame(() => section.setAttribute('data-camera', '')); });
 
@@ -335,6 +342,7 @@ const fields = [
     const selected = layer === '0' ? `sample-${field}`
       : layer === '1' ? (inspect ? 'inspect' : 'slide') : (action || 'compare');
     hideHint();
+    section.removeAttribute('data-overview');
     section.dataset.layer = layer;
     if (detail.open) frameLayer(Number(layer));
     section.dataset.field = field;
