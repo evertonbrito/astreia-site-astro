@@ -1177,9 +1177,11 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
 #data .data-routes [data-route]:not(:last-child){opacity:0;transition:opacity .35s}
 #data .data-routes [data-route]:last-child{opacity:1;transition:opacity .35s}
 #data .layers [data-plate]{transition:opacity .45s ease}
-#data[data-layer="0"] .layers [data-plate]:not([data-plate="0"]),
-#data[data-layer="1"] .layers [data-plate]:not([data-plate="1"]),
-#data[data-layer="2"] .layers [data-plate]:not([data-plate="2"]){opacity:.28}
+/* inactive layers stay crisp: a lighter ink in the same filter pass (no group opacity, which re-rasterised and softened the drawing) */
+#data .layers:not([data-detail]) [data-plate] image{transition:filter .45s ease}
+#data[data-layer="0"] .layers:not([data-detail]) [data-plate]:not([data-plate="0"]) image,
+#data[data-layer="1"] .layers:not([data-detail]) [data-plate]:not([data-plate="1"]) image,
+#data[data-layer="2"] .layers:not([data-detail]) [data-plate]:not([data-plate="2"]) image{filter:brightness(.75) contrast(2) opacity(.42)}
 #data .layer-heading[aria-pressed=false]+.layer-copy{opacity:.32;transition:opacity .35s}
 #data .layer-heading[aria-pressed=true]+.layer-copy{opacity:1;transition:opacity .35s}
 @media(min-width:761px){#data .view-code{display:none}}
