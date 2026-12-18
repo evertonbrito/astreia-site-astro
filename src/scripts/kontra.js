@@ -40,19 +40,18 @@ initParallaxStory(watchCard);
 // Meet Parallax: the page holds while the scroll walks through the three layers (Space Lab, Ground Lab, Parallax), both ways.
 {
   const card = $('#data > .ksec'), steps = $$('#data [data-step]');
-  if (card && steps.length && !PHONE) watchCard(card, pin => (card.parentElement.toggleAttribute('data-overview', !!pin), pin && ScrollTrigger.create({
-    ...pin,
-    end: () => '+=' + Math.round(innerHeight * 2.4),
-    // Stop 0 shows the whole stack; stops 1-3 zoom into each layer.
-    onUpdate: s => {
-      const n = steps.length + 1, i = Math.min(n - 1, Math.floor(s.progress * n * .999));
-      const step = steps[Math.max(0, i - 1)], sec = card.parentElement;
-      if (i === 0 && sec.hasAttribute('data-overview')) return;
-      if (step.getAttribute('aria-pressed') !== 'true' || i === 0) step.click();
-      if (i === 0) sec.setAttribute('data-overview', '');
-      else sec.removeAttribute('data-overview');
-    },
-  })));
+  if (card && steps.length && !PHONE) watchCard(card, pin => {
+    const sec = card.parentElement, send = p => sec.dispatchEvent(new CustomEvent('data-camera', { detail: p }));
+    if (!pin) return send(null);
+    const st = ScrollTrigger.create({
+      ...pin,
+      end: () => '+=' + Math.round(innerHeight * 2.4),
+      // The scroll drives the camera directly: whole stack first, then each layer, both ways.
+      onUpdate: s => send(s.progress),
+    });
+    send(st.progress);
+    return st;
+  });
 }
 
 /* the loop: pinned frame drives our real-time 3D (loop3d.js) through 7 steps, both ways */

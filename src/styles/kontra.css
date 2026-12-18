@@ -1233,3 +1233,5 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
   html #data[data-overview] :is(.layer-title,article){opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s}
   html #data[data-overview] .layer-heading[aria-pressed=true]+.layer-copy{opacity:0;visibility:hidden}
 }
+/* While the pinned scroll drives the camera it follows the scroll directly, without a CSS lag. */
+@media(min-width:761px) and (orientation:landscape){html #data[data-scrub] .drawing{transition:none}}
