@@ -183,3 +183,13 @@
   .knav,.knav *,.knav::before,.kpreview-stage::before{animation:none!important;transition:none!important}
 }
 html.nav-locked,html.nav-locked body{overflow:hidden}
+/* Over a dark section the open menu stays dark: bar, sheet and type follow the section. */
+@media(min-width:761px){
+  .knav.over-dark.expanded{color:var(--fg);--book-border:#656765}
+  .knav.over-dark.expanded::before{background-color:var(--section-bg,#0b0d0c)}
+  .knav.over-dark.expanded .kbrand img{filter:none}
+  .knav.over-dark .ksheet{background:var(--section-bg,#0b0d0c);color:var(--fg);box-shadow:0 1px 0 rgb(255 255 255/8%)}
+  .knav.over-dark .kcolumn a{color:var(--fg)}
+  .knav.over-dark .kcolumn a:is(:hover,:focus-visible){color:var(--or)}
+  .knav.over-dark .kcolumn>span{color:rgb(255 255 255/56%)}
+}
