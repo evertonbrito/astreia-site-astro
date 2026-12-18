@@ -221,10 +221,21 @@ const fields = [
   routes.append(links[0].link);
 
   const hint = drawing.querySelector<HTMLElement>('.action-hint')!;
-  let scrolled = 0;
+  let scrolled = 0, settle = 0;
+  // While the scroll moves the camera, hints wait. Once it stops, the control under
+  // a still cursor gets its hint, so a hover that began mid-scroll is not lost.
+  function pauseHints() {
+    scrolled = performance.now();
+    hideHint();
+    clearTimeout(settle);
+    settle = window.setTimeout(() => {
+      const under = section.querySelector<SVGGElement>('[data-action]:hover');
+      if (under) showHint(under);
+    }, 250);
+  }
   function showHint(control: SVGGElement) {
     // Plates slide under a still cursor while the scroll moves the camera: no hints then.
-    if (performance.now() - scrolled < 500) return;
+    if (performance.now() - scrolled < 230) return;
     const box = control.querySelector('.target')!.getBoundingClientRect();
     const bounds = drawing.getBoundingClientRect();
     hint.textContent = control.getAttribute('aria-label');
@@ -309,14 +320,15 @@ const fields = [
     const p = (event as CustomEvent<number | null>).detail;
     if (p === null || !wide.matches) { scrub = -1; section.removeAttribute('data-scrub'); frameCamera(); return; }
     section.setAttribute('data-scrub', '');
-    scrolled = performance.now();
-    hideHint();
+    const before = drawing.style.transform;
     scrub = Math.min(3, Math.max(0, p * 3.4 - .2));
     const stop = Math.round(scrub);
     const layer = String(Math.max(0, stop - 1));
     if (section.dataset.layer !== layer) select(layer);
     section.toggleAttribute('data-overview', stop === 0);
     if (!detail.open) showScrub();
+    // Scroll that leaves the camera still (it rests at each layer) keeps hover working.
+    if (drawing.style.transform !== before) pauseHints();
   });
   new ResizeObserver(() => { stops = []; cams = []; frameCamera(); }).observe(stack);
   wide.addEventListener('change', () => { stops = []; cams = []; frameCamera(); });
