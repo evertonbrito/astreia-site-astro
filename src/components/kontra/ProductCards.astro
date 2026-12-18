@@ -4,7 +4,7 @@ import ParallaxDemo from './ParallaxDemo.astro';
 const products = [
   { name: 'Thor', role: 'Reusable return vehicle', image: '/assets/o/thor-new.webp', href: '/v3/thor' },
   { name: 'Tessera', role: 'Autonomous orbital lab', image: '/assets/o/tessera-new.webp', href: '/v3/tessera' },
-  { name: 'Parallax', role: 'Orbital data platform', image: '/assets/parallax/overview.webp', href: '#data' },
+  { name: 'Parallax', role: 'Orbital data platform', href: '#data' },
 ];
 ---
 <section id="products" data-cover aria-labelledby="products-label">
@@ -21,8 +21,8 @@ const products = [
         <article class="product">
           <span class="number" aria-hidden="true">[ 0{i + 1} ]</span>
           <div class="visual">
-            {name === 'Parallax' ? <ParallaxDemo image={image} /> :
-              <img data-product={name} src={image} alt="" loading="lazy" decoding="async" />}
+            {image ? <img data-product={name} src={image} alt="" loading="lazy" decoding="async" /> :
+              <ParallaxDemo />}
           </div>
           <div class="caption">
             <h3><a href={href} aria-describedby={`product-${i}`}>{name}</a></h3>
@@ -143,8 +143,13 @@ const products = [
     .arrow { grid-area: 1 / 2 }
     .caption { grid-column: 1 / -1 }
   }
+  /* Leave room for the workspace's own mobile navigation in the stacked layout. */
+  @media (max-width: 760px), (orientation: portrait) {
+    .product-cards { flex-direction: column }
+    .product { flex-basis: clamp(198px, 30vw, 330px) }
+    .product:last-child { flex-basis: clamp(420px, 64svh, 550px) }
+  }
   @media (min-width: 600px) and (max-aspect-ratio: 1/1), (min-width: 600px) and (max-width: 760px) {
-    .product-cards { flex-direction: column; flex-basis: 570px }
     .product {
       grid-template-columns: 32% 1fr auto;
       grid-template-rows: 1fr auto;
@@ -157,12 +162,12 @@ const products = [
     .arrow { grid-area: 2 / 3 }
   }
   @media (max-width: 599px) {
-    .product-cards { flex-direction: column; height: clamp(740px, 210vw, 1120px) }
-    .product { grid-template-rows: 1fr auto }
+    .product { grid-template-rows: 1fr auto; min-height: clamp(240px, 68vw, 365px) }
     .number { position: absolute; inset: var(--inset) auto auto var(--inset) }
     .visual { margin: 10px 6% }
     .caption { grid-column: 1 }
     .caption p { margin-top: 4px }
     .arrow { grid-area: 2 / 2 }
+    .product:last-child .visual { margin: 22px 0 12px }
   }
 </style>
