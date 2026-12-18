@@ -10,7 +10,7 @@ const chapters = [
   {
     title: 'One pair. Two environments.',
     lines: [
-      'Both crystals in pair A start at 20 µm.',
+      'In this simulation, both crystals in pair A start at 20 µm.',
       'We measure both crystals every hour for six hours.',
     ],
   },
@@ -30,20 +30,12 @@ const chapters = [
   },
 ];
 ---
-<section id="parallax" data-cover aria-label="Parallax · Simulated comparison of crystal growth on Earth and in orbit">
+<section id="parallax" data-cover aria-label="Simulated crystal growth on Earth and in orbit">
   <div class="kdark parallax-story">
     <div class="story-frame">
-      <header class="story-label">
-        <span>Parallax <i>/</i> Simulated data</span>
-        <span class="story-count" aria-hidden="true"><b>01</b> / 08</span>
-      </header>
+      <span class="story-count" aria-hidden="true"><b>01</b> / 08</span>
       <div class="story-view">
-        <canvas class="story-stage" aria-hidden="true"></canvas>
-      </div>
-      <div class="story-tools" hidden>
-        <span>Drag to rotate</span>
-        <button type="button" aria-pressed="false">Show H</button>
-        <button type="button">Reset</button>
+        <canvas class="story-stage" aria-label="Sucrose" aria-hidden="true" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"></canvas>
       </div>
       <div class="story-copy">
         {chapters.map(({ title, lines }) => (
@@ -62,41 +54,31 @@ const chapters = [
   </div>
 </section>
 <style>
-  /* Keep the shared .kdark surface at the handoff to The Team. */
-  #parallax .parallax-story { --cin: 0px; box-shadow: 0 0 0 1px var(--ink); padding-block: 0; overflow: clip }
-  .story-frame { background: #000; padding: var(--view-top) var(--edge) 6svh; color: var(--fg) }
-  .story-label, .story-tools { font: 400 11px/1.35 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #a5aba9 }
-  .story-label { display: flex; justify-content: space-between; align-items: center }
-  .story-label i { font-style: normal; color: #666; padding-inline: .65em }
-  .story-label b { font-weight: inherit; color: #ffb967 }
+  /* The navbar samples the outer panel. The drawing shares that surface. */
+  #parallax .parallax-story { --cin: 0px; background: #000; box-shadow: 0 0 0 1px #000; padding-block: 0; overflow: clip }
+  .story-frame { padding: var(--view-top) var(--edge) 6svh; color: var(--fg) }
+  .story-count { font: 300 10px/1.35 var(--disp); letter-spacing: .06em; color: #a5aba9; font-variant-numeric: tabular-nums }
+  .story-count b { font-weight: inherit; color: #ffb967 }
   .story-count, .story-view, .story-still { display: none }
-  .story-copy { text-align: center; text-wrap: balance }
-  h2 { font: 300 clamp(22px, 2.15vw, 38px)/1.12 var(--disp); letter-spacing: -.04em; margin-bottom: .45em }
-  figcaption { font: 300 clamp(15px, 1.1vw, 19px)/1.45 var(--text); color: #c5cac9; max-width: 46em; margin: auto }
+  .story-copy { text-align: right; text-wrap: balance }
+  h2 { font: 300 clamp(16px, min(1.42vw, 2.5svh), 24px)/1.2 var(--disp); letter-spacing: -.035em; margin-bottom: .35em }
+  figcaption { font: 300 clamp(13px, .92vw, 15px)/1.4 var(--text); color: #b9bfbd; max-width: 32em; margin-left: auto }
   .story-chapter { padding: 4svh 0 }
   figure + figure { margin-top: 1em }
   [data-stills] .story-still { display: block; width: 100%; height: min(52svh, 52vw); margin-block: 1.5em }
   #parallax [data-animated] { height: 100dvh; min-height: 100svh; contain: layout paint }
   [data-animated] .story-frame {
-    height: 100%; padding: max(var(--view-top), 11svh) 0 clamp(22px, 5svh, 72px);
-    display: grid; grid-template-rows: auto minmax(0,1fr) auto; position: relative;
+    height: 100%; padding: calc(var(--view-top) + 1.5svh) 0 max(3.6svh, 20px, env(safe-area-inset-bottom));
+    display: grid; grid-template-rows: auto minmax(0,1fr) auto;
   }
-  [data-animated] .story-label { margin: 1.2svh var(--edge) 0 }
-  [data-animated] .story-count { display: inline }
-  [data-animated] .story-view { display: block; position: relative; margin: 0 3vw }
+  [data-animated] .story-count { display: block; justify-self: end; margin-right: var(--edge) }
+  [data-animated] .story-view { display: block; position: relative; margin: 0 var(--edge) 1svh }
   .story-stage { position: absolute; inset: 0; width: 100%; height: 100% }
   .story-stage.rotatable { touch-action: pan-y pinch-zoom; cursor: grab }
   .story-stage.rotatable:active { cursor: grabbing }
-  .story-tools {
-    position: absolute; right: var(--edge); bottom: clamp(22px, 5svh, 72px);
-    font-size: 10px; text-align: right;
-  }
-  .story-tools span { display: block; color: #939a99 }
-  .story-tools button { color: #d9dcdb; text-transform: inherit; padding-block: 10px; letter-spacing: inherit }
-  .story-tools button + button { margin-left: 14px }
-  .story-tools button:hover, .story-tools [aria-pressed=true] { color: #ffb967 }
-  [data-animated] .story-copy { display: grid; align-items: center; width: min(64vw, 960px); margin-inline: auto }
-  [data-animated] .story-chapter { padding: 0; display: grid; grid-area: 1/1; align-self: stretch; grid-template-rows: 1fr auto; align-items: end }
+  .story-stage.rotatable:focus-visible { outline: 1px solid #ffb967; outline-offset: -3px }
+  [data-animated] .story-copy { display: grid; justify-self: end; margin-inline: var(--edge); max-width: 32rem }
+  [data-animated] .story-chapter { padding: 0; display: grid; grid-area: 1/1; align-content: end }
   [data-animated] figure { grid-area: 2/1; margin: 0; align-self: start }
   [data-animated] :is(.story-chapter, figure) {
     transition: opacity .22s ease .12s, transform .34s ease .12s;
@@ -107,27 +89,17 @@ const chapters = [
   }
   @media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
     /* Leave the shared phone gutter outside the pinned frame. */
-    #parallax[data-cover] { margin-top: var(--sec-top); padding-top: 0 }
+    #parallax[data-cover] { margin-top: var(--sec-top); padding-top: 0; transition: background-color .18s }
+    #parallax[data-in-view] { background-color: #000 }
   }
   :global(body:has(#parallax[data-in-view])::after) { opacity: 0 }
   @media (max-width: 980px), (max-aspect-ratio: 1/1) {
     [data-animated] .story-view { margin-inline: 0 }
-    [data-animated] .story-copy { width: 92% }
-    [data-animated] .story-frame { padding-bottom: max(11svh, 74px) }
-    .story-tools { bottom: max(1.4svh, 8px); right: 0; width: 100%; text-align: center }
-    .story-tools span { display: inline; margin-right: 20px }
-    .story-tools button { padding-block: 14px }
-    .story-label { font-size: 10px }
-    h2 { font-size: clamp(19px,5vw,27px) }
-    figcaption { font-size: 14px; max-width: 36em }
+    .story-count { font-size: 9px }
   }
   @media (max-height: 500px) and (orientation: landscape) {
-    [data-animated] .story-frame { padding: 58px 0 12px }
-    .story-label { font-size: 9px }
-    .story-tools { width: auto; right: var(--edge); text-align: right; font-size: 9px; bottom: 9px }
-    .story-tools span { display: none }
-    [data-animated] .story-copy { width: 66% }
-    h2 { font-size: 17px; margin-bottom: .3em }
+    [data-animated] .story-frame { padding: calc(var(--view-top) + 3px) 0 12px }
+    h2 { font-size: 15px; margin-bottom: .25em }
     figcaption { font-size: 12px }
   }
 </style>

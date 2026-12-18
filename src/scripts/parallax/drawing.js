@@ -12,10 +12,10 @@ const between = (p, q, t) => p.map((v, i) => mix(v, q[i], t));
 // All eight steps share a single space. Keep the camera and every dimension
 // reversible: no queued timelines, bitmap crossfades or state carried between steps.
 export function renderStory(c, step, t, small, view = {}) {
-  const { tall } = view;
+  const { tall, unit = 1 } = view;
   // Stagger the two specimens vertically in portrait, keeping identical scales
   // for Earth and orbit. The silhouettes then fold into the same chart planes.
-  const textScale = small ? (tall ? 1.6 : 1.4) : 1;
+  const textScale = Math.min(1.65, Math.max(0.7, 0.5 + 0.42 / unit));
   const [mx, my] = tall ? [350, 489] : [227, 261];
   const [cx, cy] = tall ? [571, 48] : [706, 260];
   const gemScale = tall ? crystalScale * 1.38 : crystalScale;
@@ -103,27 +103,49 @@ export function renderStory(c, step, t, small, view = {}) {
         col,
         0.95,
       );
+    return rings;
   }
-  function dimension(iso, L, d, str, k, color) {
+  function dimension(iso, rings, str, k, color, slideEdge) {
     if (k <= 0) return;
-    const a = iso(0, L / 2, 0),
-      b = iso(0, -L / 2, 0),
-      len = Math.hypot(a[0] - b[0], a[1] - b[1]);
-    const dir = [(b[0] - a[0]) / len, (b[1] - a[1]) / len],
-      norm = [dir[1], -dir[0]];
-    const pt = (p, u, v) => [p[0] + dir[0] * u + norm[0] * v, p[1] + dir[1] * u + norm[1] * v];
-    const space = Math.hypot(...iso(d, 0, 0).map((v, i) => v - iso(0, 0, 0)[i]));
-    const offset = space * 1.54 + 22;
-    for (let p of [a, b]) {
-      line([pt(p, 0, 0.8 * space), pt(p, 0, offset + 7)], color, 0.65 * k);
-      line([pt(p, -4, offset - 4), pt(p, 4, offset + 4)], color, k);
-    }
-    line([pt(a, 0, offset), pt(b, 0, offset)], color, k);
-    const [x, y] = pt(a, len / 2, offset + 22);
+    // Rotate into the projected length axis. Measure each extension from the
+    // visible edge of its own facet, even as the specimen grows or changes scale.
+    const a = iso(0, rings.at(-1)[0][1]);
+    const b = iso(0, rings[0][0][1]);
+    const angle = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const cos = Math.cos(angle), sin = Math.sin(angle);
+    const local = ([x, y]) => [
+      (x - a[0]) * cos + (y - a[1]) * sin,
+      (y - a[1]) * cos - (x - a[0]) * sin,
+    ];
+    const points = rings.map(ring => ring.map(vertex => local(iso(...vertex))));
+    const edge = (x) => {
+      let y = 0;
+      function intersect([u, v], [p, q]) {
+        if ((u <= x) !== (p <= x)) y = Math.min(y, mix(v, q, (x - u) / (p - u)));
+      }
+      points.forEach((ring, i) => ring.forEach((point, j) => {
+        intersect(point, ring[(j + 1) % ring.length]);
+        if (i) intersect(point, points[i - 1][j]);
+      }));
+      return y;
+    };
+    const gap = Math.min(26, Math.max(10, 13 / unit));
+    const tick = Math.min(8, Math.max(3, 4 / unit));
+    // Keep the scale clear of the slide rim, including at the shortest length.
+    const rim = slideEdge ? local(slideEdge)[1] - 2 * tick : Infinity;
+    const y = Math.min(rim, Math.min(...points.flat().map(p => p[1])) - gap);
     c.save();
-    c.translate(x, y);
-    c.rotate(Math.atan2(dir[1], dir[0]));
-    text(str, 0, 0, color, 'center', 19, k);
+    c.translate(...a);
+    c.rotate(angle);
+    c.globalAlpha *= k;
+    c.lineWidth *= 0.9;
+    for (const x of [0, length]) {
+      line([[x, edge(x) - tick * 0.75], [x, y]], color, 0.55);
+      line([[x, y - tick], [x, y + tick]], color);
+    }
+    line([[0, y], [length, y]], color);
+    text(str, length / 2, y - 15 * textScale, color, 'center', 17);
     c.restore();
   }
   function microscope(index, hour, arrival, fold) {
@@ -183,15 +205,15 @@ export function renderStory(c, step, t, small, view = {}) {
     const graph = createIso({ origin: center, scale: mix(gemScale, labScale, k) }).iso;
     const alpha = (index ? 1 : ramp(0.27, 0.58, arrival)) * (1 - ramp(0.14, 0.76, fold));
     fade(alpha, () => {
-      gem(graph, L, r, index && arrival < 0.6 ? interpolateGold(ramp(0, 0.6, arrival)) : color);
-      dimension(graph, L, r, 'LENGTH', index ? 1 - ramp(0, 0.26, arrival) : 0, mint);
+      const rings = gem(graph, L, r, index && arrival < 0.6 ? interpolateGold(ramp(0, 0.6, arrival)) : color);
+      dimension(graph, rings, 'LENGTH', index ? 1 - ramp(0, 0.26, arrival) : 0, mint);
       dimension(
         graph,
-        L,
-        r,
+        rings,
         Math.round(length) + ' µm',
         ramp(0.53, 0.91, arrival) * (1 - ramp(0, 0.25, fold)),
         color,
+        corners[0],
       );
     });
     text(
@@ -257,7 +279,6 @@ export function renderStory(c, step, t, small, view = {}) {
         travel,
         (view.rx || 0) * (1 - zoom),
         (view.ry || 0) * (1 - zoom),
-        view.h,
       ),
     );
     fade(1 - zoom, () => {
@@ -265,18 +286,20 @@ export function renderStory(c, step, t, small, view = {}) {
         legendY = tall ? 650 : 500;
       text('SUCROSE', 44, labelY, white, 'left', 18);
       text('C₁₂H₂₂O₁₁', 44, labelY + 32, gold, 'left', 19);
-      const keys = view.h ? ['C', 'O', 'H'] : ['C', 'O'];
-      keys.forEach((e, i) => {
-        const color = e === 'O' ? gold : white;
-        const x = 854 - (keys.length - 1 - i) * 73;
+      // Keep the element key compact and legible independently of zoom.
+      const keySize = Math.min(26, Math.max(8, 12 / unit));
+      c.font = '300 ' + keySize + 'px "Söhne", sans-serif';
+      c.textBaseline = 'middle';
+      ['C', 'O'].forEach((e, i) => {
+        const x = 916 - (4.5 - 3 * i) * keySize;
+        const radius = keySize * 0.45;
         c.beginPath();
-        c.arc(x, legendY, e === 'H' ? 5 : 10, 0, Math.PI * 2);
-        c.strokeStyle = color;
+        c.arc(x, legendY, radius, 0, Math.PI * 2);
+        c.moveTo(x + radius * 0.4, legendY);
+        c.ellipse(x, legendY, radius * 0.4, radius, 0, 0, Math.PI * 2);
+        c.strokeStyle = c.fillStyle = i ? gold : white;
         c.stroke();
-        c.beginPath();
-        c.ellipse(x, legendY, e === 'H' ? 2 : 4, e === 'H' ? 5 : 10, -0.5, 0, Math.PI * 2);
-        c.stroke();
-        text(e, x + 19, legendY, color, 'left', 17);
+        c.fillText(e, x + keySize * 0.87, legendY);
       });
     });
     fade(ramp(0.43, 0.74, step === 2 ? t : step === 1 ? 0 : 1) * blend, () => {
@@ -290,8 +313,8 @@ export function renderStory(c, step, t, small, view = {}) {
       const { iso } = createIso({ origin: [cx, cy], scale: gemScale });
       const L = 30 + m * 38,
         d = 6 + m * 4;
-      gem(iso, L, d, white);
-      dimension(iso, L, d, 'LENGTH', ramp(0.54, 0.8, t), mint);
+      const rings = gem(iso, L, d, white);
+      dimension(iso, rings, 'LENGTH', ramp(0.54, 0.8, t), mint);
     });
   if (step === 3 || step === 4) {
     const hour = step === 3 ? 0 : 6 * ramp(0, 0.57, t);

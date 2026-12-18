@@ -6,15 +6,16 @@ import { ramp } from './geometry.js';
 // preserve the same stroke weights on portrait and landscape screens.
 function surface(canvas) {
   const ctx = canvas.getContext('2d');
-  let scale, small;
+  let scale, unit, tall;
   function resize() {
     const { clientWidth: w, clientHeight: h } = canvas;
     if (!w || !h) return;
     const dpr = Math.min(devicePixelRatio, 2);
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
-    scale = Math.min(canvas.width / 960, canvas.height / 540);
-    small = scale / dpr < 0.56;
+    tall = h >= w;
+    scale = Math.min(canvas.width / 960, canvas.height / (tall ? 1080 : 540));
+    unit = scale / dpr;
   }
   function paint(step, t, view) {
     if (!scale) return;
@@ -23,9 +24,10 @@ function surface(canvas) {
     ctx.save();
     ctx.translate((canvas.width - 960 * scale) * 0.5, (canvas.height - 540 * scale) * 0.5);
     ctx.scale(scale, scale);
-    ctx.lineWidth = small ? 2.15 : 1.35;
+    // Bound hairlines in CSS pixels, independently of canvas orientation and density.
+    ctx.lineWidth = Math.min(1.35, 0.78 + 0.4 * unit) / unit;
     ctx.lineJoin = ctx.lineCap = 'round';
-    renderStory(ctx, step, t, small, { ...view, tall: canvas.height > 1.12 * canvas.width });
+    renderStory(ctx, step, t, unit < 0.56, { ...view, unit, tall });
     ctx.restore();
   }
   return { resize, paint };
@@ -45,17 +47,15 @@ function stills(card) {
   });
 }
 
-function rotateModel(card, canvas, view, update) {
-  const tools = $('.story-tools', card);
-  const [hydrogen, reset] = $$('button', tools);
-  let drag;
+function rotateModel(canvas, view, update) {
+  let drag, active = false;
   const rotate = (x, y) => {
     view.rx = x;
     view.ry = y;
     update();
   };
   canvas.addEventListener('pointerdown', (event) => {
-    if (tools.hidden || event.button !== 0 || !event.isPrimary) return;
+    if (!active || event.button !== 0 || !event.isPrimary) return;
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY, ...view };
     canvas.setPointerCapture(event.pointerId);
   });
@@ -68,7 +68,7 @@ function rotateModel(card, canvas, view, update) {
     drag = null;
   });
   canvas.addEventListener('keydown', (event) => {
-    if (tools.hidden || !event.key.startsWith('Arrow')) return;
+    if (!active || !event.key.startsWith('Arrow')) return;
     event.preventDefault();
     const { rx, ry } = view;
     if (event.key === 'ArrowLeft') rotate(rx + 0.16, ry);
@@ -76,26 +76,16 @@ function rotateModel(card, canvas, view, update) {
     if (event.key === 'ArrowUp') rotate(rx, ry + 0.16);
     if (event.key === 'ArrowDown') rotate(rx, ry - 0.16);
   });
-  function showHydrogen(show) {
-    view.h = show;
-    hydrogen.setAttribute('aria-pressed', String(show));
-    hydrogen.textContent = show ? 'Hide H' : 'Show H';
-    update();
-  }
-  hydrogen.addEventListener('click', () => showHydrogen(!view.h));
-  reset.addEventListener('click', () => {
-    rotate(0, 0);
-    showHydrogen(false);
-  });
-  return (opacity) => {
-    tools.style.opacity = opacity;
-    if (tools.hidden === (opacity === 0)) return;
-    tools.hidden = opacity === 0;
-    if (tools.hidden) drag = null;
-    canvas.classList.toggle('rotatable', !tools.hidden);
-    canvas.tabIndex = tools.hidden ? -1 : 0;
-    canvas.setAttribute('aria-hidden', String(tools.hidden));
-    canvas.setAttribute('aria-label', 'Sucrose molecule. Drag or use the arrow keys to rotate.');
+  return (enabled) => {
+    if (active === enabled) return;
+    active = enabled;
+    if (!active) {
+      drag = null;
+      if (document.activeElement === canvas) canvas.blur();
+    }
+    canvas.classList.toggle('rotatable', active);
+    canvas.tabIndex = active ? 0 : -1;
+    canvas.setAttribute('aria-hidden', String(!active));
   };
 }
 
@@ -111,8 +101,8 @@ export function initParallaxStory(watchCard) {
   const figures = $$('figure', card);
   const counter = $('.story-count b', card);
   const art = surface(canvas);
-  const view = { rx: 0, ry: 0, h: false };
-  const controls = rotateModel(card, canvas, view, request);
+  const view = { rx: 0, ry: 0 };
+  const enableRotation = rotateModel(canvas, view, request);
   let trigger,
     raf,
     visible,
@@ -138,7 +128,7 @@ export function initParallaxStory(watchCard) {
     const index = Math.min(figures.length - 1, Math.floor(position));
     const t = position - index;
     caption(index);
-    controls(1 - ramp(0.9, 1.25, position));
+    enableRotation(position < 1.25);
     angle += dt * 0.32;
     const drift = 0.11 * Math.sin(angle) * (1 - ramp(0, 1, position));
     art.paint(index + 1, t, { ...view, rx: view.rx + drift });
