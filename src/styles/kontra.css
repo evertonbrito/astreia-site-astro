@@ -1235,3 +1235,10 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
 }
 /* While the pinned scroll drives the camera it follows the scroll directly, without a CSS lag. */
 @media(min-width:761px) and (orientation:landscape){html #data[data-scrub] .drawing{transition:none}}
+/* Meet Parallax camera: only the plate in focus takes the pointer (hover, hints, clicks). */
+@media(min-width:761px) and (orientation:landscape){
+  html #data[data-layer="0"] .layers:not([data-detail]) [data-plate]:not([data-plate="0"]),
+  html #data[data-layer="1"] .layers:not([data-detail]) [data-plate]:not([data-plate="1"]),
+  html #data[data-layer="2"] .layers:not([data-detail]) [data-plate]:not([data-plate="2"]),
+  html #data[data-overview] .layers:not([data-detail]) [data-plate]{pointer-events:none}
+}

@@ -236,6 +236,8 @@ const fields = [
   function showHint(control: SVGGElement) {
     // Plates slide under a still cursor while the scroll moves the camera: no hints then.
     if (performance.now() - scrolled < 230) return;
+    // Only the layer in focus answers; the others stay quiet.
+    if (section.hasAttribute('data-overview') || control.closest('[data-plate]') !== links[Number(section.dataset.layer)].plate) return;
     const box = control.querySelector('.target')!.getBoundingClientRect();
     const bounds = drawing.getBoundingClientRect();
     hint.textContent = control.getAttribute('aria-label');
