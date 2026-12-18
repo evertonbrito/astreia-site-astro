@@ -221,7 +221,10 @@ const fields = [
   routes.append(links[0].link);
 
   const hint = drawing.querySelector<HTMLElement>('.action-hint')!;
+  let scrolled = 0;
   function showHint(control: SVGGElement) {
+    // Plates slide under a still cursor while the scroll moves the camera: no hints then.
+    if (performance.now() - scrolled < 500) return;
     const box = control.querySelector('.target')!.getBoundingClientRect();
     const bounds = drawing.getBoundingClientRect();
     hint.textContent = control.getAttribute('aria-label');
@@ -244,19 +247,30 @@ const fields = [
   }
   type Cam = { x:number, y:number, s:number };
   const IDENTITY: Cam = { x:0, y:0, s:1 };
-  // Where the camera sits to frame plate i (in the drawing's untransformed units).
-  function plateCam(i:number): Cam | undefined {
+  // Where the camera sits to frame each plate. Measured with the camera off, so the
+  // numbers never depend on where it is now; kept until the stage changes size.
+  let cams: Cam[] = [];
+  function measureCams() {
     const dw = stack.clientWidth, dh = stack.clientHeight;
-    if (!dw || !dh) return;
-    const k = currentScale(), d = drawing.getBoundingClientRect(), l = layers.getBoundingClientRect();
-    const lx = (l.left - d.left) / k, ly = (l.top - d.top) / k, lw = l.width / k, lh = l.height / k;
-    const m = Math.min(lw / viewW, lh / viewH);
-    const ox = lx + (lw - viewW * m) / 2, oy = ly + (lh - viewH * m) / 2;
-    const plate = links[i].plate;
-    const b = plate.getBBox(), y = Number(plate.dataset.frame!.split(' ')[1]);
-    const px = ox + (b.x + b.width / 2) * m, py = oy + (y + b.y + b.height / 2) * m;
-    const s = Math.max(1, Math.min(1.9, .78 * dh / (b.height * m), .44 * dw / (b.width * m)));
-    return { x:dw * .5 - s * px, y:dh * .5 - s * py, s };
+    if (!dw || !dh) return (cams = []);
+    const prev = drawing.style.transform, prevTransition = drawing.style.transition;
+    drawing.style.transition = 'none';
+    drawing.style.transform = 'none';
+    const d = drawing.getBoundingClientRect();
+    cams = links.map(({ plate }) => {
+      const r = plate.getBoundingClientRect();
+      const px = r.left - d.left + r.width / 2, py = r.top - d.top + r.height / 2;
+      const s = Math.max(1, Math.min(1.9, .66 * dh / r.height, .44 * dw / r.width));
+      return { x:dw * .5 - s * px, y:dh * .5 - s * py, s };
+    });
+    drawing.style.transform = prev;
+    void drawing.offsetWidth;
+    drawing.style.transition = prevTransition;
+    return cams;
+  }
+  function plateCam(i:number): Cam | undefined {
+    if (!cams.length) measureCams();
+    return cams[i];
   }
   function place(c: Cam) {
     drawing.style.transform = `translate(${c.x}px,${c.y}px) scale(${c.s})`;
@@ -277,10 +291,8 @@ const fields = [
   // 1-3 the three plates. It eases into each stop and rests there for a moment.
   let scrub = -1, stops: Cam[] = [];
   function measureStops() {
-    const prev = drawing.style.transform;
-    const cams = [0,1,2].map(plateCam);
-    drawing.style.transform = prev;
-    stops = cams.every(Boolean) ? [IDENTITY, ...cams as Cam[]] : [];
+    measureCams();
+    stops = cams.length ? [IDENTITY, ...cams] : [];
   }
   function showScrub() {
     if (!stops.length) measureStops();
@@ -297,6 +309,8 @@ const fields = [
     const p = (event as CustomEvent<number | null>).detail;
     if (p === null || !wide.matches) { scrub = -1; section.removeAttribute('data-scrub'); frameCamera(); return; }
     section.setAttribute('data-scrub', '');
+    scrolled = performance.now();
+    hideHint();
     scrub = Math.min(3, Math.max(0, p * 3.4 - .2));
     const stop = Math.round(scrub);
     const layer = String(Math.max(0, stop - 1));
@@ -304,8 +318,8 @@ const fields = [
     section.toggleAttribute('data-overview', stop === 0);
     if (!detail.open) showScrub();
   });
-  new ResizeObserver(() => { stops = []; frameCamera(); }).observe(stack);
-  wide.addEventListener('change', () => { stops = []; frameCamera(); });
+  new ResizeObserver(() => { stops = []; cams = []; frameCamera(); }).observe(stack);
+  wide.addEventListener('change', () => { stops = []; cams = []; frameCamera(); });
   requestAnimationFrame(() => { frameCamera(); requestAnimationFrame(() => section.setAttribute('data-camera', '')); });
 
   // Reuse the live drawing and report. Keeping one SVG preserves instrument
@@ -365,6 +379,7 @@ const fields = [
     setZoom(false);
     stack.prepend(drawing);
     stack.after(recordPanel);
+    stops = []; cams = [];
     layers.removeAttribute('data-detail');
     layers.setAttribute('viewBox',overview);
     queueRoutes();
