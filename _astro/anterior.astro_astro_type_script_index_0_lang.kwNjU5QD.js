@@ -1,5 +1,5 @@
 const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["_astro/table3d.CZK_6G6H.js","_astro/GLTFLoader.UjRC-KAW.js","_astro/DRACOLoader.CdijhHZv.js","_astro/RoomEnvironment.B3-yPm7M.js","_astro/LineSegments2.D_NVGaro.js","_astro/loop3d.Ba0DjWhf.js"])))=>i.map(i=>d[i]);
-import{L as cs,S as fs,g as ps,_ as br}from"./lenis.DRYQiOEQ.js";import{S as hs}from"./motion.CdtkhChx.js";import{i as ds}from"./loopvideo.BH7UlELi.js";/*!
+import{L as cs,S as fs,g as ps,_ as br}from"./lenis.DRYQiOEQ.js";import{S as hs}from"./motion.dt_DcrER.js";import{i as ds}from"./loopvideo.BH7UlELi.js";/*!
  * matrix 3.13.0
  * https://gsap.com
  *
