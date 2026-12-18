@@ -228,13 +228,19 @@ function reveal(el) {
 
 // One unit of timeline progress is a full viewport of overlap.
 function coverSection(outgoing, incoming) {
-  // No sheets: sections follow each other in one continuous page. As a section leaves the top of the screen,
-  // its content drifts up a little faster and fades, so the next one reads as the continuation, not a layer on top.
+  // The next section arrives as a rounded card that rises with the page (no sheet left frozen underneath)
+  // and settles into the full frame: side margins close and corners straighten as it reaches the top.
+  gsap.fromTo(incoming, {
+    clipPath: () => `inset(0px ${innerWidth < 761 ? 10 : 24}px 0px round 24px 24px 0px 0px)`,
+  }, {
+    clipPath: 'inset(0px 0px 0px round 0px 0px 0px 0px)', ease: 'power1.inOut',
+    scrollTrigger: { trigger: incoming.parentElement, start: 'top bottom', end: 'top top', scrub: .6, invalidateOnRefresh: true },
+  });
+  // The section that leaves drifts a touch and dims, so the hand-over reads as one move.
   const kids = [...outgoing.children].filter(el => !el.matches('dialog, script, style'));
-  if (!kids.length) return;
-  gsap.fromTo(kids, { y: 0, opacity: 1 }, {
-    y: -56, opacity: .2, ease: 'sine.in',
-    scrollTrigger: { trigger: incoming.parentElement, start: 'top 70%', end: 'top top', scrub: .5, invalidateOnRefresh: true },
+  if (kids.length) gsap.fromTo(kids, { y: 0, opacity: 1 }, {
+    y: -40, opacity: .35, ease: 'sine.in',
+    scrollTrigger: { trigger: incoming.parentElement, start: 'top 60%', end: 'top top', scrub: .6, invalidateOnRefresh: true },
   });
 }
 
