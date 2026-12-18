@@ -1,5 +1,6 @@
 ---
 import ButtonArrow from './ButtonArrow.astro';
+import ParallaxDemo from './ParallaxDemo.astro';
 const products = [
   { name: 'Thor', role: 'Reusable return vehicle', image: '/assets/o/thor-new.webp', href: '/v3/thor' },
   { name: 'Tessera', role: 'Autonomous orbital lab', image: '/assets/o/tessera-new.webp', href: '/v3/tessera' },
@@ -17,19 +18,20 @@ const products = [
     </div>
     <div class="product-cards" data-k>
       {products.map(({ name, role, image, href }, i) => (
-        <a class="product" href={href}>
+        <article class="product">
           <span class="number" aria-hidden="true">[ 0{i + 1} ]</span>
           <div class="visual">
-            <img data-product={name} src={image} alt="" loading="lazy" decoding="async" />
+            {name === 'Parallax' ? <ParallaxDemo image={image} /> :
+              <img data-product={name} src={image} alt="" loading="lazy" decoding="async" />}
           </div>
           <div class="caption">
-            <h3>{name}</h3>
-            <p>{role}</p>
+            <h3><a href={href} aria-describedby={`product-${i}`}>{name}</a></h3>
+            <p id={`product-${i}`}>{role}</p>
           </div>
           <span class="arrow" aria-hidden="true">
             <ButtonArrow />
           </span>
-        </a>
+        </article>
       ))}
     </div>
   </div>
@@ -37,7 +39,7 @@ const products = [
 
 <script>
   // Touch browsers can defer :active until the finger lifts. Keep native taps and scrolling.
-  for (const card of document.querySelectorAll<HTMLAnchorElement>('#products .product')) {
+  for (const card of document.querySelectorAll<HTMLElement>('#products .product')) {
     card.addEventListener('pointerdown', event => {
       if (event.pointerType === 'touch') card.setAttribute('data-pressed', '');
     });
@@ -56,6 +58,7 @@ const products = [
     min-height: clamp(320px, 30vw, 510px);
   }
   .product {
+    position: relative;
     --inset: clamp(18px, 2vw, 32px);
     flex: 1 1 0px;
     min-width: 0;
@@ -70,7 +73,10 @@ const products = [
     outline-offset: -3px;
     overflow: hidden;
   }
-  .product:focus-visible { outline: 2px solid #b8441a }
+  /* Stretch the link behind the demo so its controls remain separate targets. */
+  .caption a::after { content: ''; position: absolute; inset: 0 }
+  .caption a:focus-visible { outline: none }
+  .product:has(.caption a:focus-visible) { outline: 2px solid #b8441a }
   .number { font: 300 11px/1.3 var(--disp); color: var(--mut); letter-spacing: .04em }
   .visual {
     grid-column: 1 / -1;
@@ -88,15 +94,10 @@ const products = [
     filter: grayscale(var(--gray, 1)) drop-shadow(0 14px 12px rgb(11 13 12 / .12));
   }
   img[data-product="Thor"] { width: 82% }
-  img[data-product="Parallax"] {
-    width: auto;
-    height: auto;
-    max-height: 92%;
-    border-radius: 2% / 3.5%;
-  }
   .caption h3 { font: 300 clamp(24px, 2.8vw, 50px)/1 var(--disp); letter-spacing: -.045em }
   .caption p { margin-top: 8px; color: var(--mut); font-size: clamp(13px, 1vw, 16px); line-height: 1.3 }
   .arrow {
+    pointer-events: none;
     width: clamp(34px, 3vw, 48px);
     aspect-ratio: 1;
     border-radius: 9px;
@@ -104,13 +105,17 @@ const products = [
     place-items: center;
     background: var(--accent, var(--bone));
   }
-  .product:is(:focus-visible, [data-pressed]) {
+  .product:is(:has(:focus-visible), [data-pressed]) {
+    --ignition: 1;
+    --flow: running;
     --gray: 0;
     --accent: var(--or);
     flex-grow: var(--active-grow);
   }
   @media (hover: hover) {
     .product-cards:not(:has(:focus-visible)) .product:hover {
+      --ignition: 1;
+      --flow: running;
       --gray: 0;
       --accent: var(--or);
       flex-grow: var(--active-grow);
@@ -126,7 +131,7 @@ const products = [
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     /* Keep the row from closing while the pointer crosses the gap between cards. */
-    .product-cards:not(:has(.product:is(:hover, :focus-visible, [data-pressed]))) :is(.product, img, .arrow) {
+    .product-cards:not(:has(.product:hover, :focus-visible, [data-pressed])) :is(.product, img, .arrow) {
       transition-delay: 70ms;
     }
   }
@@ -153,7 +158,7 @@ const products = [
   }
   @media (max-width: 599px) {
     .product-cards { flex-direction: column; height: clamp(740px, 210vw, 1120px) }
-    .product { grid-template-rows: 1fr auto; position: relative }
+    .product { grid-template-rows: 1fr auto }
     .number { position: absolute; inset: var(--inset) auto auto var(--inset) }
     .visual { margin: 10px 6% }
     .caption { grid-column: 1 }
