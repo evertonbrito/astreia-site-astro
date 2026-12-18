@@ -228,27 +228,22 @@ function reveal(el) {
 
 // One unit of timeline progress is a full viewport of overlap.
 function coverSection(outgoing, incoming) {
+  // Softer hand-over: the outgoing section keeps moving (at half speed, a gentle parallax) and dims a little,
+  // while the incoming one rises with its corners opening over the whole overlap. No freeze, no shrink, no snap.
   const tl = gsap.timeline({
     scrollTrigger: {
       trigger: incoming.parentElement, start: 'top bottom', end: 'top top',
-      scrub: true, invalidateOnRefresh: true,
+      scrub: .6, invalidateOnRefresh: true,
       toggleClass: { targets: outgoing.parentElement, className: 'being-covered' },
     },
   });
-  tl.to(outgoing, { y: () => innerHeight, duration: 1, ease: 'none' }, 0);
-
-  // Ease into the fade over the full overlap, keeping the scene visible until it's covered.
-  const exit = outgoing.matches('.ksec')
-    ? { opacity: .74 }
-    : { opacity: 0, scale: .9, yPercent: -15 };
-  tl.to(outgoing, { ...exit, duration: 1, ease: 'sine.in' }, 0);
-
-  // Expand only the edges so the typography stays at its final size.
+  tl.to(outgoing, { y: () => innerHeight * .5, duration: 1, ease: 'none' }, 0);
+  tl.to(outgoing, { opacity: outgoing.matches('.ksec') ? .85 : .55, duration: 1, ease: 'sine.inOut' }, 0);
   tl.fromTo(incoming, {
-    clipPath: () => `inset(0px ${innerWidth < 761 ? 12 : 24}px 0px round 16px 16px 0px 0px)`,
+    clipPath: () => `inset(0px ${innerWidth < 761 ? 8 : 16}px 0px round 20px 20px 0px 0px)`,
   }, {
-    clipPath: 'inset(0px 0px 0px round 0px 0px 0px 0px)', duration: .4, ease: 'none',
-  }, .5);
+    clipPath: 'inset(0px 0px 0px round 0px 0px 0px 0px)', duration: 1, ease: 'sine.inOut',
+  }, 0);
 }
 
 function revealSections() {
