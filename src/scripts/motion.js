@@ -228,22 +228,14 @@ function reveal(el) {
 
 // One unit of timeline progress is a full viewport of overlap.
 function coverSection(outgoing, incoming) {
-  // Softer hand-over: the outgoing section keeps moving (at half speed, a gentle parallax) and dims a little,
-  // while the incoming one rises with its corners opening over the whole overlap. No freeze, no shrink, no snap.
-  const tl = gsap.timeline({
-    scrollTrigger: {
-      trigger: incoming.parentElement, start: 'top bottom', end: 'top top',
-      scrub: .6, invalidateOnRefresh: true,
-      toggleClass: { targets: outgoing.parentElement, className: 'being-covered' },
-    },
+  // No sheets: sections follow each other in one continuous page. As a section leaves the top of the screen,
+  // its content drifts up a little faster and fades, so the next one reads as the continuation, not a layer on top.
+  const kids = [...outgoing.children].filter(el => !el.matches('dialog, script, style'));
+  if (!kids.length) return;
+  gsap.fromTo(kids, { y: 0, opacity: 1 }, {
+    y: -56, opacity: .2, ease: 'sine.in',
+    scrollTrigger: { trigger: incoming.parentElement, start: 'top 70%', end: 'top top', scrub: .5, invalidateOnRefresh: true },
   });
-  tl.to(outgoing, { y: () => innerHeight * .5, duration: 1, ease: 'none' }, 0);
-  tl.to(outgoing, { opacity: outgoing.matches('.ksec') ? .85 : .55, duration: 1, ease: 'sine.inOut' }, 0);
-  tl.fromTo(incoming, {
-    clipPath: () => `inset(0px ${innerWidth < 761 ? 8 : 16}px 0px round 20px 20px 0px 0px)`,
-  }, {
-    clipPath: 'inset(0px 0px 0px round 0px 0px 0px 0px)', duration: 1, ease: 'sine.inOut',
-  }, 0);
 }
 
 function revealSections() {
