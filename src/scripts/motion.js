@@ -228,20 +228,27 @@ function reveal(el) {
 
 // One unit of timeline progress is a full viewport of overlap.
 function coverSection(outgoing, incoming) {
-  // The next section arrives as a rounded card that rises with the page (no sheet left frozen underneath)
-  // and settles into the full frame: side margins close and corners straighten as it reaches the top.
-  gsap.fromTo(incoming, {
-    clipPath: () => `inset(0px ${innerWidth < 761 ? 10 : 24}px 0px round 24px 24px 0px 0px)`,
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger: incoming.parentElement, start: 'top bottom', end: 'top top',
+      scrub: true, invalidateOnRefresh: true,
+      toggleClass: { targets: outgoing.parentElement, className: 'being-covered' },
+    },
+  });
+  tl.to(outgoing, { y: () => innerHeight, duration: 1, ease: 'none' }, 0);
+
+  // Ease into the fade over the full overlap, keeping the scene visible until it's covered.
+  const exit = outgoing.matches('.ksec')
+    ? { opacity: .74 }
+    : { opacity: 0, scale: .9, yPercent: -15 };
+  tl.to(outgoing, { ...exit, duration: 1, ease: 'sine.in' }, 0);
+
+  // Expand only the edges so the typography stays at its final size.
+  tl.fromTo(incoming, {
+    clipPath: () => `inset(0px ${innerWidth < 761 ? 12 : 24}px 0px round 16px 16px 0px 0px)`,
   }, {
-    clipPath: 'inset(0px 0px 0px round 0px 0px 0px 0px)', ease: 'power1.inOut',
-    scrollTrigger: { trigger: incoming.parentElement, start: 'top bottom', end: 'top top', scrub: .6, invalidateOnRefresh: true },
-  });
-  // The section that leaves drifts a touch and dims, so the hand-over reads as one move.
-  const kids = [...outgoing.children].filter(el => !el.matches('dialog, script, style'));
-  if (kids.length) gsap.fromTo(kids, { y: 0, opacity: 1 }, {
-    y: -40, opacity: .35, ease: 'sine.in',
-    scrollTrigger: { trigger: incoming.parentElement, start: 'top 60%', end: 'top top', scrub: .6, invalidateOnRefresh: true },
-  });
+    clipPath: 'inset(0px 0px 0px round 0px 0px 0px 0px)', duration: .4, ease: 'none',
+  }, .5);
 }
 
 function revealSections() {

@@ -1184,5 +1184,3 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
 #data .layer-heading[aria-pressed=true]+.layer-copy{opacity:1;transition:opacity .35s}
 @media(min-width:761px){#data .view-code{display:none}}
 @media(max-width:760px){#data .layers [data-plate]{opacity:1!important}}
-/* sections are no longer sheets laid over one another: no corner clip, no black backing */
-.khome .being-covered::before{display:none}
