@@ -734,6 +734,5 @@ export function createDrawing(ctx, art, reduce = false) {
     previous = scene;
     renderers[scene](p);
     ctx.restore();
-    brackets(l.cx, (l.top + l.bottom) / 2, l.w - l.gutter * 2, l.height + 24, A, 0.4);
   };
 }
