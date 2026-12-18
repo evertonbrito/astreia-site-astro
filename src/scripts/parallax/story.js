@@ -1,187 +1,187 @@
 import { ScrollTrigger, RM, $, $$ } from '../motion.js';
-import artUrl from '../../assets/parallax/illustrations.json?url';
-import { createDrawing } from './drawing.js';
-import { clamp, phase, sequence, filmLayout } from './timeline.js';
-import { followPatientProgress } from './sample.js';
+import { renderStory } from './drawing.js';
+import { ramp } from './geometry.js';
 
-// Phones get the story as still drawings with their captions, read at the reader's own pace (no long pinned film).
-const STILL = RM || matchMedia('(max-width: 760px)').matches;
-
-// The same heading stays on screen as the narration advances underneath it.
-function prepareCaption(figure) {
-  const heading = $('h2', figure);
-  const body = $('.story-lines', figure);
-  const lines = $$('p', body);
-  const title = heading.textContent;
-  const letters = [];
-  heading.setAttribute('aria-label', title);
-  heading.replaceChildren();
-  for (const token of title.split(/(\s+)/)) {
-    const word = document.createElement('span');
-    word.setAttribute('aria-hidden', 'true');
-    for (const char of token) {
-      const letter = document.createElement('span');
-      letter.textContent = char;
-      letters.push(letter);
-      word.append(letter);
-    }
-    heading.append(word);
+// Layout in one logical frame. Render at the actual device resolution and
+// preserve the same stroke weights on portrait and landscape screens.
+function surface(canvas) {
+  const ctx = canvas.getContext('2d');
+  let scale, small;
+  function resize() {
+    const { clientWidth: w, clientHeight: h } = canvas;
+    if (!w || !h) return;
+    const dpr = Math.min(devicePixelRatio, 2);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    scale = Math.min(canvas.width / 960, canvas.height / 540);
+    small = scale / dpr < 0.56;
   }
-
-  let last = -1,
-    active = -1;
-  return (p) => {
-    const index = p < 0.5 ? 0 : p < 0.8 ? 1 : 2;
-    if (index !== active) {
-      active = index;
-      lines.forEach((line, i) => {
-        line.toggleAttribute('data-current', i === active);
-        line.setAttribute('aria-hidden', String(i !== active));
-      });
-    }
-    // Only rewrite the letter styles during the entrance and exit.
-    const t = p >= 0.25 && p <= 0.985 ? 0.25 : p;
-    if (last === t) return;
-    last = t;
-    const exit = 1 - phase(t, 0.985, 1);
-    const blur = (q) => (q >= 1 ? 'none' : 'blur(' + (1 - q) * 6 + 'px)');
-    heading.style.filter = blur(clamp((t - 0.02) / 0.2));
-    for (const [i, letter] of letters.entries()) {
-      const q = clamp((t - 0.02 - (i / (letters.length - 1)) * 0.06) / 0.14);
-      letter.style.opacity = q * exit;
-      letter.style.transform = q === 1 ? 'none' : 'translateY(' + (1 - q) * 9 + 'px)';
-    }
-    const q = clamp((t - 0.1) / 0.15);
-    body.style.filter = blur(q);
-    body.style.opacity = q * exit;
-  };
+  function paint(step, t, view) {
+    if (!scale) return;
+    ctx.resetTransform();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.translate((canvas.width - 960 * scale) * 0.5, (canvas.height - 540 * scale) * 0.5);
+    ctx.scale(scale, scale);
+    ctx.lineWidth = small ? 2.15 : 1.35;
+    ctx.lineJoin = ctx.lineCap = 'round';
+    renderStory(ctx, step, t, small, { ...view, tall: canvas.height > 1.12 * canvas.width });
+    ctx.restore();
+  }
+  return { resize, paint };
 }
 
-function stills(card, art) {
-  const poses = [0.71, 0.72, 0.76, 0.74];
+// A readable, unpinned version with the same figures and data.
+function stills(card) {
   card.setAttribute('data-stills', '');
   $$('.story-still', card).forEach((canvas, i) => {
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    const draw = createDrawing(ctx, art, true);
-    const paint = () => {
-      const w = canvas.clientWidth,
-        h = canvas.clientHeight;
-      if (!w || !h) return;
-      draw(i, poses[i], filmLayout(w, h, 0, h, true));
+    const art = surface(canvas);
+    const render = () => {
+      art.resize();
+      art.paint(i + 1, [0, 0.95, 1, 0.63, 1, 1, 1, 1][i]);
     };
-    new ResizeObserver(paint).observe(canvas);
-    canvas.addEventListener('contextrestored', paint);
+    new ResizeObserver(render).observe(canvas);
+    canvas.addEventListener('contextrestored', render);
   });
+}
+
+function rotateModel(card, canvas, view, update) {
+  const tools = $('.story-tools', card);
+  const [hydrogen, reset] = $$('button', tools);
+  let drag;
+  const rotate = (x, y) => {
+    view.rx = x;
+    view.ry = y;
+    update();
+  };
+  canvas.addEventListener('pointerdown', (event) => {
+    if (tools.hidden || event.button !== 0 || !event.isPrimary) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, ...view };
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener('pointermove', (event) => {
+    if (drag?.id !== event.pointerId) return;
+    const rate = 5 / Math.min(canvas.clientWidth, (canvas.clientHeight * 16) / 9);
+    rotate(drag.rx + (drag.x - event.clientX) * rate, drag.ry + (drag.y - event.clientY) * rate);
+  });
+  canvas.addEventListener('lostpointercapture', () => {
+    drag = null;
+  });
+  canvas.addEventListener('keydown', (event) => {
+    if (tools.hidden || !event.key.startsWith('Arrow')) return;
+    event.preventDefault();
+    const { rx, ry } = view;
+    if (event.key === 'ArrowLeft') rotate(rx + 0.16, ry);
+    if (event.key === 'ArrowRight') rotate(rx - 0.16, ry);
+    if (event.key === 'ArrowUp') rotate(rx, ry + 0.16);
+    if (event.key === 'ArrowDown') rotate(rx, ry - 0.16);
+  });
+  function showHydrogen(show) {
+    view.h = show;
+    hydrogen.setAttribute('aria-pressed', String(show));
+    hydrogen.textContent = show ? 'Hide H' : 'Show H';
+    update();
+  }
+  hydrogen.addEventListener('click', () => showHydrogen(!view.h));
+  reset.addEventListener('click', () => {
+    rotate(0, 0);
+    showHydrogen(false);
+  });
+  return (opacity) => {
+    tools.style.opacity = opacity;
+    if (tools.hidden === (opacity === 0)) return;
+    tools.hidden = opacity === 0;
+    if (tools.hidden) drag = null;
+    canvas.classList.toggle('rotatable', !tools.hidden);
+    canvas.tabIndex = tools.hidden ? -1 : 0;
+    canvas.setAttribute('aria-hidden', String(tools.hidden));
+    canvas.setAttribute('aria-label', 'Sucrose molecule. Drag or use the arrow keys to rotate.');
+  };
 }
 
 export function initParallaxStory(watchCard) {
   const card = $('.parallax-story');
   if (!card) return;
-  const section = card.parentElement;
   const canvas = $('.story-stage', card);
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+  if (!canvas.getContext('2d')) return;
+  if (RM) return stills(card);
 
-  let draw,
-    trigger,
-    failed = false;
-  const near = new IntersectionObserver(
-    async ([entry]) => {
-      if (!entry.isIntersecting) return;
-      near.disconnect();
-      try {
-        const response = await fetch(artUrl);
-        if (!response.ok) throw Error('Illustrations unavailable');
-        const art = await response.json();
-        if (STILL) stills(card, art);
-        else draw = createDrawing(ctx, art);
-      } catch {
-        // Leave the server-rendered explanation readable without a long empty pin.
-        failed = true;
-        trigger?.kill();
-        delete section.dataset.snap;
-        card.removeAttribute('data-animated');
-        section.removeAttribute('data-in-view');
-        $$('h2, .story-lines', card).forEach((el) => {
-          if (el.matches('h2')) el.textContent = el.getAttribute('aria-label') || el.textContent;
-          el.removeAttribute('style');
-        });
-        $$('.story-lines p', card).forEach((el) => el.removeAttribute('aria-hidden'));
-        ScrollTrigger.refresh();
-      }
-    },
-    { rootMargin: '180% 0px' },
-  );
-  near.observe(section);
-  // Reserve the stills' height now, so everything below is measured at its final place.
-  if (STILL) { card.setAttribute('data-stills', ''); ScrollTrigger.refresh(); return; }
-
-  const copy = $('.story-copy', card);
-  const figures = $$('.story-caption', card);
-  const captions = figures.map(prepareCaption);
-  card.setAttribute('data-animated', '');
-  let track,
-    layout,
+  const section = card.parentElement;
+  const chapters = $$('.story-chapter', card);
+  const figures = $$('figure', card);
+  const counter = $('.story-count b', card);
+  const art = surface(canvas);
+  const view = { rx: 0, ry: 0, h: false };
+  const controls = rotateModel(card, canvas, view, request);
+  let trigger,
     raf,
-    prevTime,
-    previousScene = -1,
-    pose = 0,
-    clock = 0;
-  function measure() {
-    const w = card.clientWidth,
-      h = card.clientHeight;
-    track = sequence(w <= h);
-    layout = filmLayout(w, h, parseFloat(getComputedStyle(card).scrollPaddingTop), copy.offsetTop);
-  }
-  measure();
-  const resize = new ResizeObserver(measure);
-  resize.observe(card);
-  resize.observe(copy);
+    visible,
+    lastTime,
+    current = -1,
+    position = 0;
+  let angle = 0;
 
-  function tick(now) {
-    if (failed) return;
-    raf = requestAnimationFrame(tick);
-    const { scene, p } = track.at(trigger?.progress || 0);
-    const dt = prevTime == null ? 0 : Math.min((now - prevTime) / 1000, 0.1);
-    // When the scroll stops, retain the slow rotation and moving data markers.
-    if (prevTime != null && dt < 1 / 30 && scene === previousScene && pose === p) return;
-    prevTime = now;
-    clock += dt;
-    if (scene !== previousScene) {
-      figures.forEach((figure, i) => figure.toggleAttribute('data-current', i === scene));
-      previousScene = scene;
-      pose = p;
-    } else if (scene === 0 && Math.abs(p - pose) > 0.0001) {
-      pose = followPatientProgress(pose, p, dt);
-    } else pose = p;
-
-    // The opening caption is already readable when arriving via #parallax.
-    captions[scene](scene === 0 ? Math.max(0.25, pose) : pose);
-    if (draw) draw(scene, pose, layout, clock);
+  function request() {
+    if (!raf && visible) raf = requestAnimationFrame(paint);
   }
+  function paint(now) {
+    raf = null;
+    if (!visible) return;
+    const dt = lastTime == null ? 0 : Math.min(0.06, (now - lastTime) / 1000);
+    lastTime = now;
+    // Smooth a fast swipe across a boundary as a single camera move. Lenis
+    // handles wheel smoothing, so short deltas track the wheel directly.
+    const target = (trigger?.progress || 0) * figures.length;
+    const distance = target - position;
+    if (Math.abs(distance) < 0.015 || !trigger?.isActive) position = target;
+    else position += distance * (1 - Math.exp(-dt * 12));
+    const index = Math.min(figures.length - 1, Math.floor(position));
+    const t = position - index;
+    caption(index);
+    controls(1 - ramp(0.9, 1.25, position));
+    angle += dt * 0.32;
+    const drift = 0.11 * Math.sin(angle) * (1 - ramp(0, 1, position));
+    art.paint(index + 1, t, { ...view, rx: view.rx + drift });
+    if (position !== target || position < 1) request();
+  }
+  function caption(index) {
+    if (current === index) return;
+    current = index;
+    counter.textContent = String(index + 1).padStart(2, '0');
+    figures.forEach((el, i) => el.setAttribute('aria-hidden', String(i !== index)));
+    chapters.forEach((el, i) => el.setAttribute('aria-hidden', String(i !== Math.floor(index / 2))));
+  }
+  caption(0);
+  card.setAttribute('data-animated', '');
+  function resize() {
+    art.resize();
+    request();
+  }
+  new ResizeObserver(resize).observe(canvas);
+  canvas.addEventListener('contextrestored', resize);
   new IntersectionObserver(
     (entries) => {
       const entry = entries.at(-1);
-      cancelAnimationFrame(raf);
-      prevTime = null;
-      section.toggleAttribute('data-in-view', entry.intersectionRatio > 0.94 && !failed);
-      if (entry.isIntersecting && !failed) raf = requestAnimationFrame(tick);
+      visible = entry.isIntersecting;
+      section.toggleAttribute('data-in-view', entry.intersectionRatio > 0.94);
+      lastTime = null;
+      if (visible) request();
     },
     { threshold: [0, 0.95] },
   ).observe(card);
 
-  // Lenis already smooths wheel input. Read the pin directly so there is no
-  // second scrub delay and each stroke follows the same reversible timeline.
   watchCard(card, (pin) => {
-    if (!pin || failed) return;
+    if (!pin) return;
     trigger = ScrollTrigger.create({
       ...pin,
-      end: () => {
-        measure();
-        return '+=' + Math.round((track.span * parseFloat(getComputedStyle(card).minHeight)) / 100);
+      end: () => '+=' + Math.round(figures.length * card.clientHeight * (card.clientWidth < 760 ? 0.7 : 0.98)),
+      onUpdate: request,
+      onRefresh: (self) => {
+        pin.onRefresh(self);
+        request();
       },
     });
+    request();
     return trigger;
   });
 }
