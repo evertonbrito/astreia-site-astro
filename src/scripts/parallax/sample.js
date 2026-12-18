@@ -8,12 +8,22 @@ const smooth = (v) => v * v * (3 - 2 * v);
 export function diseaseThreshold(p, seconds = 0, reduced = false) {
   return 1 - 0.55 * ramp(p, 0.2, 0.5) + (reduced ? 0 : 0.01 * Math.sin(seconds * TAU * 0.3)) * ramp(p, 0.2, 0.5);
 }
+// Desktop: the sample and its two copies form one group centred in the frame.
+export function patientFrame(l) {
+  const r = Math.min(l.unit, l.w * 0.24);
+  if (l.mobile) return { r, x: l.w * (l.w < 360 ? 0.41 : 0.46), copyX: Math.min(l.w * 0.82, l.w - l.gutter - 46) };
+  const dx = Math.min(l.w * 0.3, r * 2.3),
+    x = l.w / 2 - (dx - r * 0.78) / 2;
+  return { r, x, copyX: x + dx };
+}
 export function aggregatePose(l, p = 0) {
-  const start = l.mobile ? (l.w < 360 ? 0.41 : 0.46) : 0.42;
+  const f = patientFrame(l);
+  // Mobile keeps its fixed offset. Desktop starts centred, makes room as the copies split off, and re-centres after.
+  const aside = l.mobile ? 1 - smooth(ramp(p, 0.8, 1)) : smooth(ramp(p, 0.44, 0.52)) * (1 - smooth(ramp(p, 0.8, 1)));
   return {
-    x: l.w * (start + (0.5 - start) * smooth(ramp(p, 0.8, 1))),
+    x: l.w / 2 + (f.x - l.w / 2) * aside,
     y: l.top + l.height * 0.53 + (l.mobile ? Math.min(32, l.height * 0.15) : 0),
-    r: Math.min(l.unit, l.w * 0.24),
+    r: f.r,
   };
 }
 // One persistent sample becomes well B3; the other 23 split from its pose.
@@ -89,7 +99,9 @@ export function createPatientScene() {
         halo: state.active === 'ember' ? weights.ember * 0.6 : 0,
       });
       // Tube: 40 CSS px, rounded base, two cap strokes and a 60% fill.
-      const vx = l.gutter + 18,
+      // On desktop it sits with the group, up and to the left of the sample.
+      const frame = patientFrame(l),
+        vx = l.mobile ? l.gutter + 18 : Math.max(l.gutter + 18, main.x - frame.r * 1.3 - 40),
         vy = l.top + 8,
         vial = state.vial;
       if (vial > 0) {
@@ -138,7 +150,7 @@ export function createPatientScene() {
         ['PATIENT-DERIVED', 'RARE DISEASE', 'n = 1'].forEach((line, i) =>
           text(
             line,
-            l.gutter + 4,
+            vx - 14,
             vy + 57 + i * 15,
             AMBER,
             vial * ramp(p, 0.1 + i * 0.03, 0.12 + i * 0.03),
@@ -168,14 +180,21 @@ export function createPatientScene() {
         const angle = -2.35,
           anchor = body.surface(angle);
         const compact = !l.mobile && l.height < 220;
-        const lx = l.mobile ? l.w * 0.66 : body.x - body.r * 1.08 - (compact ? 10 : 24),
-          ly = l.mobile ? Math.max(l.top + 96, body.y - body.r * 1.08 - 24) : compact ? l.top + 43 : anchor[1];
+        // Desktop: the label joins the vial's column, under its caption, and the
+        // leader turns once to reach the lobe (the same elbow as the vial's line).
+        const column = !l.mobile && !compact;
+        const lx = l.mobile ? l.w * 0.66 : column ? vx - 14 : body.x - body.r * 1.08 - 10,
+          ly = l.mobile
+            ? Math.max(l.top + 96, body.y - body.r * 1.08 - 24)
+            : compact
+              ? l.top + 43
+              : Math.max(anchor[1], vy + 57 + 30 + 40);
         const elapsed = reduced ? 10 : Math.max(0, seconds - markerStart);
         const sequence = Math.min(ramp(p, 0.32, 0.36), elapsed / 0.35),
           opacity = 0.85 * state.marker;
-        const end = l.mobile ? [lx, ly + 7] : [lx + 8, ly];
+        const end = l.mobile ? [lx, ly + 7] : column ? [lx, ly] : [lx + 8, ly];
         path(
-          l.mobile ? [anchor, [anchor[0], ly + 7], end] : [anchor, end],
+          l.mobile ? [anchor, [anchor[0], ly + 7], end] : column ? [anchor, [anchor[0], ly], end] : [anchor, end],
           EMBER,
           opacity,
           Math.min(1, sequence * 2),
@@ -189,8 +208,8 @@ export function createPatientScene() {
                 [lx + 8, ly + 7],
               ]
             : [
-                [lx + 8, ly - 5],
-                [lx + 8, ly + 5],
+                [end[0], ly - 5],
+                [end[0], ly + 5],
               ],
           EMBER,
           opacity,
@@ -208,13 +227,13 @@ export function createPatientScene() {
           l.mobile ? ly - 5 : ly - 9,
           EMBER,
           opacity,
-          l.mobile ? 'center' : 'right',
+          l.mobile ? 'center' : column ? 'left' : 'right',
           compact ? 10 : l.mobile ? 11 : 12,
         );
         ctx.restore();
       }
       const gap = Math.min(l.height * 0.33, Math.max(main.r * 0.65, main.r * 0.22 + 46)),
-        copyX = l.mobile ? Math.min(l.w * 0.82, l.w - l.gutter - 46) : l.w * 0.78;
+        copyX = frame.copyX;
       const targets = [
         { x: copyX, y: main.y - gap, r: main.r * 0.22 },
         { x: copyX, y: main.y + gap, r: main.r * 0.22 },
