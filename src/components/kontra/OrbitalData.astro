@@ -60,6 +60,7 @@ const fields = [
             <p class="layer-copy" id={`layer-role-${i}`}><span>{role}</span></p>
           </div>
         ))}
+        <p class="layer-title" aria-hidden="true">{layers.map(({ title }, i) => <span data-title={i}>{title}</span>)}</p>
       </div>
       <div class="data-stack">
         <div class="drawing">
@@ -225,12 +226,44 @@ const fields = [
     const bounds = drawing.getBoundingClientRect();
     hint.textContent = control.getAttribute('aria-label');
     hint.hidden = false;
-    const pad = hint.offsetWidth / 2;
-    const position = box.left + box.width/2 - bounds.left;
-    hint.style.left = `${Math.max(pad, Math.min(bounds.width - pad, position))}px`;
-    hint.style.top = `${Math.max(hint.offsetHeight,box.top - bounds.top)}px`;
+    // The camera scales the drawing. Place the hint in its local units and keep its type at 1:1.
+    const k = currentScale();
+    const pad = hint.offsetWidth / 2 / k;
+    const position = (box.left + box.width/2 - bounds.left) / k;
+    hint.style.left = `${Math.max(pad, Math.min(bounds.width / k - pad, position))}px`;
+    hint.style.top = `${Math.max(hint.offsetHeight / k,(box.top - bounds.top) / k)}px`;
   }
   function hideHint() { hint.hidden = true; }
+
+  // Desktop camera: each step brings its plate to the centre of the stage, larger.
+  const wide = matchMedia('(min-width:761px) and (orientation:landscape)');
+  const [, , viewW, viewH] = overview.split(/[ ,]+/).map(Number);
+  function currentScale() {
+    const t = getComputedStyle(drawing).transform;
+    return t && t !== 'none' ? new DOMMatrix(t).a : 1;
+  }
+  function frameCamera() {
+    if (!wide.matches || detail.open) {
+      drawing.style.transform = '';
+      section.style.removeProperty('--cam-s');
+      return;
+    }
+    const dw = stack.clientWidth, dh = stack.clientHeight;
+    if (!dw || !dh) return;
+    const k = currentScale(), d = drawing.getBoundingClientRect(), l = layers.getBoundingClientRect();
+    const lx = (l.left - d.left) / k, ly = (l.top - d.top) / k, lw = l.width / k, lh = l.height / k;
+    const m = Math.min(lw / viewW, lh / viewH);
+    const ox = lx + (lw - viewW * m) / 2, oy = ly + (lh - viewH * m) / 2;
+    const plate = links[Number(section.dataset.layer)].plate;
+    const b = plate.getBBox(), y = Number(plate.dataset.frame!.split(' ')[1]);
+    const px = ox + (b.x + b.width / 2) * m, py = oy + (y + b.y + b.height / 2) * m;
+    const s = Math.max(1, Math.min(1.9, .78 * dh / (b.height * m), .44 * dw / (b.width * m)));
+    drawing.style.transform = `translate(${dw * .5 - s * px}px,${dh * .5 - s * py}px) scale(${s})`;
+    section.style.setProperty('--cam-s', String(s));
+  }
+  new ResizeObserver(() => frameCamera()).observe(stack);
+  wide.addEventListener('change', frameCamera);
+  requestAnimationFrame(() => { frameCamera(); requestAnimationFrame(() => section.setAttribute('data-camera', '')); });
 
   // Reuse the live drawing and report. Keeping one SVG preserves instrument
   // state and avoids duplicate IDs for the microscopy and clip paths.
@@ -250,6 +283,7 @@ const fields = [
   function openDetail() {
     hideHint();
     layers.toggleAttribute('data-detail',true);
+    drawing.style.transform = '';
     frameLayer(Number(section.dataset.layer));
     // A keyboard user opening Tessera must also return to the overview.
     if (drawing.contains(document.activeElement)) {
@@ -291,6 +325,7 @@ const fields = [
     layers.removeAttribute('data-detail');
     layers.setAttribute('viewBox',overview);
     queueRoutes();
+    frameCamera();
   });
 
   // The two Parallax inputs can be inspected without leaving the data plate.
@@ -307,6 +342,7 @@ const fields = [
     section.toggleAttribute('data-inspect', inspect);
     routes.append(links[Number(layer)].link);
     queueRoutes();
+    if (!detail.open) frameCamera();
     steps.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.step === layer)));
     fields.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.area === field)));
     views.forEach(view => view.hidden = view.dataset.view !== readout);
