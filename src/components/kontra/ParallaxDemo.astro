@@ -1,17 +1,11 @@
 <div class="demo-slot">
   <div class="workspace">
-    <div class="bar">
-      <a href="https://parallax.astreia.space/" target="_blank" rel="noopener noreferrer">parallax.astreia.space ↗</a>
-      <span>Demo<span class="detail"> · Changes are temporary</span></span>
-    </div>
-    <div class="pane">
-      <iframe title="Parallax workspace demo" src="/parallax-demo/index.html" loading="lazy" referrerpolicy="no-referrer"></iframe>
-    </div>
+    <iframe title="Parallax workspace demo" src="/parallax-demo/index.html" loading="lazy" referrerpolicy="no-referrer"></iframe>
   </div>
 </div>
 
 <script>
-  const pane = document.querySelector<HTMLElement>('.demo-slot .pane')!;
+  const pane = document.querySelector<HTMLElement>('.demo-slot .workspace')!;
   const frame = pane.querySelector('iframe')!;
   const desktop = matchMedia('(min-width: 761px) and (orientation: landscape) and (hover: hover) and (pointer: fine)');
 
@@ -59,36 +53,16 @@
     pointer-events: none;
   }
   .workspace {
+    position: relative;
     width: min(100cqw, 166cqh);
     aspect-ratio: 1.74;
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
     overflow: hidden;
     background: #000;
     border-radius: clamp(6px, 2.1cqw, 18px);
     box-shadow: 0 14px 24px -8px rgb(11 13 12 / .2);
     pointer-events: auto;
-    container-type: inline-size;
   }
-  .bar {
-    display: flex;
-    align-items: center;
-    gap: 1.1em;
-    padding: 0 1.25em;
-    min-height: 2.7em;
-    color: #a4a4a5;
-    background: #050505;
-    border-bottom: 1px solid #ffffff1c;
-    font: 300 clamp(10px, 1.5cqw, 13px)/1.1 var(--text);
-  }
-  .bar a { color: #fff }
-  .bar a:hover { text-decoration: underline }
-  .bar a:focus-visible { outline: 2px solid var(--or); outline-offset: 2px }
-  .pane { position: relative; overflow: hidden }
   iframe { position: absolute; inset: 0 auto auto 0; transform-origin: top left; border: 0 }
-  @container (width < 295px) {
-    .detail { display: none }
-  }
   @media (max-width: 760px), (orientation: portrait), (hover: none), (pointer: coarse) {
     .workspace { width: 100%; height: 100%; aspect-ratio: auto }
   }
