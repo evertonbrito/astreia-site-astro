@@ -1,4 +1,5 @@
 import { fit, createIso, earth, orbit, mix, ramp } from './geometry.js';
+import { titleFont, bodyFont } from './typography.js';
 
 // Simulated paired measurements in µm. The last reading on each time series
 // becomes the first comparison row, and the very same rows drive the summary.
@@ -76,8 +77,11 @@ export function drawCharts(ctx, step, t, small) {
     ctx.strokeStyle = color;
     ctx.stroke();
   }
-  function label(value, [x, y], color = axis, align = 'center', fontSize = 18, knockOut = false) {
-    ctx.font = fontSize * size + 'px "Geist Mono", Menlo, monospace';
+  function heading(value, point, color = axis, align = 'center', fontSize = 16) {
+    label(value, point, color, align, fontSize, false, titleFont);
+  }
+  function label(value, [x, y], color = axis, align = 'center', fontSize = 18, knockOut = false, font = bodyFont) {
+    ctx.font = font(fontSize * size);
     ctx.textAlign = align;
     if (knockOut) {
       const w = ctx.measureText(value).width;
@@ -124,7 +128,7 @@ export function drawCharts(ctx, step, t, small) {
       plane(1);
     });
     plane(0);
-    label('LENGTH / µm', offset(project(1, 0, 65), mix(-80, -14, turn), mix(-61, -30, turn)), axis, 'left');
+    heading('LENGTH / µm', offset(project(1, 0, 65), mix(-80, -14, turn), mix(-61, -30, turn)), axis, 'left');
     alpha(1 - turn, () => {
       for (const lab of [0, 1]) segment(reading(lab, hour), project(lab, hour), thin, [3, 5]);
       segment(project(0, hour), project(1, hour), axis, [5, 5]);
@@ -141,7 +145,7 @@ export function drawCharts(ctx, step, t, small) {
       }
       const end = reading(lab, lastHour);
       alpha(1 - turn, () => segment(offset(end, 14, 0), offset(end, 36, 0), color));
-      alpha(1 - phase(7, 0, .11), () => label(lab ? 'ORBIT' : 'EARTH', offset(end, small ? 41 : 49, 0), color, 'left', 19));
+      alpha(1 - phase(7, 0, .11), () => heading(lab ? 'ORBIT' : 'EARTH', offset(end, small ? 41 : 49, 0), color, 'left'));
     }
   }
 
@@ -165,7 +169,7 @@ export function drawCharts(ctx, step, t, small) {
     const open = i ? phase(7, .555 + i * .047, .72 + i * .047) : fold;
 
     alpha(i ? open : phase(7, .23, .5), () => {
-      label('ABCD'[i], [90, y], ground, 'center', 21);
+      heading('ABCD'[i], [90, y], ground, 'center', 19);
       segment([190, y], [mix(absoluteX(62), relativeX(14), compare), y], '#323b3e', [1, 7]);
     });
     const start = offset(from, 24 * (1 - aligned), 0);
@@ -219,25 +223,26 @@ export function drawCharts(ctx, step, t, small) {
       }
     }
     alpha(valuesVisible, () => {
-      label('PAIR', [90, 65]);
-      marker([215, 65], ground, 7);
-      label('EARTH', [234, 65], ground, 'left');
-      marker([341, 65], space, 7);
-      label('ORBIT', [360, 65], space, 'left');
-      label('LENGTH / µm', [612, 65]);
-      label('Δ / µm', [833, 65], delta);
+      heading('PAIR', [90, 65]);
+      marker([203, 65], ground, 7);
+      heading('EARTH', [222, 65], ground, 'left');
+      marker([349, 65], space, 7);
+      heading('ORBIT', [368, 65], space, 'left');
+      heading('LENGTH / µm', [612, 65]);
+      heading('Δ / µm', [833, 65], delta);
       scaleTicks(42, 62, absoluteX, String);
     });
     alpha(differencesVisible, () => {
-      label('Δ / µm', [90, 65]);
-      label('ZERO', [zero, 65]);
+      heading('Δ / µm', [90, 65]);
+      heading('ZERO', [zero, 65]);
       segment([zero, top], [zero, base], axis, [4, 6]);
       scaleTicks(-4, 14, relativeX, signed);
     });
     const showMean = phase(8, .5, .84);
     alpha(showMean, () => {
       segment([average, top], [average, mix(top, base, showMean)], delta, [6, 6]);
-      label('MEAN  ' + signed(mean) + ' µm', [average, 65], delta, 'center', 21);
+      heading('MEAN', [average - 5 * size, 65], delta, 'right');
+      label(signed(mean) + ' µm', [average + 5 * size, 65], delta, 'left', 19);
     });
   }
 

@@ -44,6 +44,7 @@ function stills(card) {
     };
     new ResizeObserver(render).observe(canvas);
     canvas.addEventListener('contextrestored', render);
+    document.fonts.ready.then(render);
   });
 }
 
@@ -99,7 +100,6 @@ export function initParallaxStory(watchCard) {
   const section = card.parentElement;
   const chapters = $$('.story-chapter', card);
   const figures = $$('figure', card);
-  const counter = $('.story-count b', card);
   const art = surface(canvas);
   const view = { rx: 0, ry: 0 };
   const enableRotation = rotateModel(canvas, view, request);
@@ -137,7 +137,6 @@ export function initParallaxStory(watchCard) {
   function caption(index) {
     if (current === index) return;
     current = index;
-    counter.textContent = String(index + 1).padStart(2, '0');
     figures.forEach((el, i) => el.setAttribute('aria-hidden', String(i !== index)));
     chapters.forEach((el, i) => el.setAttribute('aria-hidden', String(i !== Math.floor(index / 2))));
   }
@@ -149,6 +148,8 @@ export function initParallaxStory(watchCard) {
   }
   new ResizeObserver(resize).observe(canvas);
   canvas.addEventListener('contextrestored', resize);
+  // Canvas text needs a fresh paint if the first frame used a fallback font.
+  document.fonts.ready.then(request);
   new IntersectionObserver(
     (entries) => {
       const entry = entries.at(-1);
