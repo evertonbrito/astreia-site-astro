@@ -285,15 +285,26 @@ export function renderStory(c, step, t, small, view = {}) {
       const { iso } = createIso({ origin: [cx, cy], scale: gemScale });
       specimen(iso, 30 + m * 38, white, ramp(0.54, 0.8, t));
     });
+  // Ease the whole scene into the smaller plot frame as the slides fold.
+  // The moving corners and the chart then have the same projection at the cut.
+  const fold = step === 4 ? ramp(0.7, 1, t) : step > 4 ? 1 : 0;
+  if (fold > 0) {
+    const scale = mix(1, small ? 0.96 : 0.88, fold);
+    c.save();
+    c.translate(480, 270);
+    c.scale(scale, scale);
+    c.translate(-480, -270);
+    c.lineWidth /= scale;
+  }
   if (step === 3 || step === 4) {
     const hour = step === 3 ? 0 : 6 * ramp(0, 0.57, t);
-    const fold = step === 3 ? 0 : ramp(0.7, 1, t);
     for (const index of [1, 0]) microscope(index, hour, handoff, fold);
     fade(ramp(0.69, 1, handoff) * (1 - ramp(0, 0.25, fold)), () => {
       text(titleFont, 'PAIR A', 480, tall ? 633 : 453, white, 'center', 16);
       text(bodyFont, +hour.toFixed(1) + ' h', 480, tall ? 685 : 493, mint, 'center', 21);
     });
-    fade(ramp(0.6, 1, fold), () => drawCharts(c, 5, 0, small));
+    fade(ramp(0.6, 1, fold), () => drawCharts(c, 5, 0, small, unit));
   }
-  if (step >= 5) drawCharts(c, step, t, small);
+  if (step >= 5) drawCharts(c, step, t, small, unit);
+  if (fold > 0) c.restore();
 }
