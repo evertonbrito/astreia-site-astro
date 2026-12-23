@@ -1246,3 +1246,11 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
   html #data[data-layer="2"] .layers:not([data-detail]) [data-plate]:not([data-plate="2"]),
   html #data[data-overview] .layers:not([data-detail]) [data-plate]{pointer-events:none}
 }
+/* Footer = the last fold: exactly one screen below the nav on any monitor.
+   The wordmark takes whatever height is left and scales to it, so nothing is cut at the top. */
+:is(.khome,.contact-page) + .kfoot{height:var(--view-h);min-height:0}
+:is(.khome,.contact-page) + .kfoot .kfword{flex:1 1 0;min-height:96px;aspect-ratio:auto;container-type:size}
+:is(.khome,.contact-page) + .kfoot .kfword svg{width:min(108%,300cqh)}
+@media(max-height:560px){:is(.khome,.contact-page) + .kfoot{height:auto;min-height:var(--view-h)}
+  :is(.khome,.contact-page) + .kfoot .kfword{flex:none;aspect-ratio:25/9}
+  :is(.khome,.contact-page) + .kfoot .kfword svg{width:108%}}
