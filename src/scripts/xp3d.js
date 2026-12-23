@@ -96,7 +96,7 @@ function init(root) {
   const ghost = () => {
     const any = S.f >= 0;
     meshes.forEach(m => {
-      const p = m.userData.part, i = parts.indexOf(p), a = any ? .24 + .76 * S.w[i] : 1;
+      const p = m.userData.part, i = parts.indexOf(p), a = any ? .36 + .64 * S.w[i] : 1;
       const mats = Array.isArray(m.material) ? m.material : [m.material];
       if (S.mode === '3d') { if (!m.userData.own && a < .999) { m.material = (Array.isArray(m.userData.mat) ? m.userData.mat : [m.userData.mat]).map(x => { const c = x.clone(); c.transparent = true; return c; }); if (!Array.isArray(m.userData.mat)) m.material = m.material[0]; m.userData.own = m.material; }
         if (m.userData.own) { m.material = m.userData.own; (Array.isArray(m.material) ? m.material : [m.material]).forEach(x => { x.opacity = a; x.depthWrite = a > .5; }); } }
@@ -138,7 +138,7 @@ function init(root) {
   };
   if (!RM) {
     st = ScrollTrigger.create({ trigger: panel, pin: true, pinSpacing: true, anticipatePin: 1, refreshPriority: 1,
-      start: () => 'top ' + top() + 'px', end: () => '+=' + Math.round(innerHeight * .75 * steps),
+      start: () => panel.parentElement.matches('[data-cover]') && innerWidth > 760 ? 'top top' : 'top ' + top() + 'px', end: () => '+=' + Math.round(innerHeight * .75 * steps),
       onUpdate: x => onProg(x.progress) });
     ScrollTrigger.sort(); ScrollTrigger.refresh();
     setStep(-1);

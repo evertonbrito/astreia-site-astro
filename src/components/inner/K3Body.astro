@@ -173,7 +173,7 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
       </div>
     </section>
 
-    <section class="kplat" id="explore">
+    <section class="kplat" id="explore" data-cover>
       <div class="kpin k3tour" data-k3tour>
         <div class="khead tight"><div><span class="brk dk">[ Explore {prod.name} ]</span><h2 class="kl2 dk">{prod.kind}<i>.</i></h2></div><span class="brk dk">{prod.code} · {(prod.xp ? prod.xp.parts : prod.parts).length} parts</span></div>
         {prod.x3 && (
@@ -219,16 +219,20 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
       </div>
     </section>
 
-    <section class="k3sec k3row k3status" data-ip>
-      <div class="k3rh"><span class="brk">[ Status ]</span><h2 class="k3h2">{status.h}</h2></div>
-      <div class="k3prose"><p class="kbig">{status.p}</p><p set:html={L(status.link)} /></div>
+    <section id="status" data-cover>
+      <div class="ksec k3pstatus">
+        <div class="k3rh"><span class="brk">[ Status ]</span><h2 class="k3h2">{status.h}</h2></div>
+        <div class="k3prose"><p class="kbig">{status.p}</p><p set:html={L(status.link)} /></div>
+      </div>
     </section>
 
-    <section class="ksec kcta" data-ip>
-      <span class="brk">[ {prod.code} ]</span>
-      <h2 class="kcxl"><span>{prod.cta.h.replace(/\.$/, '')}<i>.</i></span></h2>
-      <p class="kctap">{prod.cta.p}</p>
-      <div class="kbtns c"><a class="kbtn acc big" href={BOOK}>Book your mission <ButtonArrow /></a><a class="kbtn dark big" href={`${base}/contact?booking=${prod.cta.q}#contactForm`}>{prod.cta.b} <ButtonArrow /></a></div>
+    <section id="book" data-cover>
+      <div class="ksec kcta">
+        <span class="brk">[ {prod.code} ]</span>
+        <h2 class="kcxl"><span>{prod.cta.h.replace(/\.$/, '')}<i>.</i></span></h2>
+        <p class="kctap">{prod.cta.p}</p>
+        <div class="kbtns c"><a class="kbtn acc big" href={BOOK}>Book your mission <ButtonArrow /></a><a class="kbtn dark big" href={`${base}/contact?booking=${prod.cta.q}#contactForm`}>{prod.cta.b} <ButtonArrow /></a></div>
+      </div>
     </section>
   </Fragment>
 )}

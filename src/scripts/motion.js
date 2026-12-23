@@ -20,9 +20,11 @@ export const whenReady = fn => (window.__astreiaReady || !hasLoader()) ? fn() : 
 
 /* smooth scroll + anchors */
 const home = $('main.khome');
+// Product pages (Thor, Tessera) stack their sections the same way as the home.
+const product = $('main.k3prod');
 const v3 = !!(home || $('main.k3, [data-bk]'));
 // A shared background scrolls straight through, without a hold or an expanding edge.
-const panels = home ? $$('[data-cover]', home).map(section => section.firstElementChild) : [];
+const panels = (home || product) ? $$('[data-cover]', home || product).map(section => section.firstElementChild) : [];
 const backgrounds = panels.map(panel => getComputedStyle(panel).backgroundColor);
 export const homePanels = panels.map((panel, i) => ({
   panel,
@@ -142,7 +144,7 @@ if (lenis && !v3) {
 }
 $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
   const id = a.getAttribute('href'), el = id === '#top' ? document.body : (id.length > 1 ? $(id) : null); if (!el) return;
-  if (home && el.matches('main.khome section, main.khome + footer')) {
+  if ((home && el.matches('main.khome section, main.khome + footer')) || (product && el.matches('main.k3prod section[data-cover]'))) {
     e.preventDefault();
     const target = homeStart(el);
     lenis ? lenis.scrollTo(target) : scrollTo(0, target);
@@ -272,6 +274,20 @@ function revealSections() {
     let previous = diagram;
     for (const { panel, expand } of homePanels) {
       if (expand && !PHONE) coverSection(previous, panel); // phones scroll the page straight through
+      previous = panel;
+    }
+  }
+  // Product pages: the tour grows from a card to the full screen like the home's mission
+  // diagram, then each following sheet covers the one before it.
+  if (product && panels.length) {
+    const [first] = panels;
+    gsap.fromTo(first, { scale: .9 }, {
+      scale: 1, ease: 'sine.inOut',
+      scrollTrigger: { trigger: first.parentElement, start: 'top bottom', end: 'top top', scrub: true },
+    });
+    let previous = null;
+    for (const { panel, expand } of homePanels) {
+      if (previous && expand && !PHONE) coverSection(previous, panel);
       previous = panel;
     }
   }
