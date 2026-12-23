@@ -137,8 +137,10 @@ function init(root) {
     kick();
   };
   if (!RM) {
-    st = ScrollTrigger.create({ trigger: panel, pin: true, pinSpacing: true, anticipatePin: 1, refreshPriority: 3,
-      start: () => panel.parentElement.matches('[data-cover]') && innerWidth > 760 ? 'top top' : 'top ' + top() + 'px', end: () => '+=' + Math.round(innerHeight * .75 * steps),
+    /* a full-screen sheet pins its section, as the home does, so the next sheet's cover can move the panel itself */
+    const sheet = panel.parentElement.matches('[data-cover]') ? panel.parentElement : null;
+    st = ScrollTrigger.create({ trigger: sheet || panel, pin: sheet || true, pinSpacing: true, anticipatePin: 1, refreshPriority: 3,
+      start: () => sheet && innerWidth > 760 ? 'top top' : 'top ' + top() + 'px', end: () => '+=' + Math.round(innerHeight * .75 * steps),
       onUpdate: x => onProg(x.progress) });
     ScrollTrigger.sort(); ScrollTrigger.refresh();
     setStep(-1);
@@ -162,10 +164,12 @@ function init(root) {
     /* camera: frames the whole product, or the focused part */
     const p = parts[S.f], fit = R * (.8 + .4 * S.e);
     const tf = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), wide = Math.max(1, Math.min(cam.aspect, 1.7)), narrow = cam.aspect < 1 ? 1 / cam.aspect : 1;
-    const zf = cfg.view.zoom ?? 1, whole = fit / tf * 1.05 * narrow / Math.sqrt(wide) * (cfg.view.fit ?? 1);
+    /* never wider than the stage: long models (Thor) on narrow stages back the camera off */
+    const zf = cfg.view.zoom ?? 1, whole = Math.max(fit / tf * 1.05 * narrow / Math.sqrt(wide) * (cfg.view.fit ?? 1), fit * 1.12 / (tf * cam.aspect));
     S.distT = p ? whole + (Math.max(p.size * 2.4, R * .75) / tf * .62 * narrow / Math.sqrt(wide) - whole) * zf : whole;
     S.dist = k(S.dist, S.distT, 3.2);
-    const goal = p ? tmp.copy(p.center).applyEuler(spin.rotation).multiplyScalar(cfg.view.zoom ?? 1) : tmp.set(0, 0, 0);
+    /* the focused part comes to the centre of the stage, never half outside it */
+    const goal = p ? tmp.copy(p.center).applyEuler(spin.rotation) : tmp.set(0, 0, 0);
     S.look.x = k(S.look.x, goal.x, 3.2); S.look.y = k(S.look.y, goal.y, 3.2); S.look.z = k(S.look.z, goal.z, 3.2);
     cam.position.set(S.look.x, S.look.y, S.look.z + S.dist); cam.lookAt(S.look);
     ghost(); renderer.render(scene, cam);

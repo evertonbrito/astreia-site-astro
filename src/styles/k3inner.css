@@ -415,3 +415,8 @@
   .k3prod #status{padding:var(--sec-top) var(--fr) 0}
   .k3prod #status>.ksec{border-radius:var(--r);padding:var(--cin)}
 }
+/* Status reads before the next sheet arrives: title left, statement right, both at the top. */
+@media(min-width:761px){
+  .k3prod .k3pstatus{grid-template-rows:auto;align-content:start}
+  .k3prod .k3pstatus .k3rh,.k3prod .k3pstatus .k3prose{grid-row:1;align-self:start;padding-top:var(--head-gap);padding-bottom:0}
+}
