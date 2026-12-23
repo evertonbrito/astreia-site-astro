@@ -317,3 +317,54 @@
 @media(max-width:900px){.kx3{grid-template-columns:minmax(0,1fr)}.kx3-ui,.kx3-stage{min-width:0}}
 .k3sec{max-width:none;padding-left:var(--edge);padding-right:var(--edge)}
 .k3row::before{left:var(--edge);right:var(--edge)}
+
+/* Product pages (Thor, Tessera): the home's rhythm. Each block is one screen below the nav
+   (hero, the pinned tour, the call to action, the footer), spaced by the home's 88/80/64,
+   on an 8px grid. */
+.k3prod{
+  --view-top:calc(var(--nav-h) + 2 * var(--fr));
+  --view-h:calc(100svh - var(--view-top) - var(--fr));
+  padding-bottom:0
+}
+.k3prod .k3hero{padding:var(--view-top) var(--fr) 0}
+.k3prod .k3hcard{height:var(--view-h);min-height:560px;max-height:none}
+
+/* The tour: open on the page like the home's sections, no inner card. */
+.k3prod .kplat{padding-top:var(--sec-top)}
+.k3prod .kplat .kpin.k3tour{background:none;box-shadow:none;border-radius:0;padding:0 var(--cin)!important}
+.k3prod .kplat .kpin.k3tour.has3d{height:var(--view-h)}
+.k3prod .k3tour .khead{margin-bottom:var(--head-gap)}
+.k3prod .kx3{grid-template-columns:minmax(280px,4fr) minmax(0,8fr);gap:48px}
+.k3prod .kx3-ui{gap:32px;padding-bottom:24px}
+.k3prod .kx3-list button{gap:16px;padding:8px 0;font-size:clamp(18px,1.5vw,24px);line-height:32px}
+.k3prod .kx3-list button[aria-current="true"]{padding-left:0}
+.k3prod .kx3-list button[aria-current="true"] .brk{color:var(--or)}
+.k3prod .kx3-list .brk{width:32px}
+.k3prod .kx3-info{gap:8px}
+.k3prod .kx3-info h3{font-size:clamp(32px,2.6vw,48px);line-height:1.1}
+.k3prod .kx3-info p{max-width:36ch;font-size:16px;line-height:24px}
+.k3prod .kx3-tools{gap:16px}
+.k3prod .kx3-mode{padding:4px}
+.k3prod .kx3-mode button{padding:8px 16px;font-size:11px}
+
+/* Status, then the call to action as the closing screen. */
+.k3prod .k3status{padding-top:var(--sec-top)}
+.k3prod .kcta{min-height:var(--view-h);justify-content:center;margin-top:var(--sec-top);padding:0 var(--edge)}
+.k3prod .kctap{margin:0 0 32px}
+.k3prod .kcxl{margin:24px 0 32px}
+
+/* Footer: the last screen, same frame on all sides. */
+.k3prod + .kfoot{display:flex;flex-direction:column}
+.k3prod + .kfoot .kfword{flex:1 1 0;min-height:96px;aspect-ratio:auto;container-type:size}
+.k3prod + .kfoot .kfword svg{width:min(108%,300cqh)}
+@media(min-height:561px) and (min-width:761px){
+  .k3prod + .kfoot{height:calc(100svh - 2 * var(--fr));padding-top:var(--cin)}
+}
+@media(max-width:900px){
+  .k3prod .kx3{grid-template-columns:minmax(0,1fr);gap:16px}
+  .k3prod .kx3-ui{gap:16px;padding-bottom:16px}
+  .k3prod .kx3-list{gap:16px}
+  .k3prod .kx3-list button{padding:8px 0;font-size:16px;line-height:24px}
+}
+.k3prod .kx3{padding-left:0!important;padding-right:0!important}
+.k3prod .kx3-info p{text-wrap:pretty}

@@ -204,7 +204,7 @@ function reveal(el) {
       } : 'top bottom-=10',
       end: 'bottom top+=12',
       // Pinned sections stay visible past the elements' original bounds.
-      toggleActions: frame ? 'play none none reverse' : 'play reverse play reverse',
+      toggleActions: frame || el.closest('[data-k3tour]') ? 'play none none reverse' : 'play reverse play reverse',
     },
   });
   tl.fromTo(items, { opacity: 0, y: heading ? 36 : 18, filter: picture ? 'blur(5px)' : 'blur(8px)' },

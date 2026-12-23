@@ -74,6 +74,9 @@ function init(root) {
     const p = parts[k];
     ui.n.textContent = String(Math.max(0, k + 1)).padStart(2, '0') + ' / ' + String(N).padStart(2, '0');
     ui.t.textContent = p ? p.t : intro.t; ui.d.textContent = p ? p.d : intro.d;
+    /* phones: the list is a row; keep the current part in view */
+    const on = ui.list.find(b => +b.dataset.x3 === k), row = on?.closest('.kx3-list');
+    if (row && row.scrollWidth > row.clientWidth) row.scrollTo({ left: on.parentElement.offsetLeft - row.offsetLeft - 16, behavior: RM ? 'auto' : 'smooth' });
     kick();
   };
 
@@ -159,7 +162,7 @@ function init(root) {
     /* camera: frames the whole product, or the focused part */
     const p = parts[S.f], fit = R * (.8 + .4 * S.e);
     const tf = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), wide = Math.max(1, Math.min(cam.aspect, 1.7)), narrow = cam.aspect < 1 ? 1 / cam.aspect : 1;
-    const zf = cfg.view.zoom ?? 1, whole = fit / tf * 1.05 * narrow / Math.sqrt(wide);
+    const zf = cfg.view.zoom ?? 1, whole = fit / tf * 1.05 * narrow / Math.sqrt(wide) * (cfg.view.fit ?? 1);
     S.distT = p ? whole + (Math.max(p.size * 2.4, R * .75) / tf * .62 * narrow / Math.sqrt(wide) - whole) * zf : whole;
     S.dist = k(S.dist, S.distT, 3.2);
     const goal = p ? tmp.copy(p.center).applyEuler(spin.rotation).multiplyScalar(cfg.view.zoom ?? 1) : tmp.set(0, 0, 0);

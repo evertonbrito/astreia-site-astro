@@ -11,7 +11,7 @@ const BOOK = '/v3/book';
 const prod = page === 'tessera' || page === 'thor' ? products[page as 'tessera' | 'thor'] : null;
 const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#' + s.id]);
 ---
-<main class="k3" id="top">
+<main class={prod ? "k3 k3prod" : "k3"} id="top">
 
 {page === 'about-us' && (
   <Fragment>
