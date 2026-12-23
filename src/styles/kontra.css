@@ -1254,3 +1254,8 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
 @media(max-height:560px){:is(.khome,.contact-page) + .kfoot{height:auto;min-height:var(--view-h)}
   :is(.khome,.contact-page) + .kfoot .kfword{flex:none;aspect-ratio:25/9}
   :is(.khome,.contact-page) + .kfoot .kfword svg{width:108%}}
+/* The footer is the end of the page: the nav has slid away, so it fills the screen with the
+   same frame on all four sides, and the same inset inside on all sides. */
+@media(min-height:561px) and (min-width:761px){
+  :is(.khome,.contact-page) + .kfoot{height:calc(100svh - 2 * var(--fr));padding-top:var(--cin)}
+}
