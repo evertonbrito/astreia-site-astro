@@ -368,3 +368,21 @@
 }
 .k3prod .kx3{padding-left:0!important;padding-right:0!important}
 .k3prod .kx3-info p{text-wrap:pretty}
+
+/* Product pages, take two: sections alternate like the home.
+   Dark hero card → light tour card → dark status card → open call to action → dark footer. */
+.k3prod .kplat .kpin.k3tour{background:#F4F4F2;box-shadow:inset 0 0 0 1px rgba(11,13,12,.06);border-radius:var(--r);padding:var(--cin)!important}
+.k3prod .k3status{margin:var(--sec-top) var(--fr) 0;padding:var(--cin)!important;min-height:var(--view-h);
+  background:var(--ink);color:var(--fg);border-radius:var(--r);align-content:space-between;row-gap:48px}
+.k3prod .k3status::before{display:none}
+.k3prod .k3status .k3rh{position:static}
+.k3prod .k3status .brk{color:var(--fmut)}
+.k3prod .k3status .k3h2{color:var(--fg)}
+.k3prod .k3status .k3prose{grid-column:2;align-self:end}
+.k3prod .k3status .k3prose .kbig{color:var(--fg)}
+.k3prod .k3status .k3prose p{color:var(--fmut)}
+.k3prod .k3status .k3prose a{color:var(--fg)}
+@media(max-width:900px){.k3prod .k3status .k3prose{grid-column:1}}
+.k3prod .k3status{grid-template-rows:1fr}
+.k3prod .k3status .k3rh{align-self:start}
+@media(max-width:900px){.k3prod .k3status{grid-template-rows:auto 1fr}}
