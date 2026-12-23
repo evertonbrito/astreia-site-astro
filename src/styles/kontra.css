@@ -74,10 +74,14 @@ i{font-style:normal}
 .kback{padding:clamp(40px,5vw,72px) 0 0}
 .kback>.brk{display:block;text-align:center;margin-bottom:18px}
 .kmq{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.kmqt{display:flex;width:max-content;animation:kmq 38s linear infinite}
+.kmqt{display:flex;width:max-content;animation:kmq 57s linear infinite}
 .kmqg{display:flex}
 .kl{display:grid;place-items:center;width:clamp(200px,22vw,320px);height:96px;border-right:1px solid var(--line)}
 .kl img{filter:invert(1);opacity:.75;height:auto}
+/* The BuildX mark is supplied on white. Blend the paper into the strip. */
+.kl-buildx{background:var(--bone)}
+.kl-buildx img{filter:grayscale(1) contrast(2);mix-blend-mode:multiply}
+.kl-osu img{max-width:86%;filter:brightness(0)}
 @keyframes kmq{to{transform:translateX(-33.333%)}}
 
 /* sections */

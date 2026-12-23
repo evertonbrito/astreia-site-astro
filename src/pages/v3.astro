@@ -27,6 +27,8 @@ const heroLines = ['The Next Frontier', 'of Intelligence', 'Is in Orbit'];
 const heroTitle = heroLines.join(' ') + '.';
 const heroDescription = 'We’re building autonomous orbital labs that turn biological and materials experiments in microgravity into training data for the next generation of Super Intelligence.';
 const backers = [
+  ['/assets/b-buildx.jpg', 'BuildX at The Ohio State University', 114, 'kl-buildx'],
+  ['/assets/b-ohio-state.svg', 'The Ohio State University', 204, 'kl-osu'],
   ['/assets/b-onshape-outline.png', 'Onshape Startup Program', 104],
   ['/assets/b-nvidia2.png', 'NVIDIA Inception Program', 118],
   ['/assets/b-aws.png', 'AWS Startup Programs', 118],
@@ -104,7 +106,7 @@ const faqs = [
     <div class="kmqt">
       {[0, 1, 2].map(copy => (
         <div class="kmqg" aria-hidden={copy !== 0}>
-          {backers.map(([src, alt, w]) => <span class="kl"><img src={src} alt={alt} style={`width:${w}px`}></span>)}
+          {backers.map(([src, alt, w, variant]) => <span class:list={['kl', variant]}><img src={src} alt={alt} style={`width:${w}px`}></span>)}
         </div>
       ))}
     </div>
