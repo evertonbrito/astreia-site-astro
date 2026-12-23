@@ -5,7 +5,8 @@
 </span>
 
 <style>
-  .flight-arrow {
+  /* Zero specificity: each button sets the mark's size and colour, whatever order the CSS loads in. */
+  :where(.flight-arrow) {
     position: relative;
     display: block;
     flex: none;
