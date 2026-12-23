@@ -369,31 +369,14 @@
 .k3prod .kx3{padding-left:0!important;padding-right:0!important}
 .k3prod .kx3-info p{text-wrap:pretty}
 
-/* Product pages: sections alternate like the home.
-   Black hero card -> dark tour card (the 3D reads on ink, like the home's story) -> open status
-   -> open call to action -> dark footer. */
-.k3prod .kplat .kpin.k3tour{background:var(--ink);color:var(--fg);box-shadow:none;border-radius:var(--r);padding:var(--cin)!important}
-.k3prod .k3tour .kl2,.k3prod .kx3-info h3{color:var(--fg)}
-.k3prod .k3tour .brk{color:var(--fmut)}
-.k3prod .kx3-list button,.k3prod .kx3-list li:first-child button{color:rgb(241 241 236/42%);border-color:var(--fline)}
-.k3prod .kx3-list button:hover{color:rgb(241 241 236/78%)}
-.k3prod .kx3-list button[aria-current="true"]{color:var(--fg)}
-.k3prod .kx3-info p{color:rgb(241 241 236/72%)}
-.k3prod .kx3-mode{background:var(--ink3);box-shadow:inset 0 0 0 1px var(--fline)}
-.k3prod .kx3-mode button{color:rgb(241 241 236/62%)}
-.k3prod .kx3-mode button[aria-pressed="true"]{background:var(--fg);color:var(--ink)}
-.k3prod .kx3-hint{color:var(--fmut)}
-.k3prod .kx3-prog{background:var(--fline)}
-.k3prod .kx3-list button:focus-visible,.k3prod .kx3-mode button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
-
 /* Product pages = the home's scroll. After the framed hero, each section is a full-screen
    sheet: the dark tour grows from a card to the edges, the light status sheet slides up over
    it, the call to action follows on the same light ground, then the footer. */
 .k3prod section[data-cover]{position:relative;padding:0;margin:0;scroll-margin-top:0}
 .k3prod [data-cover]>div{position:relative;min-height:100vh;min-height:100dvh;border-radius:0}
 .k3prod #explore{margin-top:var(--sec-top)}
-.k3prod #explore>.kpin.k3tour,.k3prod #explore>.kpin.k3tour.has3d{
-  height:100vh;height:100dvh;border-radius:0;box-shadow:0 0 0 1px var(--ink);
+.k3prod #explore .kpin.k3tour,.k3prod #explore .kpin.k3tour.has3d{
+  height:100vh;height:100dvh;border-radius:0;background:var(--bone);box-shadow:0 0 0 1px var(--bone);
   padding:var(--view-top) var(--edge) var(--fr)!important}
 .k3prod [data-cover]>.ksec{background:var(--bone);box-shadow:0 0 0 1px var(--bone);
   padding:var(--view-top) var(--edge) var(--fr);display:flex;flex-direction:column}
@@ -413,11 +396,22 @@
 @media(max-width:760px){
   .k3prod [data-cover]>div{min-height:0}
   .k3prod #explore{margin-top:var(--sec-top);padding:0 var(--fr)}
-  .k3prod #explore>.kpin.k3tour,.k3prod #explore>.kpin.k3tour.has3d{height:auto;min-height:calc(100svh - var(--view-top) - var(--fr));border-radius:var(--r);padding:var(--cin)!important}
+  .k3prod #explore .kpin.k3tour,.k3prod #explore .kpin.k3tour.has3d{height:auto;min-height:calc(100svh - var(--view-top) - var(--fr));border-radius:var(--r);padding:var(--cin)!important}
   .k3prod [data-cover]>.ksec{padding:var(--sec-top) var(--edge) 0;box-shadow:none}
   .k3prod .k3pstatus{grid-template-columns:1fr;grid-template-rows:auto auto;row-gap:24px}
   .k3prod .k3pstatus .k3rh{padding-top:0}
   .k3prod .k3pstatus .k3prose{grid-column:1;padding-bottom:0}
   .k3prod #book .kcta{min-height:calc(100svh - var(--view-top) - var(--fr))}
 }
-.k3prod .k3tour .kl2 i{color:var(--or)}
+
+/* Sequence: black hero -> light tour -> dark status sheet -> light call to action -> dark footer. */
+.k3prod #status>.ksec{background:var(--ink);box-shadow:0 0 0 1px var(--ink);color:var(--fg);--cin:var(--edge)}
+.k3prod #status .brk{color:var(--fmut)}
+.k3prod #status .k3h2,.k3prod #status .kbig{color:var(--fg)}
+.k3prod #status .k3prose p:not(.kbig){color:rgb(241 241 236/68%)}
+.k3prod #status .k3prose a{color:var(--fg);text-decoration-color:var(--or)}
+@media(max-width:760px){
+  .k3prod #explore .kpin.k3tour,.k3prod #explore .kpin.k3tour.has3d{background:#F4F4F2;box-shadow:inset 0 0 0 1px rgb(11 13 12/6%)}
+  .k3prod #status{padding:var(--sec-top) var(--fr) 0}
+  .k3prod #status>.ksec{border-radius:var(--r);padding:var(--cin)}
+}

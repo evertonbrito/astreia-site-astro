@@ -277,13 +277,17 @@ function revealSections() {
       previous = panel;
     }
   }
-  // Product pages: the tour grows from a card to the full screen like the home's mission
-  // diagram, then each following sheet covers the one before it.
+  // Product pages: the light tour follows the black hero, then each sheet covers the one
+  // before it, exactly like the home's panels.
   if (product && panels.length) {
-    const [first] = panels;
-    gsap.fromTo(first, { scale: .9 }, {
-      scale: 1, ease: 'sine.inOut',
-      scrollTrigger: { trigger: first.parentElement, start: 'top bottom', end: 'top top', scrub: true },
+    // Each sheet rests a moment at full size before a different-coloured one covers it.
+    // The tour holds on its own while the scroll walks through the parts.
+    homePanels.forEach(({ panel, hold }, i) => {
+      if (!hold || PHONE || panel.matches('[data-k3tour]') || i === homePanels.length - 1) return;
+      ScrollTrigger.create({
+        trigger: panel.parentElement, start: 'top top', pin: true, pinSpacing: true, refreshPriority: 2,
+        end: () => '+=' + Math.round(innerHeight * (innerWidth < 1101 || innerHeight < 700 ? .3 : .35)),
+      });
     });
     let previous = null;
     for (const { panel, expand } of homePanels) {

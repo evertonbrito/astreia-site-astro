@@ -137,7 +137,7 @@ function init(root) {
     kick();
   };
   if (!RM) {
-    st = ScrollTrigger.create({ trigger: panel, pin: true, pinSpacing: true, anticipatePin: 1, refreshPriority: 1,
+    st = ScrollTrigger.create({ trigger: panel, pin: true, pinSpacing: true, anticipatePin: 1, refreshPriority: 3,
       start: () => panel.parentElement.matches('[data-cover]') && innerWidth > 760 ? 'top top' : 'top ' + top() + 'px', end: () => '+=' + Math.round(innerHeight * .75 * steps),
       onUpdate: x => onProg(x.progress) });
     ScrollTrigger.sort(); ScrollTrigger.refresh();

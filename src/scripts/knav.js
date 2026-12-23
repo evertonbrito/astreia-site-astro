@@ -182,7 +182,7 @@ mobile.addEventListener('change', () => phone(false));
 // Sample just inside the content, past the inset of pinned sections.
 // Keep the palette up to date while the bar is offscreen too.
 const surfaces = document.querySelectorAll(
-  '.khcard, .k3hero:not(.plain) .k3hcard, .klf, .kpin, .kdark:not(.k3person, .k3advc), .kfoot'
+  '.khcard, .k3hero:not(.plain) .k3hcard, .klf, .kpin:not(.k3tour), .kdark:not(.k3person, .k3advc), .kfoot, .k3pstatus'
 );
 let contrastObserver;
 function watchContrast() {
