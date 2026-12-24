@@ -40,13 +40,13 @@ initParallaxStory(watchCard);
 // Meet Parallax: the page holds while the scroll walks through the three layers (Space Lab, Ground Lab, Parallax), both ways.
 {
   const card = $('#data > .ksec'), steps = $$('#data [data-step]');
-  if (card && steps.length && !PHONE) watchCard(card, pin => {
+  if (card && steps.length > 1) watchCard(card, pin => {
     const sec = card.parentElement, send = p => sec.dispatchEvent(new CustomEvent('data-camera', { detail: p }));
     if (!pin) return send(null);
     const st = ScrollTrigger.create({
       ...pin,
-      end: () => '+=' + Math.round(innerHeight * 2.4),
-      // The scroll drives the camera directly: whole stack first, then each layer, both ways.
+      // One scroll interval between each pair of layers, starting on the first.
+      end: () => '+=' + Math.round(innerHeight * (innerWidth <= 760 ? .7 : .85) * (steps.length - 1)),
       onUpdate: s => send(s.progress),
     });
     send(st.progress);

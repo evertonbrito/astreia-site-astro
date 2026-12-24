@@ -213,12 +213,9 @@ function reveal(el) {
     { opacity: 1, y: 0, filter: 'blur(0px)', duration: heading || picture ? .84 : .65,
       stagger: .06, clearProps: 'transform,filter,opacity' });
   if (el.matches('.data-sheet')) {
-    // The two labs lift away from the paired Parallax record.
-    tl.fromTo($$('[data-plate] .deck', el), { y: i => i * 80 },
-      { y: 0, duration: .94, stagger: .08, clearProps: 'transform' }, 0);
     tl.from($$('.data-stack .tessera', el),
       { y: -18, opacity: 0, duration: .72, clearProps: 'opacity,transform' }, .25);
-    tl.from($$('.data-routes, .rulers', el), { opacity: 0, duration: .36, clearProps: 'opacity' }, .92);
+    tl.from($$('.rulers', el), { opacity: 0, duration: .36, clearProps: 'opacity' }, .92);
   }
   if (heading) {
     const pieces = words(el);

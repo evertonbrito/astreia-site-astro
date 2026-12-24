@@ -6,9 +6,7 @@ const sites = ['orbit','earth'];
     <g id="od-frame">
       <path d="M-69-33V-44H-58M69-33V-44H58M69 33V44H58M-69 33V44H-58"/>
     </g>
-    <clipPath id="od-lens"><circle r="57"/></clipPath>
   </defs>
-  <circle data-reticle cx="-87" r="1" visibility="hidden"/>
   <path d="M-87 0H87" stroke-dasharray="4 4" opacity=".56"/>
   <g class="single">
     <g opacity=".56">
@@ -17,14 +15,11 @@ const sites = ['orbit','earth'];
       <circle r="62" stroke-dasharray="1 4"/>
     </g>
     <g class="orbit">
-      <g class="aperture"><g class="magnification"><use href="#od-sample-orbit"/></g></g>
+      <use href="#od-sample-orbit"/>
       <use href="#od-frame" stroke="var(--or)" stroke-width="1.1"/>
     </g>
     <g class="earth">
-      <g class="aperture">
-        <g class="magnification"><use href="#od-sample-earth"/></g>
-      </g>
-      <circle class="lens" r="57" stroke="var(--or)" stroke-width="1.1"/>
+      <use href="#od-sample-earth"/>
       <path class="gauge" d="M-55-15V15M55-15V15M-55 0H55M-49-4-55 0-49 4M49-4 55 0 49 4"/>
       <g transform="translate(86 -42)">
         <path d="M0 0V84M-5 0H4M-5 84H4M-5 42H4"/>
@@ -55,13 +50,9 @@ const sites = ['orbit','earth'];
   :global(#data[data-readout="0"]) .orbit,
   :global(#data[data-readout="1"]) .earth,
   :global(#data[data-readout="2"]) .paired { opacity:1; transform:scale(1) }
-  :global(#data[data-readout="2"]) .single, .lens { opacity:0 }
-  :global(#data[data-inspect]) .lens { opacity:1 }
-  :global(#data[data-inspect]) .aperture { clip-path:url(#od-lens) }
-  :global(#data[data-inspect]) .magnification { transform:scale(1.85) }
-  :global(#data[data-inspect]) .gauge { opacity:0 }
+  :global(#data[data-readout="2"]) .single { opacity:0 }
   @media(prefers-reduced-motion:no-preference) {
-    .orbit,.earth,.paired,.single,.magnification,.gauge,.lens { transition:opacity .35s var(--ease),transform .55s var(--ease) }
+    .orbit,.earth,.paired,.single,.gauge { transition:opacity .35s var(--ease),transform .55s var(--ease) }
     :global(#data[data-readout="2"]) .scan { animation:paired-scan 7s ease-in-out infinite var(--play,paused) }
     :global(#data[data-readout="2"]) .seek { animation:paired-seek 7s ease-in-out infinite var(--play,paused) }
     @keyframes paired-scan { 0%,100% { transform:translateY(-29px) } 50% { transform:translateY(29px) } }

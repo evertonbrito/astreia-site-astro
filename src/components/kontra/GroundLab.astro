@@ -3,7 +3,6 @@ import PlateControl from './PlateControl.astro';
 import { createIso } from './isometric.js';
 
 // Register the live instruments to the original 1536 × 1024 plate.
-const stage = createIso({ origin:[502,407] });
 const tray = createIso({ origin:[797,705] });
 const probe = createIso({ origin:[1010,606] });
 const tip = probe.cylinder({ x:0, y:0, z:0, radius:2.2, h:19 });
@@ -20,12 +19,7 @@ const well = tray.ring('top',[0,0,0],13);
     </clipPath>
   </defs>
 
-  <PlateControl action="inspect" label="Magnify sample" x={270} y={94} width={340} height={650}>
-    <g class="feedback">
-      <path d="M485 379 478 405Q502 419 526 405L518 379Q502 386 485 379" fill="var(--or)" fill-opacity=".1" stroke="none"/>
-      <path d={stage.ring('top',[0,0,0],17)}/>
-      <path d="M471 345C476 358 530 358 534 345"/>
-    </g>
+  <g pointer-events="none">
     <g clip-path="url(#od-monitor)">
       <!-- Retain the original cell micrograph and swap in the matching reference for other fields. -->
       <g class="monitor">
@@ -34,7 +28,7 @@ const well = tray.ring('top',[0,0,0],13);
       </g>
       <path class="read" d="M385 621 518 652"/>
     </g>
-  </PlateControl>
+  </g>
 
   <PlateControl action="slide" label="Scan reference slide" x={610} y={210} width={307} height={580}>
     <path class="feedback" d="M762 361 782 366"/>

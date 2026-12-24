@@ -4,8 +4,14 @@ import Specimens from './Specimens.astro';
 import GroundLab from './GroundLab.astro';
 import ParallaxLayer from './ParallaxLayer.astro';
 import { frame, guides, lift, span, stack } from './projection.js';
+
+// Keep the same framing on all three 1536 × 1024 plates.
+const plateHeight = 1024;
+const viewHeight = plateHeight / .66;
+const center = (y: number) => y + plateHeight / 2;
+const first = stack.find(plate => plate.i === 0)!;
 ---
-<svg viewBox={`0 0 ${frame.width} ${frame.height}`} class="layers" xmlns="http://www.w3.org/2000/svg"
+<svg viewBox={`0 ${center(first.y) - viewHeight / 2} ${frame.width} ${viewHeight}`} class="layers" xmlns="http://www.w3.org/2000/svg"
   role="group" aria-label="Explore lab instruments and data"
   style={`--travel:${lift}px;--stretch:${1+lift/span};--ground:${frame.origin[1]}px`}>
   <defs><Specimens/></defs>
@@ -13,22 +19,18 @@ import { frame, guides, lift, span, stack } from './projection.js';
     {guides.map(d=><path d={d}/>)}
   </g>
   {stack.map(({i,y,asset,mask,extension,rim})=>(
-    <g transform={`translate(0 ${y})`} data-plate={i} data-frame={`0 ${y} 1536 1024`}>
+    <g transform={`translate(0 ${y})`} data-plate={i} data-center={center(y)} aria-hidden={i !== 0 ? 'true' : 'false'}>
       <g class="lift">
-        <g class="deck">
-          <clipPath id={`od-plate-${i}`}>
-            <path d={mask}/>
-            <path d={mask} transform="translate(0 3)"/>
-            {extension && <path d={extension}/>}
-          </clipPath>
-          <image href={asset} width="1536" height="1024" clip-path={`url(#od-plate-${i})`} decoding="async"/>
-          <path class="edge" d={rim} pointer-events="none"/>
-          {i === 0 && <OrbitalLab/>}
-          {i === 1 && <GroundLab/>}
-          {i === 2 && <ParallaxLayer/>}
-        </g>
-        <circle data-inlet cx="89" cy="536" r="1" visibility="hidden"/>
-        <circle data-outlet cx="1447" cy="536" r="1" visibility="hidden"/>
+        <clipPath id={`od-plate-${i}`}>
+          <path d={mask}/>
+          <path d={mask} transform="translate(0 3)"/>
+          {extension && <path d={extension}/>}
+        </clipPath>
+        <image href={asset} width={frame.width} height={plateHeight} clip-path={`url(#od-plate-${i})`} decoding="async"/>
+        <path class="edge" d={rim} pointer-events="none"/>
+        {i === 0 && <OrbitalLab/>}
+        {i === 1 && <GroundLab/>}
+        {i === 2 && <ParallaxLayer/>}
       </g>
     </g>
   ))}
@@ -36,18 +38,19 @@ import { frame, guides, lift, span, stack } from './projection.js';
 <style>
   .layers {
     --top:0px; --middle:0px;
-    display:block; width:100%; height:100%; overflow:visible;
+    display:block; width:44%; height:100%; margin-inline:auto; overflow:visible;
     fill:none; stroke-linejoin:round; stroke-linecap:round;
   }
-  /* Preserve fine lines when downsampled and retain the original tones in detail. */
-  .layers:not([data-detail]) image { filter:brightness(.75) contrast(2) }
-  .layers[data-detail] image { clip-path:none }
-  [data-plate] { cursor:pointer }
-  .layers[data-detail] [data-plate] { cursor:inherit }
-  .layers:not([data-detail]) :global(.part .feedback),
-  .layers:not([data-detail]) :global(.tessera),
-  .layers:not([data-detail]) :global(.comparison),
-  .layers:not([data-detail]) :global(.bench) { stroke-width:4 }
+  @media(orientation:portrait), (max-width:559px) {
+    .layers { width:96% }
+  }
+  .layers image { filter:brightness(.75) contrast(2) }
+  [data-plate][aria-hidden=true] { pointer-events:none }
+  [data-plate][aria-hidden=true] image { filter:brightness(.75) contrast(2) opacity(.3) }
+  .layers :global(.part .feedback),
+  .layers :global(.tessera),
+  .layers :global(.comparison),
+  .layers :global(.bench) { stroke-width:4 }
   .rulers {
     stroke:var(--pen); stroke-dasharray:9 14; stroke-opacity:.42;
     stroke-width:2.6; transform-origin:0 var(--ground);
@@ -65,12 +68,9 @@ import { frame, guides, lift, span, stack } from './projection.js';
     --selected:1; --accent:var(--or);
     --activity:var(--play,paused);
   }
-  .layers[data-detail] [data-plate]:not([data-current]),
-  .layers[data-detail] :is(.rulers,.edge) { display:none }
-  .layers[data-detail] .lift { transform:none }
-  @media(hover:hover) { [data-plate]:hover .edge { stroke:var(--or); opacity:var(--selected,.64) } }
   @media(prefers-reduced-motion:no-preference) {
-    .layers:not([data-detail]) :is(.lift,.rulers) { transition:transform .7s var(--ease) }
+    .layers image { transition:filter .45s ease }
+    .layers :is(.lift,.rulers) { transition:transform .7s var(--ease) }
     .edge { transition:opacity .35s,stroke .35s }
   }
 </style>

@@ -27,13 +27,6 @@ const scan = stage.shift(0,15,0);
   <path class="feed" pathLength="100" d="M768 615 V724"/>
 </g>
 
-<PlateControl action="tessera" label="View Tessera-1" x={656} y={213} width={222} height={380}>
-  <!-- Extend the body target over the two arrays without blocking the empty plate. -->
-  <path fill="transparent" stroke="none" pointer-events="fill"
-    d="M247 449 622 342 677 471 300 581Z M866 279 1255 173 1301 304 914 416Z"/>
-  <ellipse class="detail" cx="746" cy="286" rx="72" ry="56" transform="rotate(-12 746 286)"/>
-</PlateControl>
-
 <PlateControl action="cassette" label="Load next orbital sample" x={353} y={585} width={300} height={186}>
   <path class="detail" d={cassette.outline(0,0,104,78,5,0)}/>
   {samples.map(({well:[x,y],active})=>(
@@ -42,11 +35,10 @@ const scan = stage.shift(0,15,0);
   ))}
 </PlateControl>
 
-<PlateControl action="optics" label="Inspect orbital sample" x={959} y={571} width={188} height={191}>
-  <ellipse class="detail" cx="1038" cy="651" rx="22" ry="28" transform="rotate(-26 1038 651)"/>
+<g pointer-events="none">
   <path class="read" d={stage.seg(stage.iso(-8,0), stage.iso(8,0))}
     style={`--dx:${scan.x}px;--dy:${scan.y}px`} stroke="var(--or)" stroke-width="2.6"/>
-</PlateControl>
+</g>
 
 {samples.map(({label,x,active},i)=>{
   const dish = createIso({origin:[x,774]});
