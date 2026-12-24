@@ -29,7 +29,7 @@ const backgrounds = panels.map(panel => getComputedStyle(panel).backgroundColor)
 export const homePanels = panels.map((panel, i) => ({
   panel,
   expand: backgrounds[i] !== backgrounds[i - 1],
-  hold: backgrounds[i] !== backgrounds[i + 1],
+  hold: i + 1 < panels.length && backgrounds[i] !== backgrounds[i + 1],
 }));
 export let lenis = null;
 if (!RM) {
@@ -282,8 +282,8 @@ function revealSections() {
   if (product && panels.length) {
     // Each sheet rests a moment at full size before a different-coloured one covers it.
     // The tour holds on its own while the scroll walks through the parts.
-    homePanels.forEach(({ panel, hold }, i) => {
-      if (!hold || PHONE || panel.matches('[data-k3tour]') || i === homePanels.length - 1) return;
+    homePanels.forEach(({ panel, hold }) => {
+      if (!hold || PHONE || panel.matches('[data-k3tour]')) return;
       ScrollTrigger.create({
         trigger: panel.parentElement, start: 'top top', pin: true, pinSpacing: true, refreshPriority: 2,
         end: () => '+=' + Math.round(innerHeight * (innerWidth < 1101 || innerHeight < 700 ? .3 : .35)),
