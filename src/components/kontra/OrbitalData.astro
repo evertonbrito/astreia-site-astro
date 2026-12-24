@@ -61,7 +61,6 @@ const fields = [
       </div>
       <div class="data-stack">
         <DataStack />
-        <span class="action-hint" aria-hidden="true" hidden></span>
       </div>
       <div class="layer-controls" role="group" aria-label="Data layers">
         <button type="button" aria-label="Previous layer" disabled>
@@ -106,9 +105,7 @@ const fields = [
   const fields = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-area]'));
   const records = section.querySelectorAll<HTMLElement>('[data-record]');
   const sample = section.querySelector<HTMLElement>('.sample-window')!;
-  const stack = section.querySelector<HTMLElement>('.data-stack')!;
-  const layers = stack.querySelector<SVGSVGElement>('.layers')!;
-  const hint = stack.querySelector<HTMLElement>('.action-hint')!;
+  const layers = section.querySelector<SVGSVGElement>('.data-stack .layers')!;
   const [previous, next] = section.querySelectorAll<HTMLButtonElement>('.layer-controls button');
   // The SVG is painted back to front. Follow the captions' top-to-bottom order.
   const plates = steps.map(step => {
@@ -118,34 +115,6 @@ const fields = [
       controls: Array.from(plate.querySelectorAll<SVGGElement>('[data-action]')),
     };
   });
-
-  let scrolled = 0, settle = 0;
-  // While the scroll moves the camera, hints wait. Once it stops, the control under
-  // a still cursor gets its hint, so a hover that began mid-scroll is not lost.
-  function pauseHints() {
-    scrolled = performance.now();
-    hideHint();
-    clearTimeout(settle);
-    settle = window.setTimeout(() => {
-      const under = section.querySelector<SVGGElement>('[data-action]:hover');
-      if (under) showHint(under);
-    }, 250);
-  }
-  function showHint(control: SVGGElement) {
-    // Plates slide under a still cursor while the scroll moves the camera: no hints then.
-    if (performance.now() - scrolled < 230) return;
-    // Only the layer in focus answers; the others stay quiet.
-    if (control.closest('[data-plate]') !== plates[Number(section.dataset.layer)].plate) return;
-    const box = control.querySelector('.target')!.getBoundingClientRect();
-    const bounds = stack.getBoundingClientRect();
-    hint.textContent = control.getAttribute('aria-label');
-    hint.hidden = false;
-    const pad = hint.offsetWidth / 2;
-    const x = box.left + box.width / 2 - bounds.left;
-    hint.style.left = `${Math.max(pad, Math.min(bounds.width - pad, x))}px`;
-    hint.style.top = `${Math.max(hint.offsetHeight, box.top - bounds.top)}px`;
-  }
-  function hideHint() { hint.hidden = true; }
 
   // Pan the SVG vertically at a constant scale. The first frame is already
   // centred on the orbital lab, even before the scroll trigger is ready.
@@ -160,7 +129,6 @@ const fields = [
     const y = center - view.height / 2;
     if (Math.abs(view.y - y) < .01) return;
     view.y = y;
-    pauseHints();
   }
   section.addEventListener('data-camera', event => {
     const progress = (event as CustomEvent<number | null>).detail;
@@ -174,7 +142,6 @@ const fields = [
   function select(layer = section.dataset.layer!, field = section.dataset.field!, action?: string) {
     const readout = action === 'earth' ? '1' : action === 'orbit' ? '0' : layer;
     const selected = layer === '0' ? `sample-${field}` : layer === '1' ? 'slide' : (action || 'compare');
-    hideHint();
     section.dataset.layer = layer;
     section.dataset.field = field;
     section.dataset.readout = readout;
@@ -237,16 +204,7 @@ const fields = [
     };
     controls.forEach(control => {
       control.addEventListener('click', () => activate(control));
-      control.addEventListener('pointerenter', event => {
-        if (event.pointerType === 'mouse') showHint(control);
-      });
-      control.addEventListener('pointerleave', hideHint);
-      control.addEventListener('focus', () => {
-        if (control.matches(':focus-visible')) showHint(control);
-      });
-      control.addEventListener('blur', hideHint);
       control.addEventListener('keydown', event => {
-        if (event.key === 'Escape') hideHint();
         if (event.key !== 'Enter' && event.key !== ' ') return;
         event.preventDefault();
         if (!event.repeat) activate(control);
@@ -305,11 +263,6 @@ const fields = [
   .data-stack {
     position:absolute; inset:0; overflow:hidden;
     mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 86%,transparent);
-  }
-  .action-hint {
-    position:absolute; z-index:3; pointer-events:none; transform:translate(-50%,-100%);
-    font:300 clamp(12px,1vw,18px)/1.25 var(--text); color:var(--sheet); background:var(--ink);
-    padding:.45em .8em; white-space:nowrap; border-radius:4px;
   }
   .data-layers, article { position:absolute; z-index:1; bottom:clamp(24px,5svh,64px) }
   .data-layers { left:0; width:min(440px,29vw); display:grid }
