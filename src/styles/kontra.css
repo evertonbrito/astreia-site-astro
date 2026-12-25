@@ -5,7 +5,7 @@
 @font-face{font-family:'Söhne Breit';font-weight:200;font-display:swap;src:url(/assets/fonts/soehne-breit-extraleicht.woff2) format('woff2')}
 @font-face{font-family:'Söhne';font-weight:300 500;font-display:swap;src:url(/assets/fonts/soehne-leicht.woff2) format('woff2')}
 :root{--bone:#F1F1EC;--bone2:#E8E8E1;--ink:#0B0D0C;--ink2:#151716;--ink3:#1E201F;--mut:rgba(11,13,12,.58);--dim:rgba(11,13,12,.38);--line:rgba(11,13,12,.12);
-  --fg:#F1F1EC;--fmut:rgba(241,241,236,.62);--fline:rgba(241,241,236,.12);--or:#E5602A;
+  --fg:#F1F1EC;--fmut:rgba(241,241,236,.62);--fline:rgba(241,241,236,.12);--or:#E5602A;--or-ink:#AD3F18;
   --disp:'Söhne Breit','Archivo',sans-serif;--text:'Söhne','Inter Tight',sans-serif;--mono:'Geist Mono',ui-monospace,monospace;
   --hero-font:'Astreia Mono',var(--mono);
   --nav-h:58px;--fr:clamp(8px,1vw,14px);--pad:clamp(20px,3vw,44px);--r:6px;--ease:cubic-bezier(.2,.7,.1,1)}
@@ -47,12 +47,13 @@ i{font-style:normal}
 .vsw a:hover{color:var(--fg)}
 .vsw a.on{background:var(--or);color:var(--ink)}
 
-/* Four square corners on section tags. */
+/* Section tags and their four corners share one monochrome foreground. */
+.khcard,.k3hero:not(.plain) .k3hcard,.kdark:not(.k3person,.k3advc),.klf,.k3pstatus,.kpost{--tag-color:#fff}
 :is(.khome,.k3) .ktag{
   position:relative;display:grid;place-items:center;flex:none;
   width:max-content;height:3em;padding-inline:1.44em;white-space:nowrap;
   font:400 clamp(12.5px,.95vw,15px)/1 var(--hero-font);
-  color:inherit;letter-spacing:.022em;text-transform:uppercase;-webkit-text-stroke:.035em
+  color:var(--tag-color,#000);letter-spacing:.022em;text-transform:uppercase;-webkit-text-stroke:.035em
 }
 .ktag::before{
   content:"";position:absolute;inset:0;pointer-events:none;
@@ -344,7 +345,7 @@ body:has(.khome)::after{z-index:98}
 .klstep.on{visibility:visible}
 .klstep .sn{font:300 clamp(64px,7.4vw,124px)/.82 var(--disp);letter-spacing:-.05em}
 .klstep .sn i{color:var(--or)}
-.brk.acc{color:var(--or)}
+.brk.acc{color:var(--or-ink)}
 .klstep h3{margin:12px 0 10px;font:300 clamp(28px,3.2vw,52px)/1 var(--disp);letter-spacing:-.035em}
 .klstep p{color:rgba(241,241,236,.7);font-size:clamp(15px,1.15vw,18px);line-height:1.45;max-width:28em}
 .klbar{list-style:none;display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
@@ -830,7 +831,6 @@ html.slots .knext [data-slot]{outline:1.5px dashed var(--or);outline-offset:4px}
 /* Next: Mission 1 card with a rolling countdown and the line to it */
 .knext.kdark{display:flex;flex-direction:column;align-items:stretch;gap:clamp(28px,3.4vw,52px);margin-top:clamp(40px,5vw,72px);padding-top:clamp(22px,2.4vw,34px);padding-bottom:clamp(22px,2.4vw,34px);border-top:0}
 .knx-top{display:flex;justify-content:space-between;align-items:center;gap:16px}
-.knx-t{color:var(--or)}
 .knx-mid{display:flex;justify-content:space-between;align-items:flex-end;gap:clamp(24px,4vw,64px);flex-wrap:wrap}
 .knx-name .kl2{margin:0;color:var(--fg)}
 .knx-sub{margin-top:14px;font:300 15px/1.5 var(--text);color:rgba(241,241,236,.6)}
@@ -931,7 +931,6 @@ html.slots .knext [data-slot]{outline:1.5px dashed var(--or);outline-offset:4px}
 .knxs{gap:clamp(20px,3.4vh,44px)}
 .knxs .knx-top{display:flex;justify-content:space-between;align-items:center;gap:16px}
 @media(max-width:340px){.knx-top .ktag{padding-inline:1em}}
-.knxs .knx-t{color:var(--or)}
 .knxs .knx-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(28px,5vh,56px)}
 .knxs .knx-name{display:flex;flex-direction:column;align-items:center;gap:12px}
 .knxs .knx-name .kl2{margin:0;color:var(--ink)}
@@ -980,8 +979,7 @@ html.slots .knext [data-slot]{outline:1.5px dashed var(--or);outline-offset:4px}
   .knxs .kcd .kcdu b,.knxs .kcd.kvon .kcdu b{font-size:min(13vw,8svh,66px)}
 }
 /* Next: legibility (WCAG AA on the light ground) */
-.knxs{--or-t:#B8441A}
-.knxs .knx-t,.knxs .knx-now::after{color:var(--or-t)}
+.knxs .knx-now::after{color:var(--or-ink)}
 .knxs .kcdu>span{color:rgba(11,13,12,.68);font-size:clamp(11px,.8vw,12px)}
 .knxs .knx-sub{color:rgba(11,13,12,.66)}
 .knxs .kcd .kcdu b,.knxs .kcd.kvon .kcdu b{font-size:clamp(40px,min(8.6vw,20vh),260px)}
@@ -1318,11 +1316,3 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
 :is(.kbtn,.kburg,.kfoot .fsoc a,#products .arrow,.contact-submit,.kx3-mode,.kx3-mode button,.kxp-tag){
   border-radius:var(--r)
 }
-
-/* Section tags and accent labels: one colour everywhere, orange.
-   On light grounds the darker text orange (#AD3F18, 4.6:1 or more on every light ground, WCAG AA);
-   on dark grounds the brand orange (#E5602A, 5.6:1 on ink). The corners follow the text. */
-:root{--or-ink:#AD3F18}
-.knxs{--or-t:var(--or-ink)}
-.khcard,.k3hero:not(.plain) .k3hcard,.kdark:not(.k3person,.k3advc),.klf,.kfoot,.k3pstatus,.kpost,.parallax-story,.k3meta{--tag-c:var(--or)}
-:is(.khome,.k3) .ktag.ktag,.brk.acc.acc,.contact-intro>.contact-brand.contact-brand,.knxs .knx-t.knx-t{color:var(--tag-c,var(--or-ink))}

@@ -101,7 +101,6 @@
 .k3back{align-self:flex-start}
 .k3artt{margin-top:auto;display:flex;flex-direction:column;gap:16px;max-width:1100px}
 .k3meta{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;text-wrap:balance}
-.k3meta>.ktag{color:var(--fg)}
 .k3artt .k3meta{color:var(--fg);text-shadow:0 1px 4px #000}
 .k3artt .ktag{filter:drop-shadow(0 1px 2px #0009)}
 .k3arth1{font:400 clamp(30px,4.6vw,80px)/1.05 var(--hero-font);letter-spacing:-.025em;word-spacing:-.16em}
