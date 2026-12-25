@@ -245,6 +245,7 @@ function particleDisplay(root, digits, reduce) {
 
 export function initCountdown(root) {
   const target = Date.parse(root.dataset.target);
+  const tag = root.closest('.knxs')?.querySelector('.knx-t');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const digits = [];
   for (const group of root.querySelectorAll('b[data-u]')) {
@@ -268,7 +269,12 @@ export function initCountdown(root) {
     const s = Math.ceil(remaining / 1000);
     if (s !== last) {
       const units = [Math.min(999, Math.floor(s / 86400)), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
-      const text = units.map((n, i) => String(n).padStart(i ? 2 : 3, '0')).join('');
+      const parts = units.map((n, i) => String(n).padStart(i ? 2 : 3, '0'));
+      const text = parts.join('');
+      if (tag) {
+        const [days, hours, minutes, seconds] = parts;
+        tag.textContent = `T− ${days}D ${hours}H ${minutes}M ${seconds}S`;
+      }
       digits.forEach((digit, i) => {
         if (digit.textContent !== text[i]) digit.textContent = text[i];
       });
