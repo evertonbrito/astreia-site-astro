@@ -23,9 +23,9 @@ const timelineStart = '2026-01-01T00:00:00Z';
 const timelineEnd = missions[missions.length - 1].start;
 const duration = Date.parse(timelineEnd) - Date.parse(timelineStart);
 const position = (date: string) => (Date.parse(date) - Date.parse(timelineStart)) / duration * 100 + '%';
-const heroLines = ['The Next Frontier', 'of Intelligence', 'Is in Orbit'];
-const heroTitle = heroLines.join(' ') + '.';
-const heroDescription = 'We’re building autonomous orbital labs that turn biological and materials experiments in microgravity into training data for the next generation of Super Intelligence.';
+const heroLines = ['Every World', 'Is a Lab'];
+const heroTitle = heroLines.join(' ');
+const heroDescription = 'We’re building autonomous labs on Earth and in space to test new medicines and materials. Each experiment will generate data to train AI models.';
 const backers = [
   ['/assets/b-buildx.jpg', 'BuildX at The Ohio State University', 114, 'kl-buildx'],
   ['/assets/b-ohio-state.svg', 'The Ohio State University', 204, 'kl-osu'],
@@ -86,15 +86,12 @@ const faqs = [
     <div class="khin">
       <span class="brk"><span>Section 01</span></span>
       <div class="khrow">
-        <h1 class="khtitle" aria-label={heroTitle}>{heroLines.map((line, i) => (
-          <span class="ln"><span>{line}{i === heroLines.length - 1 ? <i>.</i> : ' '}</span></span>
-        ))}</h1>
-        <div class="khside">
-          <p>{heroDescription}</p>
-          <div class="kbtns"><a class="kbtn acc" href={BOOK}>Book your mission <ButtonArrow /></a></div>
-        </div>
+        <h1 class="khtitle" aria-label={heroTitle}><span class="ln">{heroLines[0]}</span> <span class="ln">{heroLines[1]}</span></h1>
       </div>
-      <div class="khbar"><span class="sc">(Scroll to explore ↓)</span></div>
+      <div class="khside">
+        <p>{heroDescription}</p>
+        <div class="kbtns"><a class="kbtn acc" href={BOOK}>Book your mission <ButtonArrow /></a></div>
+      </div>
     </div>
   </div>
 </section>
