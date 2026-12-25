@@ -11,7 +11,7 @@ const n2 = (i: number) => String(i + 1).padStart(2, '0');
 const prod = page === 'tessera' || page === 'thor' ? products[page as 'tessera' | 'thor'] : null;
 const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#' + s.id]);
 ---
-<main class={prod ? "k3 k3prod" : "k3"} id="top">
+<main class={prod ? "k3 k3prod" : page === "about-us" ? "k3 k3about" : "k3"} id="top">
 
 {page === 'about-us' && (
   <Fragment>
