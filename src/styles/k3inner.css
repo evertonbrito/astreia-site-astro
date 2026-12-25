@@ -12,10 +12,10 @@
 .k3hin{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;padding:clamp(20px,2.2vw,32px)}
 .k3hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:40px;margin-top:clamp(14px,1.6vw,22px)}
 .k3hrow.end{margin-top:auto;align-items:flex-end;padding-bottom:clamp(22px,2.4vw,36px)}
-.k3title{font:300 clamp(48px,7.2vw,124px)/.92 var(--disp);letter-spacing:-.045em;text-transform:uppercase}
-.k3title.nc{text-transform:none;font-size:clamp(40px,6vw,104px);max-width:13em}
-.k3title.huge{font-size:clamp(64px,12vw,220px);letter-spacing:-.06em;line-height:.84}
-.k3title .ln{display:block;padding-bottom:.04em}
+.k3title{font:400 clamp(48px,7.2vw,124px)/1.02 var(--hero-font);letter-spacing:-.025em;word-spacing:-.16em;text-transform:uppercase}
+.k3title.nc{text-transform:none;font-size:clamp(40px,6vw,104px);max-width:14em}
+.k3title.huge{font-size:clamp(52px,12vw,220px);letter-spacing:-.03em;line-height:1}
+.k3title .ln{display:block;padding-bottom:.04em;text-wrap:balance}
 .k3title i{color:var(--or)}
 .k3bar{margin-top:auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:20px;padding-top:16px;border-top:1px solid var(--fline);font:300 11px/1.3 var(--text);letter-spacing:.12em;text-transform:uppercase;color:var(--fmut)}
 .k3hrow.end+.k3bar{margin-top:0}
@@ -28,7 +28,7 @@
 .k3sec>.brk{display:block}
 .k3top{padding-top:calc(58px + var(--fr) * 2 + clamp(56px,7vw,110px))}
 .k3h1{font-size:clamp(48px,7vw,124px)}
-.k3h2{font:300 clamp(28px,2.8vw,46px)/1.04 var(--disp);letter-spacing:-.035em;margin-top:12px;max-width:12em}
+.k3h2{font:400 clamp(28px,2.8vw,46px)/1.1 var(--hero-font);letter-spacing:-.015em;word-spacing:-.16em;margin-top:12px;max-width:12em}
 .k3story .k3storyin{margin:clamp(28px,3vw,48px) 0 0 auto;max-width:min(1040px,76%);display:flex;flex-direction:column;gap:.9em}
 .k3story .kbig em,.k3prose .kbig em{color:var(--or)}
 
@@ -80,15 +80,15 @@
 .k3person figure,.k3advc figure{border-radius:12px;overflow:hidden;background:var(--ink2)}
 .k3person figure img{width:100%;height:100%;min-height:360px;object-fit:cover;object-position:50% 20%}
 .k3pt{display:flex;flex-direction:column;gap:12px;padding:clamp(8px,1.2vw,18px) clamp(4px,1vw,14px) clamp(8px,1vw,14px) 0}
-.k3pt h3{font:300 clamp(26px,2.4vw,40px)/1.04 var(--disp);letter-spacing:-.035em}
+.k3pt h3{font:400 clamp(26px,2.4vw,40px)/1.08 var(--hero-font);letter-spacing:-.015em;word-spacing:-.16em}
 .k3pt p{font-size:15px;line-height:1.6;color:var(--fmut)}
 .k3links{margin-top:auto;padding-top:16px;border-top:1px solid var(--fline);display:flex;flex-direction:column;gap:8px;font-size:14px}
 .k3links a{color:var(--fg);transition:color .3s}.k3links a:hover{color:var(--or)}
 .k3alumni{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
-.k3alumni li{display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:12px;background:var(--bone2);min-height:180px}
+.k3alumni li{display:flex;flex-direction:column;gap:8px;padding:18px clamp(10px,3vw,18px);border-radius:12px;background:var(--bone2);min-height:180px}
 .k3logo{display:flex;align-items:center;height:44px;margin-bottom:auto}
-.k3logo img{height:30px;max-width:120px;width:auto;object-fit:contain;object-position:left center;filter:brightness(0);opacity:.78}
-.k3alumni b{font:300 17px/1.2 var(--disp);letter-spacing:-.02em;margin-top:18px}
+.k3logo img{height:30px;max-width:min(100%,120px);width:auto;object-fit:contain;object-position:left center;filter:brightness(0);opacity:.78}
+.k3alumni b{font:400 clamp(14px,4.25vw,17px)/1.2 var(--hero-font);letter-spacing:-.02em;word-spacing:-.16em;margin-top:18px}
 .k3alumni .brk{font-size:10px;line-height:1.5}
 .k3adv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1vw,16px)}
 .k3advc{display:flex;flex-direction:column;gap:18px;padding:clamp(12px,1.2vw,18px)}
@@ -101,7 +101,7 @@
 .k3hero.art .k3hcard{height:calc(78svh - 58px)}
 .k3back{align-self:flex-start}
 .k3artt{margin-top:auto;display:flex;flex-direction:column;gap:16px;max-width:1100px}
-.k3arth1{font:300 clamp(34px,4.6vw,80px)/1 var(--disp);letter-spacing:-.04em}
+.k3arth1{font:400 clamp(30px,4.6vw,80px)/1.05 var(--hero-font);letter-spacing:-.025em;word-spacing:-.16em}
 .k3band{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;padding:var(--pad)}
 .k3band .kl2{margin-top:12px;max-width:12em}
 
@@ -140,12 +140,14 @@
 .k3view img{opacity:1;transform:none;object-fit:cover;transition:opacity .25s var(--ease)}
 .k3view img.swap{opacity:0}
 .k3pd{display:flex;flex-direction:column;gap:16px;padding-top:6px}
-.k3pd h3{font:300 clamp(24px,2.2vw,36px)/1.05 var(--disp);letter-spacing:-.03em}
+.k3pd h3{font:400 clamp(24px,2.2vw,36px)/1.08 var(--hero-font);letter-spacing:-.015em;word-spacing:-.16em}
 .k3pd p{font-size:17px;line-height:1.55}
 
 /* tablets */
-@media(max-width:1100px){
+@media(max-width:1120px){
   .k3alumni{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:1100px){
   .k3lead{grid-template-columns:1fr}
   .k3tg{grid-template-columns:1fr 1.3fr}
   .k3pd{grid-column:1/-1}
@@ -155,7 +157,7 @@
   .k3row::before{top:clamp(44px,5vw,75px)}
   .k3rh{position:static}
   .k3story .k3storyin{max-width:none}
-  .k3adv{grid-template-columns:1fr 1fr}
+  .k3adv{grid-template-columns:repeat(2,minmax(0,1fr))}
   .k3terms div{grid-template-columns:1fr;gap:8px}
   .k3hrow{flex-direction:column;gap:22px}
   .k3hrow.end{align-items:flex-start}
@@ -165,11 +167,14 @@
   .k3contact .k3cgrid{min-height:0}
   .k3ctx .k3title{margin-top:40px}
 }
+@media(max-width:750px){
+  .k3alumni{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 @media(max-width:640px){
+  .k3alumni{grid-template-columns:repeat(2,minmax(0,1fr))}
   .k3person{grid-template-columns:1fr}
   .k3person figure img{min-height:0;aspect-ratio:4/3.4}
-  .k3alumni{grid-template-columns:1fr 1fr}
-  .k3adv{grid-template-columns:1fr}
+  .k3adv{grid-template-columns:minmax(0,1fr)}
   .k3tg{grid-template-columns:1fr}
   .k3hcard{height:auto;min-height:calc(88svh - 58px)}
   .k3hero.short .k3hcard,.k3hero.art .k3hcard{min-height:460px}
@@ -292,7 +297,7 @@
 .kx3-list button[aria-current="true"]{color:var(--ink);padding-left:8px}
 .kx3-list .brk{flex:none;width:2.2em}
 .kx3-info{margin-top:auto;display:flex;flex-direction:column;gap:8px}
-.kx3-info h3{font:300 clamp(26px,2.4vw,40px)/1.05 var(--disp);letter-spacing:-.035em;color:var(--ink)}
+.kx3-info h3{font:400 clamp(26px,2.4vw,40px)/1.05 var(--hero-font);letter-spacing:-.015em;word-spacing:-.16em;color:var(--ink)}
 .kx3-info p{max-width:34ch;font-size:15.5px;line-height:1.5;color:rgba(11,13,12,.7)}
 .kx3-tools{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .kx3-mode{display:inline-flex;padding:3px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px rgba(11,13,12,.12)}

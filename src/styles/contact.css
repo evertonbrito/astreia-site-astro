@@ -17,8 +17,8 @@
   letter-spacing:.2em;text-transform:uppercase;-webkit-text-stroke:.02em
 }
 .contact-intro h1{
-  font:300 clamp(46px,8.05vw,119.6px)/.92 var(--disp);
-  letter-spacing:-.011em;-webkit-text-stroke:.019em
+  font:400 clamp(46px,8.05vw,119.6px)/1.02 var(--hero-font);
+  letter-spacing:-.025em;word-spacing:-.16em;-webkit-text-stroke:.019em
 }
 .contact-intro p{
   max-width:52ch;margin-top:clamp(20px,3vh,32px);
