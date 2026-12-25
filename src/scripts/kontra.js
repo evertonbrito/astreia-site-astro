@@ -2,6 +2,51 @@ import { gsap, ScrollTrigger, $, $$, RM, PHONE, whenReady, lenis, homeNavTop, ho
 import { initCountdown } from './countdown.js';
 import { initParallaxStory } from './parallax/story.js';
 
+// Start on the opening shot after the preloader. Keep manual pauses across scrolls.
+const film = $('#hero-film');
+if (film) {
+  const toggle = $('.khplay');
+  const portrait = matchMedia($('source[media]', film).media);
+  const landscapePoster = film.poster;
+  const setPoster = () => {
+    film.poster = portrait.matches ? '/assets/o/every-world-portrait.webp' : landscapePoster;
+  };
+  setPoster();
+  let requested = !RM && !navigator.connection?.saveData;
+  let visible = false;
+  const sync = () => {
+    const playing = !film.paused;
+    toggle.classList.toggle('playing', playing);
+    toggle.setAttribute('aria-label', playing ? 'Pause background video' : 'Play background video');
+  };
+  const update = () => {
+    if (requested && visible && !document.hidden) film.play().catch(sync);
+    else film.pause();
+  };
+  film.addEventListener('play', sync);
+  film.addEventListener('pause', sync);
+  // Video source queries are evaluated at load time. Keep the shot on rotation.
+  portrait.addEventListener('change', () => {
+    const time = film.currentTime;
+    setPoster();
+    film.load();
+    film.currentTime = time;
+    update();
+  });
+  toggle.addEventListener('click', () => {
+    requested = film.paused;
+    update();
+  });
+  whenReady(() => {
+    toggle.hidden = false;
+    document.addEventListener('visibilitychange', update);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      update();
+    }).observe(film);
+  });
+}
+
 /* Pin only cards that fit in the space available to their section. */
 const cards = [];
 function watchCard(card, setup) {

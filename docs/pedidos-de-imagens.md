@@ -1,15 +1,21 @@
 # Pedidos de imagens, vídeo e informações · Home V3
 
-Estado em 11 de dezembro de 2026. Para trocar um arquivo, salve-o com o nome indicado no caminho indicado. O layout não muda.
+Lista de 11 de dezembro de 2026. A seção da hero foi atualizada em 25 de dezembro de 2026.
 
-## 1. Vídeo do hero (o que mais falta)
+## 1. Vídeo da hero · Every World Is a Lab
 
-| Onde | O que mostrar | Formato | Arquivos |
-|---|---|---|---|
-| Topo da home (fundo do hero) | Visão de futuro com tom grandioso: Tessera e estações crescendo, satélites, manufatura no espaço. A pergunta é "se isso der certo, como fica?" | 30 a 35 s, cerca de 15 cortes de 1,5 a 4 s, 16:9, 1920×1080 (ou 3840×2160), sem áudio, em loop, até 15 MB | `public/video/hero.mp4` (H.264) e `public/video/hero.webm` (VP9) |
-| Capa do vídeo | Um quadro do próprio vídeo, sem texto | 1920×1080, WebP | `public/assets/o/hero-poster.webp` |
+A ignição do Saturn V na Apollo 11 abre o filme. Depois dos voos da Starship, vemos a Terra em timelapse, duas caminhadas espaciais e um experimento na ISS. Um corte liga a molécula de insulina ao frasco de amostra. Planos rápidos mostram o laboratório da Astreia e o acoplamento dos módulos.
 
-O texto fica no lado esquerdo, então a ação deve ficar no centro e à direita. Hoje o hero usa a versão "Tessera – Hero 30s – Movimento revisado", em 960×540, que perde nitidez em telas grandes.
+Junto à fuselagem e aos painéis solares da Tessera, a câmera sobrevoa a cratera Tycho na Lua, as rochas de Bennu e o relevo de Marte. Na órbita terrestre, a formação reúne nove Tesseras na versão horizontal e oito na vertical. O último plano retoma a ignição do Saturn V e se liga ao primeiro.
+
+As duas versões têm 40 segundos, 41 planos e 960 quadros a 24 fps em H.264. A hero da V3 exibe o título em HTML sobre o vídeo em loop, sem áudio. O botão no canto inferior direito pausa ou retoma a reprodução. O vídeo pausa fora de vista e só começa por comando do visitante quando o navegador indica redução de movimento ou economia de dados.
+
+| Versão | Vídeo | Capa |
+|---|---|---|
+| Horizontal · 16:9 · 1920 × 1080 | [MP4 · 14,4 MB](../public/video/every-world.mp4) | [WebP](../public/assets/o/every-world.webp) |
+| Vertical · 9:16 · 720 × 1280 | [MP4 · 7,0 MB](../public/video/every-world-portrait.mp4) | [WebP](../public/assets/o/every-world-portrait.webp) |
+
+O roteiro interativo local em `outputs/every-world/Roteiro.html` permite escolher um plano e trocar o enquadramento no mesmo instante. Os [créditos](hero-creditos.md) distinguem o arquivo histórico das visualizações conceituais e registram os cuidados para uso comercial. O filme original permanece em `public/video/hero.mp4`.
 
 ## 2. Informações que dependem da equipe
 

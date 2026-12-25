@@ -79,8 +79,12 @@ const faqs = [
 
 <!-- 1 HERO -->
 <section class="khero">
-  <div class="khcard">
-    <video class="khbg" data-slot="VIDEO · HERO · 30–35 s · 15 cuts · 16:9 · 3840×2160 · /video/hero.mp4" poster="/assets/o/hero-poster.webp" autoplay muted loop playsinline preload="auto" aria-label="Tessera modules docking in orbit above the Earth, and the capture latches closing, illustrative render"><source src="/video/hero.mp4" type="video/mp4"></video>
+  <div class="khcard" data-slot="EVERY WORLD IS A LAB · 40 s · 41 shots · 16:9 / 9:16 · 24 fps">
+    <video id="hero-film" class="khbg" poster="/assets/o/every-world.webp" muted loop playsinline preload="auto"
+      aria-label="Saturn V and Starship launches, ISS research and a molecular animation, followed by concept views from Tessera’s hull near Earth, the Moon, Bennu and Mars, and a formation of Tessera spacecraft.">
+      <source media="(max-aspect-ratio: 4/5)" src="/video/every-world-portrait.mp4" type="video/mp4" />
+      <source src="/video/every-world.mp4" type="video/mp4" />
+    </video>
     <div class="khin">
       <span class="brk">
         <span class="ktag"><span>Space Biotech</span></span>
@@ -97,6 +101,12 @@ const faqs = [
       </div>
       <div class="khside">
         <p>{heroDescription}</p>
+        <button type="button" class="khplay" aria-controls="hero-film" aria-label="Play background video" hidden>
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path class="play" d="M4 2 14 8 4 14Z" />
+            <path class="pause" d="M4 2H7V14H4ZM9 2H12V14H9Z" />
+          </svg>
+        </button>
       </div>
     </div>
   </div>
