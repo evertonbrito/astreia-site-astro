@@ -454,3 +454,29 @@ html body .k3about section.k3sec.k3row{padding-top:calc(var(--sec-top) + 40px)!i
   .k3about .k3quote{padding:24px}
   .k3about .k3terms div{grid-template-columns:1fr;gap:8px}
 }
+/* About us, calmer reading: the same space above and below each chapter line
+   (120 / 96 / 64), shorter lines, more air between paragraphs. */
+.k3about{--ch:120px}
+@media(max-width:1100px){.k3about{--ch:96px}}
+@media(max-width:760px){.k3about{--ch:64px}}
+html body .k3about section.k3sec.k3row{padding-top:calc(var(--ch) * 2)!important}
+.k3about .k3row::before{top:var(--ch)}
+.k3about .k3story{padding-bottom:0}
+.k3about .k3prose{gap:32px;max-width:34em}
+.k3about .k3prose p{line-height:30px}
+.k3about .k3prose>p:first-child:not(.kbig){line-height:1.45;margin-bottom:8px}
+.k3about .k3quote{margin:24px 0}
+.k3about .k3terms{gap:16px;margin:8px 0}
+.k3about .k3story .k3storyin{gap:32px}
+.k3about main,.k3about{padding-bottom:var(--ch)}
+@media(max-width:900px){
+  html body .k3about section.k3sec.k3row{padding-top:calc(var(--ch) * 2)!important}
+  .k3about .k3row{row-gap:32px}
+  .k3about .k3prose{gap:24px}
+  .k3about .k3prose p{line-height:28px}
+}
+/* Chapter titles use the whole left column, so they settle in two or three even lines
+   instead of a narrow stack; the number tag sits close above. */
+.k3about .k3rh{gap:12px;padding-right:clamp(0px,2vw,32px)}
+.k3about .k3rh .k3h2{max-width:22ch;font-size:clamp(24px,2.1vw,36px);line-height:1.2;text-wrap:balance}
+@media(max-width:900px){.k3about .k3rh .k3h2{max-width:24ch;font-size:clamp(24px,6.4vw,32px)}}
