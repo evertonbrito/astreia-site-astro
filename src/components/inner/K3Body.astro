@@ -1,4 +1,5 @@
 ---
+import { checkoutUrl } from '../../content/missions.js';
 import ButtonArrow from '../kontra/ButtonArrow.astro';
 /* V3 inner pages: the same content as the live site, drawn with the V3 home pieces (framed dark hero, cards, orange tour card). */
 import { about, signature, vision, team, article, status, products, FRAMES, linkify } from '../../content/inner.js';
@@ -7,7 +8,6 @@ const { page } = Astro.props;
 const base = '/v3';
 const L = (s: string) => linkify(s, base);
 const n2 = (i: number) => String(i + 1).padStart(2, '0');
-const BOOK = '/v3/book';
 const prod = page === 'tessera' || page === 'thor' ? products[page as 'tessera' | 'thor'] : null;
 const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#' + s.id]);
 ---
@@ -167,7 +167,7 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
         <div class="k3hin">
           <span class="brk light">[ {prod.kind} ]</span>
           <div class="k3hrow end"><h1 class="k3title huge">{prod.name}<i>.</i></h1>
-            <div class="khside"><p>{prod.cta.p}</p><div class="kbtns"><a class="kbtn acc" href={BOOK}>Book your mission <ButtonArrow /></a><a class="ktl" href="#explore">Explore {prod.name} <ButtonArrow /></a></div></div></div>
+            <div class="khside"><p>{prod.cta.p}</p><div class="kbtns"><a class="kbtn acc" href={checkoutUrl}>Book your mission <ButtonArrow /></a><a class="ktl" href="#explore">Explore {prod.name} <ButtonArrow /></a></div></div></div>
           <div class="k3bar"><span>{prod.code}</span><span>{prod.tag}</span><span>In development</span><span class="sc">(Scroll to explore ↓)</span></div>
         </div>
       </div>
@@ -231,7 +231,7 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
         <span class="brk">[ {prod.code} ]</span>
         <h2 class="kcxl"><span>{prod.cta.h.replace(/\.$/, '')}<i>.</i></span></h2>
         <p class="kctap">{prod.cta.p}</p>
-        <div class="kbtns c"><a class="kbtn acc big" href={BOOK}>Book your mission <ButtonArrow /></a><a class="kbtn dark big" href={`${base}/contact?booking=${prod.cta.q}#contactForm`}>{prod.cta.b} <ButtonArrow /></a></div>
+        <div class="kbtns c"><a class="kbtn acc big" href={checkoutUrl}>Book your mission <ButtonArrow /></a><a class="kbtn dark big" href={`${base}/contact?booking=${prod.cta.q}#contactForm`}>{prod.cta.b} <ButtonArrow /></a></div>
       </div>
     </section>
   </Fragment>

@@ -1,3 +1,5 @@
+export const checkoutUrl = 'https://checkout.astreia.space/checkout';
+
 // These are target months. The countdown uses the start of each window in UTC.
 const monthLabel = new Intl.DateTimeFormat('en-US', {
   month: 'long', year: 'numeric', timeZone: 'UTC',

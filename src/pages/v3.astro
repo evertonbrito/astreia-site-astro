@@ -9,7 +9,7 @@ import ProductCards from '../components/kontra/ProductCards.astro';
 import OrbitalData from '../components/kontra/OrbitalData.astro';
 import ParallaxStory from '../components/kontra/ParallaxStory.astro';
 import { team } from '../content/inner.js';
-import { missions } from '../content/missions.js';
+import { missions, checkoutUrl } from '../content/missions.js';
 /* V3 — structure after the Kontra template; Astreia content, type and colours.
    Copy: "Astreia: estrutura da nova home" (Dec 10, 2026). Pages that do not exist yet point to their section here. */
 import Kontra from '../layouts/Kontra.astro';
@@ -17,7 +17,6 @@ import word from '../../public/assets/logo-word.svg?raw';
 
 const versions = [['V1', '/anterior'], ['V2', '/'], ['V3', '/v3']];
 const JOIN = '/v3/contact';
-const BOOK = '/v3/book';
 const firstFlight = missions[0];
 const timelineStart = '2026-01-01T00:00:00Z';
 const timelineEnd = missions[missions.length - 1].start;
@@ -248,7 +247,7 @@ const faqs = [
     <span class="brk ktag">Join the mission</span>
     <h2 class="kcxl"><span>There's a spot for you</span> <span class="g">on this mission<i>.</i></span></h2>
     <p class="kctap">Whether you want to fly, build, partner or invest, we’d like to hear from you.</p>
-    <div class="kbtns c"><a class="kbtn acc big" href={BOOK}>Book your mission <ButtonArrow /></a><a class="kbtn dark big" href={JOIN}>Join the mission <ButtonArrow /></a></div>
+    <div class="kbtns c"><a class="kbtn acc big" href={checkoutUrl}>Book your mission <ButtonArrow /></a><a class="kbtn dark big" href={JOIN}>Join the mission <ButtonArrow /></a></div>
   </div>
 </section>
 

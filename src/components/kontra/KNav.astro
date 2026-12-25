@@ -1,4 +1,5 @@
 ---
+import { checkoutUrl } from '../../content/missions.js';
 import ButtonArrow from './ButtonArrow.astro';
 import '../../styles/knav.css';
 
@@ -78,7 +79,7 @@ const menus = [
     <div class="kmf"><a class="kbtn dark" href={`${base}/contact`}>Join the mission <ButtonArrow /></a><a href="mailto:contact@astreia.space">contact@astreia.space</a></div>
   </nav>
   <div class="kright">
-    <a class="kbtn kbook" href={`${base}/book`} aria-label="Book your mission">
+    <a class="kbtn kbook" href={checkoutUrl} aria-label="Book your mission">
       <span class="kbl">Book your mission</span><span class="kbs">Book</span>
       <ButtonArrow />
     </a>
