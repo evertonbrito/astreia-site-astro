@@ -2,66 +2,57 @@ import { gsap, ScrollTrigger, $, $$, RM, PHONE, whenReady, lenis, homeNavTop, ho
 import { initCountdown } from './countdown.js';
 import { initParallaxStory } from './parallax/story.js';
 
-// Start on the opening shot after the preloader. Keep manual pauses across scrolls.
+// Start after the preloader, and only play while the hero is visible.
 const film = $('#hero-film');
 if (film) {
-  const toggle = $('.khplay');
-  const card = film.closest('.khcard');
-  // Frames 342–557 in both 24 fps edits carry the science sequence.
-  const showStudy = time => {
-    card.classList.toggle('is-study', time >= 14.25 && time < 23.25);
-  };
-  if (film.requestVideoFrameCallback) {
-    const onFrame = (_, { mediaTime }) => {
-      showStudy(mediaTime);
-      film.requestVideoFrameCallback(onFrame);
-    };
-    film.requestVideoFrameCallback(onFrame);
-  } else {
-    film.addEventListener('timeupdate', () => showStudy(film.currentTime));
-  }
-  film.addEventListener('seeked', () => showStudy(film.currentTime));
-  film.addEventListener('error', () => showStudy(0));
-
   const portrait = matchMedia($('source[media]', film).media);
   const landscapePoster = film.poster;
   const setPoster = () => {
     film.poster = portrait.matches ? '/assets/o/every-world-portrait.webp' : landscapePoster;
   };
   setPoster();
-  let requested = !RM && !navigator.connection?.saveData;
-  let visible = false;
-  const sync = () => {
-    const playing = !film.paused;
-    toggle.classList.toggle('playing', playing);
-    toggle.setAttribute('aria-label', playing ? 'Pause background video' : 'Play background video');
-  };
-  const update = () => {
-    if (requested && visible && !document.hidden) film.play().catch(sync);
-    else film.pause();
-  };
-  film.addEventListener('play', sync);
-  film.addEventListener('pause', sync);
-  // Video source queries are evaluated at load time. Keep the shot on rotation.
-  portrait.addEventListener('change', () => {
-    const time = film.currentTime;
-    setPoster();
-    film.load();
-    film.currentTime = time;
-    update();
-  });
-  toggle.addEventListener('click', () => {
-    requested = film.paused;
-    update();
-  });
-  whenReady(() => {
-    toggle.hidden = false;
-    document.addEventListener('visibilitychange', update);
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+  const staticHero = RM || navigator.connection?.saveData;
+  if (staticHero) {
+    film.preload = 'none';
+    portrait.addEventListener('change', setPoster);
+  } else {
+    let visible = false;
+    const update = () => {
+      if (!visible || document.hidden) film.pause();
+      else film.play().catch(() => { /* Autoplay blocked. Leave the opening frame. */ });
+    };
+    // The comparison labels occupy frames 352–439 of both edits.
+    const card = film.closest('.khcard');
+    const fitLabels = time => {
+      card.classList.toggle('comparing', time >= 352 / 24 && time < 440 / 24);
+    };
+    if (film.requestVideoFrameCallback) {
+      const frame = (_, { mediaTime }) => {
+        fitLabels(mediaTime);
+        film.requestVideoFrameCallback(frame);
+      };
+      film.requestVideoFrameCallback(frame);
+    } else {
+      film.addEventListener('timeupdate', () => fitLabels(film.currentTime));
+    }
+    film.addEventListener('seeked', () => fitLabels(film.currentTime));
+
+    // The two encodes have equal timing. Resume the same shot on rotation.
+    portrait.addEventListener('change', () => {
+      const time = film.currentTime;
+      setPoster();
+      film.load();
+      film.currentTime = time;
       update();
-    }).observe(film);
-  });
+    });
+    whenReady(() => {
+      document.addEventListener('visibilitychange', update);
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        update();
+      }).observe(film);
+    });
+  }
 }
 
 /* Pin only cards that fit in the space available to their section. */

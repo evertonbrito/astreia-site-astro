@@ -4,18 +4,18 @@ Lista de 11 de dezembro de 2026. A seção da hero foi atualizada em 25 de dezem
 
 ## 1. Vídeo da hero · Every World Is a Lab
 
-A ignição do Saturn V na Apollo 11 abre o filme. Depois dos voos da Starship, vemos a Terra em timelapse, duas caminhadas espaciais e um experimento na ISS. A câmera passa de um esferoide de tecido humano em 3D à estrutura da insulina.
+A ignição do Saturn V abre o filme. A câmera acompanha a decolagem da Apollo 11 e corta para o pôr do sol visto da ISS. Junto à fuselagem da Tessera, vemos um furacão sobre o oceano. Dentro da ISS, mãos enluvadas manipulam uma seringa e uma pipeta.
 
-**De 17,375 a 20,625 s**, uma micrografia da missão STS-60 compara cristais de insulina humana formados na Terra e em órbita. Os dados de raios X dos cristais de voo revelaram mais detalhes da estrutura. A animação seguinte destaca onde duas moléculas de 4-hidroxibenzamida se ligam à insulina. O corte para o frasco inicia uma sequência rápida de transferência de amostras e acoplamento dos módulos da Astreia.
+Um detalhe de tecido humano em falsa cor dá lugar a dois planos da superfície da insulina em 3D. **De 14,67 a 18,33 s**, uma micrografia da missão STS-60 compara cristais de insulina humana formados na Terra e em órbita. O corte para um frasco nos leva ao laboratório da Astreia, à transferência de amostras e ao acoplamento dos módulos.
 
-Junto à fuselagem e aos painéis solares da Tessera, a câmera sobrevoa a cratera Tycho na Lua em três planos que somam 1,9 s, com menos zoom na aproximação final. Seguem-se as rochas de Bennu e o relevo de Marte. Na órbita terrestre, a formação reúne nove Tesseras na versão horizontal e oito na vertical. O último plano retoma a ignição do Saturn V e se liga ao primeiro.
+De volta à fuselagem, a câmera enquadra o horizonte lunar, passa junto às rochas de Bennu e sobrevoa a região do Monte Olimpo, em Marte. A estação modular reaparece sobre a Terra. A formação reúne nove Tesseras na versão horizontal e oito na vertical. Uma fusão de cerca de sete quadros liga a frota à ignição do Saturn V, usando os primeiros quadros da abertura.
 
-As duas versões têm 44,5 segundos, 50 planos e 1.068 quadros a 24 fps em H.264. A hero da V3 exibe o título em HTML sobre o vídeo em loop, sem áudio. Entre 14,25 e 23,25 s, o título e o texto dão lugar às imagens e às legendas do estudo. O botão no canto inferior direito pausa ou retoma a reprodução. O vídeo pausa fora de vista e só começa por comando do visitante quando o navegador indica redução de movimento ou economia de dados.
+As duas versões têm 37,5 segundos, 23 planos e 900 quadros a 24 fps em H.264. A hero da V3 mantém o título em HTML sempre visível, sem sombra. O navegador reproduz o vídeo em loop, sem áudio nem botão de reprodução. Com redução de movimento ou economia de dados ativada, a página exibe a capa estática.
 
 | Versão | Vídeo | Capa |
 |---|---|---|
-| Horizontal · 16:9 · 1920 × 1080 | [MP4 · 15,8 MB](../public/video/every-world.mp4) | [WebP](../public/assets/o/every-world.webp) |
-| Vertical · 9:16 · 720 × 1280 | [MP4 · 7,7 MB](../public/video/every-world-portrait.mp4) | [WebP](../public/assets/o/every-world-portrait.webp) |
+| Horizontal · 16:9 · 1920 × 1080 | [MP4 · 13,3 MB](../public/video/every-world.mp4) | [WebP](../public/assets/o/every-world.webp) |
+| Vertical · 9:16 · 720 × 1280 | [MP4 · 6,5 MB](../public/video/every-world-portrait.mp4) | [WebP](../public/assets/o/every-world-portrait.webp) |
 
 O roteiro interativo local em `outputs/every-world/Roteiro.html` permite escolher um plano e trocar o enquadramento no mesmo instante. Os [créditos](hero-creditos.md) distinguem o arquivo histórico das visualizações conceituais e registram os cuidados para uso comercial. O filme original permanece em `public/video/hero.mp4`.
 
