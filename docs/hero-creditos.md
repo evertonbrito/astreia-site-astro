@@ -1,10 +1,19 @@
 # Every World Is a Lab
 
-Créditos do filme de abertura da Astreia · 35,08 s · 22 planos · 842 quadros a 24 fps · 16:9 e 9:16 · sem áudio
+Créditos do filme de abertura da Astreia · 44,08 s · 26 planos · 1.058 quadros a 24 fps · 16:9 e 9:16 · sem áudio
 
 ## Astreia e animação científica
 
 Os voos da **Tessera** são cenas conceituais criadas com o [modelo 3D da Astreia](../public/models/tessera-xp.glb). Sete planos do [filme original](../public/video/hero.mp4) mostram a transferência de amostras, o interior do laboratório e o acoplamento dos módulos.
+
+Os planos 12, 13, 21 e 25 apresentam uma proposta de uso do mesmo laboratório em ambientes diferentes. A cena terrestre, a base lunar e a instalação marciana usam a geometria R049 em sua escala original. A estrutura central mede aproximadamente 4,00 × 2,05 × 1,92 m no arquivo. Os berços, as ligações, a automação e as instalações são ilustrações de projeto. O filme não representa operações realizadas pela Astreia.
+
+| Plano | Tempo | Cena e procedência |
+| --- | --- | --- |
+| 12 | 18,33–20,75 s | Dezesseis unidades no galpão, com suportes terrestres e sem asas solares, radiador externo ou propulsores de manobra. Modelagem e iluminação em Blender. |
+| 13 | 20,75–22,33 s | O frasco e a pinça em 3D continuam em movimento sobre dois fundos. A escotilha usa a cabine do filme original e uma [fotografia da tripulação da ISS, ISS064-E-006316](https://images.nasa.gov/details/iss064e006316), NASA. |
+| 21 | 32,33–34,75 s | Descida de um módulo sobre a base lunar em 3D. A Terra no céu vem da [fotografia AS11-44-6551 da Apollo 11](https://science.nasa.gov/resource/apollo-11-mission-image-view-of-moon-limb-with-earth-on-the-horizon/), NASA. |
+| 25 | 39,83–42,42 s | O dosador se afasta dos frascos e a câmera revela a base em Marte. O relevo distante e a textura do solo usam a [panorâmica de Gediz Vallis, PIA26367](https://science.nasa.gov/resource/curiosity-views-gediz-vallis-channel/), Mastcam do Curiosity, NASA/JPL-Caltech/MSSS. A ambientação não especifica a localização de uma missão. |
 
 O detalhe em falsa cor mostra parte de um **esferoide de tecido humano**. A equipe criou essa animação conceitual em 3D para o filme.
 
