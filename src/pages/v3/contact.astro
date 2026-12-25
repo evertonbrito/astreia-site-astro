@@ -30,7 +30,7 @@ const groups = [
   <KNav path="/contact" />
   <main class="k3 contact-page" id="top">
     <header class="contact-intro">
-      <span class="contact-brand">[{contact.label}]</span>
+      <span class="contact-brand ktag">{contact.label}</span>
       <h1>{contact.h}</h1>
       <p set:html={linkify(contact.intro.replace('you’re', "you're"), '/v3')} />
     </header>

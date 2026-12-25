@@ -48,7 +48,7 @@ i{font-style:normal}
 .vsw a.on{background:var(--or);color:var(--ink)}
 
 /* Four square corners on section tags. */
-.khome .ktag{
+:is(.khome,.k3) .ktag{
   position:relative;display:grid;place-items:center;flex:none;
   width:max-content;height:3em;padding-inline:1.44em;white-space:nowrap;
   font:400 clamp(12.5px,.95vw,15px)/1 var(--hero-font);

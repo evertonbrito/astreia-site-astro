@@ -11,10 +11,8 @@
   padding:0 var(--gutter) clamp(40px,6vh,64px);
   border-bottom:1px solid #0000001f
 }
-.contact-brand{
-  display:block;margin-bottom:clamp(36px,5.5vh,64px);
-  color:var(--accent);font-size:clamp(9.92px,.75vw,11.52px);line-height:1.46;
-  letter-spacing:.2em;text-transform:uppercase;-webkit-text-stroke:.02em
+.contact-intro>.contact-brand{
+  margin-bottom:clamp(36px,5.5vh,64px);color:var(--accent)
 }
 .contact-intro h1{
   font:400 clamp(46px,8.05vw,119.6px)/1.02 var(--hero-font);

@@ -19,7 +19,7 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
       <div class="k3hcard">
         
         <div class="k3hin">
-          <span class="brk">[ {about.label} ]</span>
+          <span class="brk ktag">{about.label}</span>
           <div class="k3hrow">
             <h1 class="k3title nc">{about.intro.lines.map((l, i) => <span class="ln">{l}{i === about.intro.lines.length - 1 && <i>.</i>}</span>)}</h1>
           </div>
@@ -29,7 +29,7 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
     </section>
 
     <section class="k3sec k3story" data-ip>
-      <span class="brk">[ The story ]</span>
+      <span class="brk ktag">The story</span>
       <div class="k3storyin">
         {about.intro.body.map(p => <p class="kbig">{p}</p>)}
         <p class="kbig"><em>{about.intro.close}</em></p>
@@ -38,7 +38,7 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
 
     {about.sections.map((s, i) => (
       <section class="k3sec k3row" id={s.id} data-ip>
-        <div class="k3rh"><span class="brk">[ {n2(i)} ]</span><h2 class="k3h2">{s.h}</h2></div>
+        <div class="k3rh"><span class="brk ktag">{n2(i)}</span><h2 class="k3h2">{s.h}</h2></div>
         <div class="k3prose">
           {s.lead && <p class="kbig">{s.lead}</p>}
           {s.terms && <dl class="k3terms">{s.terms.map(([k, t]) => <div><dt class="brk acc">{k}</dt><dd>{t}</dd></div>)}</dl>}
@@ -63,14 +63,14 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
       <div class="k3hcard">
         
         <div class="k3hin">
-          <span class="brk">[ {vision.label} ]</span>
+          <span class="brk ktag">{vision.label}</span>
           <div class="k3hrow"><h1 class="k3title nc">{vision.h}<i>.</i></h1></div>
           <div class="k3bar"><span>Astreia Space Corporation</span><span>San Jose, California</span><span>Orbit, for all mankind</span><span class="sc">(Scroll to read ↓)</span></div>
         </div>
       </div>
     </section>
     <section class="k3sec k3manifest" data-ip>
-      <span class="brk">[ Manifest ]</span>
+      <span class="brk ktag">Manifest</span>
       <div class="k3read">{vision.p.map((p, i) => typeof p === 'string' ? <p class={i === 0 ? 'kbig' : ''}>{p}</p> : <blockquote class="k3quote">{p.quote}</blockquote>)}</div>
     </section>
     <section class="k3sec" data-ip>
@@ -88,7 +88,7 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
       <div class="k3hcard">
         
         <div class="k3hin">
-          <span class="brk">[ {team.label} ]</span>
+          <span class="brk ktag">{team.label}</span>
           <div class="k3hrow"><h1 class="k3title nc">{team.h.replace(/\.$/, '')}<i>.</i></h1></div>
           <div class="k3bar"><a href="#leadership">Leadership</a><a href="#alumni">Alumni from</a><a href="#advisors">Advisors</a><span class="sc">(Scroll to explore ↓)</span></div>
         </div>
@@ -96,7 +96,7 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
     </section>
 
     <section class="k3sec" id="leadership" data-ip>
-      <div class="khead"><div><span class="brk">[ 01 ]</span><h2 class="kl2">Leadership<i>.</i></h2></div></div>
+      <div class="khead"><div><span class="brk ktag">01</span><h2 class="kl2">Leadership<i>.</i></h2></div></div>
       <div class="k3lead">{team.leadership.map(m => (
         <article class="kdark k3person">
           <figure><img src={m.photo} alt={m.name} loading="lazy"></figure>
@@ -106,13 +106,13 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
     </section>
 
     <section class="k3sec" id="alumni" data-ip>
-      <div class="khead"><div><span class="brk">[ 02 ]</span><h2 class="kl2">Alumni from<i>.</i></h2></div></div>
+      <div class="khead"><div><span class="brk ktag">02</span><h2 class="kl2">Alumni from<i>.</i></h2></div></div>
       <ul class="k3alumni">{team.alumni.map(([org, logo, who]) => (
         <li><span class="k3logo"><img src={logo} alt={org} loading="lazy"></span><b>{org}</b>{who.map(w => <span class="brk">{w}</span>)}</li>))}</ul>
     </section>
 
     <section class="k3sec" id="advisors" data-ip>
-      <div class="khead"><div><span class="brk">[ 03 ]</span><h2 class="kl2">Advisors<i>.</i></h2></div></div>
+      <div class="khead"><div><span class="brk ktag">03</span><h2 class="kl2">Advisors<i>.</i></h2></div></div>
       <div class="k3adv">{team.advisors.map(m => (
         <article class="kdark k3advc">
           <figure><img src={m.photo} alt={m.name} loading="lazy"></figure>
@@ -126,8 +126,8 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
 {page === 'updates' && (
   <Fragment>
     <section class="k3sec k3top">
-      <div class="khead"><div><span class="brk">[ Updates ]</span><h1 class="kl2 k3h1">Latest from Astreia<i>.</i></h1></div><div class="khr"><a class="kbtn dark" href={`${base}/contact`}>Join the mission <ButtonArrow /></a></div></div>
-      <a class="kpost" href={`${base}/updates/${article.slug}`} data-ip><div class="kpimg2"><img src={article.thumb} alt={article.alt}></div><div class="kptx2"><span class="brk">[ {article.tag} ] · {article.date}</span><h3>{article.title}</h3><span class="kread">Read the post <ButtonArrow /></span></div></a>
+      <div class="khead"><div><span class="brk ktag">Updates</span><h1 class="kl2 k3h1">Latest from Astreia<i>.</i></h1></div><div class="khr"><a class="kbtn dark" href={`${base}/contact`}>Join the mission <ButtonArrow /></a></div></div>
+      <a class="kpost" href={`${base}/updates/${article.slug}`} data-ip><div class="kpimg2"><img src={article.thumb} alt={article.alt}></div><div class="kptx2"><span class="brk k3meta"><span class="ktag">{article.tag}</span><span>{article.date}</span></span><h3>{article.title}</h3><span class="kread">Read the post <ButtonArrow /></span></div></a>
     </section>
   </Fragment>
 )}
@@ -140,7 +140,7 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
         <div class="k3shade"></div>
         <div class="k3hin">
           <a class="kbtn light k3back" href={`${base}/updates`}>All updates <ButtonArrow /></a>
-          <div class="k3artt"><span class="brk light">[ {article.tag} ] · {article.date} · {article.updated}</span><h1 class="k3arth1">{article.title}</h1></div>
+          <div class="k3artt"><span class="brk light k3meta"><span class="ktag">{article.tag}</span><span>{article.date} · {article.updated}</span></span><h1 class="k3arth1">{article.title}</h1></div>
         </div>
       </div>
     </section>
@@ -151,7 +151,7 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
       </div>
     </section>
     <section class="k3sec" data-ip>
-      <div class="kdark k3band"><div><span class="brk light">[ Join the mission ]</span><h2 class="kl2">Bring your research to orbit<i>.</i></h2></div><a class="kbtn light big" href={`${base}/contact`}>Talk to the team <ButtonArrow /></a></div>
+      <div class="kdark k3band"><div><span class="brk ktag">Join the mission</span><h2 class="kl2">Bring your research to orbit<i>.</i></h2></div><a class="kbtn light big" href={`${base}/contact`}>Talk to the team <ButtonArrow /></a></div>
     </section>
   </article>
 )}
@@ -165,7 +165,7 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
           : <img class="khbg" src={prod.hero} alt={`${prod.name}, ${prod.kind.toLowerCase()}`} fetchpriority="high">}
         <div class="khglow"></div>
         <div class="k3hin">
-          <span class="brk light">[ {prod.kind} ]</span>
+          <span class="brk ktag">{prod.kind}</span>
           <div class="k3hrow end"><h1 class="k3title huge">{prod.name}<i>.</i></h1>
             <div class="khside"><p>{prod.cta.p}</p><div class="kbtns"><a class="kbtn acc" href={checkoutUrl}>Book your mission <ButtonArrow /></a><a class="ktl" href="#explore">Explore {prod.name} <ButtonArrow /></a></div></div></div>
           <div class="k3bar"><span>{prod.code}</span><span>{prod.tag}</span><span>In development</span><span class="sc">(Scroll to explore ↓)</span></div>
@@ -175,7 +175,7 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
 
     <section class="kplat" id="explore" data-cover>
       <div class="kpin k3tour" data-k3tour>
-        <div class="khead tight"><div><span class="brk dk">[ Explore {prod.name} ]</span><h2 class="kl2 dk">{prod.kind}<i>.</i></h2></div><span class="brk dk">{prod.code} · {(prod.xp ? prod.xp.parts : prod.parts).length} parts</span></div>
+        <div class="khead tight"><div><span class="brk ktag">Explore {prod.name}</span><h2 class="kl2 dk">{prod.kind}<i>.</i></h2></div><span class="brk dk">{prod.code} · {(prod.xp ? prod.xp.parts : prod.parts).length} parts</span></div>
         {prod.x3 && (
         <div class="kx3" data-kx3={JSON.stringify({ model: prod.x3.model, view: prod.x3.view, parts: prod.x3.parts.map(([k, nodes]) => { const t = prod.xp.parts.find(x => x[0] === k); return { k, nodes, t: t[1], d: t[2] }; }) })}>
           <div class="kx3-stage"><canvas class="kx3-c" aria-label={`${prod.name}, interactive 3D model. Drag to rotate.`}></canvas><span class="kx3-load brk dk">Loading 3D…</span></div>
@@ -221,14 +221,14 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
 
     <section id="status" data-cover>
       <div class="ksec k3pstatus">
-        <div class="k3rh"><span class="brk">[ Status ]</span><h2 class="k3h2">{status.h}</h2></div>
+        <div class="k3rh"><span class="brk ktag">Status</span><h2 class="k3h2">{status.h}</h2></div>
         <div class="k3prose"><p class="kbig">{status.p}</p><p set:html={L(status.link)} /></div>
       </div>
     </section>
 
     <section id="book" data-cover>
       <div class="ksec kcta">
-        <span class="brk">[ {prod.code} ]</span>
+        <span class="brk ktag">{prod.code}</span>
         <h2 class="kcxl"><span>{prod.cta.h.replace(/\.$/, '')}<i>.</i></span></h2>
         <p class="kctap">{prod.cta.p}</p>
         <div class="kbtns c"><a class="kbtn acc big" href={checkoutUrl}>Book your mission <ButtonArrow /></a><a class="kbtn dark big" href={`${base}/contact?booking=${prod.cta.q}#contactForm`}>{prod.cta.b} <ButtonArrow /></a></div>
