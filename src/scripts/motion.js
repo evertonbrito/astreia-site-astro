@@ -164,48 +164,43 @@ function words(el) {
 function enterHomeHero(hero) {
   const tag = $('.khin > .brk', hero);
   const badge = $('.ktag', tag);
-  const label = $('span', badge);
-  const split = SplitText.create($$('.khtitle .ln', hero), { type: 'chars', tag: 'span', aria: 'none' });
-  const copy = SplitText.create($('.khside p', hero), { type: 'words', tag: 'span', aria: 'none' });
   const actions = $('.khside .kbtns', hero);
+  const splits = [];
   const finish = () => intro.progress(1);
   const intro = gsap.timeline({
     // Let the outgoing loader clear the top edge before drawing the corners.
     delay: hasLoader() ? .85 : 0, defaults: { ease: 'none' },
     onComplete: () => {
       actions.removeEventListener('focusin', finish);
-      split.revert();
-      copy.revert();
+      splits.forEach(split => split.revert());
     },
   });
   // Keyboard focus must expose the link immediately, even during the reveal.
   actions.addEventListener('focusin', finish);
-  gsap.set(split.chars, { opacity: 0 });
-  intro.fromTo(badge, { '--frame-progress': 0 }, { '--frame-progress': 1, duration: .24 }, 0)
-    .fromTo(label, { clipPath: 'inset(0 100% 0 0)' },
-      { clipPath: 'inset(0 0% 0 0)', duration: .34, ease: `steps(${label.textContent.length})` }, .14)
-    .fromTo(tag, { '--stripe-inset': '100%' }, { '--stripe-inset': '0%', duration: .42 }, .29);
 
-  // Each letter blinks once as the leading edge moves across the headline.
-  intro.to(split.chars, {
-    keyframes: [
-      { opacity: .9, duration: .035 },
-      { opacity: .16, duration: .075, ease: 'steps(1)' },
-      { opacity: 1, duration: .085, ease: 'steps(1)' },
-    ],
-    stagger: .056,
-  }, .76);
-  // Continue the headline's reading order with a softer wave across the copy.
-  intro.from(copy.words, {
-    opacity: 0, y: 5, duration: .4, stagger: { amount: .46 }, ease: 'power2.out',
-  }, '-=.04');
-  intro.fromTo(actions, {
-    opacity: 0, y: 6, maskImage: 'linear-gradient(90deg, #000 40%, transparent 60%)',
-    maskSize: '250% 100%', maskPosition: '100% 0%',
-  }, {
-    opacity: 1, y: 0, maskPosition: '0% 0%', duration: .62, ease: 'power1.out',
-    clearProps: 'opacity,transform,maskImage,maskSize,maskPosition',
-  }, '<.28');
+  // Each glyph blinks once. Limit the sweep time for longer passages.
+  function blink(target, start, stagger) {
+    const split = SplitText.create(target, { type: 'chars', tag: 'span', aria: 'none' });
+    splits.push(split);
+    // Inline characters keep native word wrapping and kerning as the viewport changes.
+    gsap.set(split.chars, { opacity: 0, display: 'inline' });
+    intro.to(split.chars, {
+      keyframes: [
+        { opacity: .9, duration: .035 },
+        { opacity: .16, duration: .075, ease: 'steps(1)' },
+        { opacity: 1, duration: .085, ease: 'steps(1)' },
+      ],
+      stagger,
+    }, start);
+  }
+
+  intro.fromTo(badge, { '--frame-progress': 0 }, { '--frame-progress': 1, duration: .24 }, 0);
+  blink($('span', badge), .14, { amount: .28 });
+  intro.fromTo(tag, { '--stripe-inset': '100%' }, { '--stripe-inset': '0%', duration: .42 }, .29);
+  blink($$('.khtitle .ln', hero), .76, .056);
+  blink($('.khside p', hero), '-=.04', { amount: .78 });
+  intro.from(actions, { opacity: 0, duration: .18, ease: 'power1.out', clearProps: 'opacity' }, '<.28');
+  blink($('.kbtn > span:first-child', actions), '<.08', { amount: .4 });
 }
 
 function enterHero(hero) {

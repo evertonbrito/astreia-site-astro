@@ -112,7 +112,9 @@ i{font-style:normal}
   flex-direction:row;justify-content:space-between;align-items:flex-end;align-self:end;
   max-width:none;padding:0
 }
-.khin>.khside p{max-width:30em;font-size:clamp(16px,1.3vw,20px);line-height:1.38;color:var(--fg)}
+.khin>.khside p{max-width:30em;font-size:clamp(16px,1.3vw,20px);line-height:1.38;letter-spacing:-.008em;color:var(--fg)}
+/* Keep text metrics stable when the temporary letter spans are removed. */
+.khero .khside :is(p,.kbtn){font-kerning:none;font-variant-ligatures:none}
 @media(max-width:700px) and (orientation:portrait),(max-width:540px){
   .khrow{min-height:min(35svh,62vw)}
   .khtitle{font-size:13.95vw}
@@ -307,7 +309,6 @@ i{font-style:normal}
 @media(max-width:560px){.kacc{grid-template-columns:1fr}}
 
 /* loop: our real-time 3D system inside a V3 frame */
-.kloop{padding-inline:var(--fr)}
 .klf{position:relative;height:calc(100svh - 58px - var(--fr) * 3);min-height:600px;border-radius:var(--r);overflow:hidden;background:#000;color:var(--fg)}
 #l3d{position:absolute;inset:0;width:100%;height:100%;display:block}
 .klshade{position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 50% at 100% 100%,rgba(229,96,42,.22) 0%,rgba(229,96,42,0) 70%),linear-gradient(90deg,rgba(0,0,0,.8) 0%,rgba(0,0,0,.3) 36%,rgba(0,0,0,0) 56%),linear-gradient(0deg,rgba(0,0,0,.7) 0%,rgba(0,0,0,0) 26%)}
@@ -513,7 +514,7 @@ html.slots .khcard:has(video[data-slot])::after{content:attr(data-slot);content:
 .klf.kline{
   --sheet-rail:clamp(16px,1.3vw,20px);
   --sheet-rule:rgb(255 255 255 / 32%);
-  position:relative;height:var(--view-h);min-height:450px;padding:var(--sheet-rail);
+  position:relative;height:var(--view-h);min-height:450px;padding:var(--sheet-rail);border-radius:0;
   display:flex;flex-direction:column;gap:clamp(10px,.9vw,14px)
 }
 .kls{width:100%;height:auto;display:block;overflow:visible}
@@ -1058,7 +1059,7 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
   }
   /* Override ScrollTrigger's fractional inline top while a panel is fixed. */
   .khome :is(#loop,[data-cover]){top:0!important}
-  #loop .kline{height:100vh;height:100dvh;box-shadow:0 0 0 1px #000}
+  #loop .kline{height:100vh;height:100dvh}
   /* Back the translated panel and the exposed margins of the next sheet with black. */
   .khome .being-covered::before{
     content:"";position:absolute;inset:0 0 -100vh;background:#000;pointer-events:none
@@ -1224,7 +1225,6 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
 @media(max-width:760px) and (prefers-reduced-motion:reduce){
   .khome #team>.kt2{padding-top:var(--view-top)}
 }
-@media(max-width:760px){.khome #loop{padding-inline:var(--fr)}.khome #loop .kline{overflow:hidden}}
 /* Footer = the last fold: exactly one screen below the nav on any monitor.
    The wordmark takes whatever height is left and scales to it, so nothing is cut at the top. */
 :is(.khome,.contact-page) + .kfoot{height:var(--view-h);min-height:0}
@@ -1257,43 +1257,26 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
   #mission .kxl{font-size:18vw}
   #join .kcxl{font-size:11vw}
 }
-#loop{
-  --text:var(--hero-font);--disp:var(--hero-font);--mono:var(--hero-font);
-  font-family:var(--hero-font)
+#loop{--mono:var(--hero-font);--disp:var(--hero-font)}
+#loop :is(.cap text,.ktip header,.kl4 button,.mission-stamp,.mission-stamp small,.stamp-mission strong){
+  font-family:var(--hero-font);font-weight:400
 }
-#loop :is(.cap text,.ktip,.ktip header,.kl4 button,.mission-stamp,.mission-stamp small,.stamp-mission strong){
-  font-weight:400
-}
-#loop .ktip{word-spacing:-.14em}
 #loop .ktip header{font-size:11px;letter-spacing:.045em}
 #loop .stamp-orbit{letter-spacing:0}
 
 /* Equal offsets on the two axes keep the top-right cut at 45 degrees. */
 :root{--panel-cut:clamp(24px,3.125vw,48px);--card-cut:clamp(14px,1.6vw,28px)}
-.khcard,.k3hero:not(.plain) .k3hcard,.kfoot,#loop .kline{--cut:var(--panel-cut)}
-.product,.kt2img,.kcdu,.kpreview,.k3person,.k3advc,.k3band,.kpost{--cut:var(--card-cut)}
+.khcard,.k3hero:not(.plain) .k3hcard,.kfoot{--cut:var(--panel-cut)}
+.product,.kt2img,.kpreview,.k3person,.k3advc,.k3band,.kpost{--cut:var(--card-cut)}
 .advisor,.k3terms>div,.k3alumni>li,.k3person figure,.k3advc figure,.kpimg2,.workspace{--cut:16px}
-.advisor-photo,.ktip,.mission-stamp,.bk-opt,.bk-price,.bk-toast{--cut:12px}
-.kbtn,.contact-submit,.dd-btn,.dd-list,.bk-in,.bk-seg,.kx3-mode{--cut:10px}
-.kbtn.big,.contact-submit{--cut:12px}
-.kright .kbtn,.kburg,.fsoc a,.product .arrow,.layer-controls button{--cut:9px}
-.kdd>button,.kreturn,.fields button,.kx3-mode button,.kxp-tag,.bk-seg span,.bk-step,.dd-list li,
-:is(.kx3-list,.kxp-list,.k3parts) button{--cut:6px}
-.bk-amt,.contact-draft button{--cut:6px;padding:2px 5px}
-.flight-arrow,.step-dot,.kmk i{--cut:5px;--small-radius:3px}
-.product .arrow .flight-arrow{--cut:inherit;--small-radius:var(--r)}
+.advisor-photo,.ktip,.mission-stamp,.bk-toast{--cut:12px}
 :is(
-  .khcard,.k3hero:not(.plain) .k3hcard,.kfoot,#loop .kline,.ktip,.mission-stamp,
-  .product,.product .arrow,.demo-slot .workspace,.kt2img,.advisor,.advisor-photo,.kcdu,
+  .khcard,.k3hero:not(.plain) .k3hcard,.kfoot,.ktip,.mission-stamp,
+  #products .product,.demo-slot .workspace,.kt2img,.advisor,.advisor-photo,
   .kpreview,.k3person,.k3advc,.k3person figure,.k3advc figure,.k3terms>div,.k3alumni>li,
-  .k3band,.kpost,.kpimg2,.kx3-mode,.kx3-mode button,.kxp-tag,:is(.kx3-list,.kxp-list,.k3parts) button,
-  .kbtn,.kburg,.kdd>button,.kreturn,.contact-submit,.flight-arrow,.kfoot .fsoc a,
-  #data .layer-controls button,.fields button,.kmk i,.step-dot,
-  .bk-opt,.bk-in,.bk-step,.bk-seg,.bk-seg span,.bk-price,.bk-amt,.bk-toast,
-  .contact-draft button,.dd-btn,.dd-list,.dd-list li
+  .k3band,.kpost,.kpimg2,.bk-toast
 ){
-  --radius:var(--small-radius,var(--r));
-  border-radius:var(--radius) 0 var(--radius) var(--radius);
+  border-radius:var(--r) 0 var(--r) var(--r);
   clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,0 100%)
 }
 /* These are inset cards on phones and full-bleed scrolling panels on desktop.
@@ -1305,20 +1288,16 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
   }
 }
 
-/* Complete the diagonal on outlined controls, including their hover states. */
-.kright .kbook,.contact-submit,.contact-field .dd-btn,.kfoot .fsoc a,.layer-controls button,.mission-stamp{
-  position:relative
-}
-:is(.kright .kbook,.contact-submit,.contact-field .dd-btn,.kfoot .fsoc a,.layer-controls button,.mission-stamp,.kmk i,.step-dot)::after{
+/* Only the flight profile needs a stroke along its diagonal. */
+.mission-stamp{position:relative}
+.mission-stamp::after{
   content:"";position:absolute;pointer-events:none;
   top:-1px;left:calc(100% + 1px - var(--cut));width:calc(var(--cut) * 1.414214);
   border-top:1px solid;border-top-color:inherit;transform-origin:0 0;transform:rotate(45deg)
 }
-/* Place focus rings inside cut edges. Keep the diagram's connecting lines
-   and the large, transparent targets of its markers outside the clip. */
-:is(.knav,.khome,.kfoot,.k3,.bk,.bk-top) :is(.kbtn,.fsoc a,.kpost,button,summary):focus-visible,
-#data .data-sheet button:focus-visible,
-.bk .bk-opt:has(input:focus-visible),.bk .bk-seg input:focus-visible+span{
-  outline-offset:-3px
+.kpost:focus-visible{outline-offset:-3px}
+
+/* Buttons keep four equal corners inside the chamfered cards. */
+:is(.kbtn,.kburg,.kfoot .fsoc a,#products .arrow,.contact-submit,.kx3-mode,.kx3-mode button,.kxp-tag){
+  border-radius:var(--r)
 }
-#loop .kmk:focus-visible i{outline-offset:-3px}

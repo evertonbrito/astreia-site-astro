@@ -160,12 +160,12 @@
 .bk-bar.hid{transform:translateY(110%);opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.bk-bar{transition:none}}
 
-/* Put the frame on the trigger so the list can open outside the cut edge. */
+/* The trigger fills the control while the list opens outside it. */
 .bk .k3f.bk-f .k3sel.dd{padding:0;box-shadow:none;background:transparent}
 .bk .k3f.bk-f .dd-btn{height:100%;padding:0 42px 0 16px}
 .bk :is(.bk-opt,.bk-in,.dd-btn,.bk-seg,.bk-price){
   --stroke:rgba(11,13,12,.22);--weight:1px;
-  background:#fff linear-gradient(45deg,transparent calc(50% - var(--weight)),var(--stroke) 50%) top right / var(--cut) var(--cut) no-repeat;
+  background:#fff;border-radius:var(--r);
   box-shadow:inset 0 0 0 var(--weight) var(--stroke)
 }
 .bk :is(.bk-opt,.bk-in,.dd-btn,.bk-price):hover{--stroke:rgba(11,13,12,.5)}
