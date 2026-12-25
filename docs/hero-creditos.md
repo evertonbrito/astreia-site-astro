@@ -1,6 +1,6 @@
 # Every World Is a Lab
 
-Créditos do filme de abertura da Astreia · 37,5 s · 23 planos · 900 quadros a 24 fps · 16:9 e 9:16 · sem áudio
+Créditos do filme de abertura da Astreia · 35,08 s · 22 planos · 842 quadros a 24 fps · 16:9 e 9:16 · sem áudio
 
 ## Astreia e animação científica
 
@@ -31,7 +31,6 @@ As imagens de arquivo registram missões independentes da Astreia. As cenas de p
 
 | Cenário | Crédito e fonte | Arquivo |
 | --- | --- | --- |
-| Terra | NASA · [Luminescência atmosférica sobre o Pacífico, ISS066-E-009147](https://images.nasa.gov/details/iss066e009147) | [JPG](https://images-assets.nasa.gov/image/iss066e009147/iss066e009147~orig.jpg) |
 | Lua · horizonte lunar | NASA Goddard Scientific Visualization Studio · [Tour of the Moon 4K Redux](https://science.nasa.gov/svs/tour-of-the-moon-4k-redux/), início da sequência de Tycho na versão sem títulos. Dados da Lunar Reconnaissance Orbiter. Visualização de Ernie Wright e produção de David Ladd (USRA) | [MP4](https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004600/a004619/moontour_notitle_2160p30.mp4) |
 | Asteroide Bennu | NASA Scientific Visualization Studio · [OSIRIS-REx](https://science.nasa.gov/svs/osiris-rex-detailed-global-views-of-asteroid-bennu/). Visualização de Kel Elkins e produção de Dan Gallagher (USRA). Dados de NASA, University of Arizona, CSA, York University e MDA | [MP4](https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004800/a004857/bennu_spin_light_2160p30.mp4) |
 | Marte · sobrevoo simulado da região do Monte Olimpo | USGS Astrogeology e NASA Ames · [Mosaico global Viking, MDIM 2.1](https://astrogeology.usgs.gov/search/map/mars_viking_colorized_global_mosaic_232m). Textura de 1 km por pixel projetada sobre uma esfera, com iluminação e trajetória criadas para o filme | [JPG](https://astrogeology.usgs.gov/ckan/dataset/7131d503-cdc9-45a5-8f83-5126c0fd397e/resource/5ea881c6-01b3-41fa-a7af-42d2131b54f1/download/mars_viking_mdim21_clrmosaic_1km.jpg) |

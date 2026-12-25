@@ -8,14 +8,14 @@ A ignição do Saturn V abre o filme. A câmera acompanha a decolagem da Apollo 
 
 Um detalhe de tecido humano em falsa cor dá lugar a dois planos da superfície da insulina em 3D. **De 14,67 a 18,33 s**, uma micrografia da missão STS-60 compara cristais de insulina humana formados na Terra e em órbita. O corte para um frasco nos leva ao laboratório da Astreia, à transferência de amostras e ao acoplamento dos módulos.
 
-De volta à fuselagem, a câmera enquadra o horizonte lunar, passa junto às rochas de Bennu e sobrevoa a região do Monte Olimpo, em Marte. A estação modular reaparece sobre a Terra. A formação reúne nove Tesseras na versão horizontal e oito na vertical. Uma fusão de cerca de sete quadros liga a frota à ignição do Saturn V, usando os primeiros quadros da abertura.
+De volta à fuselagem, a câmera enquadra o horizonte lunar, passa junto às rochas de Bennu e sobrevoa a região do Monte Olimpo, em Marte. No último plano, a estação modular reaparece sobre a Terra. Nos sete quadros finais, a imagem da estação se funde com a ignição do Saturn V que abre o filme.
 
-As duas versões têm 37,5 segundos, 23 planos e 900 quadros a 24 fps em H.264. A hero da V3 mantém o título em HTML sempre visível, sem sombra. O navegador reproduz o vídeo em loop, sem áudio nem botão de reprodução. Com redução de movimento ou economia de dados ativada, a página exibe a capa estática.
+As duas versões têm 35,08 segundos, 22 planos e 842 quadros a 24 fps em H.264. A hero da V3 mantém o título em HTML sempre visível, sem sombra. O navegador reproduz o vídeo em loop, sem áudio nem botão de reprodução. Com redução de movimento ou economia de dados ativada, a página exibe a capa estática.
 
 | Versão | Vídeo | Capa |
 |---|---|---|
-| Horizontal · 16:9 · 1920 × 1080 | [MP4 · 13,3 MB](../public/video/every-world.mp4) | [WebP](../public/assets/o/every-world.webp) |
-| Vertical · 9:16 · 720 × 1280 | [MP4 · 6,5 MB](../public/video/every-world-portrait.mp4) | [WebP](../public/assets/o/every-world-portrait.webp) |
+| Horizontal · 16:9 · 1920 × 1080 | [MP4 · 12,3 MB](../public/video/every-world.mp4) | [WebP](../public/assets/o/every-world.webp) |
+| Vertical · 9:16 · 720 × 1280 | [MP4 · 6,0 MB](../public/video/every-world-portrait.mp4) | [WebP](../public/assets/o/every-world-portrait.webp) |
 
 O roteiro interativo local em `outputs/every-world/Roteiro.html` permite escolher um plano e trocar o enquadramento no mesmo instante. Os [créditos](hero-creditos.md) distinguem o arquivo histórico das visualizações conceituais e registram os cuidados para uso comercial. O filme original permanece em `public/video/hero.mp4`.
 
