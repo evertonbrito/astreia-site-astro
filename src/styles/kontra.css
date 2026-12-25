@@ -1,4 +1,5 @@
-/* Astreia V3 — structure after the Kontra template; Astreia type (Söhne Breit / Söhne / Geist Mono) and colours (bone, ink, orange). */
+/* Astreia V3 — structure after the Kontra template; Astreia type and colours (bone, ink, orange). */
+@font-face{font-family:'Astreia Mono';font-weight:400;font-display:swap;src:url(/assets/fonts/astreia-mono-regular.woff2) format('woff2')}
 @font-face{font-family:'Söhne Breit';font-weight:300;font-display:swap;src:url(/assets/fonts/soehne-breit-leicht.woff2) format('woff2')}
 @font-face{font-family:'Söhne Breit';font-weight:200;font-display:swap;src:url(/assets/fonts/soehne-breit-extraleicht.woff2) format('woff2')}
 @font-face{font-family:'Söhne';font-weight:300 500;font-display:swap;src:url(/assets/fonts/soehne-leicht.woff2) format('woff2')}
@@ -45,22 +46,42 @@ i{font-style:normal}
 .vsw a.on{background:var(--or);color:var(--ink)}
 
 /* hero */
-.khero{padding:var(--view-top) var(--fr) 0}
+.khero{
+  --hero-font:'Astreia Mono',var(--mono);
+  padding:var(--view-top) var(--fr) 0
+}
 .khcard{position:relative;display:flex;flex-direction:column;min-height:var(--view-h);border-radius:var(--r);overflow:hidden;background:#000;color:var(--fg)}
 .khbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 60%;transform-origin:60% 50%}
 .khglow{position:absolute;inset:0;--shade:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.1) 45%,rgba(0,0,0,.55));background:var(--shade)}
 .k3hero .khglow{background:radial-gradient(55% 60% at 90% 110%,rgba(229,96,42,.55),rgba(229,96,42,0) 70%),var(--shade)}
 .khin{position:relative;flex:1;display:flex;flex-direction:column;padding:clamp(20px,2.2vw,32px)}
-.khin>.brk{color:var(--fmut);font-family:var(--disp)}
+.khin>.brk{
+  display:grid;grid-template-columns:44% 1fr;gap:7%;align-items:center;
+  width:min(100%,42em);margin-bottom:min(24px,4svh);
+  font:400 clamp(13px,1.15vw,18px)/1 var(--hero-font);
+  color:inherit;letter-spacing:0;font-variant-numeric:slashed-zero
+}
+.khin>.brk>span{
+  display:grid;place-items:center;height:1.8em;
+  border:.1em solid currentColor
+}
+.khin>.brk::after{
+  content:"";height:.72em;margin-inline:.12em;transform:skewX(-18deg);
+  background:repeating-linear-gradient(90deg,transparent 0,currentColor .03em .068em,transparent .098em .31em)
+}
 .khero .kbtn{font-size:12px}
 .knav .kbtn{font:300 12px/1 var(--text);letter-spacing:.09em}
 .khrow{display:flex;justify-content:space-between;align-items:flex-start;gap:40px;margin-top:clamp(14px,1.6vw,22px)}
-.khtitle{font:300 min(5.15vw,98px)/.92 var(--disp);letter-spacing:-.045em;text-transform:uppercase;text-shadow:0 1px 12px rgba(0,0,0,.5)}
-.khtitle .ln{display:block;overflow:hidden;padding-bottom:.05em}
+.khtitle{
+  font:400 min(5.85vw,110px)/1.04 var(--hero-font);letter-spacing:-.01em;word-spacing:-.16em;
+  text-transform:uppercase;text-shadow:0 1px 12px rgba(0,0,0,.5)
+}
+.khtitle i{margin-left:-.14em}
+.khtitle .ln{display:block;clip-path:inset(-1em -1em -.15em -1em)}
 .khtitle .ln>span{display:block}
 @media(max-width:1000px){.khtitle{font-size:min(7.3vw,60px)}}
 @media(max-width:560px){
-  .khtitle{font-size:10.4vw;line-height:1.04}
+  .khtitle{font-size:10.4vw}
   .khtitle .ln,.khtitle .ln>span{display:contents}
 }
 .khside{max-width:300px;display:flex;flex-direction:column;gap:18px;padding-top:.6em}
@@ -732,8 +753,6 @@ html.slots .knext [data-slot]{outline:1.5px dashed var(--or);outline-offset:4px}
   .ktip{font-size:12px;padding:7px 9px 9px}
 }
 @media(prefers-reduced-motion:reduce){.ktip,.kl4 button,.kl4 li:not(:last-child) button::after,.step-dot,.step-dot::before,.step-dot svg{transition:none}}
-/* Leave room for accents and descenders as the title rises. */
-.khtitle .ln{padding-top:.18em;margin-top:-.18em;padding-bottom:.22em;margin-bottom:-.17em;overflow:visible;clip-path:inset(-1em -1em 0 -1em)}
 
 /* ── one content edge for the whole site ──
    --edge = distance from the screen edge to every text column, inside a card or not (24px on phones, 44px on wide screens).
