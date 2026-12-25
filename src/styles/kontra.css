@@ -75,12 +75,16 @@ i{font-style:normal}
 .khglow{position:absolute;inset:0;--shade:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.1) 45%,rgba(0,0,0,.55));background:var(--shade)}
 .k3hero .khglow{background:radial-gradient(55% 60% at 90% 110%,rgba(229,96,42,.55),rgba(229,96,42,0) 70%),var(--shade)}
 .khero .khglow{
-  background:linear-gradient(180deg,#374059,#5487d8 25%,#2e538e 40% 60%,#4876c0 72%,#172032 96%);
-  mix-blend-mode:multiply
+  /* Grade the footage before the white title inverts the moving frame. */
+  background:linear-gradient(110deg,#afa344,#99bf75 48%,#84c8ae);
+  mix-blend-mode:soft-light;pointer-events:none
 }
 .khin{
   position:relative;flex:1;display:grid;grid-template-columns:minmax(0,1fr);
-  grid-template-rows:1fr auto 1fr;gap:clamp(12px,2svh,24px);padding:clamp(20px,2.2vw,32px)
+  grid-template-rows:1fr auto 1fr;gap:clamp(12px,2svh,24px);padding:clamp(20px,2.2vw,32px);
+  /* Protect the small white labels and copy on the brightest shots. */
+  background:linear-gradient(#0009 min(4.5rem,12%),transparent min(10rem,28%)),
+    radial-gradient(ellipse 48rem 17rem at min(50%,15rem) bottom,#000b 36%,transparent)
 }
 /* Avoid flashing the finished title on repeat visits. Reveal it if the script fails. */
 @media (scripting:enabled) and (prefers-reduced-motion:no-preference){
@@ -98,30 +102,25 @@ i{font-style:normal}
   clip-path:inset(0 var(--stripe-inset,0%) 0 0);
   background:repeating-linear-gradient(270deg,transparent 0,currentColor .03em .068em,transparent .098em .31em)
 }
-.khero .kbtn{font-size:12px}
 .knav .kbtn{font:300 12px/1 var(--text);letter-spacing:.09em}
 .khrow{position:relative;display:grid;place-items:center;align-self:center;min-height:min(38svh,22vw)}
 .khtitle{
   font:400 min(8.75vw,19svh)/1.02 var(--hero-font);letter-spacing:-.03em;word-spacing:-.29em;
   text-align:center;text-transform:uppercase;white-space:nowrap;-webkit-text-stroke:.023em;
-  color:#f8fbff;mix-blend-mode:difference
+  color:#fff;mix-blend-mode:difference
 }
 .khside{max-width:300px;display:flex;flex-direction:column;gap:18px;padding-top:.6em}
 .khside p{font-size:16px;line-height:1.5;color:rgba(241,241,236,.86);text-wrap:balance;text-shadow:0 1px 12px rgba(0,0,0,.6)}
-.khin>.khside{
-  flex-direction:row;justify-content:space-between;align-items:flex-end;align-self:end;
-  max-width:none;padding:0
-}
+.khin>.khside{display:block;align-self:end;max-width:none;padding:0}
 .khin>.khside p{max-width:30em;font-size:clamp(16px,1.3vw,20px);line-height:1.38;letter-spacing:-.008em;color:var(--fg)}
 /* Keep text metrics stable when the temporary letter spans are removed. */
-.khero .khside :is(p,.kbtn){font-kerning:none;font-variant-ligatures:none}
+.khero .khside p{font-kerning:none;font-variant-ligatures:none}
 @media(max-width:700px) and (orientation:portrait),(max-width:540px){
   .khrow{min-height:min(35svh,62vw)}
   .khtitle{font-size:13.95vw}
   .khtitle .ln{display:block}
-  .khin>.khside{flex-direction:column;align-items:flex-start}
 }
-/* On short screens, center the title in the space between the tag and the CTA. */
+/* On short screens, center the title between the tag and the description. */
 @media(max-width:700px) and (max-height:750px),(max-height:440px){
   .khin{grid-template-rows:auto 1fr auto}
 }
@@ -134,6 +133,7 @@ i{font-style:normal}
   .khrow{min-height:23svh}
 }
 @media(forced-colors:active),(prefers-contrast:more){
+  .khin{background:#000a}
   .khtitle{mix-blend-mode:normal;color:white}
 }
 .khmark{position:absolute;right:clamp(24px,4vw,64px);bottom:clamp(70px,9vw,120px);width:clamp(54px,6vw,92px);color:var(--fg);opacity:.95}

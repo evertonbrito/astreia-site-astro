@@ -164,19 +164,12 @@ function words(el) {
 function enterHomeHero(hero) {
   const tag = $('.khin > .brk', hero);
   const badge = $('.ktag', tag);
-  const actions = $('.khside .kbtns', hero);
   const splits = [];
-  const finish = () => intro.progress(1);
   const intro = gsap.timeline({
     // Let the outgoing loader clear the top edge before drawing the corners.
     delay: hasLoader() ? .85 : 0, defaults: { ease: 'none' },
-    onComplete: () => {
-      actions.removeEventListener('focusin', finish);
-      splits.forEach(split => split.revert());
-    },
+    onComplete: () => splits.forEach(split => split.revert()),
   });
-  // Keyboard focus must expose the link immediately, even during the reveal.
-  actions.addEventListener('focusin', finish);
 
   function letters(target) {
     const split = SplitText.create(target, { type: 'chars', tag: 'span', aria: 'none' });
@@ -197,22 +190,14 @@ function enterHomeHero(hero) {
     }, start);
   }
 
-  function type(target, sweep) {
-    // Overlap the fades so adjacent letters appear in one continuous pass.
-    intro.to(letters(target), {
-      opacity: 1, duration: .18, ease: 'sine.inOut', stagger: { amount: sweep },
-    });
-  }
-
   intro.fromTo(badge, { '--frame-progress': 0 }, { '--frame-progress': 1, duration: .24 }, 0);
   blink($('span', badge), .14, { amount: .28 });
   intro.fromTo(tag, { '--stripe-inset': '100%' }, { '--stripe-inset': '0%', duration: .42 }, .29);
   blink($$('.khtitle .ln', hero), .76, .056);
-  type($('.khside p', hero), 1.65);
-  intro.fromTo(actions,
-    { opacity: 0, clipPath: 'inset(0 100% 0 0 round 6px)' },
-    { opacity: 1, clipPath: 'inset(0 0% 0 0 round 6px)', duration: .26, ease: 'power2.out', clearProps: 'opacity,clipPath' });
-  type($('.kbtn > span:first-child', actions), .48);
+  // Overlap the fades so adjacent letters appear in one continuous pass.
+  intro.to(letters($('.khside p', hero)), {
+    opacity: 1, duration: .18, ease: 'sine.inOut', stagger: { amount: 1.65 },
+  });
 }
 
 function enterHero(hero) {
