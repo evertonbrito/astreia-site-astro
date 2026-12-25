@@ -10,7 +10,7 @@ Um detalhe de tecido humano em falsa cor dá lugar a dois planos da superfície 
 
 De volta à fuselagem, a câmera enquadra o horizonte lunar, passa junto às rochas de Bennu e sobrevoa a região do Monte Olimpo, em Marte. No último plano, a estação modular reaparece sobre a Terra. Nos sete quadros finais, a imagem da estação se funde com a ignição do Saturn V que abre o filme.
 
-As duas versões têm 35,08 segundos, 22 planos e 842 quadros a 24 fps em H.264. A hero da V3 mantém o título em HTML sempre visível, sem sombra. O navegador reproduz o vídeo em loop, sem áudio nem botão de reprodução. Com redução de movimento ou economia de dados ativada, a página exibe a capa estática.
+As duas versões têm 35,08 segundos, 22 planos e 842 quadros a 24 fps em H.264. Na abertura da V3, os quatro cantos da tag Space Biotech se desenham e o título aparece letra por letra. Depois da entrada, o título permanece visível e sem sombra durante todo o loop. O vídeo não tem áudio nem botão de reprodução. Com redução de movimento ou economia de dados ativada, a página exibe a capa estática. A redução de movimento também desativa a animação de entrada.
 
 | Versão | Vídeo | Capa |
 |---|---|---|

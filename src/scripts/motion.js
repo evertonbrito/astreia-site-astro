@@ -195,9 +195,13 @@ function enterHomeHero(hero) {
     return split.chars;
   }
 
-  intro.fromTo(badge, { '--frame-progress': 0 }, { '--frame-progress': 1, duration: .24 }, 0);
+  intro.fromTo(badge, { '--frame-progress': 0 }, { '--frame-progress': 1, duration: .44 }, 0);
   blink(intro, letters($('span', badge)), .14, { amount: .28 });
   intro.fromTo(tag, { '--stripe-inset': '100%' }, { '--stripe-inset': '0%', duration: .42 }, .29);
+  // Reveal each glyph in all three blend layers on the same frame.
+  for (const layer of $$('.khprint', hero)) {
+    blink(intro, letters($$('.ln', layer)), .76);
+  }
   // Overlap the fades so adjacent letters appear in one continuous pass.
   intro.to(letters($('.khside p', hero)), {
     opacity: 1, duration: .18, ease: 'sine.inOut', stagger: { amount: 1.65 },
