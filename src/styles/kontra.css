@@ -45,21 +45,21 @@ i{font-style:normal}
 .vsw a:hover{color:var(--fg)}
 .vsw a.on{background:var(--or);color:var(--ink)}
 
-/* The section tags and the hero viewfinder share four square corners. */
+/* Four square corners on section tags. */
 .khome .ktag{
   position:relative;display:grid;place-items:center;flex:none;
   width:max-content;height:3em;padding-inline:1.44em;white-space:nowrap;
   font:400 clamp(12.5px,.95vw,15px)/1 'Astreia Mono',var(--mono);
   color:inherit;letter-spacing:.022em;text-transform:uppercase;-webkit-text-stroke:.035em
 }
-.ktag::before,.khrow::before{
+.ktag::before{
   content:"";position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 0 0 1.5px currentColor;
   --corner:linear-gradient(#000 0 0) no-repeat;
   mask:var(--corner) left top,var(--corner) right top,var(--corner) right bottom,var(--corner) left bottom;
-  --tick:calc(var(--corner-length,.64em) * var(--frame-progress,1));
+  --tick:calc(.64em * var(--frame-progress,1));
   mask-size:var(--tick) var(--tick)
 }
-.ktag::before{box-shadow:inset 0 0 0 1.5px currentColor}
 @media(forced-colors:active){.ktag::before{border:2px solid currentColor}}
 
 /* hero */
@@ -100,10 +100,6 @@ i{font-style:normal}
 .khero .kbtn{font-size:12px}
 .knav .kbtn{font:300 12px/1 var(--text);letter-spacing:.09em}
 .khrow{position:relative;display:grid;place-items:center;align-self:center;min-height:min(38svh,22vw)}
-.khrow::before{
-  --corner-length:clamp(10px,1.1vw,18px);
-  border:1px solid rgb(241 241 236 / .7)
-}
 .khtitle{
   font:400 min(8.75vw,19svh)/1.02 var(--hero-font);letter-spacing:-.03em;word-spacing:-.29em;
   text-align:center;text-transform:uppercase;white-space:nowrap;-webkit-text-stroke:.023em;

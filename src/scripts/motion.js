@@ -175,8 +175,7 @@ function enterHomeHero(hero) {
   intro.fromTo(badge, { '--frame-progress': 0 }, { '--frame-progress': 1, duration: .24 }, 0)
     .fromTo(label, { clipPath: 'inset(0 100% 0 0)' },
       { clipPath: 'inset(0 0% 0 0)', duration: .34, ease: `steps(${label.textContent.length})` }, .14)
-    .fromTo(tag, { '--stripe-inset': '100%' }, { '--stripe-inset': '0%', duration: .42 }, .29)
-    .fromTo($('.khrow', hero), { '--frame-progress': 0 }, { '--frame-progress': 1, duration: .22 }, .56);
+    .fromTo(tag, { '--stripe-inset': '100%' }, { '--stripe-inset': '0%', duration: .42 }, .29);
 
   // Each letter blinks once as the leading edge moves across the headline.
   intro.to(split.chars, {
