@@ -1318,3 +1318,11 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
 :is(.kbtn,.kburg,.kfoot .fsoc a,#products .arrow,.contact-submit,.kx3-mode,.kx3-mode button,.kxp-tag){
   border-radius:var(--r)
 }
+
+/* Section tags and accent labels: one colour everywhere, orange.
+   On light grounds the darker text orange (#AD3F18, 4.6:1 or more on every light ground, WCAG AA);
+   on dark grounds the brand orange (#E5602A, 5.6:1 on ink). The corners follow the text. */
+:root{--or-ink:#AD3F18}
+.knxs{--or-t:var(--or-ink)}
+.khcard,.k3hero:not(.plain) .k3hcard,.kdark:not(.k3person,.k3advc),.klf,.kfoot,.k3pstatus,.kpost,.parallax-story,.k3meta{--tag-c:var(--or)}
+:is(.khome,.k3) .ktag.ktag,.brk.acc.acc,.contact-intro>.contact-brand.contact-brand,.knxs .knx-t.knx-t{color:var(--tag-c,var(--or-ink))}
