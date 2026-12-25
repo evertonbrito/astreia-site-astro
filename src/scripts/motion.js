@@ -198,7 +198,10 @@ function enterHomeHero(hero) {
   intro.fromTo(badge, { '--frame-progress': 0 }, { '--frame-progress': 1, duration: .24 }, 0);
   blink(intro, letters($('span', badge)), .14, { amount: .28 });
   intro.fromTo(tag, { '--stripe-inset': '100%' }, { '--stripe-inset': '0%', duration: .42 }, .29);
-  blink(intro, letters($$('.khtitle .ln', hero)), .76);
+  // All three passes must reveal the same glyph on the same frame.
+  for (const layer of $$('.khprint', hero)) {
+    blink(intro, letters($$('.ln', layer)), .76);
+  }
   // Overlap the fades so adjacent letters appear in one continuous pass.
   intro.to(letters($('.khside p', hero)), {
     opacity: 1, duration: .18, ease: 'sine.inOut', stagger: { amount: 1.65 },

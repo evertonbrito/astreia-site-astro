@@ -81,13 +81,19 @@ const faqs = [
 <section class="khero">
   <div class="khcard">
     <video class="khbg" data-slot="VIDEO · HERO · 30–35 s · 15 cuts · 16:9 · 3840×2160 · /video/hero.mp4" poster="/assets/o/hero-poster.webp" autoplay muted loop playsinline preload="auto" aria-label="Tessera modules docking in orbit above the Earth, and the capture latches closing, illustrative render"><source src="/video/hero.mp4" type="video/mp4"></video>
-    <div class="khglow"></div>
     <div class="khin">
       <span class="brk">
         <span class="ktag"><span>Space Biotech</span></span>
       </span>
       <div class="khrow">
-        <h1 class="khtitle" aria-label={heroTitle}><span class="ln">{heroLines[0]}</span> <span class="ln">{heroLines[1]}</span></h1>
+        {['kh-luma', 'khtitle', 'kh-tint'].map(layer => {
+          const Heading = layer === 'khtitle' ? 'h1' : 'span';
+          return (
+            <Heading class={`khprint ${layer}`} aria-label={Heading === 'h1' ? heroTitle : undefined} aria-hidden={Heading === 'span' ? 'true' : undefined}>
+              <span class="ln">{heroLines[0]}</span> <span class="ln">{heroLines[1]}</span>
+            </Heading>
+          );
+        })}
       </div>
       <div class="khside">
         <p>{heroDescription}</p>
