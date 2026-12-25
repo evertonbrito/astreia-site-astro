@@ -161,6 +161,24 @@ function words(el) {
   return split.words;
 }
 
+function splitLetters(target) {
+  const split = SplitText.create(target, { type: 'chars', tag: 'span', aria: 'none' });
+  // Reserve the final line breaks while the text is being revealed.
+  gsap.set(split.chars, { opacity: 0, display: 'inline' });
+  return split;
+}
+
+function blink(timeline, chars, start = 0, stagger = .056) {
+  timeline.to(chars, {
+    keyframes: [
+      { opacity: .9, duration: .035 },
+      { opacity: .16, duration: .075, ease: 'steps(1)' },
+      { opacity: 1, duration: .085, ease: 'steps(1)' },
+    ],
+    stagger, ease: 'none',
+  }, start);
+}
+
 function enterHomeHero(hero) {
   const tag = $('.khin > .brk', hero);
   const badge = $('.ktag', tag);
@@ -172,28 +190,15 @@ function enterHomeHero(hero) {
   });
 
   function letters(target) {
-    const split = SplitText.create(target, { type: 'chars', tag: 'span', aria: 'none' });
+    const split = splitLetters(target);
     splits.push(split);
-    // Reserve the final line breaks while the text is being revealed.
-    gsap.set(split.chars, { opacity: 0, display: 'inline' });
     return split.chars;
   }
 
-  function blink(target, start, stagger) {
-    intro.to(letters(target), {
-      keyframes: [
-        { opacity: .9, duration: .035 },
-        { opacity: .16, duration: .075, ease: 'steps(1)' },
-        { opacity: 1, duration: .085, ease: 'steps(1)' },
-      ],
-      stagger,
-    }, start);
-  }
-
   intro.fromTo(badge, { '--frame-progress': 0 }, { '--frame-progress': 1, duration: .24 }, 0);
-  blink($('span', badge), .14, { amount: .28 });
+  blink(intro, letters($('span', badge)), .14, { amount: .28 });
   intro.fromTo(tag, { '--stripe-inset': '100%' }, { '--stripe-inset': '0%', duration: .42 }, .29);
-  blink($$('.khtitle .ln', hero), .76, .056);
+  blink(intro, letters($$('.khtitle .ln', hero)), .76);
   // Overlap the fades so adjacent letters appear in one continuous pass.
   intro.to(letters($('.khside p', hero)), {
     opacity: 1, duration: .18, ease: 'sine.inOut', stagger: { amount: 1.65 },
@@ -221,6 +226,18 @@ function enterHero(hero) {
 // Each group has its own playhead. A long jump can land directly on a
 // section without waiting for a page's worth of staggered entrances.
 function reveal(el) {
+  if (el.matches('.khome #join .kcxl')) {
+    // Trigger on the first line, below the heading's responsive top padding.
+    const lines = $$(':scope > span', el);
+    el.setAttribute('aria-label', el.textContent.trim());
+    const split = splitLetters(lines);
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: { trigger: lines[0], start: 'top 92%', toggleActions: 'play none none reverse' },
+    });
+    blink(tl, split.chars);
+    return;
+  }
   // Let the reader control the pace of the mission statement in either direction.
   if (el.matches('#mission .kbig')) {
     gsap.fromTo(words(el), { opacity: .15, y: 8 }, {
