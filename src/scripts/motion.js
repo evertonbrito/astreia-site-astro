@@ -261,8 +261,8 @@ function reveal(el) {
         return 'top+=' + offset + ' bottom-=10';
       } : 'top bottom-=10',
       end: 'bottom top+=12',
-      // Pinned sections stay visible past the elements' original bounds.
-      toggleActions: frame || el.closest('[data-k3tour]') ? 'play none none reverse' : 'play reverse play reverse',
+      // Pinned sections and sticky chapter titles stay visible past the elements' original bounds.
+      toggleActions: frame || el.closest('[data-k3tour], .k3rh') ? 'play none none reverse' : 'play reverse play reverse',
     },
   });
   tl.fromTo(items, { opacity: 0, y: heading ? 36 : 18, filter: picture ? 'blur(5px)' : 'blur(8px)' },
