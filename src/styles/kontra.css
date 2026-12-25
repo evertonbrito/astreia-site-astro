@@ -26,10 +26,10 @@ i{font-style:normal}
 .brk.light{color:var(--fmut)}
 .brk.dk{color:rgba(11,13,12,.7)}
 .brk.center{display:block;text-align:center;margin-top:24px}
-.kbtn{display:inline-flex;align-items:center;gap:12px;height:42px;padding:0 6px 0 16px;border-radius:9px;font:400 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;transition:background .3s}
+.kbtn{display:inline-flex;align-items:center;gap:12px;height:42px;padding:0 6px 0 16px;border-radius:9px;font:400 11px/1 var(--hero-font);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;transition:background .3s}
 .kbtn .flight-arrow,.kread .flight-arrow{width:28px;border-radius:6px;background:var(--or);color:var(--ink)}
 .ktl .flight-arrow{width:20px;border-radius:4px}
-.khome .kbtn{font:300 11px/1 var(--disp);letter-spacing:.05em;transition:none}
+.khome .kbtn{letter-spacing:.05em;transition:none}
 .kbtn.light{background:var(--bone);color:var(--ink);box-shadow:inset 0 1px 0 #fff}
 .kbtn.dark{background:var(--ink);color:var(--fg)}
 .kbtn.acc{background:var(--or);color:#fff}
@@ -261,10 +261,10 @@ i{font-style:normal}
 /* footer */
 .kfoot{margin:0 var(--fr) var(--fr);border-radius:var(--r);background:var(--ink);color:var(--fg);padding:clamp(44px,5.5vw,88px) var(--pad) 0;overflow:hidden;position:relative}
 .kfg2{display:grid;grid-template-columns:2fr 1fr 1fr;gap:28px}
-.kfg2 h3{font:300 clamp(24px,2.2vw,34px)/1.1 var(--disp);letter-spacing:-.03em;margin-bottom:14px;text-wrap:balance}
+.kfg2 h3{font:400 clamp(24px,2.2vw,34px)/1.1 var(--hero-font);letter-spacing:-.015em;word-spacing:-.16em;margin-bottom:14px;text-wrap:balance}
 .kfg2 p{color:var(--fmut);font-size:14px;max-width:26em;margin-bottom:14px}
 .kfc{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
-.kfc .brk{font-family:var(--disp);margin-bottom:6px}
+.kfc .brk{font-family:var(--hero-font);font-weight:400;margin-bottom:6px}
 .kfc a{color:var(--fmut);font-size:15px;transition:color .3s}
 .kfc a:hover{color:var(--fg)}
 .fst{display:inline-flex;align-items:center;gap:8px;font-size:14px}
@@ -273,7 +273,7 @@ i{font-style:normal}
 /* Level the lettering and center the visible strokes of the cropped 1494 × 792 mark. */
 .kfword{position:relative;overflow:hidden;width:100%;aspect-ratio:25/9;margin:clamp(20px,3svh,40px) auto 0;color:#636563;line-height:0}
 .kfword svg{position:absolute;bottom:0;left:50%;width:108%;height:auto;transform:translate(-46.37%,42%) rotate(7.5deg)}
-.kfbot{display:flex;justify-content:space-between;gap:20px;padding:18px 0;border-top:1px solid var(--fline);font:300 11px/1 var(--disp);letter-spacing:.12em;text-transform:uppercase;color:var(--fmut);position:relative}
+.kfbot{display:flex;justify-content:space-between;gap:20px;padding:18px 0;border-top:1px solid var(--fline);font:400 11px/1 var(--hero-font);letter-spacing:.12em;text-transform:uppercase;color:var(--fmut);position:relative}
 @media(max-width:700px){
   .kfbot{flex-wrap:wrap;gap:10px 12px;letter-spacing:.05em;line-height:1.3}
   .kfbot span:first-child{flex-basis:100%}
@@ -1226,23 +1226,20 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
 @media(max-width:760px) and (prefers-reduced-motion:reduce){
   .khome #team>.kt2{padding-top:var(--view-top)}
 }
-/* Footer = the last fold: exactly one screen below the nav on any monitor.
-   The wordmark takes whatever height is left and scales to it, so nothing is cut at the top. */
-:is(.khome,.contact-page) + .kfoot{height:var(--view-h);min-height:0}
+/* Let the footer grow on short phones so the credits stay below the wordmark. */
 :is(.khome,.contact-page) + .kfoot .kfword{flex:1 1 0;min-height:96px;aspect-ratio:auto;container-type:size}
 :is(.khome,.contact-page) + .kfoot .kfword svg{width:min(108%,300cqh)}
-@media(max-height:560px){:is(.khome,.contact-page) + .kfoot{height:auto;min-height:var(--view-h)}
+@media(max-height:560px){
   :is(.khome,.contact-page) + .kfoot .kfword{flex:none;aspect-ratio:25/9}
   :is(.khome,.contact-page) + .kfoot .kfword svg{width:108%}}
-/* The footer is the end of the page: the nav has slid away, so it fills the screen with the
-   same frame on all four sides, and the same inset inside on all sides. */
-@media(min-height:561px) and (min-width:761px){
+/* Use the full screen only when scrolling hides the nav. */
+@media(min-height:561px) and (min-width:761px) and (prefers-reduced-motion:no-preference){
   :is(.khome,.contact-page) + .kfoot{height:calc(100svh - 2 * var(--fr));padding-top:var(--cin)}
 }
 
 /* The home headings and the flight drawing share the hero's typeface.
    Resolve the font on the root before mapping the drawing's three type roles. */
-.khome :is(h2,h3,.knx-name .kl2,.kt2f figcaption b,.kproof dt),.khome + .kfoot h3{
+.khome :is(h2,h3,.knx-name .kl2,.kt2f figcaption b,.kproof dt){
   --disp:var(--hero-font);
   font-family:var(--hero-font);font-weight:400;letter-spacing:-.015em;word-spacing:-.16em
 }

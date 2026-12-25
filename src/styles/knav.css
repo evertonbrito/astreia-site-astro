@@ -62,7 +62,7 @@
 }
 .kpanel.active{z-index:1;visibility:visible;opacity:1;transition:opacity .24s,visibility 0s}
 .kcolumn{display:flex;align-items:flex-start;flex-direction:column;gap:4px}
-.kcolumn>span{margin-bottom:8px;color:var(--mut);font:300 14px/1.45 var(--disp);letter-spacing:-.015em}
+.kcolumn>span{margin-bottom:8px;color:var(--mut);font:400 14px/1.45 var(--hero-font);letter-spacing:-.015em}
 .kcolumn a{
   font:300 clamp(19px,1.52vw,24px)/1.38 var(--text);letter-spacing:-.035em;
   color:var(--ink);padding:2px 0;
@@ -112,7 +112,7 @@
 .kshot .kshot-logo{position:absolute;top:15%;left:8%;width:30%;height:auto}
 .kshot span{
   position:absolute;left:7%;top:22%;color:var(--fg);
-  font:300 clamp(24px,3.1vw,54px)/1 var(--disp);letter-spacing:-.055em
+  font:400 clamp(24px,3.1vw,54px)/1 var(--hero-font);letter-spacing:-.015em;word-spacing:-.16em
 }
 .kshot span i{color:var(--or);font-style:normal}
 .kshot[data-clip=join] span{top:50%;transform:translateY(-50%);inset-inline:0;text-align:center}
@@ -157,7 +157,7 @@
   .expanded .kchoices{position:absolute;width:100%}
   .kpanel{display:block;padding:6px var(--edge) 26px;transform:translateX(36px)}
   .kpanel.active{transform:none;transition:transform .4s var(--ease),opacity .25s,visibility 0s}
-  .kreturn{justify-content:flex-start;gap:4px;min-height:48px;font:300 17px/1.3 var(--disp);margin-bottom:14px}
+  .kreturn{justify-content:flex-start;gap:4px;min-height:48px;font:400 17px/1.3 var(--hero-font);margin-bottom:14px}
   .kreturn::before{transform:rotate(-135deg);margin-left:4px}
   .kcolumn+.kcolumn{margin-top:26px}
   .kcolumn a{font-size:23px;padding:6px 0}
