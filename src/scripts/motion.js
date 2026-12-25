@@ -178,13 +178,16 @@ function enterHomeHero(hero) {
   // Keyboard focus must expose the link immediately, even during the reveal.
   actions.addEventListener('focusin', finish);
 
-  // Each glyph blinks once. Limit the sweep time for longer passages.
-  function blink(target, start, stagger) {
+  function letters(target) {
     const split = SplitText.create(target, { type: 'chars', tag: 'span', aria: 'none' });
     splits.push(split);
-    // Inline characters keep native word wrapping and kerning as the viewport changes.
+    // Reserve the final line breaks while the text is being revealed.
     gsap.set(split.chars, { opacity: 0, display: 'inline' });
-    intro.to(split.chars, {
+    return split.chars;
+  }
+
+  function blink(target, start, stagger) {
+    intro.to(letters(target), {
       keyframes: [
         { opacity: .9, duration: .035 },
         { opacity: .16, duration: .075, ease: 'steps(1)' },
@@ -194,13 +197,33 @@ function enterHomeHero(hero) {
     }, start);
   }
 
+  function type(target, duration) {
+    const chars = letters(target);
+    const pen = { count: 0 };
+    let shown = 0;
+    intro.to(pen, {
+      count: chars.length, duration,
+      onUpdate() {
+        const count = Math.round(pen.count);
+        if (count === shown) return;
+        chars[shown - 1]?.classList.remove('typing');
+        // Reveal every character crossed between frames, even on slow devices.
+        while (shown < count) chars[shown++].style.opacity = '1';
+        while (shown > count) chars[--shown].style.opacity = '0';
+        if (shown < chars.length) chars[shown - 1]?.classList.add('typing');
+      },
+    });
+  }
+
   intro.fromTo(badge, { '--frame-progress': 0 }, { '--frame-progress': 1, duration: .24 }, 0);
   blink($('span', badge), .14, { amount: .28 });
   intro.fromTo(tag, { '--stripe-inset': '100%' }, { '--stripe-inset': '0%', duration: .42 }, .29);
   blink($$('.khtitle .ln', hero), .76, .056);
-  blink($('.khside p', hero), '-=.04', { amount: .78 });
-  intro.from(actions, { opacity: 0, duration: .18, ease: 'power1.out', clearProps: 'opacity' }, '<.28');
-  blink($('.kbtn > span:first-child', actions), '<.08', { amount: .4 });
+  type($('.khside p', hero), 1.65);
+  intro.fromTo(actions,
+    { opacity: 0, clipPath: 'inset(0 100% 0 0 round 6px)' },
+    { opacity: 1, clipPath: 'inset(0 0% 0 0 round 6px)', duration: .26, ease: 'power2.out', clearProps: 'opacity,clipPath' });
+  type($('.kbtn > span:first-child', actions), .48);
 }
 
 function enterHero(hero) {
