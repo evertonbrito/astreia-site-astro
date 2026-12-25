@@ -163,34 +163,33 @@ function words(el) {
 
 function enterHomeHero(hero) {
   const tag = $('.khin > .brk', hero);
-  const label = $('.khbadge span', tag);
+  const badge = $('.ktag', tag);
+  const label = $('span', badge);
   const split = SplitText.create($$('.khtitle .ln', hero), { type: 'chars', tag: 'span', aria: 'none' });
   const intro = gsap.timeline({
-    // Let the outgoing loader clear the top edge before tracing the badge.
+    // Let the outgoing loader clear the top edge before drawing the corners.
     delay: hasLoader() ? .85 : 0, defaults: { ease: 'none' },
     onComplete: () => split.revert(),
   });
   gsap.set(split.chars, { opacity: 0 });
-  intro.fromTo($('rect', tag), { attr: { 'stroke-dashoffset': 1 } },
-    { attr: { 'stroke-dashoffset': 0 }, duration: .44 }, 0)
+  intro.fromTo(badge, { '--frame-progress': 0 }, { '--frame-progress': 1, duration: .24 }, 0)
     .fromTo(label, { clipPath: 'inset(0 100% 0 0)' },
       { clipPath: 'inset(0 0% 0 0)', duration: .34, ease: `steps(${label.textContent.length})` }, .14)
     .fromTo(tag, { '--stripe-inset': '100%' }, { '--stripe-inset': '0%', duration: .42 }, .29)
     .fromTo($('.khrow', hero), { '--frame-progress': 0 }, { '--frame-progress': 1, duration: .22 }, .56);
 
-  // The symbols occupy the same monospace cells as the letters they precede.
-  const marks = { 2: '↓', 5: '↗', 9: '←', 10: '/', 12: '↑', 15: '→' };
-  split.chars.forEach((char, i) => {
-    const letter = char.textContent;
-    const mark = marks[i];
-    if (mark) intro.set(char, {
-      textContent: mark, color: mark === '/' ? 'var(--or)' : 'inherit', opacity: 1,
-    }, .7 + i * .028);
-    intro.set(char, { textContent: letter, color: 'inherit', opacity: 1 }, 1.16 + i * .052);
-  });
+  // Each letter blinks once as the leading edge moves across the headline.
+  intro.to(split.chars, {
+    keyframes: [
+      { opacity: .9, duration: .035 },
+      { opacity: .16, duration: .075, ease: 'steps(1)' },
+      { opacity: 1, duration: .085, ease: 'steps(1)' },
+    ],
+    stagger: .056,
+  }, .76);
   intro.from($$('.khside > *', hero), {
     opacity: 0, y: 12, duration: .42, stagger: .09, ease: 'power2.out', clearProps: 'opacity,transform',
-  }, 1.98);
+  }, '+=.04');
 }
 
 function enterHero(hero) {

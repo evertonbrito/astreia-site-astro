@@ -85,10 +85,7 @@ const faqs = [
     <div class="khglow"></div>
     <div class="khin">
       <span class="brk">
-        <span class="khbadge">
-          <svg aria-hidden="true"><rect width="100%" height="100%" pathLength="1" /></svg>
-          <span>Space Biotech</span>
-        </span>
+        <span class="ktag"><span>Space Biotech</span></span>
       </span>
       <div class="khrow">
         <h1 class="khtitle" aria-label={heroTitle}><span class="ln">{heroLines[0]}</span> <span class="ln">{heroLines[1]}</span></h1>
@@ -103,7 +100,7 @@ const faqs = [
 
 <!-- SUPPORTED BY -->
 <section class="kback">
-  <span class="brk">[ Backed by ]</span>
+  <span class="brk ktag">Backed by</span>
   <div class="kmq">
     <div class="kmqt">
       {[0, 1, 2].map(copy => (
@@ -117,7 +114,7 @@ const faqs = [
 
 <!-- 2 MISSION ("Studio.") -->
 <section class="ksec kpremise" id="mission">
-  <span class="brk">[ The mission ]</span>
+  <span class="brk ktag">The mission</span>
   <h2 class="kxl" data-k>Mission<i>.</i></h2>
   <div class="kintro">
     <p class="kbig" data-k>For decades, space was a place to visit: a few crews, a few hours of lab time, months of waiting for samples. <em>We’re making space a place to work.</em></p>
@@ -181,7 +178,7 @@ const faqs = [
 <section id="team" data-cover>
   <div class="kdark kt2">
     <div class="kt2h">
-      <span class="brk light">[ The team ]</span>
+      <span class="brk ktag">The team</span>
       <h2 class="kl2" data-k>Builders who’ve shipped hypersonic experiments, heavy-lift drones, robotics and AI<i>.</i></h2>
       <a class="kbtn light" href="/v3/team">Meet the team <ButtonArrow /></a>
     </div>
@@ -214,7 +211,7 @@ const faqs = [
 <!-- NEXT: Mission 1 countdown, a full screen of its own -->
 <section id="next" data-cover>
   <div class="ksec knxs">
-    <div class="knx-top"><span class="brk">[ Next ]</span><span class="brk knx-t">T&minus; &middot; Target {firstFlight.label}</span></div>
+    <div class="knx-top"><span class="brk ktag">Next</span><span class="brk knx-t">T&minus; &middot; Target {firstFlight.label}</span></div>
     <div class="knx-mid">
       <div class="knx-name"><p class="kl2">{firstFlight.name}<i>.</i></p><p class="knx-sub">generate and transmit data from orbit.</p></div>
       <div class="kcd" data-target={firstFlight.start} role="timer" aria-label={`Countdown to ${firstFlight.name}, target ${firstFlight.label}`}>
@@ -246,7 +243,7 @@ const faqs = [
 <!-- 10 FINAL CALL -->
 <section id="join" data-cover>
   <div class="ksec kcta">
-    <span class="brk">[ Join the mission ]</span>
+    <span class="brk ktag">Join the mission</span>
     <h2 class="kcxl"><span>There's a spot for you</span> <span class="g">on this mission<i>.</i></span></h2>
     <p class="kctap">Whether you want to fly, build, partner or invest, we’d like to hear from you.</p>
     <div class="kbtns c"><a class="kbtn acc big" href={BOOK}>Book your mission <ButtonArrow /></a><a class="kbtn dark big" href={JOIN}>Join the mission <ButtonArrow /></a></div>
