@@ -1,5 +1,5 @@
 /* Astreia V3 — structure after the Kontra template; Astreia type and colours (bone, ink, orange). */
-@font-face{font-family:'Astreia Mono';font-weight:400;font-display:swap;src:url(/assets/fonts/astreia-mono-regular.woff2) format('woff2')}
+@font-face{font-family:'Astreia Mono';font-weight:400;font-display:swap;src:url(/assets/fonts/astreia-mono-regular.woff2?v=1.1) format('woff2')}
 @font-face{font-family:'Söhne Breit';font-weight:300;font-display:swap;src:url(/assets/fonts/soehne-breit-leicht.woff2) format('woff2')}
 @font-face{font-family:'Söhne Breit';font-weight:200;font-display:swap;src:url(/assets/fonts/soehne-breit-extraleicht.woff2) format('woff2')}
 @font-face{font-family:'Söhne';font-weight:300 500;font-display:swap;src:url(/assets/fonts/soehne-leicht.woff2) format('woff2')}
