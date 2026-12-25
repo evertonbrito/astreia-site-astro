@@ -166,11 +166,20 @@ function enterHomeHero(hero) {
   const badge = $('.ktag', tag);
   const label = $('span', badge);
   const split = SplitText.create($$('.khtitle .ln', hero), { type: 'chars', tag: 'span', aria: 'none' });
+  const copy = SplitText.create($('.khside p', hero), { type: 'words', tag: 'span', aria: 'none' });
+  const actions = $('.khside .kbtns', hero);
+  const finish = () => intro.progress(1);
   const intro = gsap.timeline({
     // Let the outgoing loader clear the top edge before drawing the corners.
     delay: hasLoader() ? .85 : 0, defaults: { ease: 'none' },
-    onComplete: () => split.revert(),
+    onComplete: () => {
+      actions.removeEventListener('focusin', finish);
+      split.revert();
+      copy.revert();
+    },
   });
+  // Keyboard focus must expose the link immediately, even during the reveal.
+  actions.addEventListener('focusin', finish);
   gsap.set(split.chars, { opacity: 0 });
   intro.fromTo(badge, { '--frame-progress': 0 }, { '--frame-progress': 1, duration: .24 }, 0)
     .fromTo(label, { clipPath: 'inset(0 100% 0 0)' },
@@ -186,9 +195,17 @@ function enterHomeHero(hero) {
     ],
     stagger: .056,
   }, .76);
-  intro.from($$('.khside > *', hero), {
-    opacity: 0, y: 12, duration: .42, stagger: .09, ease: 'power2.out', clearProps: 'opacity,transform',
-  }, '+=.04');
+  // Continue the headline's reading order with a softer wave across the copy.
+  intro.from(copy.words, {
+    opacity: 0, y: 5, duration: .4, stagger: { amount: .46 }, ease: 'power2.out',
+  }, '-=.04');
+  intro.fromTo(actions, {
+    opacity: 0, y: 6, maskImage: 'linear-gradient(90deg, #000 40%, transparent 60%)',
+    maskSize: '250% 100%', maskPosition: '100% 0%',
+  }, {
+    opacity: 1, y: 0, maskPosition: '0% 0%', duration: .62, ease: 'power1.out',
+    clearProps: 'opacity,transform,maskImage,maskSize,maskPosition',
+  }, '<.28');
 }
 
 function enterHero(hero) {

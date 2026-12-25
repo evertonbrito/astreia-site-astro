@@ -67,12 +67,17 @@ i{font-style:normal}
   --hero-font:'Astreia Mono',var(--mono);
   padding:var(--view-top) var(--fr) 0
 }
-.khcard{position:relative;display:flex;flex-direction:column;min-height:var(--view-h);border-radius:var(--r);overflow:hidden;background:#000;color:var(--fg)}
+.khcard{
+  --cut:clamp(24px,3.125vw,48px);
+  position:relative;display:flex;flex-direction:column;min-height:var(--view-h);
+  border-radius:6px 0 6px 6px;overflow:hidden;background:#000;color:var(--fg);
+  clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,0 100%);
+  /* Keep the video and the title in one isolated blend group. */
+  isolation:isolate
+}
 .khbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 60%;transform-origin:60% 50%}
 .khglow{position:absolute;inset:0;--shade:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.1) 45%,rgba(0,0,0,.55));background:var(--shade)}
 .k3hero .khglow{background:radial-gradient(55% 60% at 90% 110%,rgba(229,96,42,.55),rgba(229,96,42,0) 70%),var(--shade)}
-/* Keep the video and the title in one isolated blend group. */
-.khero .khcard{isolation:isolate}
 .khero .khglow{
   background:linear-gradient(180deg,#374059,#5487d8 25%,#2e538e 40% 60%,#4876c0 72%,#172032 96%);
   mix-blend-mode:multiply
