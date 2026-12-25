@@ -115,12 +115,6 @@ i{font-style:normal}
 .khin>.khside p{max-width:30em;font-size:clamp(16px,1.3vw,20px);line-height:1.38;letter-spacing:-.008em;color:var(--fg)}
 /* Keep text metrics stable when the temporary letter spans are removed. */
 .khero .khside :is(p,.kbtn){font-kerning:none;font-variant-ligatures:none}
-.khside .typing{position:relative}
-.khside .typing::after{
-  content:"";position:absolute;left:100%;top:50%;transform:translateY(-50%);
-  height:1em;width:2px;background:currentColor;pointer-events:none
-}
-.khside p .typing::after{background:var(--or)}
 @media(max-width:700px) and (orientation:portrait),(max-width:540px){
   .khrow{min-height:min(35svh,62vw)}
   .khtitle{font-size:13.95vw}

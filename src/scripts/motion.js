@@ -197,21 +197,10 @@ function enterHomeHero(hero) {
     }, start);
   }
 
-  function type(target, duration) {
-    const chars = letters(target);
-    const pen = { count: 0 };
-    let shown = 0;
-    intro.to(pen, {
-      count: chars.length, duration,
-      onUpdate() {
-        const count = Math.round(pen.count);
-        if (count === shown) return;
-        chars[shown - 1]?.classList.remove('typing');
-        // Reveal every character crossed between frames, even on slow devices.
-        while (shown < count) chars[shown++].style.opacity = '1';
-        while (shown > count) chars[--shown].style.opacity = '0';
-        if (shown < chars.length) chars[shown - 1]?.classList.add('typing');
-      },
+  function type(target, sweep) {
+    // Overlap the fades so adjacent letters appear in one continuous pass.
+    intro.to(letters(target), {
+      opacity: 1, duration: .18, ease: 'sine.inOut', stagger: { amount: sweep },
     });
   }
 
