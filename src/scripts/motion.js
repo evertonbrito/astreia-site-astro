@@ -313,7 +313,7 @@ function revealSections() {
   const diagram = $('#loop .kline');
   if (diagram) {
     gsap.fromTo(diagram, { scale: .9 }, {
-      scale: 1, borderRadius: 0, ease: 'sine.inOut',
+      scale: 1, ease: 'sine.inOut',
       scrollTrigger: { trigger: diagram.parentElement, start: 'top bottom', end: 'top top', scrub: true },
     });
     let previous = diagram;

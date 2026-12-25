@@ -42,7 +42,10 @@ initParallaxStory(watchCard);
   const card = $('#data > .ksec'), steps = $$('#data [data-step]');
   if (card && steps.length > 1) watchCard(card, pin => {
     const sec = card.parentElement, send = p => sec.dispatchEvent(new CustomEvent('data-camera', { detail: p }));
-    if (!pin) return send(null);
+    if (!pin) {
+      send(null);
+      return;
+    }
     const st = ScrollTrigger.create({
       ...pin,
       // One scroll interval between each pair of layers, starting on the first.

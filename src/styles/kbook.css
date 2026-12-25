@@ -149,26 +149,29 @@
 .bk .k3f.bk-f .dd-list li.on{background:rgba(11,13,12,.05);color:var(--ink)}
 .bk .k3f.bk-f .dd-list li[aria-selected="true"]{color:var(--ink)}
 @media(max-width:1000px){.bk-frames img{padding:70px 4% 150px}}
-/* form column in pure white; fields in a soft grey so they still read as fields */
+/* Form column and summary bar */
 .bk{background:#fff}
 .bk-form{background:#fff}
 .bk-topr{background:linear-gradient(#fff 72%,rgba(255,255,255,0))}
 .bk-bar{background:#fff}
-.bk-opt,.bk-in,.bk .k3f.bk-f .k3sel,.bk-seg,.bk-price{background:#F5F5F3}
-.bk-opt:has(input:checked){background:#fff}
-.bk .k3f.bk-f:focus-within .k3sel,.bk .k3f.bk-f .k3sel.open,.bk-in:focus-within{background:#fff}
-.bk-seg input:checked+span{background:var(--ink)}
 
 /* summary bar hides while scrolling, returns when the scroll stops */
 .bk-bar{transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .3s}
 .bk-bar.hid{transform:translateY(110%);opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.bk-bar{transition:none}}
 
-/* fields read as active: white, a clear border, dark placeholder text, darker border on hover */
-.bk-opt,.bk-in,.bk .k3f.bk-f .k3sel,.bk-seg,.bk-price{background:#fff;box-shadow:inset 0 0 0 1px rgba(11,13,12,.22)}
-.bk-opt:hover,.bk-in:hover,.bk .k3f.bk-f .k3sel:hover,.bk-price:hover{box-shadow:inset 0 0 0 1px rgba(11,13,12,.5)}
-.bk-opt:has(input:checked){box-shadow:inset 0 0 0 1.5px #0B0D0C}
-.bk .k3f.bk-f:focus-within .k3sel,.bk .k3f.bk-f .k3sel.open,.bk-in:focus-within{box-shadow:inset 0 0 0 1.5px #0B0D0C}
+/* Put the frame on the trigger so the list can open outside the cut edge. */
+.bk .k3f.bk-f .k3sel.dd{padding:0;box-shadow:none;background:transparent}
+.bk .k3f.bk-f .dd-btn{height:100%;padding:0 42px 0 16px}
+.bk :is(.bk-opt,.bk-in,.dd-btn,.bk-seg,.bk-price){
+  --stroke:rgba(11,13,12,.22);--weight:1px;
+  background:#fff linear-gradient(45deg,transparent calc(50% - var(--weight)),var(--stroke) 50%) top right / var(--cut) var(--cut) no-repeat;
+  box-shadow:inset 0 0 0 var(--weight) var(--stroke)
+}
+.bk :is(.bk-opt,.bk-in,.dd-btn,.bk-price):hover{--stroke:rgba(11,13,12,.5)}
+.bk .bk-opt:has(input:checked),.bk .dd-btn:is(:focus,[aria-expanded=true]),.bk .bk-in:focus-within{
+  --stroke:var(--ink);--weight:1.5px
+}
 .bk-opt span,.bk-opt small,.bk .k3f.bk-f .k3sel,.bk-in input,.bk-in input::placeholder,.bk .k3f.bk-f .k3sel .ph{color:#0B0D0C}
 .bk-opt small,.bk .k3f.bk-f .k3sel[data-empty],.bk .k3f.bk-f select:invalid{color:rgba(11,13,12,.62)}
 
