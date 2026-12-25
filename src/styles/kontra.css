@@ -81,6 +81,14 @@ body:has(.khome)::after{z-index:98}
              linear-gradient(0deg,#000a,transparent 30%),
              linear-gradient(0deg,transparent 23%,#0007 44% 56%,transparent 77%)
 }
+/* Clear the HTML lettering for the microscope footage. Keep pause available. */
+.khcard.is-study .khin{background:none}
+.khcard.is-study :is(.khrow,.khside p,.brk){opacity:0;pointer-events:none}
+/* Bound cropping so both labels and the angstrom values stay in view. */
+.khcard.is-study .khbg{margin:auto;max-width:calc(var(--view-h) * 2.12);max-height:100vw}
+@media(max-aspect-ratio:4/5){
+  .khcard.is-study .khbg{max-width:calc(var(--view-h) * .7);max-height:213vw}
+}
 .khglow{position:absolute;inset:0;--shade:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.1) 45%,rgba(0,0,0,.55));background:var(--shade)}
 .k3hero .khglow{background:radial-gradient(55% 60% at 90% 110%,rgba(229,96,42,.55),rgba(229,96,42,0) 70%),var(--shade)}
 .khin{
@@ -96,8 +104,7 @@ body:has(.khome)::after{z-index:98}
   display:grid;grid-template-columns:max-content min(38%,16em);
   justify-content:space-between;align-items:center;align-self:start;
   font:400 clamp(13px,1.15vw,18px)/1 var(--hero-font);
-  color:inherit;letter-spacing:0;font-variant-numeric:slashed-zero;
-  filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 2px #000b)
+  color:inherit;letter-spacing:0;font-variant-numeric:slashed-zero
 }
 .khin>.brk::after{
   content:"";height:.72em;margin-inline:.12em;transform:skewX(-18deg);

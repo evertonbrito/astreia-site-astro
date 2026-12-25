@@ -6,6 +6,23 @@ import { initParallaxStory } from './parallax/story.js';
 const film = $('#hero-film');
 if (film) {
   const toggle = $('.khplay');
+  const card = film.closest('.khcard');
+  // Frames 342–557 in both 24 fps edits carry the science sequence.
+  const showStudy = time => {
+    card.classList.toggle('is-study', time >= 14.25 && time < 23.25);
+  };
+  if (film.requestVideoFrameCallback) {
+    const onFrame = (_, { mediaTime }) => {
+      showStudy(mediaTime);
+      film.requestVideoFrameCallback(onFrame);
+    };
+    film.requestVideoFrameCallback(onFrame);
+  } else {
+    film.addEventListener('timeupdate', () => showStudy(film.currentTime));
+  }
+  film.addEventListener('seeked', () => showStudy(film.currentTime));
+  film.addEventListener('error', () => showStudy(0));
+
   const portrait = matchMedia($('source[media]', film).media);
   const landscapePoster = film.poster;
   const setPoster = () => {
