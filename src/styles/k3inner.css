@@ -428,29 +428,36 @@
   .k3prod .k3pstatus .k3rh,.k3prod .k3pstatus .k3prose{grid-row:1;align-self:start;padding-top:var(--head-gap);padding-bottom:0}
 }
 
-/* About us: long reading, given room. One clear line between chapters, a short title,
-   the first paragraph as a lead, body text on a 28px rhythm, the roadmap as three steps. */
+/* About us: clean and white, read like an editorial spread. Big title on the left, the
+   opening sentence large on the right, the rest in two short columns, quotes as headlines,
+   the roadmap as three steps. One line between chapters. */
 html body .k3about section.k3sec.k3row{padding-top:calc(var(--sec-top) + 40px)!important}
-.k3about .k3row{column-gap:clamp(32px,5vw,96px)}
+.k3about .k3row{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:32px}
 .k3about .k3row::before{top:var(--sec-top)}
-.k3about .k3rh{top:calc(var(--nav-h) + var(--fr) * 2 + 24px);display:flex;flex-direction:column;gap:16px}
-.k3about .k3rh .k3h2{margin:0;max-width:16ch;font-size:clamp(26px,2.3vw,40px);line-height:1.15;word-spacing:-.12em;text-wrap:balance}
-.k3about .k3prose{gap:24px;max-width:38em}
-.k3about .k3prose p{font-size:18px;line-height:28px;color:rgb(11 13 12/76%);text-wrap:pretty}
-.k3about .k3prose>p:first-child:not(.kbig){font-size:clamp(20px,1.6vw,24px);line-height:1.4;color:var(--ink);letter-spacing:-.01em;margin-bottom:8px}
-.k3about .k3prose .kbig{font-size:clamp(28px,2.6vw,40px);line-height:1.15;margin:0 0 8px}
-.k3about .k3quote{margin:16px 0;padding:32px}
-.k3about .k3terms{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}
-.k3about .k3terms div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:24px;padding:24px}
+.k3about .k3rh{grid-column:1 / 6;top:calc(var(--nav-h) + var(--fr) * 2 + 24px);display:flex;flex-direction:column;gap:16px}
+.k3about .k3rh .k3h2{margin:0;max-width:12ch;font-size:clamp(32px,3.2vw,56px);line-height:1.05;word-spacing:-.12em;text-wrap:balance}
+.k3about .k3prose{grid-column:6 / 13;max-width:none;display:block;columns:2;column-gap:40px}
+.k3about .k3prose>*{break-inside:avoid;margin:0 0 16px}
+.k3about .k3prose>p:first-child,.k3about .k3prose>.kbig,.k3about .k3prose>.k3terms,.k3about .k3prose>.k3quote{column-span:all}
+.k3about .k3prose p{font-size:16px;line-height:24px;color:rgb(11 13 12/74%);text-wrap:pretty}
+.k3about .k3prose>p:first-child:not(.kbig),.k3about .k3prose>.kbig{font:300 clamp(22px,2vw,32px)/1.3 var(--text);letter-spacing:-.015em;color:var(--ink);margin:0 0 32px}
+.k3about .k3quote{font-size:clamp(32px,3.4vw,64px);margin:24px 0 40px;padding:0 0 0 24px}
+.k3about .k3terms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 32px}
+.k3about .k3terms div{display:flex;flex-direction:column;gap:16px;padding:24px}
 .k3about .k3terms dd{font-size:15px;line-height:24px}
 .k3about .k3terms dd::first-letter{text-transform:uppercase}
 .k3about .k3story .k3storyin{gap:24px}
-.k3about .k3row>.k3sign.plain{margin-top:0}
+.k3about .k3row>.k3sign.plain{margin-top:0;grid-column:6 / 13}
+.k3about .k3row>.k3rh:empty{display:none}
+@media(max-width:1100px){
+  .k3about .k3prose{columns:1}
+  .k3about .k3terms{grid-template-columns:1fr}
+  .k3about .k3prose p{font-size:17px;line-height:28px}
+}
 @media(max-width:900px){
   html body .k3about section.k3sec.k3row{padding-top:calc(var(--sec-top) + 32px)!important}
-  .k3about .k3row{row-gap:24px}
+  .k3about .k3row{grid-template-columns:1fr;row-gap:24px}
+  .k3about .k3rh,.k3about .k3prose,.k3about .k3row>.k3sign.plain{grid-column:1}
   .k3about .k3rh .k3h2{max-width:none}
-  .k3about .k3prose p{font-size:17px;line-height:28px}
-  .k3about .k3quote{padding:24px}
-  .k3about .k3terms div{grid-template-columns:1fr;gap:8px}
+  .k3about .k3quote{padding-left:16px}
 }
