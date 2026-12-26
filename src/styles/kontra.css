@@ -87,15 +87,11 @@ body:has(.khome)::after{z-index:98}
   isolation:isolate;z-index:99
 }
 .khbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 60%;transform-origin:60% 50%}
-.khcard .khbg{
-  object-position:50% 50%;transform-origin:50% 50%;
-  filter:grayscale(1) contrast(1.22) brightness(.88)
-}
+.khcard .khbg{object-position:50% 50%;transform-origin:50% 50%}
 .khcard .khin{
-  --hero-shade:rgba(3,7,11,.74);
   background:radial-gradient(ellipse min(93vw,48rem) 38% at 17% 100%,#0009,transparent),
-             linear-gradient(180deg,#0007,transparent 22% 73%,#000b),
-             linear-gradient(0deg,transparent 22%,var(--hero-shade) 38% 65%,transparent 82%)
+             linear-gradient(0deg,#000b,transparent 27%),
+             linear-gradient(0deg,transparent 24%,#0009 38% 65%,transparent 79%)
 }
 /* Keep the X-ray labels inside the crop, clear of the live heading. */
 .khcard.comparing .khbg{margin:auto;max-width:calc(var(--view-h) * 2.13);max-height:100vw}
@@ -104,7 +100,7 @@ body:has(.khome)::after{z-index:98}
 }
 @media(max-height:580px),(min-aspect-ratio:19/10){
   .khcard.comparing .khside p{visibility:hidden}
-  .khcard.comparing .khin{background:linear-gradient(transparent 21%,var(--hero-shade) 33% 62%,transparent 72%)}
+  .khcard.comparing .khin{background:linear-gradient(transparent 21%,#0009 33% 62%,transparent 72%)}
 }
 .khglow{position:absolute;inset:0;--shade:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.1) 45%,rgba(0,0,0,.55));background:var(--shade)}
 .k3hero .khglow{background:radial-gradient(55% 60% at 90% 110%,rgba(229,96,42,.55),rgba(229,96,42,0) 70%),var(--shade)}
