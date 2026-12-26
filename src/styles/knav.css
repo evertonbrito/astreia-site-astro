@@ -57,7 +57,7 @@
 }
 .kpanel.active{z-index:1;visibility:visible;opacity:1;transition:opacity .24s,visibility 0s}
 .kcolumn{display:flex;align-items:flex-start;flex-direction:column;gap:4px}
-.kcolumn>span{margin-bottom:8px;color:var(--mut);font:400 14px/1.45 var(--hero-font);letter-spacing:-.015em}
+.kcolumn>span{margin-bottom:8px;color:var(--mut);font:400 14px/1.45 var(--hero-font);letter-spacing:-.015em;text-transform:uppercase}
 .kcolumn a{
   font:300 clamp(19px,1.52vw,24px)/1.38 var(--text);letter-spacing:-.035em;
   color:var(--ink);padding:2px 0;
