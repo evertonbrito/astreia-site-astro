@@ -106,8 +106,8 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
 
   .carousel {
     --gap: clamp(10px, 1.4svh, 16px);
-    --card-width: min(78vw, clamp(252px, 30svh, 318px));
-    --fade: min(8vw, 160px);
+    --card-width: min(70vw, clamp(224px, 26svh, 276px));
+    --fade: min(6vw, 116px);
     --lap: 56s;
     --mask: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
     flex: 1 0 auto;
@@ -115,7 +115,6 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
     grid-template-columns: minmax(0, 1fr);
     grid-auto-rows: 1fr;
     gap: var(--gap);
-    margin-inline: calc(-1 * var(--edge));
     overflow: clip;
     -webkit-mask-image: var(--mask);
     mask-image: var(--mask);
@@ -159,7 +158,7 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
   img[src$="semiconductors.webp"] { object-position: 50% 72% }
   img[src$="mars-medicine.webp"] { object-position: 50% 69% }
   img[src$="asteroid-alloys.webp"] { object-position: 50% 37% }
-  .caption { padding: clamp(10px, 1.5svh, 18px) clamp(14px, 1.8svh, 20px) }
+  .caption { padding: clamp(10px, 1.5svh, 18px) 5% }
   .meta { display: flex; align-items: center; gap: 10px }
   .meta .brk { font-size: clamp(10px, 1.2svh, 11px) }
   .number.ktag { font-size: clamp(10px, 1.2svh, 11.5px); height: 2.3em; padding-inline: 1em }
@@ -170,7 +169,7 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
     -webkit-text-stroke: .018em;
     margin: clamp(8px, 1.1svh, 12px) 0 clamp(5px, .7svh, 8px);
   }
-  .caption p { font-size: clamp(13px, 1.55svh, 15px); color: rgb(11 13 12 / .73); line-height: 1.35 }
+  .caption p { font-size: clamp(13px, 1.5svh, 15px); letter-spacing: -.012em; color: rgb(11 13 12 / .73); line-height: 1.35 }
 
   @media (max-width: 1000px) {
     .khr1 { max-width: 55ch }
@@ -181,7 +180,7 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
   @media (max-width: 760px) {
     #use-cases[data-cover] { padding-top: 0 }
     #use-cases > .ksec { padding-top: calc(var(--view-top) + 12px); --head-gap: 18px }
-    .carousel { --lap: 76s; --fade: 6vw }
+    .carousel { --lap: 76s }
     .track:first-child { animation-delay: calc(var(--lap) * -.92) }
     .track:nth-child(2) { animation-delay: calc(var(--lap) * -.04) }
   }
