@@ -133,11 +133,11 @@ body:has(.khome)::after{z-index:98}
   color:#fff
 }
 .khprint .ln:first-child{display:block}
-/* Invert the underlying luminance inside the letters, then tint the midtones steel gray. */
+/* Limit luminance inside the glyphs, invert the scene colors and lift the darkest tones. */
 .khprint[aria-hidden]{pointer-events:none;user-select:none}
-.kh-luma{mix-blend-mode:color}
-.khtitle{color:#e8e9ea;mix-blend-mode:difference}
-.kh-tint{color:#5e6a75;mix-blend-mode:overlay}
+.kh-luma{color:rgb(26 26 26 / 62%);mix-blend-mode:luminosity}
+.khtitle{color:#e2e4e7;mix-blend-mode:difference}
+.kh-tint{color:#4b5055;mix-blend-mode:screen}
 .khside{max-width:300px;display:flex;flex-direction:column;gap:18px;padding-top:.6em}
 .khside p{font-size:16px;line-height:1.5;color:rgba(241,241,236,.86);text-wrap:balance;text-shadow:0 1px 12px rgba(0,0,0,.6)}
 .khin>.khside{display:block;align-self:end;max-width:none;padding:0}
