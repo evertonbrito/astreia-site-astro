@@ -70,16 +70,31 @@ export const signature = { name: 'Gabriel Leal', role: 'Co-founder & CEO', photo
 
 export const vision = {
   label: 'Vision', h: 'Manifest',
-  p: [
-    'Since the first time we looked up at the sky, we have asked the same question: what is that, who made it, and why are we here to see it.',
-    'We are a species that lives, at most, a hundred years, trying to understand a universe that took thirteen billion to produce us. The disproportion is absurd.',
-    { quote: 'It is also what moves us.' },
-    'We believe that what is mysterious should be explored, not contemplated from a distance.',
-    'And that space is not a destination. It is an environment. Microgravity reduces settling and buoyancy-driven convection, offering different conditions for experiments in crystallization, materials and cell biology. Those conditions can open new research possibilities. The outcome depends on the experiment, and the benefit must be demonstrated.',
-    'Astreia exists to use that environment. Not as an escape from Earth, but in its service. We build factories in orbit to produce what Earth needs and cannot make on its own, starting with medicines.',
-    'Reaching the stars is not our final goal. It is the first one. Every kilogram that goes up and comes back is a step: to understand, to explore, to create opportunity, and to return the result to as many people as possible, responsibly.',
-    'Carl Sagan reminded us that we are a pale blue dot. Recognizing our size before the infinite is not a humility that paralyzes. It is the first step toward an equally infinite motivation to answer the great questions: where we came from, and where we are going.',
-    'Astreia’s steps are small. They are the first of an ambitious species on its way to the stars.'],
+  intro: {
+    body: [
+      'Since the first time we looked up at the sky, we have asked the same question: what is that, who made it, and why are we here to see it.',
+      'We are a species that lives, at most, a hundred years, trying to understand a universe that took thirteen billion to produce us. The disproportion is absurd.',
+    ],
+    close: { quote: 'It is also what moves us.' },
+  },
+  sections: [
+    { id: 'why-we-explore', h: 'Why we explore', p: [
+      'We believe that what is mysterious should be explored, not contemplated from a distance.',
+      'And that space is not a destination. It is an environment. Microgravity reduces settling and buoyancy-driven convection, offering different conditions for experiments in crystallization, materials and cell biology. Those conditions can open new research possibilities. The outcome depends on the experiment, and the benefit must be demonstrated.',
+    ] },
+    { id: 'in-service-of-earth', h: 'In service of Earth', p: [
+      'Astreia exists to use that environment. Not as an escape from Earth, but in its service. We build factories in orbit to produce what Earth needs and cannot make on its own, starting with medicines.',
+      'Reaching the stars is not our final goal. It is the first one. Every kilogram that goes up and comes back is a step: to understand, to explore, to create opportunity, and to return the result to as many people as possible, responsibly.',
+    ] },
+    { id: 'our-place-in-the-universe', h: 'Our place in the universe', p: [
+      'Carl Sagan reminded us that we are a pale blue dot. Recognizing our size before the infinite is not a humility that paralyzes. It is the first step toward an equally infinite motivation to answer the great questions: where we came from, and where we are going.',
+      'Astreia’s steps are small. They are the first of an ambitious species on its way to the stars.',
+    ] },
+  ],
+  // V1 and V2 display the original continuous text.
+  get p() {
+    return [...this.intro.body, this.intro.close, ...this.sections.flatMap(s => s.p)];
+  },
 };
 
 // Shared by the advisor cards and the full alumni list.
@@ -139,35 +154,55 @@ export const article = {
   date: 'October 19, 2026', updated: 'Updated October 31, 2026',
   img: '/inner/updates/building-the-infrastructure-2048.webp', thumb: '/inner/updates/building-the-infrastructure-1024.webp',
   alt: 'Scholars in a candlelit study examine a reentry vehicle and a small luminous vial, with a hexagonal spacecraft above Earth in the painting behind them',
-  lead: 'A different environment can open a different path for pharmaceutical research.',
-  body: [
-    'Astreia Space Corporation is developing orbital infrastructure for microgravity research and manufacturing, with a focus on pharmaceutical applications. The proposed architecture connects Tessera, an orbital platform, with Thor, a return vehicle. Both are in development.',
-    'Gravity remains present in orbit. A spacecraft and its contents are in continuous free fall, creating a microgravity environment that reduces settling and buoyancy-driven convection. That changes how materials move through a solution. It does not eliminate every disturbance or guarantee a better experimental outcome.',
-    'Protein crystallization is one research application. Microgravity can help researchers investigate crystal growth under different transport conditions, with potential benefits for structural studies. Results depend on the protein and process. NASA’s [guide to macromolecular crystal growth](https://www.nasa.gov/science-research/for-researchers/a-researchers-guide-to-macromolecular-crystal-growth/) describes the research background.',
-    'The opportunity is to connect that scientific work with repeatable access, suitable experiment hardware and sample return.',
-    { h: 'The scarcest laboratory we have' },
-    'An orbital experiment requires more than a scientific hypothesis. A research team must plan sample preparation, payload integration, environmental conditions, measurements, controls and recovery. Each part affects what can be learned from the experiment.',
-    'The International Space Station and commercial providers have already enabled substantial research. Astreia’s ambition is to contribute additional infrastructure to this field, not to claim that orbital research or manufacturing begins with us.',
-    'Scientific validation and infrastructure development have to advance together. A useful platform must support an experiment that answers a defined question, and the result must be interpreted against appropriate controls.',
-    'When access is rare, people use it carefully, for small experiments with modest ambitions. When access becomes routine, they start building on it. That is the transition we care about.',
-    { h: 'What infrastructure means' },
-    'Infrastructure is what turns a rare capability into a routine one. It is not a single breakthrough. It is a system that removes, one by one, the reasons something cannot be done at scale.',
-    'For microgravity, that system has three parts.',
-    'The first is a place to work. Tessera is our orbital platform in development, intended to host research and manufacturing payloads. Experiment accommodation, environmental requirements and available capacity must be established through engineering validation and mission planning.',
-    'The second is a way home. Thor is our return vehicle in development, intended to bring samples and materials back to Earth for further analysis. The proposed workflow includes transfer from Tessera to Thor, reentry and recovery.',
-    'The third is the loop between them. Our objective is a repeatable experiment-and-return workflow. Return dates, operating cadence and performance are development goals to validate, not services demonstrated by the illustrations on this website.',
-    'Think of a port. A single ship crossing an ocean is an expedition. A harbor with cranes, warehouses, and a published schedule is an economy. The ocean did not change. What changed is that crossing it stopped being the hard part.',
-    { h: 'Medicine first' },
-    'Pharmaceutical research is our initial focus. We are interested in how orbital infrastructure could support crystallization, formulation studies and biological models alongside experiments on Earth.',
-    'For example, published [pembrolizumab crystallization research](https://pmc.ncbi.nlm.nih.gov/articles/PMC6889310/) investigated the properties of crystalline suspensions produced in microgravity and on Earth. It illustrates a formulation research question; it does not establish that any medicine can become a home injection simply by growing crystals in orbit.',
-    'Three-dimensional biological models offer another research direction. NASA’s [3D Tissue Chips program](https://science.nasa.gov/mission/3d-tissue-chips/) studies biological responses to spaceflight stressors and their relevance to disease models and drug development. Three-dimensional cultures also exist on Earth. An orbital model must be evaluated for the question it is intended to answer.',
-    'The intended division of work is clear: research teams provide the scientific program; Astreia develops the orbital platform and return architecture. Paired Earth controls, reproducibility and analysis remain central to interpreting results.',
-    'These studies provide scientific context, not evidence of Astreia flight results or partnerships with their authors. The mission’s assay signals, crystals and pill are illustrative. They do not represent an approved medicine, a measured treatment response or a promise of clinical benefit.',
-    { h: 'Earth is the point' },
-    'Astreia exists to use space in Earth’s service. Our goal is to connect work in orbit with samples, data and further research on the ground.',
-    'Our next steps are development and validation of the platform and return architecture. Research teams can [contact Astreia](@contact) to discuss a scientific question and potential collaboration. Our [company overview](@about) explains the research focus and current development status.',
-    'The universe took thirteen billion years to produce us. We get about a hundred. It seems reasonable to spend some of them making the view from orbit useful to the people who will never see it.',
-    'That is the infrastructure we are building in low Earth orbit. Not to change life in space. To change life on Earth.'],
+  intro: {
+    body: [
+      'A different environment can open a different path for pharmaceutical research.',
+      'Astreia Space Corporation is developing orbital infrastructure for microgravity research and manufacturing, with a focus on pharmaceutical applications.',
+    ],
+    close: 'The proposed architecture connects Tessera, an orbital platform, with Thor, a return vehicle. Both are in development.',
+  },
+  sections: [
+    { id: 'research-in-microgravity', h: 'Research in microgravity', p: [
+      'Gravity remains present in orbit. A spacecraft and its contents are in continuous free fall, creating a microgravity environment that reduces settling and buoyancy-driven convection. That changes how materials move through a solution. It does not eliminate every disturbance or guarantee a better experimental outcome.',
+      'Protein crystallization is one research application. Microgravity can help researchers investigate crystal growth under different transport conditions, with potential benefits for structural studies. Results depend on the protein and process. NASA’s [guide to macromolecular crystal growth](https://www.nasa.gov/science-research/for-researchers/a-researchers-guide-to-macromolecular-crystal-growth/) describes the research background.',
+      'The opportunity is to connect that scientific work with repeatable access, suitable experiment hardware and sample return.',
+    ] },
+    { id: 'the-scarcest-laboratory-we-have', h: 'The scarcest laboratory we have', p: [
+      'An orbital experiment requires more than a scientific hypothesis. A research team must plan sample preparation, payload integration, environmental conditions, measurements, controls and recovery. Each part affects what can be learned from the experiment.',
+      'The International Space Station and commercial providers have already enabled substantial research. Astreia’s ambition is to contribute additional infrastructure to this field, not to claim that orbital research or manufacturing begins with us.',
+      'Scientific validation and infrastructure development have to advance together. A useful platform must support an experiment that answers a defined question, and the result must be interpreted against appropriate controls.',
+      'When access is rare, people use it carefully, for small experiments with modest ambitions. When access becomes routine, they start building on it. That is the transition we care about.',
+    ] },
+    { id: 'what-infrastructure-means', h: 'What infrastructure means', p: [
+      'Infrastructure is what turns a rare capability into a routine one. It is not a single breakthrough. It is a system that removes, one by one, the reasons something cannot be done at scale.',
+      'For microgravity, that system has three parts.',
+      'The first is a place to work. Tessera is our orbital platform in development, intended to host research and manufacturing payloads. Experiment accommodation, environmental requirements and available capacity must be established through engineering validation and mission planning.',
+      'The second is a way home. Thor is our return vehicle in development, intended to bring samples and materials back to Earth for further analysis. The proposed workflow includes transfer from Tessera to Thor, reentry and recovery.',
+      'The third is the loop between them. Our objective is a repeatable experiment-and-return workflow. Return dates, operating cadence and performance are development goals to validate, not services demonstrated by the illustrations on this website.',
+      'Think of a port. A single ship crossing an ocean is an expedition. A harbor with cranes, warehouses, and a published schedule is an economy. The ocean did not change. What changed is that crossing it stopped being the hard part.',
+    ] },
+    { id: 'medicine-first', h: 'Medicine first', p: [
+      'Pharmaceutical research is our initial focus. We are interested in how orbital infrastructure could support crystallization, formulation studies and biological models alongside experiments on Earth.',
+      'For example, published [pembrolizumab crystallization research](https://pmc.ncbi.nlm.nih.gov/articles/PMC6889310/) investigated the properties of crystalline suspensions produced in microgravity and on Earth. It illustrates a formulation research question; it does not establish that any medicine can become a home injection simply by growing crystals in orbit.',
+      'Three-dimensional biological models offer another research direction. NASA’s [3D Tissue Chips program](https://science.nasa.gov/mission/3d-tissue-chips/) studies biological responses to spaceflight stressors and their relevance to disease models and drug development. Three-dimensional cultures also exist on Earth. An orbital model must be evaluated for the question it is intended to answer.',
+      'The intended division of work is clear: research teams provide the scientific program; Astreia develops the orbital platform and return architecture. Paired Earth controls, reproducibility and analysis remain central to interpreting results.',
+      'These studies provide scientific context, not evidence of Astreia flight results or partnerships with their authors. The mission’s assay signals, crystals and pill are illustrative. They do not represent an approved medicine, a measured treatment response or a promise of clinical benefit.',
+    ] },
+    { id: 'earth-is-the-point', h: 'Earth is the point', p: [
+      'Astreia exists to use space in Earth’s service. Our goal is to connect work in orbit with samples, data and further research on the ground.',
+      'Our next steps are development and validation of the platform and return architecture. Research teams can [contact Astreia](@contact) to discuss a scientific question and potential collaboration. Our [company overview](@about) explains the research focus and current development status.',
+      'The universe took thirteen billion years to produce us. We get about a hundred. It seems reasonable to spend some of them making the view from orbit useful to the people who will never see it.',
+      'That is the infrastructure we are building in low Earth orbit. Not to change life in space. To change life on Earth.',
+    ] },
+  ],
+  // The legacy article template expects a lead and a flat list with inline headings.
+  get lead() { return this.intro.body[0]; },
+  get body() {
+    return [
+      [this.intro.body[1], this.intro.close].join(' '),
+      ...this.sections.flatMap((s, i) => i === 0 ? s.p : [{ h: s.h }, ...s.p]),
+    ];
+  },
 };
 
 export const status = {

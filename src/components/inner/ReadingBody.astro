@@ -1,0 +1,52 @@
+---
+import { linkify } from '../../content/inner.js';
+
+type Paragraph = string | { quote: string };
+interface Props {
+  base: string;
+  label: string;
+  intro: { body: string[]; close: Paragraph };
+  sections: {
+    id: string;
+    h: string;
+    lead?: string;
+    terms?: string[][];
+    p: Paragraph[];
+  }[];
+}
+const { base, label, intro, sections } = Astro.props;
+---
+<section class="k3sec k3story" data-ip>
+  <span class="brk ktag">{label}</span>
+  <div class="k3storyin">
+    {intro.body.map(p => <p class="kbig">{p}</p>)}
+    {typeof intro.close === 'string'
+      ? <p class="kbig"><em>{intro.close}</em></p>
+      : <blockquote class="kbig"><em>{intro.close.quote}</em></blockquote>}
+  </div>
+</section>
+
+{sections.map((s, i) => (
+  <section class="k3sec k3row" id={s.id} data-ip>
+    <div class="k3rh">
+      <span class="brk ktag">{String(i + 1).padStart(2, '0')}</span>
+      <h2 class="k3h2">{s.h}</h2>
+    </div>
+    <div class="k3prose">
+      {s.lead && <p class="kbig">{s.lead}</p>}
+      {s.terms && <dl class="k3terms">{s.terms.map(([k, t]) => (
+        <div><dt class="brk acc">{k}</dt><dd>{t}</dd></div>
+      ))}</dl>}
+      {s.p.map(p => typeof p === 'string'
+        ? <p set:html={linkify(p, base)} />
+        : <blockquote class="k3quote">{p.quote}</blockquote>)}
+    </div>
+  </section>
+))}
+
+{Astro.slots.has('default') && (
+  <section class="k3sec k3row" data-ip>
+    <div class="k3rh"></div>
+    <slot />
+  </section>
+)}

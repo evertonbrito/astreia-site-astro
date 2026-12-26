@@ -2,6 +2,7 @@
 import { checkoutUrl } from '../../content/missions.js';
 import ButtonArrow from '../kontra/ButtonArrow.astro';
 import FounderSignature from './FounderSignature.astro';
+import ReadingBody from './ReadingBody.astro';
 /* V3 inner pages: the same content as the live site, drawn with the V3 home pieces (framed dark hero, cards, orange tour card). */
 import { about, vision, team, article, status, products, FRAMES, linkify } from '../../content/inner.js';
 interface Props { page: string }
@@ -12,7 +13,7 @@ const n2 = (i: number) => String(i + 1).padStart(2, '0');
 const prod = page === 'tessera' || page === 'thor' ? products[page as 'tessera' | 'thor'] : null;
 const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#' + s.id]);
 ---
-<main class={prod ? "k3 k3prod" : page === "about-us" ? "k3 k3about" : "k3"} id="top">
+<main class:list={['k3', { k3prod: !!prod, k3reading: ['about-us', 'vision', 'article'].includes(page) }]} id="top">
 
 {page === 'about-us' && (
   <Fragment>
@@ -35,29 +36,9 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
       </div>
     </section>
 
-    <section class="k3sec k3story" data-ip>
-      <span class="brk ktag">The story</span>
-      <div class="k3storyin">
-        {about.intro.body.map(p => <p class="kbig">{p}</p>)}
-        <p class="kbig"><em>{about.intro.close}</em></p>
-      </div>
-    </section>
-
-    {about.sections.map((s, i) => (
-      <section class="k3sec k3row" id={s.id} data-ip>
-        <div class="k3rh"><span class="brk ktag">{n2(i)}</span><h2 class="k3h2">{s.h}</h2></div>
-        <div class="k3prose">
-          {s.lead && <p class="kbig">{s.lead}</p>}
-          {s.terms && <dl class="k3terms">{s.terms.map(([k, t]) => <div><dt class="brk acc">{k}</dt><dd>{t}</dd></div>)}</dl>}
-          {s.p.map(p => typeof p === 'string' ? <p set:html={L(p)} /> : <blockquote class="k3quote">{p.quote}</blockquote>)}
-        </div>
-      </section>
-    ))}
-
-    <section class="k3sec k3row" data-ip>
-      <div class="k3rh"></div>
+    <ReadingBody base={base} label="The story" intro={about.intro} sections={about.sections}>
       <FounderSignature href={`${base}/vision`}>Read the manifest</FounderSignature>
-    </section>
+    </ReadingBody>
   </Fragment>
 )}
 
@@ -73,13 +54,9 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
         </div>
       </div>
     </section>
-    <section class="k3sec k3manifest" data-ip>
-      <span class="brk ktag">Manifest</span>
-      <div class="k3read">{vision.p.map((p, i) => typeof p === 'string' ? <p class={i === 0 ? 'kbig' : ''}>{p}</p> : <blockquote class="k3quote">{p.quote}</blockquote>)}</div>
-    </section>
-    <section class="k3sec" data-ip>
+    <ReadingBody base={base} label={vision.h} intro={vision.intro} sections={vision.sections}>
       <FounderSignature href={`${base}/about-us`}>About Astreia</FounderSignature>
-    </section>
+    </ReadingBody>
   </Fragment>
 )}
 
@@ -134,12 +111,7 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
         </div>
       </div>
     </section>
-    <section class="k3sec k3article" data-ip>
-      <div class="k3read">
-        <p class="kbig">{article.lead}</p>
-        {article.body.map(p => typeof p === 'string' ? <p set:html={L(p)} /> : <h2 class="k3h2">{p.h}</h2>)}
-      </div>
-    </section>
+    <ReadingBody base={base} label="Overview" intro={article.intro} sections={article.sections} />
     <section class="k3sec" data-ip>
       <div class="kdark k3band"><div><span class="brk ktag">Join the mission</span><h2 class="kl2">Bring your research to orbit<i>.</i></h2></div><a class="kbtn light" href={`${base}/contact`}>Talk to the team <ButtonArrow /></a></div>
     </section>
