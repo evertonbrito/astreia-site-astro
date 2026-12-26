@@ -143,6 +143,10 @@ const products = [
     .arrow { grid-area: 1 / 2 }
     .caption { grid-column: 1 / -1 }
   }
+  @media (max-width: 760px) {
+    /* Keep the whole link tappable above the next panel's nav clearance. */
+    #products[data-cover] { z-index: 1 }
+  }
   /* Leave room for the workspace's own mobile navigation in the stacked layout. */
   @media (max-width: 760px), (orientation: portrait) {
     .product-cards { flex-direction: column }

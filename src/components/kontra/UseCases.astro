@@ -95,17 +95,22 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
 </script>
 
 <style>
-  .kl2 { text-wrap: balance }
-  @media (min-width: 1001px) {
-    .ksec { --head-gap: clamp(22px, 3.5svh, 44px) }
-    .khr1 { max-width: min(31vw, 360px) }
+  /* Split the space below the heading between the two rows. Short screens
+     can scroll instead of clipping the illustrations or the captions. */
+  #use-cases > .ksec {
+    min-height: min(100svh, 1200px);
+    --head-gap: clamp(18px, 3.5svh, 44px);
   }
+  .kl2 { text-wrap: balance }
+  .khr1 { max-width: min(31vw, 360px) }
 
   .carousel {
-    --gap: clamp(10px, 1vw, 16px);
+    --gap: clamp(10px, 1.4svh, 16px);
+    --card-width: min(78vw, clamp(252px, 30svh, 318px));
     --fade: min(8vw, 160px);
     --lap: 56s;
     --mask: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+    flex: 1 0 auto;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-auto-rows: 1fr;
@@ -116,9 +121,15 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
     mask-image: var(--mask);
   }
 
-  /* Move by one list, including its closing gap. */
-  .track, ol { display: flex; width: max-content }
-  .track { animation: drift var(--lap) linear infinite }
+  /* All images in a row share the height left by the tallest caption. */
+  .track, ol, li { display: grid }
+  .track, ol { grid-auto-flow: column }
+  .track {
+    width: max-content;
+    grid-template-rows: minmax(82px, 1fr) auto;
+    animation: drift var(--lap) linear infinite;
+  }
+  ol, li { grid-row: 1 / -1; grid-template-rows: subgrid }
   .track:nth-child(2) { animation-direction: reverse; animation-delay: calc(var(--lap) / -8) }
   @keyframes drift {
     from { transform: translate3d(0, 0, 0) }
@@ -127,54 +138,66 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
 
   ol {
     list-style: none;
-    gap: var(--gap);
+    column-gap: var(--gap);
     padding-right: var(--gap);
   }
   li {
-    width: clamp(278px, 21.4vw, 376px);
+    width: var(--card-width);
+    --card-cut: calc(var(--card-width) * .075);
     background: var(--bone2);
     border-radius: var(--r) 0 var(--r) var(--r);
     clip-path: polygon(0 0, calc(100% - var(--card-cut)) 0, 100% var(--card-cut), 100% 100%, 0 100%);
   }
   img {
     width: 100%;
-    height: auto;
-    aspect-ratio: 1.14;
-    max-height: clamp(190px, 33svh, 334px);
+    height: 0;
+    min-height: 100%;
     object-fit: cover;
   }
-  .caption { padding: clamp(18px, 1.45vw, 24px) }
-  .meta { display: flex; align-items: center; gap: 14px }
-  .number.ktag { font-size: 11.5px; height: 2.5em; padding-inline: 1em }
+  img[src$="orbital-data.webp"] { object-position: 50% 36% }
+  img[src$="lunar-pharmacy.webp"] { object-position: 50% 34% }
+  img[src$="semiconductors.webp"] { object-position: 50% 72% }
+  img[src$="mars-medicine.webp"] { object-position: 50% 69% }
+  img[src$="asteroid-alloys.webp"] { object-position: 50% 37% }
+  .caption { padding: clamp(10px, 1.5svh, 18px) clamp(14px, 1.8svh, 20px) }
+  .meta { display: flex; align-items: center; gap: 10px }
+  .meta .brk { font-size: clamp(10px, 1.2svh, 11px) }
+  .number.ktag { font-size: clamp(10px, 1.2svh, 11.5px); height: 2.3em; padding-inline: 1em }
   .caption h3 {
-    font-size: clamp(21px, 1.55vw, 26px);
+    font-size: clamp(18px, 2.15svh, 23px);
     line-height: 1.1;
     text-transform: uppercase;
     -webkit-text-stroke: .018em;
-    margin: 16px 0 8px;
+    margin: clamp(8px, 1.1svh, 12px) 0 clamp(5px, .7svh, 8px);
   }
-  .caption p { font-size: clamp(15px, 1.05vw, 17px); color: rgb(11 13 12 / .73); line-height: 1.4 }
-  @media (min-width: 1001px) and (max-height: 760px) {
-    .caption { padding-block: 14px }
-    .caption h3 { margin-top: 12px }
-  }
+  .caption p { font-size: clamp(13px, 1.55svh, 15px); color: rgb(11 13 12 / .73); line-height: 1.35 }
 
   @media (max-width: 1000px) {
     .khr1 { max-width: 55ch }
-    li { width: min(78vw, 360px) }
-    img { aspect-ratio: 1; max-height: none }
+  }
+  @media (min-width: 701px) and (max-width: 1000px) and (max-height: 800px) {
+    .khead { grid-template-columns: 1fr 31% }
   }
   @media (max-width: 760px) {
     #use-cases[data-cover] { padding-top: 0 }
-    #use-cases > .ksec { padding-top: calc(var(--view-top) + 12px) }
-    img { aspect-ratio: 1.12 }
+    #use-cases > .ksec { padding-top: calc(var(--view-top) + 12px); --head-gap: 18px }
     .carousel { --lap: 76s; --fade: 6vw }
     .track:first-child { animation-delay: calc(var(--lap) * -.92) }
-    .track:nth-child(2) { animation-delay: calc(var(--lap) * -.17) }
+    .track:nth-child(2) { animation-delay: calc(var(--lap) * -.04) }
   }
-  @media (max-width: 350px) {
-    .caption { padding: 16px }
-    .caption h3 { font-size: 19px }
+  @media (max-width: 480px) and (max-height: 740px) {
+    #use-cases > .ksec { padding-top: calc(var(--view-top) + 8px); --head-gap: 14px }
+    #use-cases .kl2 { font-size: min(7.8vw, 32px) }
+    .caption { padding-block: 8px }
+    .number.ktag { height: 2em }
+    .caption h3 { margin: 6px 0 4px }
+  }
+  @media (max-width: 480px) and (max-height: 640px) {
+    #use-cases .khr1 { font-size: 13px }
+    #use-cases .kl2 { margin-top: 6px }
+    .track { grid-template-rows: minmax(62px, 1fr) auto }
+    .caption h3 { font-size: 16px }
+    .caption p { font-size: 12px }
   }
   @media (prefers-reduced-motion: reduce) {
     .carousel { --lap: 112s }

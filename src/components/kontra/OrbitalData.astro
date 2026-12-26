@@ -238,7 +238,6 @@ const fields = [
     padding:0 var(--inset);
     min-height:100dvh;
     overflow:clip;
-    --content-inset:0px;
   }
   #data > .ksec::before {
     content:""; position:absolute; z-index:-1; inset:0; pointer-events:none;
@@ -248,7 +247,6 @@ const fields = [
   #data .khead {
     grid-template-columns:1fr var(--column); align-items:end; gap:0;
     padding-top:var(--view-top);
-    transition:padding-top .44s var(--ease);
   }
   #data .khead .kl2 { font:300 clamp(46px,min(6.1vw,10.4svh),156px)/.98 var(--disp); letter-spacing:-.05em; margin-top:12px }
   #data .khead .khr1, .layer-copy, .report p {
@@ -256,6 +254,7 @@ const fields = [
     letter-spacing:-.012em; color:var(--print); text-wrap:pretty;
   }
   #data .khead .khr1 { padding-left:7%; margin-bottom:.22em; max-width:none }
+  #data .data-sheet { margin-bottom:0 }
   .data-sheet {
     position:relative; flex:1 0 auto;
     margin-top:clamp(8px,1.6svh,24px); min-height:0;
@@ -321,7 +320,8 @@ const fields = [
     .report a:hover svg { transform:translate(2px,-2px) }
   }
   @media(max-width:760px) {
-    #data[data-cover] { margin-top:var(--sec-top); padding-top:0 }
+    /* Count the fixed navigation clearance once in the shared section gap. */
+    #data[data-cover] { margin-top:calc(var(--sec-top) - var(--view-top)); padding-top:0 }
   }
   @media(min-width:560px) and (max-width:1100px) and (orientation:landscape) {
     #data { --column:24% }
@@ -386,10 +386,7 @@ const fields = [
     .layer-copy { margin-top:4px }
     #data-example { padding-top:1svh }
   }
-  @media(prefers-reduced-motion:no-preference) {
-    :global(.knav.offscreen ~ .khome) #data .khead { padding-top:clamp(24px,5.5svh,68px) }
-  }
   @media(prefers-reduced-motion:reduce) {
-    #data .khead, .data-step, .report, .report a svg, .fields button, .fields::after { transition:none }
+    .data-step, .report, .report a svg, .fields button, .fields::after { transition:none }
   }
 </style>
