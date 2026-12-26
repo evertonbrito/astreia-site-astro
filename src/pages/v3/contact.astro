@@ -69,11 +69,13 @@ const groups = [
           <span>{contact.message}</span>
           <textarea id="contact-message" name={contact.message} rows="5" maxlength="6000" required disabled></textarea>
         </label>
-        <button class="contact-submit" type="submit">{contact.submit} <ButtonArrow /></button>
+        <button class="kbtn outline contact-submit" type="submit">{contact.submit} <ButtonArrow /></button>
         <div class="contact-draft" role="status" tabindex="-1" hidden>
           <p>Your message is ready. Send it from your email app or use the <a href="https://astreia.space/contact/" target="_blank" rel="noopener">official contact form</a>.</p>
-          <a data-compose>Open email draft</a>
-          <button type="button" data-copy>Copy message</button>
+          <div class="kbtns">
+            <a class="kbtn acc" data-compose>Open email draft <ButtonArrow /></a>
+            <button class="kbtn outline" type="button" data-copy><span data-copy-label>Copy message</span> <ButtonArrow /></button>
+          </div>
         </div>
       </form>
       <noscript><a href="https://astreia.space/contact/">Open the contact form on astreia.space</a></noscript>

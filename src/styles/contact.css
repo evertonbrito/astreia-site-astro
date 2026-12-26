@@ -74,19 +74,9 @@
 .dd-list li.on{background:#222}
 .dd-list li[aria-selected=true]{color:var(--accent)}
 .dd-list :is(i,b){display:none}
-.contact-submit{
-  display:inline-flex;align-items:center;align-self:flex-start;
-  height:36px;padding:0 5px 0 14px;margin-top:clamp(8px,1.5vh,14px);
-  font:400 12px/1 var(--hero-font);letter-spacing:.05em;text-transform:uppercase;
-  /* Reserve the extra character in “Book your mission” to align both icons. */
-  gap:calc(12px + 1ch + .05em);
-  color:var(--ink);border:1px solid #505250;transition:border-color .2s
-}
-.contact-submit .flight-arrow{width:24px;border-radius:5px}
-.contact-submit:is(:hover,:focus-visible){border-color:currentColor}
+.contact-submit{align-self:flex-start;margin-top:clamp(8px,1.5vh,14px);color:var(--ink)}
 .contact-draft{font-size:15px;line-height:1.55;scroll-margin:100px}
-.contact-draft a,.contact-draft button{text-decoration:underline;text-underline-offset:3px}
-.contact-draft button{margin-left:20px}
+.contact-draft p a{text-decoration:underline;text-underline-offset:3px}
 .contact-draft p{margin-bottom:10px}
 @media (min-width:901px) and (min-aspect-ratio:1/1){
   .contact-body{min-height:100svh}

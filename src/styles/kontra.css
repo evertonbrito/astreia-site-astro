@@ -8,6 +8,7 @@
   --fg:#F1F1EC;--fmut:rgba(241,241,236,.62);--fline:rgba(241,241,236,.12);--or:#E5602A;--or-ink:#AD3F18;
   --disp:'Söhne Breit','Archivo',sans-serif;--text:'Söhne','Inter Tight',sans-serif;--mono:'Geist Mono',ui-monospace,monospace;
   --hero-font:'Astreia Mono',var(--mono);
+  --btn-height:36px;--btn-icon:24px;--btn-icon-radius:5px;
   --nav-h:58px;--fr:clamp(8px,1vw,14px);--pad:clamp(20px,3vw,44px);--r:6px;--ease:cubic-bezier(.2,.7,.1,1)}
 *,*::before,*::after{box-sizing:border-box}
 html{background:var(--bone)}
@@ -27,16 +28,26 @@ i{font-style:normal}
 .brk.light{color:var(--fmut)}
 .brk.dk{color:rgba(11,13,12,.7)}
 .brk.center{display:block;text-align:center;margin-top:24px}
-.kbtn{display:inline-flex;align-items:center;gap:12px;height:42px;padding:0 6px 0 16px;border-radius:9px;font:400 11px/1 var(--hero-font);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;transition:background .3s}
-.kbtn .flight-arrow,.kread .flight-arrow{width:28px;border-radius:6px;background:var(--or);color:var(--ink)}
-.ktl .flight-arrow{width:20px;border-radius:4px}
-.khome .kbtn{letter-spacing:.05em;transition:none}
+/* Navigation and page actions use the same measurements at every breakpoint. */
+.kbtn{
+  display:inline-flex;align-items:center;justify-content:center;flex:none;gap:12px;
+  height:var(--btn-height);padding:0 6px 0 14px;border-radius:var(--r);
+  font:400 12px/1 var(--hero-font);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap
+}
+.kbtn .flight-arrow,#products .arrow .flight-arrow{
+  width:var(--btn-icon);height:var(--btn-icon);border-radius:var(--btn-icon-radius)
+}
+.kbtn .flight-arrow{background:var(--or);color:var(--ink)}
+.kbtn.outline{padding-right:5px;border:1px solid var(--book-border,#505250);transition:border-color .2s}
+.kbtn.outline .flight-arrow{background:transparent;color:inherit}
+.kbtn.outline:is(:hover,:focus-visible){border-color:currentColor}
+:is(.k3hcard,.kpost) .kbtn.outline{--book-border:#929492}
+@media(max-width:560px){.kbtn{padding-left:12px;gap:8px;font-size:11px;letter-spacing:.06em}}
+@media(max-width:340px){.kbtn{padding-left:9px;gap:5px}}
 .kbtn.light{background:var(--bone);color:var(--ink);box-shadow:inset 0 1px 0 #fff}
 .kbtn.dark{background:var(--ink);color:var(--fg)}
 .kbtn.acc{background:var(--or);color:#fff}
 .kbtn.acc .flight-arrow{background:#fff;color:var(--or)}
-.kbtn.big{height:52px;padding-left:22px;font-size:12px}
-.kbtn.big .flight-arrow{width:38px}
 .chip{position:absolute;z-index:2;padding:6px 9px;border-radius:6px;background:rgba(11,13,12,.55);backdrop-filter:blur(8px);color:var(--fg);font:300 11px/1 var(--text);letter-spacing:.12em;text-transform:uppercase}
 .chip.tl{top:14px;left:14px}.chip.tr{top:14px;right:14px}.chip.bl{bottom:14px;left:14px}
 .mut{color:var(--mut)}
@@ -113,7 +124,6 @@ body:has(.khome)::after{z-index:98}
   clip-path:inset(0 var(--stripe-inset,0%) 0 0);
   background:repeating-linear-gradient(270deg,transparent 0,currentColor .03em .068em,transparent .098em .31em)
 }
-.knav .kbtn{font-size:12px;letter-spacing:.05em}
 .khrow{position:relative;display:grid;place-items:center;align-self:center;min-height:min(38svh,22vw)}
 .khprint{
   grid-area:1/1;margin:0;
@@ -309,7 +319,7 @@ body:has(.khome)::after{z-index:98}
   .kfg2{grid-template-columns:1fr 1fr}
   .kfg2>div:first-child{grid-column:1/-1}
 }
-@media(max-width:560px){.kbtn.light{display:none}.kdh{flex-direction:column;align-items:flex-start}.kqi p{padding-left:0}}
+@media(max-width:560px){.kdh{flex-direction:column;align-items:flex-start}.kqi p{padding-left:0}}
 @media(prefers-reduced-motion:reduce){
   .kmq{overflow-x:auto}
   .kmqt{animation:none;min-width:100%;justify-content:center}
@@ -391,7 +401,6 @@ body:has(.khome)::after{z-index:98}
 .kptx2{display:flex;flex-direction:column;align-items:flex-start;gap:18px;padding-right:clamp(0px,2vw,32px)}
 .kptx2 .brk{color:var(--fmut)}
 .kptx2 h3{font:400 clamp(26px,2.6vw,44px)/1.1 var(--hero-font);letter-spacing:-.015em;word-spacing:-.16em}
-.kread{display:inline-flex;align-items:center;gap:12px;font:400 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase}
 .kcxl{font-size:clamp(44px,7.4vw,128px)}
 .kctap{max-width:30em;color:var(--mut);font-size:clamp(16px,1.3vw,19px);margin:-8px 0 28px}
 .kfg2 h3{max-width:14em}
@@ -483,7 +492,6 @@ html,body{overflow-x:clip}
   .kt2img img,.advisor-photo img{transition:none}
   .kt2f:hover .kt2img img,.advisor:hover .advisor-photo img{transform:none}
 }
-@media(max-width:560px){.kt2h .kbtn.light{display:inline-flex}}
 @media(max-width:480px){.kt2p{gap:10px}.kt2f figcaption p{font-size:13px}}
 
 /* ---------- Dec 11 meeting: three moments instead of the 7-step pin; market strip; provisional slots ---------- */
@@ -700,13 +708,8 @@ html.slots .knext [data-slot]{outline:1.5px dashed var(--or);outline-offset:4px}
 /* grupos de botões */
 .kbtns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .kbtns.c{justify-content:center}
+@media(max-width:760px){.kbtns{gap:8px}}
 .kcta .kbtns{margin-top:8px}
-#join .kbtn.dark .flight-arrow{color:#fff}
-/* link de texto secundário (ao lado do botão principal) */
-.kbtns{gap:10px 26px}
-.ktl{position:relative;display:inline-flex;align-items:center;gap:8px;height:42px;font:400 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:currentColor;opacity:.78;transition:opacity .3s}
-.ktl::after{content:"";position:absolute;left:0;right:0;bottom:11px;height:1px;background:currentColor;opacity:.45;transform-origin:0 50%;transition:transform .45s var(--ease),opacity .3s}
-.ktl:hover{opacity:1}.ktl:hover::after{opacity:1;transform:scaleX(1.0)}
 /* visão: linha do tempo em um quadro */
 .kst{margin-top:clamp(40px,4.5vw,64px)}
 .kstf{position:relative;border-radius:var(--r);overflow:hidden;background:#000;color:var(--fg)}
@@ -1203,9 +1206,6 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
   #team .kt2h .kl2{grid-column:1/-1}
   #team .kt2img{min-height:clamp(108px,34vw,220px)}
 }
-@media(max-width:355px) and (max-height:700px){
-  #team .kt2h .kbtn{font-size:10px;letter-spacing:.02em;gap:6px;padding-left:10px}
-}
 /* stages that already happened stay lit: future stages wait dimmed, past ones keep their full line, so the drawing ends complete */
 .klf[data-st="1"] .kbg [data-stage="0"],
 .klf[data-st="2"] .kbg :is([data-stage="0"],[data-stage="1"]),
@@ -1215,7 +1215,6 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
 #vision .kvd .khead .kl2{color:var(--fg)}
 #vision .kvd .khr p{color:rgba(241,241,236,.72)}
 #vision .kvd .kst{margin-left:calc(var(--cin) * -1);margin-right:calc(var(--cin) * -1);margin-bottom:calc(var(--pad) * -1)}
-#vision .kvd .kbtn.light{display:inline-flex!important}
 #vision .kvd .kasf{border-radius:0;background:var(--ink)}
 #vision .kvd .kst{flex:1 1 auto}
 #vision .kvd .kvst{flex:1 1 auto}
@@ -1314,6 +1313,6 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
 .kpost:focus-visible{outline-offset:-3px}
 
 /* Buttons keep four equal corners inside the chamfered cards. */
-:is(.kbtn,.kburg,.kfoot .fsoc a,#products .arrow,.contact-submit,.kx3-mode,.kx3-mode button,.kxp-tag){
-  border-radius:var(--r)
-}
+.kx3-mode{border-radius:var(--r)}
+.kfoot .ftmeta .fsoc a{width:var(--btn-height);height:var(--btn-height);border-radius:var(--r)}
+.kfoot .ftmeta .fsoc svg{width:var(--btn-icon);height:var(--btn-icon);padding:5px}

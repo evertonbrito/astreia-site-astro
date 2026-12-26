@@ -51,7 +51,7 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
       <div class="k3rh"></div>
       <div class="k3sign plain">
         <div class="k3signtx"><img class="k3signature" src={signature.sign} alt={`${signature.name} signature`} loading="lazy"><div class="k3signfoot"><p><b>{signature.name}</b><span class="brk">{signature.role}</span></p>
-          <a class="ktl" href={`${base}/vision`}>Read the manifest <ButtonArrow /></a></div></div>
+          <a class="kbtn outline" href={`${base}/vision`}>Read the manifest <ButtonArrow /></a></div></div>
       </div>
     </section>
   </Fragment>
@@ -76,7 +76,7 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
     <section class="k3sec" data-ip>
       <div class="k3sign plain inread">
         <div class="k3signtx"><img class="k3signature" src={signature.sign} alt={`${signature.name} signature`} loading="lazy"><div class="k3signfoot"><p><b>{signature.name}</b><span class="brk">{signature.role}</span></p>
-          <a class="ktl" href={`${base}/about-us`}>About Astreia <ButtonArrow /></a></div></div>
+          <a class="kbtn outline" href={`${base}/about-us`}>About Astreia <ButtonArrow /></a></div></div>
       </div>
     </section>
   </Fragment>
@@ -127,7 +127,7 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
   <Fragment>
     <section class="k3sec k3top">
       <div class="khead"><div><span class="brk ktag">Updates</span><h1 class="kl2 k3h1">Latest from Astreia<i>.</i></h1></div><div class="khr"><a class="kbtn dark" href={`${base}/contact`}>Join the mission <ButtonArrow /></a></div></div>
-      <a class="kpost" href={`${base}/updates/${article.slug}`} data-ip><div class="kpimg2"><img src={article.thumb} alt={article.alt}></div><div class="kptx2"><span class="brk k3meta"><span class="ktag">{article.tag}</span><span>{article.date}</span></span><h3>{article.title}</h3><span class="kread">Read the post <ButtonArrow /></span></div></a>
+      <a class="kpost" href={`${base}/updates/${article.slug}`} data-ip><div class="kpimg2"><img src={article.thumb} alt={article.alt}></div><div class="kptx2"><span class="brk k3meta"><span class="ktag">{article.tag}</span><span>{article.date}</span></span><h3>{article.title}</h3><span class="kbtn outline">Read the post <ButtonArrow /></span></div></a>
     </section>
   </Fragment>
 )}
@@ -151,7 +151,7 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
       </div>
     </section>
     <section class="k3sec" data-ip>
-      <div class="kdark k3band"><div><span class="brk ktag">Join the mission</span><h2 class="kl2">Bring your research to orbit<i>.</i></h2></div><a class="kbtn light big" href={`${base}/contact`}>Talk to the team <ButtonArrow /></a></div>
+      <div class="kdark k3band"><div><span class="brk ktag">Join the mission</span><h2 class="kl2">Bring your research to orbit<i>.</i></h2></div><a class="kbtn light" href={`${base}/contact`}>Talk to the team <ButtonArrow /></a></div>
     </section>
   </article>
 )}
@@ -167,7 +167,7 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
         <div class="k3hin">
           <span class="brk ktag">{prod.kind}</span>
           <div class="k3hrow end"><h1 class="k3title huge">{prod.name}<i>.</i></h1>
-            <div class="khside"><p>{prod.cta.p}</p><div class="kbtns"><a class="kbtn acc" href={checkoutUrl}>Book your mission <ButtonArrow /></a><a class="ktl" href="#explore">Explore {prod.name} <ButtonArrow /></a></div></div></div>
+            <div class="khside"><p>{prod.cta.p}</p><div class="kbtns"><a class="kbtn acc" href={checkoutUrl}>Book your mission <ButtonArrow /></a><a class="kbtn outline" href="#explore">Explore {prod.name} <ButtonArrow /></a></div></div></div>
           <div class="k3bar"><span>{prod.code}</span><span>{prod.tag}</span><span>In development</span><span class="sc">(Scroll to explore ↓)</span></div>
         </div>
       </div>
@@ -231,7 +231,7 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
         <span class="brk ktag">{prod.code}</span>
         <h2 class="kcxl"><span>{prod.cta.h.replace(/\.$/, '')}<i>.</i></span></h2>
         <p class="kctap">{prod.cta.p}</p>
-        <div class="kbtns c"><a class="kbtn acc big" href={checkoutUrl}>Book your mission <ButtonArrow /></a><a class="kbtn dark big" href={`${base}/contact?booking=${prod.cta.q}#contactForm`}>{prod.cta.b} <ButtonArrow /></a></div>
+        <div class="kbtns c"><a class="kbtn acc" href={checkoutUrl}>Book your mission <ButtonArrow /></a><a class="kbtn dark" href={`${base}/contact?booking=${prod.cta.q}#contactForm`}>{prod.cta.b} <ButtonArrow /></a></div>
       </div>
     </section>
   </Fragment>

@@ -276,11 +276,11 @@ const fields = [
   .layer-controls { display:none; position:absolute; z-index:2; top:0; right:0; gap:6px }
   :global(html.js) #data:not([data-snap]) .layer-controls { display:flex }
   .layer-controls button {
-    display:grid; place-items:center; width:44px; height:44px;
-    border:1px solid var(--draft); border-radius:50%; background:var(--bone);
+    display:grid; place-items:center; width:var(--btn-height); height:var(--btn-height);
+    border:1px solid var(--draft); border-radius:var(--r); background:var(--bone);
   }
   .layer-controls button:disabled { opacity:.36; cursor:default }
-  .layer-controls svg { width:16px; fill:none; stroke:currentColor; stroke-width:1.4 }
+  .layer-controls svg { width:var(--btn-icon); padding:4px; fill:none; stroke:currentColor; stroke-width:1.4 }
   .data-sheet :is(button,a):focus-visible { outline:2px solid var(--rust); outline-offset:4px; border-radius:4px }
   article { right:0; width:min(340px,22vw); display:grid; align-items:center }
   #data-example { display:contents }

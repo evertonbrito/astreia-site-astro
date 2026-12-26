@@ -8,6 +8,7 @@ const message = form.querySelector('#contact-message');
 const draft = form.querySelector('.contact-draft');
 const compose = draft.querySelector('[data-compose]');
 const copy = draft.querySelector('[data-copy]');
+const copyLabel = copy.querySelector('[data-copy-label]');
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let audioContext;
@@ -92,7 +93,7 @@ function resetDraft(event) {
   target.classList.remove('err');
   draft.hidden = true;
   compose.removeAttribute('href');
-  copy.textContent = 'Copy message';
+  copyLabel.textContent = 'Copy message';
 }
 form.addEventListener('input', resetDraft);
 form.addEventListener('change', resetDraft);
@@ -114,8 +115,8 @@ form.addEventListener('submit', event => {
 copy.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(body());
-    copy.textContent = 'Message copied';
+    copyLabel.textContent = 'Message copied';
   } catch {
-    copy.textContent = 'Copy unavailable';
+    copyLabel.textContent = 'Copy unavailable';
   }
 });

@@ -221,7 +221,7 @@
 .kxp-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .kxp-lines polyline{fill:none;stroke:rgba(11,13,12,.38);stroke-width:1;vector-effect:non-scaling-stroke;stroke-dasharray:1 0;opacity:0;transition:opacity .5s var(--ease),stroke .3s}
 .kxp-dot{position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#F4F4F2;box-shadow:0 0 0 1px rgba(11,13,12,.55);opacity:0;transition:opacity .5s var(--ease),background .3s,transform .3s}
-.kxp-tag{position:absolute;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:8px;padding:6px 10px 6px 8px;border-radius:999px;background:rgba(255,255,255,.86);box-shadow:inset 0 0 0 1px rgba(11,13,12,.12);font:300 10.5px/1 var(--text);letter-spacing:.12em;text-transform:uppercase;color:rgba(11,13,12,.62);white-space:nowrap;opacity:0;transition:opacity .5s var(--ease),color .3s,background .3s,box-shadow .3s}
+.kxp-tag{position:absolute;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:8px;height:var(--btn-height);padding:0 10px;border-radius:var(--r);background:rgba(255,255,255,.86);box-shadow:inset 0 0 0 1px rgba(11,13,12,.12);font:300 10.5px/1 var(--text);letter-spacing:.12em;text-transform:uppercase;color:rgba(11,13,12,.62);white-space:nowrap;opacity:0;transition:opacity .5s var(--ease),color .3s,background .3s,box-shadow .3s}
 .kxp-tag span{color:rgba(11,13,12,.38)}
 .kxp-tag:hover{color:var(--ink);box-shadow:inset 0 0 0 1px rgba(11,13,12,.35)}
 .kxp.open .kxp-lines polyline,.kxp.open .kxp-dot,.kxp.open .kxp-tag{opacity:1}
@@ -282,7 +282,6 @@
 .k3row>.k3sign.plain{margin-top:0}
 .k3sign.plain.inread{max-width:44em;margin-inline:auto;font-size:var(--k3read-fs,inherit)}
 .k3booknote{margin-top:10px;font-size:14px;color:var(--fmut,rgba(241,241,236,.6))}
-.k3booknote .ktl{margin-left:6px}
 /* product 3D viewer: the panel holds while the scroll walks through the parts */
 .kplat .kpin.k3tour.has3d{height:calc(100svh - 58px - var(--fr) * 3);display:flex;flex-direction:column;overflow:hidden}
 .kx3{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:minmax(220px,.32fr) minmax(0,1fr);gap:clamp(16px,3vw,48px)}
@@ -303,7 +302,7 @@
 .kx3-info p{max-width:34ch;font-size:15.5px;line-height:1.5;color:rgba(11,13,12,.7)}
 .kx3-tools{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .kx3-mode{display:inline-flex;padding:3px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px rgba(11,13,12,.12)}
-.kx3-mode button{padding:7px 14px;border-radius:999px;font:300 10.5px/1 var(--text);letter-spacing:.12em;text-transform:uppercase;color:rgba(11,13,12,.55);transition:background .3s,color .3s}
+.kx3-mode button{height:var(--btn-height);padding:0 14px;border-radius:var(--r);font:400 12px/1 var(--hero-font);letter-spacing:.05em;text-transform:uppercase;color:rgba(11,13,12,.55);transition:background .3s,color .3s}
 .kx3-mode button[aria-pressed="true"]{background:var(--ink);color:#fff}
 .kx3-hint{color:rgba(11,13,12,.45)}
 .kx3-prog{position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(11,13,12,.1)}
@@ -352,7 +351,6 @@
 .k3prod .kx3-info p{max-width:36ch;font-size:16px;line-height:24px}
 .k3prod .kx3-tools{gap:16px}
 .k3prod .kx3-mode{padding:4px}
-.k3prod .kx3-mode button{padding:8px 16px;font-size:11px}
 
 /* Status, then the call to action as the closing screen. */
 .k3prod .k3status{padding-top:var(--sec-top)}
