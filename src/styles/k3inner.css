@@ -1,4 +1,6 @@
 /* V3 inner pages · built from the V3 home pieces: framed hero card, bone sections, dark and orange cards. */
+/* Uppercase Greek letters in the About us headline. */
+@font-face{font-family:'Astreia Mono';font-weight:400;font-display:swap;src:url(/assets/fonts/astreia-mono-greek-caps.woff2) format('woff2');unicode-range:U+0391,U+0399,U+03A1,U+03A3-03A4}
 .k3{display:block;padding-bottom:clamp(88px,10vw,150px)}
 
 /* hero: the home hero card, a little shorter */
@@ -13,7 +15,7 @@
 .k3hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:40px;margin-top:clamp(14px,1.6vw,22px)}
 .k3hrow.end{margin-top:auto;align-items:flex-end;padding-bottom:clamp(22px,2.4vw,36px)}
 .k3title{font:400 clamp(48px,7.2vw,124px)/1.02 var(--hero-font);letter-spacing:-.025em;word-spacing:-.16em;text-transform:uppercase}
-.k3title.nc{text-transform:none;font-size:clamp(40px,6vw,104px);max-width:14em}
+.k3title.nc{font-size:clamp(40px,6vw,104px);max-width:14em}
 .k3title.huge{font-size:clamp(52px,12vw,220px);letter-spacing:-.03em;line-height:1}
 .k3title .ln{display:block;padding-bottom:.04em;text-wrap:balance}
 .k3title i{color:var(--or)}
@@ -26,6 +28,7 @@
 /* sections */
 .k3sec{padding:clamp(88px,10vw,150px) calc(var(--fr) + var(--pad) - 14px) 0;max-width:1680px;margin:0 auto}
 .k3top{padding-top:calc(58px + var(--fr) * 2 + clamp(56px,7vw,110px))}
+.k3sec h1{text-transform:uppercase}
 .k3h1{font-size:clamp(48px,7vw,124px)}
 .k3h2{font:400 clamp(28px,2.8vw,46px)/1.1 var(--hero-font);letter-spacing:-.015em;word-spacing:-.16em;margin-top:12px;max-width:12em}
 .k3story .k3storyin{margin:clamp(28px,3vw,48px) 0 0 auto;max-width:min(1040px,76%);display:flex;flex-direction:column;gap:.9em}

@@ -21,7 +21,13 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
         <div class="k3hin">
           <span class="brk ktag">{about.label}</span>
           <div class="k3hrow">
-            <h1 class="k3title nc">{about.intro.lines.map((l, i) => <span class="ln">{l}{i === about.intro.lines.length - 1 && <i>.</i>}</span>)}</h1>
+            <h1 class="k3title nc">
+              {about.intro.lines.map((line, i) => (
+                <span class="ln">{line.split(/(\p{Script=Greek}+)/u).map((part, j) =>
+                  j % 2 ? <span lang="el">{part}</span> : part
+                )}{i === about.intro.lines.length - 1 && <i>.</i>}</span>
+              ))}
+            </h1>
           </div>
           <div class="k3bar">{aboutBar.map(([t, h]) => <a href={h}>{t}</a>)}<span class="sc">(Scroll to explore ↓)</span></div>
         </div>
