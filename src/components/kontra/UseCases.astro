@@ -1,0 +1,305 @@
+---
+const cases = [
+  {
+    image: 'orbital-data', place: 'Earth + Orbit', title: 'Gravity in the data',
+    text: 'Train AI on paired experiments on Earth and in orbit to spot the effects of microgravity.',
+  },
+  {
+    image: 'parallel-experiments', place: 'Earth', title: 'Parallel labs',
+    text: 'AI labs could test thousands of alloys and drug formulations in parallel, then pick the next batch.',
+  },
+  {
+    image: 'lunar-pharmacy', place: 'Moon', title: 'A lunar pharmacy',
+    text: 'Could a lunar lab make a drug for the crew and check its purity before the next supply ship arrives?',
+  },
+  {
+    image: 'semiconductors', place: 'Low Earth orbit', title: 'Crystals for chips',
+    text: 'Grow semiconductor crystals on Earth and in orbit. Which ones have fewer defects?',
+  },
+  {
+    image: 'space-electronics', place: 'Deep space', title: 'Space electronics',
+    text: 'Track which chips reset during solar storms to design more resilient flight computers.',
+  },
+  {
+    image: 'mars-medicine', place: 'Earth to Mars', title: 'Medicine for Mars',
+    text: 'Which medicines stay potent through the flight to Mars, a year on the surface and the trip home?',
+  },
+  {
+    image: 'asteroid-alloys', place: 'Asteroid belt', title: 'Asteroid alloys',
+    text: 'Could an autonomous lab turn local metals into an alloy strong enough to repair a spacecraft?',
+  },
+  {
+    image: 'habitats', place: 'Moon + Mars', title: 'Printed shelters',
+    text: 'Could robots test lunar dust and Martian soil, then print shelters before the first crews land?',
+  },
+];
+---
+<section id="use-cases" data-cover aria-labelledby="cases-label" aria-roledescription="carousel">
+  <div class="ksec">
+    <div class="khead">
+      <div>
+        <span class="brk ktag" id="cases-label">Use cases</span>
+        <h2 class="kl2">Every world is a lab<i>.</i></h2>
+      </div>
+      <p class="khr1">What could autonomous AI labs discover on Earth, in orbit and on worlds we’ve yet to visit?</p>
+    </div>
+    <div class="carousel" data-k>
+      <div class="viewport">
+        <div class="track">
+          <ol role="list">
+            {cases.map(({ image, place, title, text }, index) => (
+              <li>
+                <img src={'/assets/use-cases/' + image + '.webp'} width="619" height="619" alt="" loading="lazy" decoding="async" draggable="false" />
+                <div class="caption">
+                  <div class="meta">
+                    <span class="number ktag" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                    <span class="brk dk">{place}</span>
+                  </div>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+      <div class="controls" hidden>
+        <div class="rail" aria-hidden="true"><i></i></div>
+        <button type="button" data-prev aria-label="Previous use case">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M9 4 3 10l6 6M3 10h14" /></svg>
+        </button>
+        <button type="button" data-toggle aria-label="Pause carousel">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+            <path class="pause" d="M7 4v12M13 4v12" />
+            <path class="play" d="M6 4 16 10 6 16Z" />
+          </svg>
+        </button>
+        <button type="button" data-next aria-label="Next use case">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="m11 4 6 6-6 6M17 10H3" /></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const carousel = document.querySelector<HTMLElement>('#use-cases .carousel')!;
+  const viewport = carousel.querySelector<HTMLElement>('.viewport')!;
+  const track = carousel.querySelector<HTMLElement>('.track')!;
+  const list = track.querySelector('ol')!;
+  const controls = carousel.querySelector<HTMLElement>('.controls')!;
+  const toggle = controls.querySelector<HTMLButtonElement>('[data-toggle]')!;
+  const marker = controls.querySelector('i')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const count = list.children.length;
+
+  // Each list includes its trailing gap, so half the track is exactly one lap.
+  const copy = list.cloneNode(true) as HTMLElement;
+  copy.setAttribute('aria-hidden', 'true');
+  copy.inert = true;
+  track.append(copy);
+  marker.style.width = 100 / count + '%';
+  controls.hidden = false;
+  carousel.classList.add('ready');
+
+  // Start each advance with room for the leading card to travel before its text clips.
+  const lead = 0.21;
+  let playing = !reduced.matches;
+  let position = playing ? -lead : 0; // in cards, independent of viewport width
+  let visible = false;
+  let frame = 0;
+  let lastTime = 0;
+  let drag: { id: number; x: number; start: number; step: number } | null = null;
+  let move: { from: number; to: number; start: number } | null = null;
+
+  function paint() {
+    const offset = ((position % count) + count) % count;
+    track.style.transform = 'translate3d(' + (-50 * offset / count) + '%, 0, 0)';
+    marker.style.transform = 'translateX(' + (100 * (Math.round(offset) % count)) + '%)';
+  }
+
+  function tick(now: number) {
+    frame = 0;
+    if (move) {
+      const progress = Math.min(1, Math.max(0, now - move.start) / 400);
+      position = move.from + (move.to - move.from) * (1 - (1 - progress) ** 3);
+      if (progress === 1) move = null;
+    } else {
+      position += Math.max(0, Math.min(100, now - lastTime)) / 14000;
+    }
+    lastTime = now;
+    paint();
+    if (playing || move) frame = requestAnimationFrame(tick);
+  }
+
+  function sync() {
+    cancelAnimationFrame(frame);
+    lastTime = performance.now();
+    if (visible && !document.hidden && !drag && (playing || move)) frame = requestAnimationFrame(tick);
+  }
+
+  function setPlaying(value: boolean) {
+    playing = value;
+    toggle.setAttribute('aria-label', playing ? 'Pause carousel' : 'Play carousel');
+    toggle.toggleAttribute('data-paused', !playing);
+    sync();
+  }
+
+  function goTo(index: number) {
+    const to = index - (playing ? lead : 0);
+    if (reduced.matches) {
+      position = to;
+      paint();
+    } else {
+      move = { from: position, to, start: performance.now() };
+      sync();
+    }
+  }
+
+  function navigate(direction: number) {
+    goTo(Math.round(move?.to ?? position) + direction);
+  }
+
+  toggle.addEventListener('click', () => setPlaying(!playing));
+  controls.querySelector('[data-prev]')!.addEventListener('click', () => navigate(-1));
+  controls.querySelector('[data-next]')!.addEventListener('click', () => navigate(1));
+  controls.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      navigate(event.key === 'ArrowLeft' ? -1 : 1);
+    }
+  });
+
+  viewport.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    viewport.setPointerCapture(event.pointerId);
+    drag = { id: event.pointerId, x: event.clientX, start: position, step: list.getBoundingClientRect().width / count };
+    move = null;
+    sync();
+  });
+  viewport.addEventListener('pointermove', event => {
+    if (drag?.id !== event.pointerId) return;
+    position = drag.start + (drag.x - event.clientX) / drag.step;
+    paint();
+  });
+  viewport.addEventListener('pointerup', event => {
+    if (drag?.id !== event.pointerId) return;
+    const distance = position - drag.start;
+    if (Math.abs(distance) > .1) {
+      const steps = Math.round(distance) || Math.sign(distance);
+      goTo(Math.round(drag.start) + steps);
+    }
+  });
+  viewport.addEventListener('lostpointercapture', event => {
+    if (drag?.id !== event.pointerId) return;
+    drag = null;
+    sync();
+  });
+
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    sync();
+  }).observe(viewport);
+  // Keep the far end ready for a backwards swipe, even in browsers that only
+  // lazy-load the first few visible images inside an overflow clip.
+  new IntersectionObserver(([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    track.querySelectorAll('img').forEach(image => image.loading = 'eager');
+    observer.disconnect();
+  }, { rootMargin: '500px 0px' }).observe(viewport);
+  document.addEventListener('visibilitychange', sync);
+  reduced.addEventListener('change', () => {
+    move = null;
+    setPlaying(!reduced.matches);
+  });
+  paint();
+  setPlaying(playing);
+</script>
+
+<style>
+  .kl2 { text-wrap: balance }
+  @media (min-width: 1001px) {
+    .khr1 { max-width: min(31vw, 360px) }
+  }
+
+  .carousel { min-width: 0 }
+  .viewport { overflow-x: auto; overscroll-behavior-x: contain }
+  .ready .viewport {
+    overflow: clip;
+    cursor: grab;
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .ready .viewport:active { cursor: grabbing }
+  .track, ol { display: flex; width: max-content }
+  ol {
+    --gap: clamp(10px, 1vw, 16px);
+    list-style: none;
+    gap: var(--gap);
+    padding-right: var(--gap);
+  }
+  li {
+    width: clamp(278px, 21.4vw, 376px);
+    background: var(--bone2);
+    border-radius: var(--r) 0 var(--r) var(--r);
+    clip-path: polygon(0 0, calc(100% - var(--card-cut)) 0, 100% var(--card-cut), 100% 100%, 0 100%);
+  }
+  img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.14;
+    max-height: clamp(190px, 33svh, 334px);
+    object-fit: cover;
+  }
+  .caption { padding: clamp(18px, 1.45vw, 24px) }
+  .meta { display: flex; align-items: center; gap: 14px }
+  .number.ktag { font-size: 11.5px; height: 2.5em; padding-inline: 1em }
+  .caption h3 {
+    font-size: clamp(21px, 1.55vw, 26px);
+    line-height: 1.1;
+    text-transform: uppercase;
+    -webkit-text-stroke: .018em;
+    margin: 16px 0 8px;
+  }
+  .caption p { font-size: clamp(15px, 1.05vw, 17px); color: rgb(11 13 12 / .73); line-height: 1.4 }
+  @media (min-width: 1001px) and (max-height: 760px) {
+    .caption { padding-block: 14px }
+    .caption h3 { margin-top: 12px }
+  }
+
+  .controls:not([hidden]) { display: flex; align-items: center; gap: 8px; margin-top: clamp(16px, 2.4svh, 28px) }
+  .rail { flex: 1; background: var(--line); margin-right: 12px }
+  .rail i { display: block; height: 2px; background: var(--or) }
+  button {
+    display: grid;
+    place-items: center;
+    width: var(--btn-height);
+    aspect-ratio: 1;
+    border: 1px solid var(--mut);
+    border-radius: var(--r);
+  }
+  button:hover, button:focus-visible { color: var(--bone); background: var(--ink); border-color: var(--ink) }
+  button:focus-visible { outline: 2px solid var(--or-ink); outline-offset: 2px }
+  svg { fill: none; stroke: currentColor; stroke-width: 1.5 }
+  .pause { stroke-width: 2 }
+  .play { fill: currentColor; stroke: none }
+  [data-paused] .pause, button:not([data-paused]) .play { display: none }
+
+  @media (max-width: 1000px) {
+    .khr1 { max-width: 55ch }
+    li { width: min(78vw, 360px) }
+    img { aspect-ratio: 1; max-height: none }
+    button { width: 44px }
+  }
+  @media (max-width: 760px) {
+    #use-cases[data-cover] { padding-top: 0 }
+    #use-cases > .ksec { padding-top: calc(var(--view-top) + 12px) }
+    .viewport { margin-inline: calc(-1 * var(--edge)) }
+    img { aspect-ratio: 1.12 }
+  }
+  @media (max-width: 350px) {
+    .caption { padding: 16px }
+    .caption h3 { font-size: 19px }
+  }
+</style>
