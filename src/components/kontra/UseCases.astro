@@ -107,17 +107,13 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
   .carousel {
     --gap: clamp(10px, 1.4svh, 16px);
     --card-width: min(70vw, clamp(224px, 26svh, 276px));
-    --fade: min(6vw, 116px);
     --lap: 56s;
-    --mask: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
     flex: 1 0 auto;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-auto-rows: 1fr;
     gap: var(--gap);
     overflow: clip;
-    -webkit-mask-image: var(--mask);
-    mask-image: var(--mask);
   }
 
   /* All images in a row share the height left by the tallest caption. */
