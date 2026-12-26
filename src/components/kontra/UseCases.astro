@@ -52,7 +52,7 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
             <ol role="list" aria-hidden={duplicate || undefined} inert={duplicate}>
               {row.map(({ image, place, title, text }, index) => (
                 <li>
-                  <img src={'/assets/use-cases/' + image + '.webp'} width="619" height="619" alt="" loading="lazy" decoding="async" draggable="false" />
+                  <img src={'/assets/use-cases/macro/' + image + '.webp'} width="615" height="615" alt="" loading="lazy" decoding="async" draggable="false" />
                   <div class="caption">
                     <div class="meta">
                       <span class="number ktag" aria-hidden="true">{String(rowIndex * perRow + index + 1).padStart(2, '0')}</span>
@@ -151,13 +151,16 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
     width: 100%;
     height: 0;
     min-height: 100%;
+    background: #000;
     object-fit: cover;
   }
-  img[src$="orbital-data.webp"] { object-position: 50% 36% }
-  img[src$="lunar-pharmacy.webp"] { object-position: 50% 34% }
-  img[src$="semiconductors.webp"] { object-position: 50% 72% }
-  img[src$="mars-medicine.webp"] { object-position: 50% 69% }
-  img[src$="asteroid-alloys.webp"] { object-position: 50% 37% }
+  img[src$="orbital-data.webp"] { object-position: 50% 43% }
+  img[src$="lunar-pharmacy.webp"] { object-position: 50% 18% }
+  img[src$="mars-medicine.webp"] { object-position: 50% 22% }
+  img[src$="parallel-experiments.webp"],
+  img[src$="semiconductors.webp"],
+  img[src$="space-electronics.webp"],
+  img[src$="asteroid-alloys.webp"] { object-fit: contain }
   .caption { padding: clamp(10px, 1.5svh, 18px) 5% }
   .meta { display: flex; align-items: center; gap: 10px }
   .meta .brk { font-size: clamp(10px, 1.2svh, 11px) }
@@ -181,8 +184,8 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
     #use-cases[data-cover] { padding-top: 0 }
     #use-cases > .ksec { padding-top: calc(var(--view-top) + 12px); --head-gap: 18px }
     .carousel { --lap: 76s }
-    .track:first-child { animation-delay: calc(var(--lap) * -.92) }
-    .track:nth-child(2) { animation-delay: calc(var(--lap) * -.04) }
+    .track:first-child { animation-delay: calc(var(--lap) * -.18) }
+    .track:nth-child(2) { animation-delay: calc(var(--lap) * -.55) }
   }
   @media (max-width: 480px) and (max-height: 740px) {
     #use-cases > .ksec { padding-top: calc(var(--view-top) + 8px); --head-gap: 14px }

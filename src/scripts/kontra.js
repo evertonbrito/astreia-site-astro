@@ -6,23 +6,18 @@ import { initParallaxStory } from './parallax/story.js';
 const film = $('#hero-film');
 if (film) {
   const portrait = matchMedia($('source[media]', film).media);
-  const landscapePoster = film.poster;
-  const setPoster = () => {
-    film.poster = portrait.matches ? '/assets/o/every-world-portrait.webp' : landscapePoster;
-  };
-  setPoster();
   const staticHero = RM || navigator.connection?.saveData;
   if (staticHero) {
     film.preload = 'none';
-    portrait.addEventListener('change', setPoster);
   } else {
-    let visible = false;
+    const card = film.closest('.khcard');
+    film.addEventListener('playing', () => card.classList.remove('opening'), { once: true });
+    let visible = false, readyToPlay = false;
     const update = () => {
-      if (!visible || document.hidden) film.pause();
+      if (!readyToPlay || !visible || document.hidden) film.pause();
       else film.play().catch(() => { /* Autoplay blocked. Leave the opening frame. */ });
     };
     // The comparison labels occupy frames 352–439 of both edits.
-    const card = film.closest('.khcard');
     const fitLabels = time => {
       card.classList.toggle('comparing', time >= 352 / 24 && time < 440 / 24);
     };
@@ -40,12 +35,13 @@ if (film) {
     // The two encodes have equal timing. Resume the same shot on rotation.
     portrait.addEventListener('change', () => {
       const time = film.currentTime;
-      setPoster();
       film.load();
-      film.currentTime = time;
+      if (time) film.currentTime = time;
       update();
     });
     whenReady(() => {
+      // Keep the macro poster visible through the title and description reveal.
+      setTimeout(() => { readyToPlay = true; update(); }, 6500);
       document.addEventListener('visibilitychange', update);
       new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
