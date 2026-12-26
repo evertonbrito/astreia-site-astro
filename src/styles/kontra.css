@@ -1026,6 +1026,11 @@ html.slots .knext [data-slot]{outline:1.5px dashed var(--or);outline-offset:4px}
 
 /* Spacing from the backers to The Mission, shared by all sections. */
 :root{--sec-top:88px;--sec-end:var(--sec-top);--head-gap:48px}
+.k3{
+  --intro-space:clamp(48px,7vw,120px);
+  --intro-top:calc(var(--nav-h) + 2 * var(--fr) + var(--intro-space));
+  --intro-gap:clamp(20px,2.4vw,36px)
+}
 @media(max-width:1100px){:root{--sec-top:80px;--head-gap:40px}}
 @media(max-width:760px){:root{--sec-top:64px;--head-gap:32px}}
 html body section.ksec.kcta,html body section.ksec.kfaq,html body section.k3sec{padding-top:var(--sec-top)!important}

@@ -4,7 +4,7 @@
 .k3{display:block;padding-bottom:clamp(88px,10vw,150px)}
 
 /* hero: the home hero card, a little shorter */
-.k3hero{padding:var(--fr);padding-top:calc(58px + var(--fr) * 2)}
+.k3hero{padding:var(--fr);padding-top:calc(var(--nav-h) + var(--fr) * 2)}
 .k3hcard{position:relative;height:calc(86svh - 58px);min-height:560px;max-height:980px;border-radius:var(--r);overflow:hidden;background:#000;color:var(--fg)}
 .k3hero.short .k3hcard{height:calc(64svh - 58px);min-height:460px}
 .k3hcard .khbg{object-position:50% 50%}
@@ -82,7 +82,6 @@
 }
 
 /* team */
-#leadership{--sec-top:calc(var(--nav-h) + 2 * var(--fr) + var(--head-gap))}
 .k3lead{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1vw,16px)}
 .k3person{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(16px,2vw,28px);padding:clamp(12px,1.2vw,18px)}
 .k3person figure,.k3advc figure{border-radius:12px;overflow:hidden;background:var(--ink2)}
@@ -272,13 +271,12 @@
   font:300 clamp(36px,4.6vw,76px)/1.02 var(--disp);letter-spacing:-.045em;text-wrap:balance}
 .k3quote::before{content:"“";position:absolute;right:100%;top:-.02em;margin:0 .06em 0 0;color:var(--or)}
 @media(max-width:700px){.k3quote::before{position:static;margin-right:.04em}}
-/* About, Vision and Updates share the same space below the fixed navigation. */
-.k3hero.plain,.k3top{--intro-space:clamp(48px,7vw,120px)}
-.k3top{--sec-top:calc(var(--nav-h) + 2 * var(--fr) + var(--intro-space))}
+/* Company pages share the same space below the fixed navigation. */
+.k3top{--sec-top:var(--intro-top)}
 .k3hero.plain .k3hcard{height:auto!important;min-height:0;max-height:none;background:none;color:var(--ink);overflow:visible;border-radius:0}
 .k3hero.plain .k3hin{padding:var(--intro-space) 0 0}
 .k3hero.plain .k3title{color:var(--ink)}
-.k3hero.plain .k3hrow,.k3top .k3h1{margin-top:clamp(20px,2.4vw,36px)}
+.k3hero.plain .k3hrow,.k3top h1{margin-top:var(--intro-gap)}
 .k3hero.plain .k3bar{margin-top:clamp(56px,7vw,112px);border-top-color:var(--line);color:var(--mut)}
 .k3hero.plain .k3bar a{color:var(--ink)}
 .k3hero.plain .k3hrow>p{color:rgba(11,13,12,.72)}

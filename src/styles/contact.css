@@ -3,16 +3,16 @@
   --accent:#ff6a00;
   --row-space:clamp(18px,2.8vh,26px);
   position:relative;z-index:1;
-  min-height:100svh;padding-top:calc(90px + clamp(40px,6vh,64px));
+  min-height:100svh;padding-top:var(--intro-top);
   background:var(--bone);color:#000;line-height:normal
 }
 .contact-intro{
   position:relative;
-  padding:0 var(--gutter) clamp(40px,6vh,64px);
+  padding:0 var(--edge) clamp(40px,6vh,64px);
   border-bottom:1px solid #0000001f
 }
 .contact-intro>.contact-brand{
-  margin-bottom:clamp(36px,5.5vh,64px)
+  margin-bottom:var(--intro-gap)
 }
 .contact-intro h1{
   font:400 clamp(46px,8.05vw,119.6px)/1.02 var(--hero-font);
@@ -25,7 +25,7 @@
 .contact-intro a{color:var(--accent)}
 .contact-intro a:hover{text-decoration:underline}
 .contact-intro::after{
-  content:"";position:absolute;right:var(--gutter);bottom:clamp(40px,6vh,64px);
+  content:"";position:absolute;right:var(--edge);bottom:clamp(40px,6vh,64px);
   width:clamp(158px,11.8vw,184px);height:clamp(22px,2.6vh,30px);
   background:repeating-linear-gradient(45deg,transparent 0 6px,#000 6px 14px)
 }
@@ -91,7 +91,7 @@
   .contact-body{min-height:100svh}
 }
 @media (max-width:760px),(max-aspect-ratio:1/1){
-  .contact-page{--gutter:6vw;padding-top:calc(68px + clamp(40px,6vh,64px))}
+  .contact-page{--gutter:6vw}
   #contactForm{padding-bottom:160px}
 }
 @media (max-width:760px),(max-aspect-ratio:1/1),(pointer:coarse){
