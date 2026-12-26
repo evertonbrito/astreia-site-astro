@@ -47,7 +47,7 @@ i{font-style:normal}
 .vsw a:hover{color:var(--fg)}
 .vsw a.on{background:var(--or);color:var(--ink)}
 
-/* Section tags and their four corners share one monochrome foreground. */
+/* Section tags and their four corners share the same foreground. */
 .khcard,.k3hero:not(.plain) .k3hcard,.kdark:not(.k3person,.k3advc),.klf,.k3pstatus,.kpost{--tag-color:#fff}
 :is(.khome,.k3) .ktag{
   position:relative;display:grid;place-items:center;flex:none;
@@ -930,6 +930,7 @@ html.slots .knext [data-slot]{outline:1.5px dashed var(--or);outline-offset:4px}
 /* ── NEXT: a full screen of its own, light, countdown at the centre ── */
 .knxs{gap:clamp(20px,3.4vh,44px)}
 .knxs .knx-top{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.knx-top .knx-t{--tag-color:var(--or)}
 @media(max-width:340px){.knx-top .ktag{padding-inline:1em}}
 .knxs .knx-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(28px,5vh,56px)}
 .knxs .knx-name{display:flex;flex-direction:column;align-items:center;gap:12px}
