@@ -74,6 +74,7 @@
 }
 
 /* team */
+#leadership{--sec-top:calc(var(--nav-h) + 2 * var(--fr) + var(--head-gap))}
 .k3lead{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1vw,16px)}
 .k3person{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(16px,2vw,28px);padding:clamp(12px,1.2vw,18px)}
 .k3person figure,.k3advc figure{border-radius:12px;overflow:hidden;background:var(--ink2)}
@@ -263,7 +264,7 @@
   font:300 clamp(36px,4.6vw,76px)/1.02 var(--disp);letter-spacing:-.045em;text-wrap:balance}
 .k3quote::before{content:"“";position:absolute;right:100%;top:-.02em;margin:0 .06em 0 0;color:var(--or)}
 @media(max-width:700px){.k3quote::before{position:static;margin-right:.04em}}
-/* about, vision, team: no image card at the top; the title opens the page directly, large, on the page background */
+/* About and Vision open directly on the page background. */
 .k3hero.plain .k3hcard{height:auto!important;min-height:0;max-height:none;background:none;color:var(--ink);overflow:visible;border-radius:0}
 .k3hero.plain .k3hin{padding:clamp(48px,7vw,120px) 0 0}
 .k3hero.plain .k3title{color:var(--ink)}

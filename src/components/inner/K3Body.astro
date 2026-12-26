@@ -84,19 +84,8 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
 
 {page === 'team' && (
   <Fragment>
-    <section class="k3hero short plain">
-      <div class="k3hcard">
-        
-        <div class="k3hin">
-          <span class="brk ktag">{team.label}</span>
-          <div class="k3hrow"><h1 class="k3title nc">{team.h.replace(/\.$/, '')}<i>.</i></h1></div>
-          <div class="k3bar"><a href="#leadership">Leadership</a><a href="#alumni">Alumni from</a><a href="#advisors">Advisors</a><span class="sc">(Scroll to explore ↓)</span></div>
-        </div>
-      </div>
-    </section>
-
     <section class="k3sec" id="leadership" data-ip>
-      <div class="khead"><div><span class="brk ktag">01</span><h2 class="kl2">Leadership<i>.</i></h2></div></div>
+      <div class="khead"><div><span class="brk ktag">01</span><h1 class="kl2">Leadership<i>.</i></h1></div></div>
       <div class="k3lead">{team.leadership.map(m => (
         <article class="kdark k3person">
           <figure><img src={m.photo} alt={m.name} loading="lazy"></figure>
