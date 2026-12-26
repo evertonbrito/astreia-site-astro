@@ -106,7 +106,7 @@
 /* updates and article */
 .k3top .kpost{margin-top:0}
 .k3hero.art .k3hcard{height:calc(78svh - 58px)}
-.k3back{align-self:flex-start}
+.k3back{align-self:flex-start;padding-inline:14px}
 .k3artt{margin-top:auto;display:flex;flex-direction:column;gap:16px;max-width:1100px}
 .k3meta{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;text-wrap:balance}
 .k3artt .k3meta{color:var(--fg);text-shadow:0 1px 4px #000}
