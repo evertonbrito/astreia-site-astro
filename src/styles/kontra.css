@@ -136,7 +136,7 @@ body:has(.khome)::after{z-index:98}
 /* Keep text metrics stable when the temporary letter spans are removed. */
 .khero .khside p{
   font-kerning:none;font-variant-ligatures:none;
-  text-shadow:0 1px 3px #000c,0 1px 12px #0009
+  text-shadow:none
 }
 @media(max-width:700px) and (max-aspect-ratio:4/5){
   .khrow{min-height:min(35svh,62vw)}
