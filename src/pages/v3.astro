@@ -22,8 +22,8 @@ const timelineStart = '2026-01-01T00:00:00Z';
 const timelineEnd = missions[missions.length - 1].start;
 const duration = Date.parse(timelineEnd) - Date.parse(timelineStart);
 const position = (date: string) => (Date.parse(date) - Date.parse(timelineStart)) / duration * 100 + '%';
-const heroLines = ['Every World', 'Is a Lab'];
-const heroTitle = heroLines.join(' ');
+const heroPhrases = ['Multiplanetary', 'Science', 'for Mankind'];
+const heroTitle = heroPhrases.join(' ');
 const heroDescription = 'We’re building autonomous labs on Earth and in space to test new medicines and materials. Each experiment will generate data to train AI models.';
 const backers = [
   ['/assets/b-buildx.jpg', 'BuildX at The Ohio State University', 114, 'kl-buildx'],
@@ -79,7 +79,7 @@ const faqs = [
 
 <!-- 1 HERO -->
 <section class="khero">
-  <div class="khcard" data-slot="EVERY WORLD IS A LAB · 44.92 s · 27 shots · 16:9 / 9:16 · 24 fps">
+  <div class="khcard" data-slot={`${heroTitle.toUpperCase()} · 44.92 s · 27 shots · 16:9 / 9:16 · 24 fps`}>
     <video id="hero-film" class="khbg" poster="/assets/o/every-world.webp" muted loop playsinline preload="auto"
       aria-label="Saturn V lifts off. ISS research, a tissue model and views of human insulin lead to a comparison of STS-60 crystals. X-ray data resolved finer detail with the orbit-grown crystals (1.4 versus 1.9 angstroms). Concept views show a horizontal Tessera in a glass lab cell, then six modules linked in three parallel pairs. A robotic gripper carries the same vial from the ground lab to orbit. Tessera modules form a lunar base, pass Bennu and appear at a manufacturing site on Mars.">
       <source media="(max-aspect-ratio: 4/5)" src="/video/every-world-portrait.mp4?v=al7075" type="video/mp4" />
@@ -87,14 +87,14 @@ const faqs = [
     </video>
     <div class="khin">
       <span class="brk">
-        <span class="ktag"><span>Space Biotech</span></span>
+        <span class="ktag"><span>Biotech &amp; Materials</span></span>
       </span>
       <div class="khrow">
         {['kh-luma', 'khtitle', 'kh-tint'].map(layer => {
           const Heading = layer === 'khtitle' ? 'h1' : 'span';
           return (
             <Heading class={`khprint ${layer}`} aria-label={Heading === 'h1' ? heroTitle : undefined} aria-hidden={Heading === 'span' ? 'true' : undefined}>
-              <span class="ln">{heroLines[0]}</span> <span class="ln">{heroLines[1]}</span>
+              {heroPhrases.map((phrase, i) => <>{i > 0 && ' '}<span class="ln">{phrase}</span></>)}
             </Heading>
           );
         })}
