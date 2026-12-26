@@ -98,7 +98,7 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
   /* Split the space below the heading between the two rows. Short screens
      can scroll instead of clipping the illustrations or the captions. */
   #use-cases > .ksec {
-    min-height: min(100svh, 1200px);
+    min-height: min(110svh, 1328px);
     --head-gap: clamp(18px, 3.5svh, 44px);
   }
   .kl2 { text-wrap: balance }
@@ -125,7 +125,7 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
   .track, ol { grid-auto-flow: column }
   .track {
     width: max-content;
-    grid-template-rows: minmax(82px, 1fr) auto;
+    grid-template-rows: minmax(114px, 1fr) auto;
     animation: drift var(--lap) linear infinite;
   }
   ol, li { grid-row: 1 / -1; grid-template-rows: subgrid }
@@ -194,7 +194,7 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
   @media (max-width: 480px) and (max-height: 640px) {
     #use-cases .khr1 { font-size: 13px }
     #use-cases .kl2 { margin-top: 6px }
-    .track { grid-template-rows: minmax(62px, 1fr) auto }
+    .track { grid-template-rows: minmax(88px, 1fr) auto }
     .caption h3 { font-size: 16px }
     .caption p { font-size: 12px }
   }
