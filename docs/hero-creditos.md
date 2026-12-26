@@ -10,8 +10,8 @@ Os planos 12, 13, 14, 22 e 26 apresentam uma proposta de uso do mesmo laboratór
 
 | Plano | Tempo | Cena e procedência |
 | --- | --- | --- |
-| 12 | 18,33–19,75 s | A câmera passa junto ao vidro de uma célula individual. Um berço sustenta a Tessera na horizontal, sem asas solares, radiador externo ou propulsores de manobra. |
-| 13 | 19,75–21,58 s | A câmera sobe sobre seis módulos acoplados em três pares paralelos. Uma conexão transversal liga os pares. Os dois planos do galpão foram criados em Blender e renderizados em Cycles, com câmeras próprias para cada formato. |
+| 12 | 18,33–19,75 s | A câmera passa junto ao vidro de uma célula individual. Um berço sustenta a Tessera na horizontal, sem asas solares, radiador externo ou propulsores de manobra. A fuselagem simula alumínio aeronáutico 7075 escovado. O logotipo da Astreia vem de [logo.svg](../public/assets/logo.svg) e a identificação do módulo usa a fonte Astreia Mono. As telas da bancada exibem dados simulados. |
+| 13 | 19,75–21,58 s | A câmera sobe sobre seis módulos acoplados em três pares paralelos. Anéis com travas e vedações unem os módulos de cada par. Uma conexão transversal liga os pares. Os dois planos do galpão foram criados em Blender e renderizados em Cycles, com câmeras próprias para cada formato. |
 | 14 | 21,58–23,17 s | O frasco e a pinça em 3D continuam em movimento sobre dois fundos. A escotilha usa a cabine do filme original e uma [fotografia da tripulação da ISS, ISS064-E-006316](https://images.nasa.gov/details/iss064e006316), NASA. |
 | 22 | 33,17–35,58 s | Descida de um módulo sobre a base lunar em 3D. A Terra no céu vem da [fotografia AS11-44-6551 da Apollo 11](https://science.nasa.gov/resource/apollo-11-mission-image-view-of-moon-limb-with-earth-on-the-horizon/), NASA. |
 | 26 | 40,67–43,25 s | O dosador se afasta dos frascos e a câmera revela a base em Marte. O relevo distante e a textura do solo usam a [panorâmica de Gediz Vallis, PIA26367](https://science.nasa.gov/resource/curiosity-views-gediz-vallis-channel/), Mastcam do Curiosity, NASA/JPL-Caltech/MSSS. A ambientação não especifica a localização de uma missão. |
