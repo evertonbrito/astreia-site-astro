@@ -12,6 +12,18 @@ let hoverOnly = false;
 let closeTimer;
 let switchTimer;
 
+// The browser toolbar can remain visible when the site header slides away.
+const theme = document.querySelector('meta[name="theme-color"]');
+const defaultTheme = theme?.content;
+const page = document.querySelector('main.khome') ?? document.body;
+let missionColor = '';
+function syncBrowserTheme() {
+  if (!theme) return;
+  const color = phoneOpen ? '' : missionColor;
+  theme.content = color || defaultTheme;
+  document.documentElement.style.backgroundColor = color;
+}
+
 // The cover and link previews are mounted on the first desktop open. Only
 // the requested video gets a source, and the previous one plays until it is ready.
 function preparePreviews(panel) {
@@ -115,6 +127,7 @@ function phone(open) {
   burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
   nav.classList.toggle('mopen', open);
   document.documentElement.classList.toggle('nav-locked', open);
+  syncBrowserTheme();
   for (const item of document.querySelectorAll('body > main, body > footer')) item.inert = open;
   if (open) {
     window.lenis?.stop();
@@ -197,8 +210,11 @@ function watchContrast() {
     }
     const [section] = behind;
     const surface = section?.matches('.kloop, [data-cover]') ? section.firstElementChild : section;
-    nav.style.setProperty('--section-bg', getComputedStyle(surface ?? document.body).backgroundColor);
+    const color = getComputedStyle(surface ?? page).backgroundColor;
+    nav.style.setProperty('--section-bg', color);
     nav.classList.toggle('over-dark', !!surface && !surface.matches('.k3tour'));
+    missionColor = surface?.matches('#loop .kline') ? color : '';
+    syncBrowserTheme();
   }, { rootMargin: `-${edge}px 0px -${below}px` });
   // A covered panel still intersects the viewport. Its section tracks the visible edge.
   surfaces.forEach(card => contrastObserver.observe(
@@ -207,6 +223,7 @@ function watchContrast() {
 }
 new ResizeObserver(watchContrast).observe(nav);
 window.addEventListener('resize', watchContrast);
+reduced.addEventListener('change', watchContrast);
 
 // Ignore small reversals from trackpad inertia. CSS completes the slide
 // even when the gesture ends before the full height of the bar.

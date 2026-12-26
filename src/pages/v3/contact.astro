@@ -21,8 +21,11 @@ const autocomplete: Record<string, string> = {
   vc: 'organization', outlet: 'organization', portfolio: 'url',
 };
 const maxLength: Record<string, number> = { name: 120, email: 254, agency: 1000, portfolio: 1000 };
+const [payload, ...otherIntents] = contact.intents;
+const intents = [payload, ...contact.researchIntents, ...otherIntents];
+const prompts = new Map(intents.map(({ l, prompt }) => [l, prompt]));
 const groups = [
-  { l: '', fields: [...contact.base, [contact.intentLabel, contact.intents.map(i => i.l)]] },
+  { l: '', fields: [...contact.base, [contact.intentLabel, intents.map(i => i.l)]] },
   ...contact.intents.filter(i => i.fields.length),
 ];
 ---
@@ -52,7 +55,9 @@ const groups = [
                         {key !== 'work-location' && <option value="" selected disabled>
                           {key === 'intent' ? contact.select : 'Select ' + (selectHints[key] || key)}
                         </option>}
-                        {type.map(option => <option>{option}</option>)}
+                        {type.map(option => (
+                          <option data-prompt={key === 'intent' ? prompts.get(option) : undefined}>{option}</option>
+                        ))}
                       </select>
                     </span>
                   ) : (

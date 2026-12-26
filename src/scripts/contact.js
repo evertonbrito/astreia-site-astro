@@ -60,6 +60,7 @@ function updateFields() {
     for (const field of group.querySelectorAll('input, select, button')) field.disabled = !selected;
   }
   message.disabled = message.parentElement.hidden = !intent.value;
+  message.placeholder = intent.selectedOptions[0]?.dataset.prompt ?? '';
 }
 
 const booking = new URLSearchParams(location.search).get('booking');

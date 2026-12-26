@@ -59,9 +59,10 @@
   border-color:#dc4444;box-shadow:0 0 0 3px #dc444429
 }
 .contact-field textarea{resize:vertical;line-height:1.65}
-.contact-field input::placeholder,.contact-field .ph .dd-val{
+.contact-field :is(input,textarea)::placeholder,.contact-field .ph .dd-val{
   color:#0000006b;font-size:var(--placeholder-size)
 }
+.contact-field textarea::placeholder{color:var(--mut);opacity:1}
 .contact-field .k3sel{position:relative;min-width:0;display:block}
 .contact-field .k3sel::after{
   position:absolute;right:var(--field-inset);top:50%;content:"";pointer-events:none;

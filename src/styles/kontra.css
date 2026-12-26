@@ -76,6 +76,10 @@ i{font-style:normal}
 }
 @media(forced-colors:active){.ktag::before{border:2px solid currentColor}}
 
+/* Keep the page content light when the browser samples a dark canvas. */
+body:has(.khome){background-color:inherit}
+.khome{background-color:var(--bone)}
+
 /* hero */
 /* Keep the site's paper grain below the video and the navigation above it. */
 body:has(.khome)::after{z-index:98}
