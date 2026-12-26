@@ -57,23 +57,29 @@
 .k3read .k3h2{margin-top:1.2em;max-width:none}
 .k3read .k3quote{margin:.8em 0}
 
-/* signature card: the portrait whole, the signature large, name and button on one line */
-.k3sign{display:grid;grid-template-columns:clamp(240px,24vw,380px) minmax(0,1fr);gap:clamp(20px,3vw,56px);padding:clamp(12px,1.2vw,18px)}
-.k3signfig{border-radius:12px;overflow:hidden;aspect-ratio:4/5}
-.k3signfig img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
-.k3signtx{display:flex;flex-direction:column;gap:clamp(18px,2vw,28px);padding:clamp(12px,1.6vw,24px) clamp(12px,1.6vw,24px) clamp(8px,1vw,14px) 0}
-.k3signature{display:block;width:min(680px,78%);height:auto;margin:auto 0;filter:invert(1)}
-.k3signfoot{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding-top:clamp(18px,2vw,26px);border-top:1px solid var(--fline)}
-.k3signfoot p{display:flex;flex-direction:column;gap:10px}
-.k3signfoot b{font:300 clamp(26px,2.6vw,44px)/1.05 var(--disp);letter-spacing:-.035em}
-@media(max-width:900px){
-  .k3sign{grid-template-columns:minmax(0,.8fr) minmax(0,1fr)}
+/* Founder signature shared by About us and Vision. */
+.k3sign{
+  display:grid;grid-template-columns:22% minmax(0,1fr) auto;align-items:center;
+  gap:14px clamp(16px,1.8vw,28px);max-width:44em;margin:clamp(40px,5vw,72px) auto 0
 }
-@media(max-width:640px){
-  .k3sign{grid-template-columns:1fr}
-  .k3signtx{padding:6px 6px 10px}
-  .k3signature{margin:6px 0}
-  .k3signfoot{flex-direction:column;align-items:flex-start}
+.k3row>.k3sign{margin:0}
+.k3signfig{
+  grid-area:1/1/3/2;width:100%;height:auto;border-radius:var(--r) 0 var(--r) var(--r);
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)
+}
+.k3signtx{grid-column:2/-1;align-self:end;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.k3signature{display:block;width:clamp(200px,22vw,300px);height:auto}
+.k3sign p{display:flex;flex-direction:column;gap:6px}
+.k3sign b{font:300 clamp(18px,1.5vw,22px)/1.1 var(--disp);letter-spacing:-.035em}
+@media(max-width:560px){
+  .k3sign{grid-template-columns:36% minmax(0,1fr);gap:12px 16px}
+  .k3signfig{grid-row:1/4}
+  .k3signtx{padding-bottom:8px}
+  .k3sign p,.k3sign .kbtn{grid-column:2;justify-self:start}
+}
+@media(max-width:380px){
+  .k3signfig{grid-row:1/3}
+  .k3sign .kbtn{grid-column:1/-1;margin-top:8px}
 }
 
 /* team */
@@ -275,16 +281,6 @@
 .k3hero.plain .k3bar{margin-top:clamp(56px,7vw,112px);border-top-color:var(--line);color:var(--mut)}
 .k3hero.plain .k3bar a{color:var(--ink)}
 .k3hero.plain .k3hrow>p{color:rgba(11,13,12,.72)}
-/* signature: succinct, no card or photo; the signature, then name and role on one line */
-.k3sign.plain{display:block;padding:0;margin-top:clamp(40px,5vw,72px)}
-.k3sign.plain .k3signtx{padding:0;gap:18px;max-width:560px}
-.k3sign.plain .k3signature{width:clamp(200px,22vw,300px);margin:0;filter:none}
-.k3sign.plain .k3signfoot{padding-top:16px;border-top:1px solid var(--line);align-items:center}
-.k3sign.plain .k3signfoot p{flex-direction:row;align-items:baseline;gap:14px;flex-wrap:wrap}
-.k3sign.plain .k3signfoot b{font-size:clamp(18px,1.5vw,22px);color:var(--ink)}
-.k3sign.plain .k3signfoot .brk{color:var(--mut)}
-.k3row>.k3sign.plain{margin-top:0}
-.k3sign.plain.inread{max-width:44em;margin-inline:auto;font-size:var(--k3read-fs,inherit)}
 .k3booknote{margin-top:10px;font-size:14px;color:var(--fmut,rgba(241,241,236,.6))}
 /* product 3D viewer: the panel holds while the scroll walks through the parts */
 .kplat .kpin.k3tour.has3d{height:calc(100svh - 58px - var(--fr) * 3);display:flex;flex-direction:column;overflow:hidden}
@@ -446,7 +442,6 @@ html body .k3about section.k3sec.k3row{padding-top:calc(var(--sec-top) + 40px)!i
 .k3about .k3terms dd{font-size:15px;line-height:24px}
 .k3about .k3terms dd::first-letter{text-transform:uppercase}
 .k3about .k3story .k3storyin{gap:24px}
-.k3about .k3row>.k3sign.plain{margin-top:0}
 @media(max-width:900px){
   html body .k3about section.k3sec.k3row{padding-top:calc(var(--sec-top) + 32px)!important}
   .k3about .k3row{row-gap:24px}

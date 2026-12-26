@@ -1,0 +1,15 @@
+---
+import { signature } from '../../content/inner.js';
+import ButtonArrow from '../kontra/ButtonArrow.astro';
+
+interface Props { href: string }
+const { href } = Astro.props;
+---
+<div class="k3sign">
+  <img class="k3signfig" src={signature.photo} alt={signature.alt} width="960" height="1200" loading="lazy" />
+  <div class="k3signtx">
+    <img class="k3signature" src={signature.sign} alt={`${signature.name} signature`} width="2172" height="724" loading="lazy" />
+  </div>
+  <p><b>{signature.name}</b><span class="brk">{signature.role}</span></p>
+  <a class="kbtn outline" href={href}><slot /> <ButtonArrow /></a>
+</div>

@@ -1,8 +1,9 @@
 ---
 import { checkoutUrl } from '../../content/missions.js';
 import ButtonArrow from '../kontra/ButtonArrow.astro';
+import FounderSignature from './FounderSignature.astro';
 /* V3 inner pages: the same content as the live site, drawn with the V3 home pieces (framed dark hero, cards, orange tour card). */
-import { about, signature, vision, team, article, status, products, FRAMES, linkify } from '../../content/inner.js';
+import { about, vision, team, article, status, products, FRAMES, linkify } from '../../content/inner.js';
 interface Props { page: string }
 const { page } = Astro.props;
 const base = '/v3';
@@ -55,10 +56,7 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
 
     <section class="k3sec k3row" data-ip>
       <div class="k3rh"></div>
-      <div class="k3sign plain">
-        <div class="k3signtx"><img class="k3signature" src={signature.sign} alt={`${signature.name} signature`} loading="lazy"><div class="k3signfoot"><p><b>{signature.name}</b><span class="brk">{signature.role}</span></p>
-          <a class="kbtn outline" href={`${base}/vision`}>Read the manifest <ButtonArrow /></a></div></div>
-      </div>
+      <FounderSignature href={`${base}/vision`}>Read the manifest</FounderSignature>
     </section>
   </Fragment>
 )}
@@ -80,10 +78,7 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
       <div class="k3read">{vision.p.map((p, i) => typeof p === 'string' ? <p class={i === 0 ? 'kbig' : ''}>{p}</p> : <blockquote class="k3quote">{p.quote}</blockquote>)}</div>
     </section>
     <section class="k3sec" data-ip>
-      <div class="k3sign plain inread">
-        <div class="k3signtx"><img class="k3signature" src={signature.sign} alt={`${signature.name} signature`} loading="lazy"><div class="k3signfoot"><p><b>{signature.name}</b><span class="brk">{signature.role}</span></p>
-          <a class="kbtn outline" href={`${base}/about-us`}>About Astreia <ButtonArrow /></a></div></div>
-      </div>
+      <FounderSignature href={`${base}/about-us`}>About Astreia</FounderSignature>
     </section>
   </Fragment>
 )}
