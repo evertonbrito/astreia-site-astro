@@ -90,14 +90,9 @@ const faqs = [
         <span class="ktag"><span>Biotech &amp; Materials</span></span>
       </span>
       <div class="khrow">
-        {['kh-luma', 'khtitle', 'kh-tint'].map(layer => {
-          const Heading = layer === 'khtitle' ? 'h1' : 'span';
-          return (
-            <Heading class={`khprint ${layer}`} aria-label={Heading === 'h1' ? heroTitle : undefined} aria-hidden={Heading === 'span' ? 'true' : undefined}>
-              {heroPhrases.map((phrase, i) => <>{i > 0 && ' '}<span class="ln">{phrase}</span></>)}
-            </Heading>
-          );
-        })}
+        <h1 class="khprint khtitle" aria-label={heroTitle}>
+          {heroPhrases.map((phrase, i) => <>{i > 0 && ' '}<span class="ln">{phrase}</span></>)}
+        </h1>
       </div>
       <div class="khside">
         <p>{heroDescription}</p>
