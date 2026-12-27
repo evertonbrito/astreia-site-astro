@@ -1,9 +1,9 @@
 // Two rows, each cycling through all five research areas.
 export const cases = [
   {
-    image: 'heart-chip', place: 'Earth to Mars', title: 'First heartbeat',
-    alt: 'A miniature red heart model on a clear chip with gold contacts.',
-    text: 'Fly heart tissue on a chip ahead of the crew. How does its beat change under different shields?',
+    image: 'spare-hearts', place: 'Orbit to Earth', title: 'Spare hearts',
+    alt: 'A print head adds a layer to a translucent red heart model.',
+    text: 'What if your cells traveled to orbit and came back as a beating heart?',
   },
   {
     image: 'power-road', place: 'Moon', title: 'Roads with power',
@@ -11,9 +11,9 @@ export const cases = [
     text: 'Could a rover fuse lunar soil into pavement and lay circuits to charge vehicles parked on it?',
   },
   {
-    image: 'optical-fibers', place: 'Earth + Orbit', title: 'A nose of glass',
-    alt: 'A bundle of fine glass fibers fans out into points of light.',
-    text: 'How many rooms could one gas sensor monitor through a network of glass fibers drawn in orbit?',
+    image: 'printed-light', place: 'Low Earth orbit', title: 'Printed light',
+    alt: 'Three blue paths of light cross inside a clear chip with gold contacts.',
+    text: 'How many beams of light could cross inside a 3D-printed glass chip without mixing signals?',
   },
   {
     image: 'aerogel', place: 'Mars', title: 'A patch of summer',
@@ -46,19 +46,19 @@ export const cases = [
     text: 'Could the electric charge on blowing dust wake a weather sensor in time to report the storm?',
   },
   {
-    image: 'orbital-dispenser', place: 'Low Earth orbit', title: 'Plumbing in orbit',
-    alt: 'A single amber droplet floats at the tip of a grooved metal nozzle.',
-    text: 'Which grooves guide liquid to the tip of a dispenser without trapping bubbles in microgravity?',
+    image: 'last-micron', place: 'Low Earth orbit', title: 'The last micron',
+    alt: 'A print head touches the glowing tip of a spiral copper blade.',
+    text: 'Can AI spot a flaw one micron wide and fix it before a printer adds the next layer?',
   },
   {
-    image: 'meal-cartridge', place: 'Deep space', title: 'Dinner in year 3',
-    alt: 'A transparent cartridge separates red beads, dry powder and golden oil.',
-    text: 'Would a meal keep more of its nutrients if the crew mixed the ingredients just before eating?',
+    image: 'printed-vessels', place: 'Low Earth orbit', title: 'Printed vessels',
+    alt: 'Tiny red vessels branch through a clear amber cube of gel.',
+    text: 'Could a printer in orbit thread a network of tiny blood vessels through a block of living tissue?',
   },
   {
-    image: 'mineral-map', place: 'Moon', title: 'A map of minerals',
-    alt: 'A scanning head casts a narrow blue beam across a mineral sample.',
-    text: 'Which patches of lunar soil would make clear glass and which would make stronger tiles?',
+    image: 'lunar-foundry', place: 'Moon', title: 'Lunar foundry',
+    alt: 'A stone crucible pours molten metal into a gear mold on lunar rock.',
+    text: 'A rover breaks a gear. Could a lunar foundry cast a new one from the ground beneath its wheels?',
   },
   {
     image: 'sensor-skin', place: 'Low Earth orbit', title: 'A hull that sees',
@@ -66,9 +66,9 @@ export const cases = [
     text: 'Could a thin film wrapped around a spacecraft pinpoint the flash of a tiny impact?',
   },
   {
-    image: 'water-recovery', place: 'Mars', title: 'Missing water',
-    alt: 'A droplet of water collects at the edge of a vent above Mars.',
-    text: 'Follow steam from the galley to the vents. Where could the crew recover another liter of water?',
+    image: 'printed-clinic', place: 'Earth to Mars', title: 'Download a clinic',
+    alt: 'An open orange case holds a set of silver surgical tools on red rock.',
+    text: 'A surgeon on Earth sends a file. Could a printer on Mars make a tool for one patient that same day?',
   },
   {
     image: 'orbital-filament', place: 'Low Earth orbit', title: 'Orbital scrapyard',
@@ -76,9 +76,9 @@ export const cases = [
     text: 'Turn a retired satellite’s plastic panels into printer filament. How strong are the new parts?',
   },
   {
-    image: 'pressure-boot', place: 'Earth to Mars', title: 'The first step',
-    alt: 'A white spacesuit boot with an orange sensor grid in its sole.',
-    text: 'Could boots with pressure sensors spot a stumble as the crew rehearses the climb down to Mars?',
+    image: 'printed-bone', place: 'Orbit to Earth', title: 'Living bone',
+    alt: 'An ivory bone model with a porous core that turns into a silver lattice.',
+    text: 'Could a scaffold printed in orbit match the intricate pattern inside a missing piece of bone?',
   },
   {
     image: 'rock-fiber', place: 'Moon', title: 'Woven rock',
@@ -91,9 +91,9 @@ export const cases = [
     text: 'Read a capsule’s coating after landing. Which marks came from heat and which from impacts?',
   },
   {
-    image: 'blackout', place: 'Mars', title: 'Blackout drill',
-    alt: 'An orange wireframe model floats above a small Martian habitat.',
-    text: 'Each night, a digital copy of the base could rehearse a power failure while Earth is out of reach.',
+    image: 'print-the-printer', place: 'Mars', title: 'Print the printer',
+    alt: 'An orange and white robotic arm prints a miniature copy of itself.',
+    text: 'Only one factory lands on Mars. How much of the second one could it print from local materials?',
   },
   {
     image: 'dendrite-growth', place: 'Earth + Orbit', title: 'Early forecasts',
@@ -101,9 +101,9 @@ export const cases = [
     text: 'Can AI predict the final size of a crystal from the first few seconds of video as it grows?',
   },
   {
-    image: 'aroma-pod', place: 'Deep space', title: 'A familiar meal',
-    alt: 'Coffee rises out of a clear ribbed container in weightlessness.',
-    text: 'Could a pod recreate the aroma, taste and texture of a favorite coffee months into a flight?',
+    image: 'liver-twins', place: 'Earth + Orbit', title: 'Your liver twin',
+    alt: 'Four red liver models sit in separate wells on a gold-rimmed glass plate.',
+    text: 'Could four tiny copies of your liver test four drugs in orbit before you take a single dose?',
   },
   {
     image: 'solar-farm', place: 'Moon', title: 'Growing the grid',
@@ -116,9 +116,9 @@ export const cases = [
     text: 'Grow one rare crystal in orbit. Can it pass its structure on to three generations on Earth?',
   },
   {
-    image: 'leak-sensor', place: 'Mars', title: 'Pinpoint a leak',
-    alt: 'One orange seam stands out among the air pockets of a padded wall.',
-    text: 'Can a wall of sealed pockets point a repair crew to a pinhole before the whole room loses pressure?',
+    image: 'artificial-retina', place: 'Orbit to Earth', title: 'Beyond visible',
+    alt: 'Blue and gold lines radiate from the dark center of an artificial retina.',
+    text: 'Could an artificial retina built layer by layer in orbit give infrared light a color we can see?',
   },
   {
     image: 'robot-grip', place: 'Earth + Orbit', title: 'Send a gesture',
@@ -127,9 +127,9 @@ export const cases = [
   },
 
   {
-    image: 'vitamin-capsule', place: 'Earth to Mars', title: 'Vitamins on Mars',
-    alt: 'A capsule with orange vitamin beads and a color indicator band.',
-    text: 'Can a label track heat in the cargo hold and estimate how much vitamin C will reach Mars?',
+    image: 'printed-kidney', place: 'Orbit to Earth', title: 'Printed kidneys',
+    alt: 'A clear capsule holds a red kidney model with branching gold tubules.',
+    text: 'Could thousands of tiny filters printed in orbit work together like a single human kidney?',
   },
   {
     image: 'methane-sensor', place: 'Earth + Orbit', title: 'Methane in color',
@@ -157,9 +157,9 @@ export const cases = [
     text: 'Would a model of a knee’s cartilage printed in orbit hold its shape through a wear test on Earth?',
   },
   {
-    image: 'graded-foam', place: 'Earth + Orbit', title: 'A softer landing',
-    alt: 'A cross section of foam shows pores of different sizes.',
-    text: 'Study bubbles in orbit to design foam that crumples in stages around a fragile crystal.',
+    image: 'impossible-shapes', place: 'Low Earth orbit', title: 'Impossible shapes',
+    alt: 'Thin blue walls curve into an open maze of translucent gel.',
+    text: 'Could a printer in orbit build a maze of gel too delicate to hold its shape on Earth?',
   },
   {
     image: 'telescope-repair', place: 'Deep space', title: 'Back in focus',
@@ -187,14 +187,14 @@ export const cases = [
     text: 'Could the atomic oxygen that erodes a satellite rebuild a protective film over each scratch?',
   },
   {
-    image: 'lunar-centrifuge', place: 'Low Earth orbit', title: 'Gravity for rent',
-    alt: 'Six small cylindrical tanks surround the hub of a centrifuge.',
-    text: 'Give a tiny fuel tank 40 minutes of lunar gravity in a centrifuge. How much fuel stays trapped?',
+    image: 'gravity-dial', place: 'Low Earth orbit', title: 'The gravity dial',
+    alt: 'A metal rotor holds four chambers of blue liquid around a gold hub.',
+    text: 'Print the same lens at lunar and Martian gravity. Which one brings a star into sharper focus?',
   },
   {
-    image: 'pneumatic-tool', place: 'Mars', title: 'Air for tools',
-    alt: 'A compact pneumatic wrench with an attached gas cylinder.',
-    text: 'How many turns of a pneumatic wrench could a rover get from one tank of compressed Martian air?',
+    image: 'fiber-lens', place: 'Orbit to Earth', title: 'Lens on a fiber',
+    alt: 'A stack of blue lenses with gold rims sits at the tip of a clear fiber.',
+    text: 'Could an orbital printer fit a stack of microscope lenses on the tip of a single optical fiber?',
   },
   {
     image: 'seismic-road', place: 'Moon', title: 'A road that hears',
@@ -202,9 +202,9 @@ export const cases = [
     text: 'Can sensors in a lunar road tell the rumble of a passing rover from a crack opening below it?',
   },
   {
-    image: 'haptic-suit', place: 'Low Earth orbit', title: 'Sight by touch',
-    alt: 'A matrix of small metal actuators covers the back of a dark vest.',
-    text: 'A tap on the back of a spacesuit could tell an astronaut which way a loose tool is drifting.',
+    image: 'synthetic-touch', place: 'Moon', title: 'Synthetic touch',
+    alt: 'Gold ridges form a fingerprint on the pad of a robotic finger.',
+    text: 'Could an astronaut feel a scratch on a moon rock through the printed fingertip of a distant rover?',
   },
   {
     image: 'thermal-paint', place: 'Moon + Mars', title: 'Thermal paint',
@@ -217,9 +217,9 @@ export const cases = [
     text: 'Log heat and shock beside a crystal. Did the crack form as it grew or on the ride home?',
   },
   {
-    image: 'printed-mount', place: 'Earth to Mars', title: 'Download a part',
-    alt: 'A silver camera sits on a sculpted mount printed from red minerals.',
-    text: 'Send plans for a camera mount from Earth. Can a Martian workshop print it with local minerals?',
+    image: 'pocket-lung', place: 'Orbit to Earth', title: 'A pocket lung',
+    alt: 'Golden airways branch inside a model of two translucent pink lungs.',
+    text: 'Could a lung model printed in orbit exchange oxygen through air sacs smaller than a grain of sand?',
   },
   {
     image: 'crater-mirror', place: 'Moon', title: 'Crater sunrise',
@@ -232,23 +232,23 @@ export const cases = [
     text: 'Record a day of light in an astronaut’s hometown. Replay its colors in a cabin circling Earth.',
   },
   {
-    image: 'capillary-cooler', place: 'Earth + Orbit', title: 'No pump needed',
-    alt: 'Parallel channels cross the face of a copper cooling plate.',
-    text: 'Can tiny channels draw coolant to the hottest spot on a chip without a pump, even in orbit?',
+    image: 'diamond-cooling', place: 'Earth + Orbit', title: 'Diamond cooling',
+    alt: 'A faceted diamond plate reveals a grid of tiny channels above a copper chip.',
+    text: 'Could tiny channels carved into a diamond in orbit cool the hottest spots on an AI chip?',
   },
   {
-    image: 'foam-cells', place: 'Earth + Orbit', title: 'Worth the flight?',
-    alt: 'Two glass sample cells show different distributions of bubbles.',
-    text: 'Could AI search videos of foams and crystals to pick the next material worth flying?',
+    image: 'liquid-circuits', place: 'Low Earth orbit', title: 'A wire that heals',
+    alt: 'Silver liquid traces curve across a transparent film with copper contacts.',
+    text: 'A circuit snaps in orbit. Could liquid metal bridge the gap and turn the lights back on?',
   },
   {
-    image: 'winter-shelter', place: 'Mars', title: 'Winter quarters',
-    alt: 'A robot fits a gold insulating blanket over a habitat.',
-    text: 'As winter sets in, could robots move insulation from empty workshops to the crew’s quarters?',
+    image: 'nerve-bridge', place: 'Orbit to Earth', title: 'Nerve bridges',
+    alt: 'Fine gold filaments reach toward each other inside a tube of ivory mesh.',
+    text: 'Could a bridge printed in orbit guide individual nerve fibers back to the right fingertip?',
   },
   {
-    image: 'dust-sorting', place: 'Moon', title: 'Sorting dust',
-    alt: 'Two streams of mineral grains separate above a round electric plate.',
-    text: 'Use electric fields to sweep dust off a panel and sort the grains a 3D printer could use.',
+    image: 'born-in-orbit', place: 'Low Earth orbit', title: 'Born in orbit',
+    alt: 'A nozzle builds a silver lattice beside a satellite’s blue solar panel.',
+    text: 'How wide could a satellite spread its wings if a robot printed the frame after launch?',
   },
 ];
