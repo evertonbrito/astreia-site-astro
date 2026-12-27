@@ -1,38 +1,5 @@
 ---
-const cases = [
-  {
-    image: 'orbital-data', place: 'Earth + Orbit', title: 'Gravity in the data',
-    text: 'Train AI on paired experiments on Earth and in orbit to spot the effects of microgravity.',
-  },
-  {
-    image: 'parallel-experiments', place: 'Earth', title: 'Parallel labs',
-    text: 'AI labs could test thousands of alloys and drug formulations in parallel, then pick the next batch.',
-  },
-  {
-    image: 'lunar-pharmacy', place: 'Moon', title: 'A lunar pharmacy',
-    text: 'Could a lunar lab make a drug for the crew and check its purity before the next supply ship arrives?',
-  },
-  {
-    image: 'semiconductors', place: 'Low Earth orbit', title: 'Crystals for chips',
-    text: 'Grow semiconductor crystals on Earth and in orbit. Which ones have fewer defects?',
-  },
-  {
-    image: 'space-electronics', place: 'Deep space', title: 'Space electronics',
-    text: 'Track which chips reset during solar storms to design more resilient flight computers.',
-  },
-  {
-    image: 'mars-medicine', place: 'Earth to Mars', title: 'Medicine for Mars',
-    text: 'Which medicines stay potent through the flight to Mars, a year on the surface and the trip home?',
-  },
-  {
-    image: 'asteroid-alloys', place: 'Asteroid belt', title: 'Asteroid alloys',
-    text: 'Could an autonomous lab turn local metals into an alloy strong enough to repair a spacecraft?',
-  },
-  {
-    image: 'habitats', place: 'Moon + Mars', title: 'Printed shelters',
-    text: 'Could robots test lunar dust and Martian soil, then print shelters before the first crews land?',
-  },
-];
+import { cases } from '../../content/useCases.js';
 const perRow = Math.ceil(cases.length / 2);
 const rows = [cases.slice(0, perRow), cases.slice(perRow)];
 ---
@@ -40,7 +7,20 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
   <div class="ksec">
     <div class="khead">
       <div>
-        <span class="brk ktag" id="cases-label">Use cases</span>
+        <div class="case-bar">
+          <span class="brk ktag" id="cases-label">Use cases</span>
+          <div class="controls" data-k hidden role="group" aria-label="Use case slides">
+            <button type="button" aria-label="Previous use cases" data-step="-1">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6" /></svg>
+            </button>
+            <button type="button" aria-label="Pause slides" data-play>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path class="pause" d="M7 4v12m6-12v12" /><path class="play" d="M6 4l9 6-9 6Z" /></svg>
+            </button>
+            <button type="button" aria-label="Next use cases" data-step="1">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6" /></svg>
+            </button>
+          </div>
+        </div>
         <h2 class="kl2">Every world is a lab<i>.</i></h2>
       </div>
       <p class="khr1">What could autonomous AI labs discover on Earth, in orbit and on worlds we’ve yet to visit?</p>
@@ -48,23 +28,21 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
     <div class="carousel" data-k>
       {rows.map((row, rowIndex) => (
         <div class="track">
-          {[false, true].map(duplicate => (
-            <ol role="list" aria-hidden={duplicate || undefined} inert={duplicate}>
-              {row.map(({ image, place, title, text }, index) => (
-                <li>
-                  <img src={'/assets/use-cases/macro/' + image + '.webp'} width="615" height="615" alt="" loading="lazy" decoding="async" draggable="false" />
-                  <div class="caption">
-                    <div class="meta">
-                      <span class="number ktag" aria-hidden="true">{String(rowIndex * perRow + index + 1).padStart(2, '0')}</span>
-                      <span class="brk dk">{place}</span>
-                    </div>
-                    <h3>{title}</h3>
-                    <p>{text}</p>
+          <ol role="list" start={rowIndex * perRow + 1}>
+            {row.map(({ image, alt, place, title, text }, index) => (
+              <li>
+                <img src={'/assets/use-cases/macro/' + image + '.webp'} width="615" height="615" alt={alt} loading="lazy" decoding="async" draggable="false" />
+                <div class="caption">
+                  <div class="meta">
+                    <span class="number ktag" aria-hidden="true">{String(rowIndex * perRow + index + 1).padStart(2, '0')}</span>
+                    <span class="brk dk">{place}</span>
                   </div>
-                </li>
-              ))}
-            </ol>
-          ))}
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
       ))}
     </div>
@@ -72,26 +50,122 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
 </section>
 
 <script>
-  const carousel = document.querySelector<HTMLElement>('#use-cases .carousel')!;
+  const section = document.querySelector<HTMLElement>('#use-cases')!;
+  const carousel = section.querySelector<HTMLElement>('.carousel')!;
+  const controls = section.querySelector<HTMLElement>('.controls')!;
+  const toggle = controls.querySelector<HTMLButtonElement>('[data-play]')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let paused = reduced.matches;
+  let inView = false;
 
-  // Keep enough copies after the first list to fill the screen at the end of a lap.
-  new ResizeObserver(([entry]) => {
-    for (const track of carousel.querySelectorAll<HTMLElement>('.track')) {
-      const repeat = track.lastElementChild!;
-      const width = repeat.getBoundingClientRect().width;
-      if (!width) continue;
-      const copies = 1 + Math.ceil(entry.contentRect.width / width);
-      while (track.childElementCount < copies) track.append(repeat.cloneNode(true));
-      track.style.setProperty('--copies', String(track.childElementCount));
+  // Keep the original time per card as the catalog grows. Use percentages so
+  // a resize doesn't move the seam between a list and its visual copy.
+  const tracks = [...carousel.querySelectorAll<HTMLElement>('.track')].map((track, i) => {
+    const list = track.querySelector('ol')!;
+    const clone = list.cloneNode(true) as HTMLElement;
+    clone.inert = true;
+    clone.setAttribute('aria-hidden', 'true');
+    track.append(clone);
+    const count = list.children.length;
+    const msPerCard = matchMedia('(max-width: 760px)').matches ? 19000 : 14000;
+    const direction = i ? -1 : 1;
+    const duration = count * msPerCard;
+    const motion = track.animate(
+      [{ transform: 'translateX(0)' }, { transform: 'translateX(-50%)' }],
+      { duration, iterations: Infinity, direction: i ? 'reverse' : 'normal' }
+    );
+    motion.pause();
+
+    // Seek within the loop in units of cards. Both rows follow the user's
+    // direction even though they drift in opposite directions when playing.
+    const position = () => direction * Number(motion.currentTime) / msPerCard;
+    const seek = (card: number) => {
+      const time = card * msPerCard * direction;
+      motion.currentTime = (time % duration + duration) % duration;
+    };
+    // Never leave the only readable card on a phone halfway off-screen.
+    let frame = 0;
+    let destination = 0;
+    function stop() {
+      cancelAnimationFrame(frame);
+      frame = 0;
     }
-  }).observe(carousel);
+    function align(step = 0) {
+      const current = position();
+      // While stepping across the seam, keep consecutive clicks on the same lap.
+      const from = frame ? current + count * Math.round((destination - current) / count) : current;
+      const base = frame ? destination : from;
+      destination = step > 0 ? Math.floor(base + .001) + 1
+        : step < 0 ? Math.ceil(base - .001) - 1 : Math.round(base);
+      stop();
+      if (reduced.matches) return seek(destination);
+      const start = performance.now();
+      const move = (now: number) => {
+        const t = Math.min(1, Math.max(0, (now - start) / 300));
+        seek(from + (destination - from) * (1 - (1 - t) ** 3));
+        frame = t < 1 ? requestAnimationFrame(move) : 0;
+      };
+      frame = requestAnimationFrame(move);
+    }
+    let lastX = 0;
+    let stride = 0;
+    let dragging = false;
+    track.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      lastX = event.clientX;
+      stride = list.getBoundingClientRect().width / count;
+      track.setPointerCapture(event.pointerId);
+    });
+    track.addEventListener('pointermove', event => {
+      if (!track.hasPointerCapture(event.pointerId) || !stride) return;
+      const distance = lastX - event.clientX;
+      if (!dragging && Math.abs(distance) < 5) return;
+      if (!dragging) {
+        dragging = true;
+        if (!paused) {
+          setPaused(true);
+          for (const other of tracks) if (other.motion !== motion) other.align();
+        }
+        stop();
+      }
+      seek(position() + distance / stride);
+      lastX = event.clientX;
+    });
+    track.addEventListener('lostpointercapture', () => {
+      if (dragging) align();
+      dragging = false;
+    });
+    return { motion, align, stop };
+  });
 
-  // Load both ends of each loop before the rows enter the viewport.
-  new IntersectionObserver(([entry], observer) => {
-    if (!entry.isIntersecting) return;
-    carousel.querySelectorAll('img').forEach(image => image.loading = 'eager');
-    observer.disconnect();
-  }, { rootMargin: '100% 0px' }).observe(carousel);
+  function setPaused(value: boolean) {
+    paused = value;
+    toggle.setAttribute('aria-label', paused ? 'Play slides' : 'Pause slides');
+    toggle.toggleAttribute('data-paused', paused);
+    for (const { motion, stop } of tracks) {
+      if (!paused) stop();
+      if (inView && !paused) motion.play();
+      else motion.pause();
+    }
+  }
+  toggle.addEventListener('click', () => {
+    setPaused(!paused);
+    if (paused) tracks.forEach(track => track.align());
+  });
+  reduced.addEventListener('change', () => setPaused(reduced.matches));
+  for (const button of controls.querySelectorAll<HTMLButtonElement>('[data-step]')) {
+    button.addEventListener('click', () => {
+      setPaused(true);
+      tracks.forEach(track => track.align(Number(button.dataset.step)));
+    });
+  }
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    setPaused(paused);
+  }).observe(carousel);
+  setPaused(paused);
+  carousel.dataset.ready = '';
+  controls.hidden = false;
 </script>
 
 <style>
@@ -103,18 +177,41 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
   }
   .kl2 { text-wrap: balance }
   .khr1 { max-width: min(31vw, 360px) }
+  .case-bar, .controls:not([hidden]) { display: flex; align-items: center }
+  .case-bar { gap: 14px }
+  .controls { gap: 4px }
+  .controls button {
+    display: grid;
+    place-items: center;
+    width: var(--btn-height);
+    height: var(--btn-height);
+    border-radius: var(--r);
+    background: var(--bone2);
+    touch-action: manipulation;
+  }
+  .controls button:is(:hover,:focus-visible) { background: var(--or) }
+  .controls svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 1.6 }
+  .pause { stroke-width: 2.6 }
+  .play { fill: currentColor }
+  [data-paused] .pause, :not([data-paused]) > svg > .play { display: none }
+  @media (pointer: coarse) {
+    .controls button { width: 42px; height: 42px }
+    .case-bar { justify-content: space-between; gap: 4px }
+  }
 
   .carousel {
     --gap: clamp(10px, 1.4svh, 16px);
     --card-width: min(70vw, clamp(224px, 26svh, 276px));
-    --lap: 56s;
     flex: 1 0 auto;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-auto-rows: 1fr;
     gap: var(--gap);
-    overflow: clip;
+    overflow-x: auto;
   }
+  .carousel[data-ready] { overflow: clip; touch-action: pan-y pinch-zoom; user-select: none }
+  .carousel[data-ready] .track { cursor: grab }
+  .carousel[data-ready] .track:active { cursor: grabbing }
 
   /* All images in a row share the height left by the tallest caption. */
   .track, ol, li { display: grid }
@@ -122,14 +219,8 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
   .track {
     width: max-content;
     grid-template-rows: minmax(133px, 1fr) auto;
-    animation: drift var(--lap) linear infinite;
   }
   ol, li { grid-row: 1 / -1; grid-template-rows: subgrid }
-  .track:nth-child(2) { animation-direction: reverse; animation-delay: calc(var(--lap) / -8) }
-  @keyframes drift {
-    from { transform: translate3d(0, 0, 0) }
-    to { transform: translate3d(calc(-100% / var(--copies, 2)), 0, 0) }
-  }
 
   ol {
     list-style: none;
@@ -148,15 +239,8 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
     height: 0;
     min-height: 100%;
     background: #000;
-    object-fit: cover;
+    object-fit: contain;
   }
-  img[src$="orbital-data.webp"] { object-position: 50% 43% }
-  img[src$="lunar-pharmacy.webp"] { object-position: 50% 18% }
-  img[src$="mars-medicine.webp"] { object-position: 50% 22% }
-  img[src$="parallel-experiments.webp"],
-  img[src$="semiconductors.webp"],
-  img[src$="space-electronics.webp"],
-  img[src$="asteroid-alloys.webp"] { object-fit: contain }
   .caption { padding: clamp(10px, 1.5svh, 18px) 5% }
   .meta { display: flex; align-items: center; gap: 10px }
   .meta .brk { font-size: clamp(10px, 1.2svh, 11px) }
@@ -179,9 +263,6 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
   @media (max-width: 760px) {
     #use-cases[data-cover] { padding-top: 0 }
     #use-cases > .ksec { padding-top: calc(var(--view-top) + 12px); --head-gap: 18px }
-    .carousel { --lap: 76s }
-    .track:first-child { animation-delay: calc(var(--lap) * -.18) }
-    .track:nth-child(2) { animation-delay: calc(var(--lap) * -.55) }
   }
   @media (max-width: 480px) and (max-height: 740px) {
     #use-cases > .ksec { padding-top: calc(var(--view-top) + 8px); --head-gap: 14px }
@@ -196,8 +277,5 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
     .track { grid-template-rows: minmax(104px, 1fr) auto }
     .caption h3 { font-size: 16px }
     .caption p { font-size: 12px }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .carousel { --lap: 112s }
   }
 </style>
