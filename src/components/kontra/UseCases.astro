@@ -40,8 +40,6 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
   const carousel = document.querySelector<HTMLElement>('#use-cases .carousel')!;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let inView = false;
-  let interacting = false;
-  let resumeTimer = 0;
 
   // Keep the original time per card as the catalog grows. Use percentages so
   // a resize doesn't move the seam between a list and its visual copy.
@@ -75,13 +73,12 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
       cancelAnimationFrame(frame);
       frame = 0;
     }
-    function align(step = 0) {
+    function align(step: -1 | 1) {
       const current = position();
       // Keep consecutive arrow presses on the same lap across the seam.
       const from = frame ? current + count * Math.round((destination - current) / count) : current;
       const base = frame ? destination : from;
-      destination = step > 0 ? Math.floor(base + .001) + 1
-        : step < 0 ? Math.ceil(base - .001) - 1 : Math.round(base);
+      destination = step > 0 ? Math.floor(base + .001) + 1 : Math.ceil(base - .001) - 1;
       stop();
       if (reduced.matches) return seek(destination);
       const start = performance.now();
@@ -92,44 +89,11 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
       };
       frame = requestAnimationFrame(move);
     }
-    let lastX = 0;
-    let stride = 0;
-    let dragging = false;
-    track.addEventListener('pointerdown', event => {
-      if (!event.isPrimary || event.button !== 0) return;
-      lastX = event.clientX;
-      stride = list.getBoundingClientRect().width / count;
-      track.setPointerCapture(event.pointerId);
-    });
-    track.addEventListener('pointermove', event => {
-      if (!track.hasPointerCapture(event.pointerId) || !stride) return;
-      const distance = lastX - event.clientX;
-      if (!dragging && Math.abs(distance) < 5) return;
-      if (!dragging) {
-        dragging = true;
-        clearTimeout(resumeTimer);
-        interacting = true;
-        updateMotion();
-        for (const other of tracks) if (other.motion !== motion) other.align();
-        stop();
-      }
-      seek(position() + distance / stride);
-      lastX = event.clientX;
-    });
-    track.addEventListener('lostpointercapture', () => {
-      if (!dragging) return;
-      dragging = false;
-      align();
-      resumeTimer = window.setTimeout(() => {
-        interacting = false;
-        updateMotion();
-      }, 3000);
-    });
     return { motion, align, stop };
   });
 
   function updateMotion() {
-    const play = inView && !reduced.matches && !interacting && !carousel.matches(':focus-visible');
+    const play = inView && !reduced.matches && !carousel.matches(':focus-visible');
     for (const { motion, stop } of tracks) {
       if (play) {
         stop();
@@ -150,7 +114,6 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
     inView = entry.isIntersecting;
     updateMotion();
   }).observe(carousel);
-  carousel.dataset.ready = '';
 </script>
 
 <style>
@@ -171,11 +134,10 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
     grid-template-columns: minmax(0, 1fr);
     grid-auto-rows: 1fr;
     gap: var(--gap);
-    overflow-x: auto;
+    overflow: clip;
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
   }
-  .carousel[data-ready] { overflow: clip; touch-action: pan-y pinch-zoom; user-select: none }
-  .carousel[data-ready] .track { cursor: grab }
-  .carousel[data-ready] .track:active { cursor: grabbing }
 
   /* All images in a row share the height left by the tallest caption. */
   .track, ol, li { display: grid }
