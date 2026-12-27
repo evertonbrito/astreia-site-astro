@@ -7,25 +7,12 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
   <div class="ksec">
     <div class="khead">
       <div>
-        <div class="case-bar">
-          <span class="brk ktag" id="cases-label">Use cases</span>
-          <div class="controls" data-k hidden role="group" aria-label="Use case slides">
-            <button type="button" aria-label="Previous use cases" data-step="-1">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6" /></svg>
-            </button>
-            <button type="button" aria-label="Pause slides" data-play>
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path class="pause" d="M7 4v12m6-12v12" /><path class="play" d="M6 4l9 6-9 6Z" /></svg>
-            </button>
-            <button type="button" aria-label="Next use cases" data-step="1">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6" /></svg>
-            </button>
-          </div>
-        </div>
+        <span class="brk ktag" id="cases-label">Use cases</span>
         <h2 class="kl2">Every world is a lab<i>.</i></h2>
       </div>
       <p class="khr1">What could autonomous AI labs discover on Earth, in orbit and on worlds we’ve yet to visit?</p>
     </div>
-    <div class="carousel" data-k>
+    <div class="carousel" data-k tabindex="0" role="group" aria-label="Use case slides" aria-keyshortcuts="ArrowLeft ArrowRight">
       {rows.map((row, rowIndex) => (
         <div class="track">
           <ol role="list" start={rowIndex * perRow + 1}>
@@ -50,13 +37,11 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
 </section>
 
 <script>
-  const section = document.querySelector<HTMLElement>('#use-cases')!;
-  const carousel = section.querySelector<HTMLElement>('.carousel')!;
-  const controls = section.querySelector<HTMLElement>('.controls')!;
-  const toggle = controls.querySelector<HTMLButtonElement>('[data-play]')!;
+  const carousel = document.querySelector<HTMLElement>('#use-cases .carousel')!;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let paused = reduced.matches;
   let inView = false;
+  let interacting = false;
+  let resumeTimer = 0;
 
   // Keep the original time per card as the catalog grows. Use percentages so
   // a resize doesn't move the seam between a list and its visual copy.
@@ -92,7 +77,7 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
     }
     function align(step = 0) {
       const current = position();
-      // While stepping across the seam, keep consecutive clicks on the same lap.
+      // Keep consecutive arrow presses on the same lap across the seam.
       const from = frame ? current + count * Math.round((destination - current) / count) : current;
       const base = frame ? destination : from;
       destination = step > 0 ? Math.floor(base + .001) + 1
@@ -122,50 +107,50 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
       if (!dragging && Math.abs(distance) < 5) return;
       if (!dragging) {
         dragging = true;
-        if (!paused) {
-          setPaused(true);
-          for (const other of tracks) if (other.motion !== motion) other.align();
-        }
+        clearTimeout(resumeTimer);
+        interacting = true;
+        updateMotion();
+        for (const other of tracks) if (other.motion !== motion) other.align();
         stop();
       }
       seek(position() + distance / stride);
       lastX = event.clientX;
     });
     track.addEventListener('lostpointercapture', () => {
-      if (dragging) align();
+      if (!dragging) return;
       dragging = false;
+      align();
+      resumeTimer = window.setTimeout(() => {
+        interacting = false;
+        updateMotion();
+      }, 3000);
     });
     return { motion, align, stop };
   });
 
-  function setPaused(value: boolean) {
-    paused = value;
-    toggle.setAttribute('aria-label', paused ? 'Play slides' : 'Pause slides');
-    toggle.toggleAttribute('data-paused', paused);
+  function updateMotion() {
+    const play = inView && !reduced.matches && !interacting && !carousel.matches(':focus-visible');
     for (const { motion, stop } of tracks) {
-      if (!paused) stop();
-      if (inView && !paused) motion.play();
-      else motion.pause();
+      if (play) {
+        stop();
+        motion.play();
+      } else motion.pause();
     }
   }
-  toggle.addEventListener('click', () => {
-    setPaused(!paused);
-    if (paused) tracks.forEach(track => track.align());
+  carousel.addEventListener('focus', updateMotion);
+  carousel.addEventListener('blur', updateMotion);
+  carousel.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    updateMotion();
+    tracks.forEach(track => track.align(event.key === 'ArrowLeft' ? -1 : 1));
   });
-  reduced.addEventListener('change', () => setPaused(reduced.matches));
-  for (const button of controls.querySelectorAll<HTMLButtonElement>('[data-step]')) {
-    button.addEventListener('click', () => {
-      setPaused(true);
-      tracks.forEach(track => track.align(Number(button.dataset.step)));
-    });
-  }
+  reduced.addEventListener('change', updateMotion);
   new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
-    setPaused(paused);
+    updateMotion();
   }).observe(carousel);
-  setPaused(paused);
   carousel.dataset.ready = '';
-  controls.hidden = false;
 </script>
 
 <style>
@@ -177,27 +162,6 @@ const rows = [cases.slice(0, perRow), cases.slice(perRow)];
   }
   .kl2 { text-wrap: balance }
   .khr1 { max-width: min(31vw, 360px) }
-  .case-bar, .controls:not([hidden]) { display: flex; align-items: center }
-  .case-bar { gap: 14px }
-  .controls { gap: 4px }
-  .controls button {
-    display: grid;
-    place-items: center;
-    width: var(--btn-height);
-    height: var(--btn-height);
-    border-radius: var(--r);
-    background: var(--bone2);
-    touch-action: manipulation;
-  }
-  .controls button:is(:hover,:focus-visible) { background: var(--or) }
-  .controls svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 1.6 }
-  .pause { stroke-width: 2.6 }
-  .play { fill: currentColor }
-  [data-paused] .pause, :not([data-paused]) > svg > .play { display: none }
-  @media (pointer: coarse) {
-    .controls button { width: 42px; height: 42px }
-    .case-bar { justify-content: space-between; gap: 4px }
-  }
 
   .carousel {
     --gap: clamp(10px, 1.4svh, 16px);
