@@ -1,4 +1,4 @@
-// Two rows, each cycling through all five research areas.
+// Append to this list to preserve the numbers on previously published cards.
 export const cases = [
   {
     image: 'spare-hearts', place: 'Orbit to Earth', title: 'Spare hearts',
@@ -250,5 +250,56 @@ export const cases = [
     image: 'born-in-orbit', place: 'Low Earth orbit', title: 'Born in orbit',
     alt: 'A nozzle builds a silver lattice beside a satellite’s blue solar panel.',
     text: 'How wide could a satellite spread its wings if a robot printed the frame after launch?',
+  },
+
+  {
+    image: 'living-machines', place: 'Low Earth orbit', title: 'Living machines',
+    alt: 'A blue jellyfish robot reveals red muscle fibers and a gold chip beneath its bell.',
+    text: 'Could a robot powered by living muscle swim through a floating drop of water in orbit?',
+  },
+  {
+    image: 'printed-muscles', place: 'Orbit to Earth', title: 'Printed muscles',
+    alt: 'Braided red and ivory muscle fibers stretch between two titanium fittings.',
+    text: 'How much could a bundle of artificial muscle printed in orbit lift back on Earth?',
+  },
+  {
+    image: 'second-skin', place: 'Orbit to Earth', title: 'Second skin',
+    alt: 'A translucent skin patch curls to reveal gold circuits beneath fingerprint ridges.',
+    text: 'Could a lab in orbit print living skin and touch sensors together, one layer at a time?',
+  },
+  {
+    image: 'bioelectronic-organs', place: 'Low Earth orbit', title: 'Bioelectronic organs',
+    alt: 'A gold sensor mesh connects to a chip on a dark red liver model.',
+    text: 'What if a liver printed in orbit could send an alert when its oxygen supply drops?',
+  },
+  {
+    image: 'living-prosthetics', place: 'Orbit to Earth', title: 'Living prosthetics',
+    alt: 'Red tendons run through an open metal wrist to the fingers of a white prosthetic hand.',
+    text: 'Could muscle grown in orbit help a prosthetic hand hold an egg without cracking it?',
+  },
+  {
+    image: 'microscopic-robots', place: 'Earth + Orbit', title: 'Microscopic robots',
+    alt: 'A miniature robot with a spiral metal tail floats beside red blood cells.',
+    text: 'Can a microrobot made in orbit swim upstream in a channel barely wider than a blood cell?',
+  },
+  {
+    image: 'atomic-factory', place: 'Low Earth orbit', title: 'The atomic factory',
+    alt: 'A pointed probe holds a copper-colored atom over a gap in a silver lattice.',
+    text: 'Could an autonomous lab repair a flaw in a crystal by moving a single atom into place?',
+  },
+  {
+    image: 'gravity-alloys', place: 'Low Earth orbit', title: 'Gravity-designed alloys',
+    alt: 'Copper and silver crystals branch across a floating sphere of metal.',
+    text: 'Cast the same alloy at three gravity levels. Which sample bends the most before it breaks?',
+  },
+  {
+    image: 'asteroid-factories', place: 'Deep space', title: 'Asteroid factories',
+    alt: 'A robotic arm builds a silver truss beside a glowing furnace on an asteroid.',
+    text: 'How much of a space station could a robotic foundry build from a single asteroid?',
+  },
+  {
+    image: 'printed-nervous-systems', place: 'Orbit to Earth', title: 'Printed nervous systems',
+    alt: 'An amber neuron branches across metal electrodes on a black chip.',
+    text: 'Could an orbital printer weave nerves and electrodes into a 3D circuit that feels a tap?',
   },
 ];
