@@ -394,7 +394,7 @@
 @media(max-width:760px){
   .k3prod [data-cover]>div{min-height:0}
   .k3prod #explore{margin-top:var(--sec-top);padding:0 var(--fr)}
-  .k3prod #explore .kpin.k3tour,.k3prod #explore .kpin.k3tour.has3d{height:auto;min-height:calc(100svh - var(--view-top) - var(--fr));border-radius:var(--r);padding:var(--cin)!important}
+  .k3prod #explore .kpin.k3tour,.k3prod #explore .kpin.k3tour.has3d{height:auto;min-height:calc(100svh - var(--view-top) - var(--fr));padding:var(--cin)!important}
   .k3prod [data-cover]>.ksec{padding:var(--sec-top) var(--edge) 0;box-shadow:none}
   .k3prod .k3pstatus{grid-template-columns:1fr;grid-template-rows:auto auto;row-gap:24px}
   .k3prod .k3pstatus .k3rh{padding-top:0}
