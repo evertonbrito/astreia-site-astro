@@ -1284,7 +1284,7 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
 #loop .stamp-orbit{letter-spacing:0}
 
 /* Section backgrounds expand from the sides with square corners throughout. */
-.khcard,.k3hero:not(.plain) .k3hcard,.kfoot,.klf.kline,.k3band,
+.k3hero:not(.plain) .k3hcard,.kfoot,.klf.kline,.k3band,
 :is(.khome,.k3prod) [data-cover]>div{
   --cut-inset:0px;
   border-radius:0;
@@ -1300,11 +1300,12 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
     100% 100%,var(--cut) 100%,0 calc(100% - var(--cut))
   )
 }
+.khcard{--cut:clamp(24px,3.125vw,48px)}
 .product,.kt2img,.kpreview,.k3person,.k3advc,.kpost,.kcdu{--cut:var(--card-cut)}
 .advisor,.k3terms>div,.k3alumni>li,.k3person figure,.k3advc figure,.kpimg2,.workspace{--cut:16px}
 .advisor-photo,.ktip,.mission-stamp,.bk-toast{--cut:12px}
 :is(
-  .ktip,.mission-stamp,.step-dot,
+  .khcard,.ktip,.mission-stamp,.step-dot,
   #products .product,.demo-slot .workspace,.kt2img,.advisor,.advisor-photo,.knxs .kcdu,
   .kpreview,.k3person,.k3advc,.k3person figure,.k3advc figure,.k3terms>div,.k3alumni>li,
   .kpost,.kpimg2,.bk-toast
