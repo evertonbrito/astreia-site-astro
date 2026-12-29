@@ -67,7 +67,9 @@
   /* Lista de partes do Thor/Tessera: itens não selecionados legíveis */
   html.mprev .kx3-list button{color:rgba(11,13,12,.62);padding-block:13px}
   html.mprev .kx3-list .brk{color:inherit}
-  html.mprev .k3prod .kx3-mode button{color:rgba(11,13,12,.62)}
+  /* Lista de partes rolando de lado: as pontas somem suave em vez de cortar letra */
+  html.mprev .k3prod .kx3-list{-webkit-mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 20px),transparent);scroll-padding-inline:20px}
+  html.mprev .k3prod .kx3-mode button:not([aria-pressed="true"]){color:rgba(11,13,12,.66)}
   /* Contact */
   html.mprev .contact-intro a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--or);text-underline-offset:3px}
   html.mprev .contact-field :is(input,textarea)::placeholder,
