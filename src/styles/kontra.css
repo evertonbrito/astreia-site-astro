@@ -1328,3 +1328,11 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
 .kx3-mode{border-radius:var(--r)}
 .kfoot .ftmeta .fsoc a{width:var(--btn-height);height:var(--btn-height);border-radius:var(--r)}
 .kfoot .ftmeta .fsoc svg{width:var(--btn-icon);height:var(--btn-icon);padding:5px}
+
+/* Phones: the Parallax story and The Team are two blocks with the same 64px step as every
+   other section, not one strip glued at the seam. */
+@media(max-width:760px){
+  .khome #team[data-cover]{padding-top:var(--sec-top)}
+  .khome #team>.kt2{border-radius:var(--r)}
+  .khome #parallax>.kdark{border-bottom-left-radius:var(--r);border-bottom-right-radius:var(--r)}
+}
