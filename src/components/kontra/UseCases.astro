@@ -103,10 +103,8 @@ const rows = [sequence.slice(0, perRow), sequence.slice(perRow)]
     return { motion, align, stop };
   });
 
-  // Prévia mobile (?mobile=novo): no celular o carrossel anda só com o dedo.
-  const swipeOnly = document.documentElement.classList.contains('mprev') && matchMedia('(max-width: 760px)').matches;
   function updateMotion() {
-    const play = inView && !swipeOnly && !reduced.matches && !carousel.matches(':focus-visible');
+    const play = inView && !reduced.matches && !carousel.matches(':focus-visible');
     for (const { motion, stop } of tracks) {
       if (play) {
         stop();

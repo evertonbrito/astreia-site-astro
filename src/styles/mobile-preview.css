@@ -114,13 +114,6 @@
   html.mprev #mission .kproof dd{grid-column:2}
 
   /* ---------- Movimento ---------- */
-  /* Use Cases: anda só com o dedo */
-  html.mprev #use-cases .carousel{touch-action:pan-x pan-y pinch-zoom;user-select:auto;margin-inline:calc(-1 * var(--mp-bleed,24px));overflow:visible}
-  html.mprev #use-cases .track{width:auto;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:24px;padding-inline:24px;scrollbar-width:none;transform:none!important;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch}
-  html.mprev #use-cases .track::-webkit-scrollbar{display:none}
-  html.mprev #use-cases .track>ol[aria-hidden]{display:none}
-  html.mprev #use-cases .track>ol{padding-right:24px}
-  html.mprev #use-cases .track li{scroll-snap-align:start}
   /* Animações infinitas param quando a seção sai da tela */
   html.mprev .mp-off *,html.mprev .mp-off *::before,html.mprev .mp-off *::after{animation-play-state:paused!important}
 }
@@ -145,11 +138,11 @@
 /* Celular: blocos de tela cheia com altura fixa. Com 100dvh a altura muda quando a
    barra do navegador some ao descer, o site recalcula as travas e a seção pula. */
 @media (pointer:coarse){
-  /* Fundo sempre do tamanho da tela cheia (100lvh, barra escondida): a altura não muda
-     e não sobra faixa vazia. O texto sobe o tamanho da barra, então continua visível
-     quando ela aparece. */
-  html.mprev #parallax#parallax [data-animated]{height:100lvh;min-height:100lvh}
-  html.mprev #parallax#parallax [data-animated] .story-frame{padding-bottom:calc(max(3.6svh, 20px, env(safe-area-inset-bottom)) + 100lvh - 100svh)}
+  /* Story do Parallax: o card fica na altura da tela com a barra visível (100svh), que
+     sempre cabe, então a trava funciona do começo ao fim. Quando a barra some ao descer,
+     a faixa que sobra embaixo é pintada de preto enquanto a story está travada. */
+  html.mprev #parallax#parallax [data-animated]{height:100svh}
+  html.mprev #parallax.mp-pinned::after{content:"";position:absolute;left:0;right:0;top:100%;height:calc(100lvh - 100svh + 2px);background:#000;pointer-events:none}
 }
 @media (pointer:coarse) and (min-width:761px){
   html.mprev .k3prod [data-cover]>div{min-height:100lvh}
