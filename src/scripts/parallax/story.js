@@ -1,4 +1,4 @@
-import { ScrollTrigger, RM, $, $$, MPREV } from '../motion.js';
+import { ScrollTrigger, RM, $, $$ } from '../motion.js';
 import { renderStory } from './drawing.js';
 import { ramp } from './geometry.js';
 
@@ -165,7 +165,7 @@ export function initParallaxStory(watchCard) {
     if (!pin) return;
     trigger = ScrollTrigger.create({
       ...pin,
-      end: () => '+=' + Math.round(figures.length * card.clientHeight * (MPREV ? 0.35 : card.clientWidth < 760 ? 0.7 : 0.98)),
+      end: () => '+=' + Math.round(figures.length * card.clientHeight * (card.clientWidth < 760 ? 0.7 : 0.98)),
       onUpdate: request,
       onRefresh: (self) => {
         pin.onRefresh(self);

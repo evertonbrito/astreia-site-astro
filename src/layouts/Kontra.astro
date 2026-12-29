@@ -68,6 +68,8 @@ const { title, description, loader = true } = Astro.props;
         sessionStorage.setItem('mprev', u.searchParams.get('mobile'));
         location.replace(u);
       });
+      const near = () => b.classList.toggle('away', scrollY > 120);
+      near(); addEventListener('scroll', near, { passive: true });
       if (mp !== 'novo' || !matchMedia('(max-width: 760px)').matches) return;
       const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('mp-off', !e.isIntersecting)), { rootMargin: '100px 0px' });
       document.querySelectorAll('main > section').forEach(s => io.observe(s));
