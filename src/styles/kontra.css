@@ -1299,6 +1299,7 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
   )
 }
 .khcard,.k3hero:not(.plain) .k3hcard,.kfoot,:is(.khome,.k3prod) [data-cover]>div{--cut:var(--panel-cut)}
+#team>.kt2{--cut:0px}
 /* Leave room for the corner marks on the countdown and the footer credits. */
 @media(max-width:760px){
   .khome [data-cover]>.ksec{--cut:calc(var(--cin) - 1px)}
