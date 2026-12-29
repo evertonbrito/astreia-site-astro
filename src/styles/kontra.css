@@ -1334,8 +1334,7 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
 
 /* WebKit rounds fractional positions differently for borders and clipping.
    Extend the four straight edges by 1px, keeping both diagonals in place. */
-:where(.mission-stamp,.step-dot,.kbtn.outline,.kfoot .fsoc a,#data .layer-controls button,
-       .kx3-mode,.contact-field :is(input,textarea,select,.dd-btn)){
+:where(.mission-stamp,.step-dot,.kbtn.outline,.kfoot .fsoc a,#data .layer-controls button,.kx3-mode){
   --edge-cut:calc(var(--cut) + 1px);
   --corner-cut:polygon(
     -1px -1px,calc(100% - var(--edge-cut)) -1px,

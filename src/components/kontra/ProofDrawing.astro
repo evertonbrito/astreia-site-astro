@@ -96,14 +96,18 @@ const hexagon = (radius: number) => {
   }
   @media (prefers-reduced-motion: no-preference) {
     .proof-drawing.waiting { visibility: hidden }
+    .drawing { --draw-scale: 1.2 }
     .drawing [pathLength] {
       stroke-dasharray: 1.01;
-      animation: trace var(--time) cubic-bezier(.36, .05, .35, 1) calc(var(--start) + var(--lead, 0ms)) backwards;
+      animation: trace calc(var(--time) * var(--draw-scale)) cubic-bezier(.36, .05, .35, 1) backwards;
     }
     .drawing .mark {
       transform-box: fill-box;
       transform-origin: center;
-      animation: mark 300ms var(--ease) calc(var(--start) + var(--lead, 0ms)) backwards;
+      animation: mark calc(300ms * var(--draw-scale)) var(--ease) backwards;
+    }
+    .drawing :is([pathLength], .mark) {
+      animation-delay: calc((var(--start) + var(--lead, 0ms)) * var(--draw-scale));
     }
     @keyframes trace { from { stroke-dashoffset: 1.01 } }
     @keyframes mark { from { opacity: 0; transform: scale(.25) } }

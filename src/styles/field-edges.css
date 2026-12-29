@@ -1,0 +1,50 @@
+/* The second grid row tracks the control, including a resized textarea.
+   Keep menus outside the clipped shapes and the whole input clickable. */
+:is(.contact-field,.ip-f) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:8px;
+  min-width:0;
+  --field-cut:clamp(7px,2vw,9px);
+  --field-shape:0 0,calc(100% - var(--field-cut)) 0,100% var(--field-cut),
+    100% 100%,var(--field-cut) 100%,0 calc(100% - var(--field-cut)),0 0;
+}
+:is(.contact-field,.ip-f)>:last-child { grid-area:2/1;min-width:0 }
+:is(.contact-field,.ip-f) :is(input,textarea,select,.dd-btn) {
+  clip-path:polygon(var(--field-shape));
+  outline:none;
+}
+
+/* Two hollow outlines share the same 45° edges. For an inset of t,
+   the diagonal meets the inset side at cut + (sqrt(2) - 1) * t. */
+:is(.contact-field,.ip-f)::before,
+:is(.contact-field,.ip-f)::after {
+  content:"";
+  grid-area:2/1;
+  z-index:1;
+  pointer-events:none;
+  --t:1px;
+  --end:calc(100% - var(--t));
+  --join:calc(var(--field-cut) + .414214 * var(--t));
+  background:var(--field-edge,transparent);
+  clip-path:polygon(evenodd,var(--field-shape),
+    var(--t) var(--t),calc(100% - var(--join)) var(--t),var(--end) var(--join),
+    var(--end) var(--end),var(--join) var(--end),var(--t) calc(100% - var(--join)),
+    var(--t) var(--t));
+}
+:is(.contact-field,.ip-f)::after {
+  --t:4px;
+  background:var(--field-halo,transparent);
+}
+:is(.contact-field,.ip-f):focus-within {
+  --field-edge:var(--ip-acc,var(--or-ink));
+  --field-halo:#ff6a001a;
+}
+@media (prefers-reduced-motion:no-preference) {
+  :is(.contact-field,.ip-f)::before,
+  :is(.contact-field,.ip-f)::after { transition:background-color .14s ease-out }
+}
+@media (forced-colors:active) {
+  :is(.contact-field,.ip-f)::before { forced-color-adjust:none;background:CanvasText }
+  :is(.contact-field,.ip-f):focus-within::after { forced-color-adjust:none;background:Highlight }
+}

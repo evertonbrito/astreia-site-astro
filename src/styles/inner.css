@@ -1,3 +1,5 @@
+@import './field-edges.css';
+
 /* Inner pages · shared layout; each version sets its own tokens (colour, type, edge, buttons). */
 .ip-v2{--ip-bg:#000;--ip-fg:#F1F1EC;--ip-mut:rgba(241,241,236,.62);--ip-dim:rgba(241,241,236,.36);--ip-line:rgba(241,241,236,.14);--ip-card:#0B0D0C;--ip-acc:#E5602A;
   --ip-d:var(--disp);--ip-t:var(--text);--ip-m:var(--mono);--ip-r:14px;--ip-r2:10px;--ip-edge:clamp(24px,3vw,44px);--ip-max:1600px;--ip-stretch:normal}
@@ -112,15 +114,14 @@
 .ip-form{display:grid;gap:18px;align-content:start;padding:clamp(22px,2.6vw,40px);border:1px solid var(--ip-line);border-radius:var(--ip-r);background:var(--ip-card)}
 .ip-branch{display:grid;gap:18px}
 .ip-branch[hidden],.ip-msg[hidden]{display:none}
-.ip-f{display:flex;flex-direction:column;gap:8px}
 .ip-f>span:first-child{font:400 11px/1 var(--ip-m);letter-spacing:.12em;text-transform:uppercase;color:var(--ip-mut)}
-.ip-f input,.ip-f select,.ip-f textarea{width:100%;padding:14px 0;border:0;border-bottom:1px solid var(--ip-line);border-radius:0;background:none;color:var(--ip-fg);font:300 17px/1.3 var(--ip-t);outline:none;transition:border-color .3s;-webkit-appearance:none;appearance:none}
+.ip-f input,.ip-f select,.ip-f textarea{width:100%;padding:14px 12px;border:0;border-bottom:1px solid var(--ip-line);border-radius:0;background:none;color:var(--ip-fg);font:300 17px/1.3 var(--ip-t);-webkit-appearance:none;appearance:none}
+.ip-f select{padding-right:32px}
 .ip-f textarea{resize:vertical;min-height:120px}
 .ip-f input::placeholder,.ip-f textarea::placeholder{color:var(--ip-dim)}
-.ip-f input:focus,.ip-f select:focus,.ip-f textarea:focus{border-color:var(--ip-acc)}
 .ip-f select option{color:#0B0D0C}
 .ip-sel{position:relative;display:block}
-.ip-sel::after{content:"";position:absolute;right:4px;top:50%;width:7px;height:7px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:translateY(-70%) rotate(45deg);pointer-events:none;opacity:.6}
+.ip-sel::after{content:"";position:absolute;right:12px;top:50%;width:7px;height:7px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:translateY(-70%) rotate(45deg);pointer-events:none;opacity:.6}
 .ip-submit{justify-self:start;margin-top:10px;border:0;cursor:pointer}
 
 /* product pages */
