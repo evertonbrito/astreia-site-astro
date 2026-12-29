@@ -84,15 +84,15 @@ const hexagon = (radius: number) => {
 <style>
   .proof-drawing {
     display: block;
-    width: clamp(146px, min(15vw, 21svh), 210px);
+    width: clamp(126px, min(13vw, 18svh), 180px);
     max-width: 100%;
     height: auto;
-    margin: clamp(8px, 1.6vw, 24px) auto clamp(20px, 2.5vw, 40px);
-    stroke-width: 1.1;
+    margin: clamp(6px, 1.1vw, 16px) auto clamp(16px, 1.9vw, 30px);
+    stroke-width: 1.25;
   }
   .mark { fill: var(--or); stroke: none }
   @media (max-width: 900px) {
-    .proof-drawing { width: clamp(108px, 31vw, 165px); margin-block: 6px 16px; stroke-width: 1.35 }
+    .proof-drawing { width: clamp(94px, 27vw, 142px); margin-block: 4px 12px; stroke-width: 1.5 }
   }
   @media (prefers-reduced-motion: no-preference) {
     .proof-drawing.waiting { visibility: hidden }
