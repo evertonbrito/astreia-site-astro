@@ -1,0 +1,1 @@
+import{o}from"./page.Dlm8uNIv.js";o(()=>{for(const e of document.querySelectorAll("main.khome #products .product")){e.addEventListener("pointerdown",r=>{r.pointerType==="touch"&&e.setAttribute("data-pressed","")});const t=()=>e.removeAttribute("data-pressed");e.addEventListener("pointerup",t),e.addEventListener("pointercancel",t)}});
