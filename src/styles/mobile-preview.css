@@ -140,14 +140,17 @@
   html.mprev .knav{column-gap:8px}
 }
 
-/* Celular: blocos de tela cheia presos à altura menor da tela (100svh).
-   Com 100dvh a altura muda quando a barra do navegador some ao descer,
-   o site recalcula as travas no meio do movimento e a seção pula. */
+/* Celular: blocos de tela cheia com altura fixa. Com 100dvh a altura muda quando a
+   barra do navegador some ao descer, o site recalcula as travas e a seção pula. */
 @media (pointer:coarse){
-  html.mprev #parallax#parallax [data-animated]{height:100svh}
+  /* Fundo sempre do tamanho da tela cheia (100lvh, barra escondida): a altura não muda
+     e não sobra faixa vazia. O texto sobe o tamanho da barra, então continua visível
+     quando ela aparece. */
+  html.mprev #parallax#parallax [data-animated]{height:100lvh;min-height:100lvh}
+  html.mprev #parallax#parallax [data-animated] .story-frame{padding-bottom:calc(max(3.6svh, 20px, env(safe-area-inset-bottom)) + 100lvh - 100svh)}
 }
 @media (pointer:coarse) and (min-width:761px){
-  html.mprev .k3prod [data-cover]>div{min-height:100svh}
-  html.mprev .k3prod #explore#explore .kpin.k3tour{height:100svh}
-  html.mprev .k3prod #book#book .kcta{min-height:100svh}
+  html.mprev .k3prod [data-cover]>div{min-height:100lvh}
+  html.mprev .k3prod #explore#explore .kpin.k3tour{height:100lvh;padding-bottom:calc(var(--fr) + 100lvh - 100svh)!important}
+  html.mprev .k3prod #book#book .kcta{min-height:100lvh;padding-bottom:calc(100lvh - 100svh)}
 }
