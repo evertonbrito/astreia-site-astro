@@ -95,6 +95,11 @@
   html.mprev main.k3 :is(.k3person,.k3advc) a,
   html.mprev .contact-intro a{display:inline-block;padding-block:12px;margin-block:-10px}
 
+  /* Seções de ponta a ponta, como no computador: a moldura clara fica só no hero e no footer */
+  html.mprev .khome section[data-cover]{padding-left:0;padding-right:0}
+  /* Story e Team são duas seções pretas seguidas: sem faixa clara entre elas, como no computador */
+  html.mprev .khome #team{padding-top:0}
+
   /* ---------- Espaço entre seções (64) ---------- */
   html.mprev .khome .kback{padding-top:44px}
   html.mprev .khome #mission{padding-top:46px}
