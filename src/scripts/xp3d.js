@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { gsap, ScrollTrigger, $, $$, RM, lenis } from './motion.js';
+import { gsap, ScrollTrigger, $, $$, RM, lenis, MPREV } from './motion.js';
 
 const root = $('[data-kx3]');
 if (root) init(root);
@@ -140,7 +140,7 @@ function init(root) {
     /* a full-screen sheet pins its section, as the home does, so the next sheet's cover can move the panel itself */
     const sheet = panel.parentElement.matches('[data-cover]') ? panel.parentElement : null;
     st = ScrollTrigger.create({ trigger: sheet || panel, pin: sheet || true, pinSpacing: true, anticipatePin: 1, refreshPriority: 3,
-      start: () => sheet && innerWidth > 760 ? 'top top' : 'top ' + top() + 'px', end: () => '+=' + Math.round(innerHeight * .75 * steps),
+      start: () => sheet && innerWidth > 760 ? 'top top' : 'top ' + top() + 'px', end: () => '+=' + Math.round(innerHeight * (MPREV ? .45 : .75) * steps),
       onUpdate: x => onProg(x.progress) });
     ScrollTrigger.sort(); ScrollTrigger.refresh();
     setStep(-1);

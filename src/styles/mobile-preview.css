@@ -1,0 +1,130 @@
+/*
+  Prévia do sistema mobile (29/12).
+  Só vale com ?mobile=novo na URL (classe html.mprev) e em telas até 760px.
+  Sem o parâmetro, o site fica exatamente como está. ?mobile=atual desliga.
+
+  Escala de texto: 48 / 32 / 24 / 20 / 16 / 15 / 12 (mínimo 12)
+  Espaço (grade de 8): margem 24 · entre seções 64 · blocos 40 · título→texto 16 · texto→botão 32 · cards 16
+  Toque: 44px · Contraste: 4,5:1 em todo texto normal
+*/
+@media (max-width:760px){
+  html.mprev{
+    --btn-height:44px;
+    --nav-h:64px;
+    --mut:rgba(11,13,12,.66);
+  }
+
+  /* ---------- Texto: títulos ---------- */
+  html.mprev .khero .khtitle,
+  html.mprev .k3hero .k3title.huge{font-size:48px!important;line-height:.98}
+  html.mprev #mission .kxl{font-size:48px!important;line-height:1}
+  html.mprev :is(#use-cases,#products,#data) .kl2,
+  html.mprev #explore .kl2,
+  html.mprev #team .kt2h .kl2,
+  html.mprev main.k3 .khead .kl2,
+  html.mprev #status .k3h2{font-size:32px!important;line-height:1.1}
+  html.mprev :is(#join,#book) .kcxl{font-size:40px!important;line-height:1.04}
+  html.mprev .k3hero .k3title.nc,
+  html.mprev .contact-intro h1{font-size:40px!important;line-height:1.04}
+  html.mprev main.k3 .k3rh .k3h2{font-size:24px!important;line-height:1.2}
+
+  /* títulos de card */
+  html.mprev #products .caption h3 a,
+  html.mprev #data .layer-title,
+  html.mprev main.k3 :is(.k3person,.k3advc) .k3pt h3,
+  html.mprev #explore .kx3-info h3{font-size:24px!important;line-height:1.15}
+  html.mprev #use-cases .caption h3,
+  html.mprev #team .advisor figcaption h3{font-size:20px!important;line-height:1.2}
+
+  /* ---------- Texto: corrido e apoio ---------- */
+  html.mprev :is(#use-cases,#products) .caption p,
+  html.mprev #team figcaption p,
+  html.mprev #parallax figcaption,
+  html.mprev #mission .kproof dd{font-size:15px!important;line-height:1.5!important}
+  /* frase laranja da Mission em 24px: texto grande, contraste de 3:1 passa */
+  html.mprev #mission .kintro .kbig{font-size:24px!important;line-height:1.3!important}
+
+  /* ---------- Texto: rótulos (mínimo 12) ---------- */
+  html.mprev .kbtn,
+  html.mprev .brk,
+  html.mprev #use-cases .meta :is(.number,.brk),
+  html.mprev #products .product .number,
+  html.mprev #loop .step-label,
+  html.mprev #loop .mission-stamp :is(div,small),
+  html.mprev #next :is(.knx-year,.knx-flights li>div,.knx-flights time,.kcdu>span),
+  html.mprev main.k3 .k3alumni .brk,
+  html.mprev .contact-field>span,
+  html.mprev .k3bar span,
+  html.mprev .kfoot .kfbot span,
+  html.mprev .ktip header :is(small,b){font-size:12px!important}
+  html.mprev .kbtn{letter-spacing:.05em}
+
+  /* Botões das chamadas: mesma largura, um embaixo do outro */
+  html.mprev .kcta .kbtns{flex-direction:column;align-items:center;gap:12px;margin-top:32px}
+  html.mprev .kcta .kbtns .kbtn{width:248px;justify-content:space-between}
+
+  /* ---------- Contraste ---------- */
+  /* Botão laranja: texto preto (5,6:1) no lugar do branco (3,5:1) */
+  html.mprev .kbtn.acc{color:var(--ink)}
+  html.mprev .kbtn.acc .flight-arrow{background:var(--ink);color:var(--or)}
+  /* Lista de partes do Thor/Tessera: itens não selecionados legíveis */
+  html.mprev .kx3-list button{color:rgba(11,13,12,.62);padding-block:13px}
+  html.mprev .kx3-list .brk{color:inherit}
+  html.mprev .k3prod .kx3-mode button{color:rgba(11,13,12,.62)}
+  /* Contact */
+  html.mprev .contact-intro a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--or);text-underline-offset:3px}
+  html.mprev .contact-field :is(input,textarea)::placeholder,
+  html.mprev .contact-field .ph .dd-val{color:rgba(11,13,12,.62)}
+
+  /* ---------- Toque (44px) ---------- */
+  html.mprev .kfoot .ftmeta .fsoc a{width:44px;height:44px}
+  html.mprev #data .layer-controls button{width:44px;height:44px}
+  html.mprev #data .fields button{min-height:44px}
+  html.mprev .k3prod .kx3-mode button{height:44px}
+  html.mprev #products .caption h3 a{display:inline-block;padding-block:8px;margin-block:-8px}
+  html.mprev main.k3 :is(.k3person,.k3advc) a,
+  html.mprev .contact-intro a{display:inline-block;padding-block:12px;margin-block:-10px}
+
+  /* ---------- Espaço entre seções (64) ---------- */
+  html.mprev .khome .kback{padding-top:44px}
+  html.mprev .khome #mission{padding-top:46px}
+  html.mprev .khome #next{padding-top:48px}
+  html.mprev .khome #next>.ksec{min-height:0!important;padding-bottom:0}
+  html.mprev main.k3 #leadership{padding-bottom:0}
+  html.mprev main.k3 #leadership>*:last-child{margin-bottom:0}
+  /* "Book a flight" com a altura do conteúdo */
+  html.mprev .k3prod #book>.ksec{min-height:0!important;padding-block:96px 64px!important;justify-content:flex-start}
+
+  /* Mission: uma coluna, desenho ao lado do texto */
+  html.mprev #mission .kproof{grid-template-columns:1fr;row-gap:0}
+  html.mprev #mission .kproof div{display:grid;grid-template-columns:88px 1fr;grid-template-rows:auto 1fr;column-gap:16px;row-gap:6px;align-content:start;padding:20px 0!important;border-left:0!important;border-bottom:1px solid var(--line)}
+  html.mprev #mission .kproof dt{display:contents}
+  html.mprev #mission .kproof .proof-drawing{grid-column:1;grid-row:1/3;translate:none!important;width:88px!important;height:88px;margin:0!important;align-self:start}
+  html.mprev #mission .kproof dd{grid-column:2}
+
+  /* ---------- Movimento ---------- */
+  /* Menu fixo no celular: não some ao rolar */
+  html.mprev .knav.offscreen{transform:none;pointer-events:auto}
+  /* Use Cases: anda só com o dedo */
+  html.mprev #use-cases .track{overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:24px;padding-inline:24px;scrollbar-width:none;transform:none!important}
+  html.mprev #use-cases .track::-webkit-scrollbar{display:none}
+  html.mprev #use-cases .track>ol[aria-hidden]{display:none}
+  html.mprev #use-cases .track li{scroll-snap-align:start}
+  /* Animações infinitas param quando a seção sai da tela */
+  html.mprev .mp-off *,html.mprev .mp-off *::before,html.mprev .mp-off *::after{animation-play-state:paused!important}
+}
+
+/* Botão de comparação (só aparece para quem abriu com ?mobile=) */
+.mp-toggle{display:none}
+@media (max-width:760px){
+  html[data-mp] .mp-toggle{
+    display:flex;align-items:center;gap:8px;position:fixed;z-index:200;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));
+    height:44px;padding:0 16px;border-radius:22px;background:#0B0D0C;color:#F1F1EC;
+    font:400 12px/1 var(--hero-font,monospace);letter-spacing:.05em;text-transform:uppercase;box-shadow:0 4px 16px #0004
+  }
+  html[data-mp] .mp-toggle b{color:#E5602A;font-weight:400}
+}
+@media (max-width:359px){
+  html.mprev .knav .kbtn{padding-left:9px;gap:6px;letter-spacing:.03em}
+  html.mprev .knav{column-gap:8px}
+}

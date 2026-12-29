@@ -3,6 +3,7 @@ import Preloader from '../components/Preloader.astro';
 import '../styles/kontra.css';
 import '../styles/cut-buttons.css';
 import '../styles/navigation.css';
+import '../styles/mobile-preview.css';
 interface Props { title: string; description: string; loader?: boolean }
 const { title, description, loader = true } = Astro.props;
 ---
@@ -12,6 +13,16 @@ const { title, description, loader = true } = Astro.props;
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <style is:inline>html { background: #F1F1EC }</style>
+  <script is:inline>
+    // Prévia do sistema mobile: ?mobile=novo liga, ?mobile=atual desliga (vale para a sessão).
+    try {
+      const q = new URLSearchParams(location.search).get('mobile');
+      if (q === 'novo' || q === 'atual') sessionStorage.setItem('mprev', q);
+      const mp = sessionStorage.getItem('mprev');
+      if (mp) document.documentElement.dataset.mp = mp;
+      if (mp === 'novo') document.documentElement.classList.add('mprev');
+    } catch (e) {}
+  </script>
   <script is:inline>
     // Decide before the first paint, including when returning to the home page.
     if (document.referrer.startsWith(location.origin + '/v3') ||
@@ -43,5 +54,24 @@ const { title, description, loader = true } = Astro.props;
 <body>
   {loader && <Preloader />}
   <slot />
+  <button class="mp-toggle" type="button" hidden aria-label="Trocar versão do celular"></button>
+  <script is:inline>
+    (() => {
+      const root = document.documentElement, mp = root.dataset.mp;
+      if (!mp) return;
+      const b = document.querySelector('.mp-toggle');
+      b.hidden = false;
+      b.innerHTML = mp === 'novo' ? 'Versão <b>nova</b> · ver atual' : 'Versão atual · ver <b>nova</b>';
+      b.addEventListener('click', () => {
+        const u = new URL(location.href);
+        u.searchParams.set('mobile', mp === 'novo' ? 'atual' : 'novo');
+        sessionStorage.setItem('mprev', u.searchParams.get('mobile'));
+        location.replace(u);
+      });
+      if (mp !== 'novo' || !matchMedia('(max-width: 760px)').matches) return;
+      const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('mp-off', !e.isIntersecting)), { rootMargin: '100px 0px' });
+      document.querySelectorAll('main > section').forEach(s => io.observe(s));
+    })();
+  </script>
 </body>
 </html>

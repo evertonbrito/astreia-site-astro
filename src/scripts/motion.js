@@ -13,6 +13,8 @@ export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const PHONE = matchMedia('(max-width: 760px)').matches;
+// Prévia do sistema mobile (?mobile=novo).
+export const MPREV = PHONE && document.documentElement.classList.contains('mprev');
 // Touch browsers resize the viewport while their address bar slides in and out. Layout
 // decisions use the small viewport (100svh), which stays put, so nothing re-pins mid-scroll.
 const TOUCH = matchMedia('(pointer: coarse)').matches;
@@ -282,9 +284,9 @@ function reveal(el) {
       toggleActions: frame || el.closest('[data-k3tour], .k3rh') ? 'play none none reverse' : 'play reverse play reverse',
     },
   });
-  tl.fromTo(items, { opacity: 0, y: heading ? 36 : 18, filter: picture ? 'blur(5px)' : 'blur(8px)' },
-    { opacity: 1, y: 0, filter: 'blur(0px)', duration: heading || picture ? .84 : .65,
-      stagger: .06, clearProps: 'transform,filter,opacity' });
+  tl.fromTo(items, { opacity: 0, y: MPREV ? (heading ? 16 : 10) : heading ? 36 : 18, filter: MPREV ? 'blur(4px)' : picture ? 'blur(5px)' : 'blur(8px)' },
+    { opacity: 1, y: 0, filter: 'blur(0px)', duration: MPREV ? (heading || picture ? .45 : .35) : heading || picture ? .84 : .65,
+      stagger: MPREV ? .04 : .06, clearProps: 'transform,filter,opacity' });
   if (el.matches('.data-sheet')) {
     tl.from($$('.data-stack .tessera', el),
       { y: -18, opacity: 0, duration: .72, clearProps: 'opacity,transform' }, .25);
