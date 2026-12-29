@@ -1,4 +1,4 @@
-import { ScrollTrigger, RM, MPREV, $, $$ } from '../motion.js';
+import { ScrollTrigger, RM, $, $$ } from '../motion.js';
 import { renderStory } from './drawing.js';
 import { ramp } from './geometry.js';
 
@@ -177,8 +177,6 @@ export function initParallaxStory(watchCard, signal) {
       ...pin,
       end: () => '+=' + Math.round(figures.length * card.clientHeight * (card.clientWidth < 760 ? 0.7 : 0.98)),
       onUpdate: request,
-      // Prévia mobile: marca a seção enquanto está travada (faixa preta sob a barra do navegador).
-      ...(MPREV && { toggleClass: { targets: section, className: 'mp-pinned' } }),
       onRefresh: (self) => {
         pin.onRefresh(self);
         request();

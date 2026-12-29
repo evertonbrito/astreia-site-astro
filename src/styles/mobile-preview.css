@@ -146,11 +146,13 @@
 /* Celular: blocos de tela cheia com altura fixa. Com 100dvh a altura muda quando a
    barra do navegador some ao descer, o site recalcula as travas e a seção pula. */
 @media (pointer:coarse){
-  /* Story do Parallax: o card fica na altura da tela com a barra visível (100svh), que
-     sempre cabe, então a trava funciona do começo ao fim. Quando a barra some ao descer,
-     a faixa que sobra embaixo é pintada de preto enquanto a story está travada. */
+  /* Seções que travam (loop, Meet Parallax, story, Explore): o bloco fica na altura da
+     tela com a barra visível (100svh), que sempre cabe, então a trava não se desfaz.
+     Quando a barra some ao descer, a faixa que sobra embaixo é pintada com a cor da
+     própria seção enquanto ela está travada (o GSAP fixa a seção com position: fixed). */
   html.mprev #parallax#parallax [data-animated]{height:100svh}
-  html.mprev #parallax.mp-pinned::after{content:"";position:absolute;left:0;right:0;top:100%;height:calc(100lvh - 100svh + 2px);background:#000;pointer-events:none}
+  html.mprev main section[style*="position: fixed"]::after{content:"";position:absolute;left:0;right:0;top:100%;height:calc(100lvh - 100svh + 2px);background:var(--mp-fill,var(--bone));pointer-events:none}
+  html.mprev #loop,html.mprev #parallax{--mp-fill:#000}
 }
 @media (pointer:coarse) and (min-width:761px){
   html.mprev .k3prod [data-cover]>div{min-height:100lvh}
