@@ -1,0 +1,111 @@
+---
+interface Props { field: 'Pharma' | 'Biotech' | 'Electronics' | 'Optics' }
+const { field } = Astro.props;
+
+// All four plates use the same scale. Trace times are in milliseconds.
+const trace = (start: number, time: number) => ({
+  pathLength: 1, style: `--start:${start}ms;--time:${time}ms`,
+});
+const six = [0, 1, 2, 3, 4, 5];
+const hexagon = (radius: number) => {
+  const x = (radius * Math.sqrt(3) / 2).toFixed(2);
+  const y = radius / 2;
+  return `M0 -${radius} L${x} -${y} V${y} L0 ${radius} L-${x} ${y} V-${y} Z`;
+};
+---
+<svg class="proof-drawing" viewBox="-90 -90 180 180" fill="none" stroke="var(--ink)"
+  stroke-linejoin="round" aria-hidden="true" focusable="false">
+  {field === 'Pharma' && (
+    <>
+      {[29, 54, 79].map((r, i) => (
+        <path d={hexagon(r)} {...trace(i * 245, 520 + i * 125)} />
+      ))}
+      {six.map(i => (
+        <g transform={`rotate(${i * 60})`}>
+          <path d="M0 -29V-79" {...trace(120 + i * 75, 470)} />
+          <circle class="mark" cy="-79" r="3.7" style={`--start:${760 + i * 100}ms`} />
+        </g>
+      ))}
+    </>
+  )}
+
+  {field === 'Biotech' && (
+    <>
+      <circle r="17.5" {...trace(0, 440)} />
+      {six.map(i => (
+        <g transform={`rotate(${i * 60})`}>
+          <circle cx="31" r="17.5" {...trace(95 + i * 50, 470)} />
+          <circle cx="31" r="4.2" {...trace(340 + i * 50, 240)} />
+        </g>
+      ))}
+      {Array.from({ length: 12 }, (_, i) => (
+        <circle transform={`rotate(${i * 30})`} cy="-62" r="12.5" {...trace(395 + i * 43, 370)} />
+      ))}
+      <!-- Reveal the perimeter without changing the spacing of its dashes. -->
+      <mask id="proof-perimeter" maskUnits="userSpaceOnUse" x="-90" y="-90" width="180" height="180">
+        <circle r="81" transform="rotate(-90)" stroke="white" stroke-width="4" {...trace(530, 860)} />
+      </mask>
+      <circle r="81" stroke-dasharray="2.5 4.98" mask="url(#proof-perimeter)" />
+      <circle class="mark" r="4.2" style="--start:1120ms" />
+    </>
+  )}
+
+  {field === 'Electronics' && (
+    <g transform="rotate(30)">
+      <circle r="81" transform="rotate(-120)" {...trace(0, 860)} />
+      {[0, 90].map((angle, pass) => (
+        <g transform={`rotate(${angle})`}>
+          {Array.from({ length: 11 }, (_, i) => {
+            // Leave a narrow uncut margin between the grid and the wafer rim.
+            const x = (i - 5) * 13.5;
+            const y = Math.sqrt(76 ** 2 - x ** 2).toFixed(2);
+            return <path d={`M${x} -${y}V${y}`} {...trace(190 + pass * 300 + i * 46, 410)} />;
+          })}
+        </g>
+      ))}
+      <path class="mark" d="M-13 73H13V79.95A81 81 0 0 1 -13 79.95Z" style="--start:1190ms" />
+    </g>
+  )}
+
+  {field === 'Optics' && (
+    <>
+      <path d="M-12 -77Q-40 0 -12 77" {...trace(0, 610)} />
+      <path d="M-12 -77Q30 0 -12 77" {...trace(85, 610)} />
+      {[-54, 54, -27, 27].map((y, i) => (
+        <path d={`M-80 ${y}H-13L78 0`} {...trace(235 + i * 90, 720)} />
+      ))}
+      <path stroke="var(--or)" d="M-80 0H78" {...trace(580, 680)} />
+      <path d="M80 0h3m3 0h3" {...trace(1240, 120)} />
+      <circle class="mark" cx="78" r="4.2" style="--start:1220ms" />
+    </>
+  )}
+</svg>
+
+<style>
+  .proof-drawing {
+    display: block;
+    width: clamp(146px, min(15vw, 21svh), 210px);
+    max-width: 100%;
+    height: auto;
+    margin: clamp(8px, 1.6vw, 24px) auto clamp(20px, 2.5vw, 40px);
+    stroke-width: 1.1;
+  }
+  .mark { fill: var(--or); stroke: none }
+  @media (max-width: 900px) {
+    .proof-drawing { width: clamp(108px, 31vw, 165px); margin-block: 6px 16px; stroke-width: 1.35 }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .proof-drawing.waiting { visibility: hidden }
+    .drawing [pathLength] {
+      stroke-dasharray: 1.01;
+      animation: trace var(--time) cubic-bezier(.36, .05, .35, 1) calc(var(--start) + var(--lead, 0ms)) backwards;
+    }
+    .drawing .mark {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: mark 300ms var(--ease) calc(var(--start) + var(--lead, 0ms)) backwards;
+    }
+    @keyframes trace { from { stroke-dashoffset: 1.01 } }
+    @keyframes mark { from { opacity: 0; transform: scale(.25) } }
+  }
+</style>

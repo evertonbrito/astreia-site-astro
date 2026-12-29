@@ -55,6 +55,22 @@ if (film) {
   }
 }
 
+// On narrow screens the second row reaches the viewport separately.
+// Only reset a drawing after it has gone completely out of view.
+if (!RM) whenReady(() => {
+  const observer = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting, intersectionRatio } of entries) {
+      if (isIntersecting && intersectionRatio < .25) continue;
+      target.classList.toggle('waiting', !isIntersecting);
+      target.classList.toggle('drawing', isIntersecting);
+    }
+  }, { threshold: [0, .25] });
+  $$('.proof-drawing').forEach(drawing => {
+    drawing.classList.add('waiting');
+    observer.observe(drawing);
+  });
+});
+
 /* Pin only cards that fit in the space available to their section. */
 const cards = [];
 function watchCard(card, setup) {

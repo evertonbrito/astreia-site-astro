@@ -3,6 +3,7 @@ import ButtonArrow from '../components/kontra/ButtonArrow.astro';
 import FootMeta from '../components/FootMeta.astro';
 import KNav from '../components/kontra/KNav.astro';
 import KFoot from '../components/kontra/KFoot.astro';
+import ProofDrawing from '../components/kontra/ProofDrawing.astro';
 import MissionFrame from '../components/kontra/MissionFrame.astro';
 import MissionDrawing from '../components/kontra/MissionDrawing.astro';
 import UseCases from '../components/kontra/UseCases.astro';
@@ -48,7 +49,7 @@ const proof = [
   ['Biotech', 'Organoids and tissue models that grow in 3D.'],
   ['Electronics', 'Semiconductor crystals that grow more ordered.'],
   ['Optics', 'Fibers and lenses with fewer defects.'],
-]
+] as const;
 const seaLevel = 530;
 // The hull extends 20 units below the deck. Leave room for the wave crests.
 const recoveryDeck = seaLevel - 23;
@@ -126,7 +127,14 @@ const faqs = [
     <p class="kmsub">Astreia is building the first AI-powered station for real manufacturing&nbsp;in&nbsp;space.</p>
     <a class="kbtn acc" href="/v3/about-us">About Astreia <ButtonArrow /></a>
   </div>
-  <dl class="kproof" data-k aria-label="Use cases">{proof.map(([k, v]) => <div><dt class="brk">{k}</dt><dd>{v}</dd></div>)}</dl>
+  <dl class="kproof" data-k aria-label="Use cases">
+    {proof.map(([field, description]) => (
+      <div>
+        <dt class="brk"><ProofDrawing field={field} />{field}</dt>
+        <dd>{description}</dd>
+      </div>
+    ))}
+  </dl>
 </section>
 
 <!-- 3 MISSION DIAGRAM -->
