@@ -366,7 +366,7 @@ function coverSection(outgoing, incoming) {
     : { opacity: 0, scale: .9, yPercent: -15 };
   tl.to(outgoing, { ...exit, duration: 1, ease: 'sine.in' }, 0);
 
-  // Expand the sides without replacing the panel's diagonal corners.
+  // Expand the panel horizontally during the overlap.
   tl.fromTo(incoming, {
     '--cut-inset': () => innerWidth < 761 ? '12px' : '24px',
   }, {

@@ -1283,41 +1283,32 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
 #loop .ktip header{font-size:11px;letter-spacing:.045em}
 #loop .stamp-orbit{letter-spacing:0}
 
-/* The two 45° cuts share the same offset. Resolve the polygon locally so a
-   button inside a card has its own cut, independent of the scrolling panel. */
-:root{--panel-cut:clamp(24px,3.125vw,48px);--card-cut:clamp(14px,1.6vw,28px)}
+/* Section backgrounds expand from the sides with square corners throughout. */
+.khcard,.k3hero:not(.plain) .k3hcard,.kfoot,.klf.kline,.k3band,
+:is(.khome,.k3prod) [data-cover]>div{
+  --cut-inset:0px;
+  border-radius:0;
+  clip-path:inset(0 var(--cut-inset))
+}
+
+/* Resolve the two 45° cuts locally so buttons and cards size them independently. */
+:root{--card-cut:clamp(14px,1.6vw,28px)}
 *{
   --cut:9px;
-  --cut-inset:0px;
   --corner-cut:polygon(
-    var(--cut-inset) 0,
-    calc(100% - var(--cut-inset) - var(--cut)) 0,
-    calc(100% - var(--cut-inset)) var(--cut),
-    calc(100% - var(--cut-inset)) 100%,
-    calc(var(--cut-inset) + var(--cut)) 100%,
-    var(--cut-inset) calc(100% - var(--cut))
+    0 0,calc(100% - var(--cut)) 0,100% var(--cut),
+    100% 100%,var(--cut) 100%,0 calc(100% - var(--cut))
   )
 }
-.khcard,.k3hero:not(.plain) .k3hcard,.kfoot,:is(.khome,.k3prod) [data-cover]>div{--cut:var(--panel-cut)}
-#team>.kt2{--cut:0px}
-/* Leave room for the corner marks on the countdown and the footer credits. */
-@media(max-width:760px){
-  .khome [data-cover]>.ksec{--cut:calc(var(--cin) - 1px)}
-}
-@media(min-width:761px){
-  .kfbot{padding-bottom:max(18px,calc(var(--panel-cut) - var(--cin) + 8px))}
-}
-.klf.kline{--cut:var(--sheet-rail)}
-.product,.kt2img,.kpreview,.k3person,.k3advc,.k3band,.kpost,.kcdu{--cut:var(--card-cut)}
+.product,.kt2img,.kpreview,.k3person,.k3advc,.kpost,.kcdu{--cut:var(--card-cut)}
 .advisor,.k3terms>div,.k3alumni>li,.k3person figure,.k3advc figure,.kpimg2,.workspace{--cut:16px}
 .advisor-photo,.ktip,.mission-stamp,.bk-toast{--cut:12px}
 :is(
-  .khcard,.k3hero:not(.plain) .k3hcard,.kfoot,.klf.kline,.ktip,.mission-stamp,.step-dot,
+  .ktip,.mission-stamp,.step-dot,
   #products .product,.demo-slot .workspace,.kt2img,.advisor,.advisor-photo,.knxs .kcdu,
   .kpreview,.k3person,.k3advc,.k3person figure,.k3advc figure,.k3terms>div,.k3alumni>li,
-  .k3band,.kpost,.kpimg2,.bk-toast
-),
-.khome [data-cover]>div,.k3prod #explore.kplat[data-cover] .kpin.k3tour,.k3prod section[data-cover]>.ksec{
+  .kpost,.kpimg2,.bk-toast
+){
   border-radius:0;
   clip-path:var(--corner-cut)
 }
