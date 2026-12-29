@@ -162,10 +162,9 @@ const rows = [sequence.slice(0, perRow), sequence.slice(perRow)]
   }
   li {
     width: var(--card-width);
-    --card-cut: calc(var(--card-width) * .075);
+    --cut: calc(var(--card-width) * .075);
     background: var(--bone2);
-    border-radius: var(--r) 0 var(--r) var(--r);
-    clip-path: polygon(0 0, calc(100% - var(--card-cut)) 0, 100% var(--card-cut), 100% 100%, 0 100%);
+    clip-path: var(--corner-cut);
   }
   img {
     width: 100%;

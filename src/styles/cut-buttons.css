@@ -1,0 +1,55 @@
+/* Set the cut locally so actions inside a larger panel keep the same profile. */
+:is(a, button, span).kbtn,
+.kfoot .ftmeta .fsoc a,
+#products .arrow,
+#data .layer-controls button,
+.k3prod .kx3-mode,
+.k3prod .kx3-mode button {
+  --cut: 9px;
+  border-radius: 0;
+  clip-path: var(--corner-cut);
+}
+
+.kbtn > span.flight-arrow,
+#products .arrow > span.flight-arrow {
+  --cut: 5px;
+  border-radius: 0;
+  clip-path: var(--corner-cut);
+}
+
+/* Anchor the shared diagonal border strokes to the outlined controls. */
+.kbtn.outline,
+.kfoot .ftmeta .fsoc a,
+#data .layer-controls button,
+.k3prod .kx3-mode {
+  position: relative;
+}
+.k3prod .kx3-tools .kx3-mode {
+  --cut: 11px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+
+/* A normal outer focus ring would be clipped by the button silhouette. */
+:is(a, button).kbtn:focus-visible,
+.kfoot .ftmeta .fsoc a:focus-visible,
+#data .layer-controls button:focus-visible,
+.k3prod .kx3-mode button:focus-visible {
+  outline: 2px solid var(--or);
+  outline-offset: -5px;
+}
+.kbtn.acc:focus-visible { outline-color: var(--ink) }
+
+/* Only shape the open-menu background. Keep the enlarged ::before tap target. */
+.knav .kburg { border-radius: 0 }
+.knav.mopen .kburg { background: none }
+.knav.mopen .kburg::after {
+  --cut: 9px;
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(11 13 12 / 5%);
+  clip-path: var(--corner-cut);
+  pointer-events: none;
+}

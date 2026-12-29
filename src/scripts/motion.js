@@ -299,11 +299,11 @@ function coverSection(outgoing, incoming) {
     : { opacity: 0, scale: .9, yPercent: -15 };
   tl.to(outgoing, { ...exit, duration: 1, ease: 'sine.in' }, 0);
 
-  // Expand only the edges so the typography stays at its final size.
+  // Expand the sides without replacing the panel's diagonal corners.
   tl.fromTo(incoming, {
-    clipPath: () => `inset(0px ${innerWidth < 761 ? 12 : 24}px 0px round 16px 16px 0px 0px)`,
+    '--cut-inset': () => innerWidth < 761 ? '12px' : '24px',
   }, {
-    clipPath: 'inset(0px 0px 0px round 0px 0px 0px 0px)', duration: .4, ease: 'none',
+    '--cut-inset': '0px', duration: .4, ease: 'none',
   }, .5);
 }
 

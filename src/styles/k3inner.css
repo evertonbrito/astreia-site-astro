@@ -57,8 +57,8 @@
 }
 .k3row>.k3sign{margin:0}
 .k3signfig{
-  grid-area:1/1/3/2;width:100%;height:auto;border-radius:var(--r) 0 var(--r) var(--r);
-  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)
+  grid-area:1/1/3/2;width:100%;height:auto;
+  --cut:14px;clip-path:var(--corner-cut)
 }
 .k3signtx{grid-column:2/-1;align-self:end;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .k3signature{display:block;width:clamp(200px,22vw,300px);height:auto}
@@ -410,7 +410,7 @@
 @media(max-width:760px){
   .k3prod #explore .kpin.k3tour,.k3prod #explore .kpin.k3tour.has3d{background:#F4F4F2;box-shadow:inset 0 0 0 1px rgb(11 13 12/6%)}
   .k3prod #status{padding:var(--sec-top) var(--fr) 0}
-  .k3prod #status>.ksec{border-radius:var(--r);padding:var(--cin)}
+  .k3prod #status>.ksec{padding:var(--cin)}
 }
 /* Status reads before the next sheet arrives: title left, statement right, both at the top. */
 @media(min-width:761px){
