@@ -30,7 +30,7 @@
   const root = document.documentElement, pre = document.getElementById('apre');
   const done = () => { window.__astreiaReady = true; root.classList.remove('is-loading'); window.dispatchEvent(new Event('astreia:ready')); };
   let seenBefore = false; try { seenBefore = !!sessionStorage.getItem('astreia-intro'); sessionStorage.setItem('astreia-intro', '1'); } catch {}
-  if (!pre || seenBefore || matchMedia('(prefers-reduced-motion: reduce)').matches) { pre && pre.remove(); done(); return; }
+  if (!pre || seenBefore || root.hasAttribute('data-page-entry') || matchMedia('(prefers-reduced-motion: reduce)').matches) { pre && pre.remove(); done(); return; }
   root.classList.add('is-loading');
   const SEG = 34, bar = document.getElementById('apbar'), num = document.getElementById('apreN');
   bar.innerHTML = '<i></i>'.repeat(SEG); const segs = [...bar.children];

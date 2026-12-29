@@ -2,8 +2,8 @@
 import FootMeta from '../FootMeta.astro';
 interface Props { base?: string }
 const { base = '/v3' } = Astro.props;
-const products = [['Thor', `${base}/thor`], ['Tessera', `${base}/tessera`]];
-const company = [['About us', `${base}/about-us`], ['Team', `${base}/team`], ['Vision', `${base}/vision`], ['Updates', `${base}/updates`]];
+const products = [['Thor', `${base}/thor/`], ['Tessera', `${base}/tessera/`]];
+const company = [['About us', `${base}/about-us/`], ['Team', `${base}/team/`], ['Vision', `${base}/vision/`], ['Updates', `${base}/updates/`]];
 import word from '../../../public/assets/logo-word.svg?raw';
 ---
 <footer class="kfoot">

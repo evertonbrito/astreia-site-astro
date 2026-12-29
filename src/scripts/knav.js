@@ -174,8 +174,14 @@ nav.addEventListener('pointerleave', e => {
   closeTimer = setTimeout(() => select(-1), 75);
 });
 nav.addEventListener('click', e => {
-  if (e.target.closest('a')) phone(false);
+  const link = e.target.closest('a');
+  if (!link) return;
+  // Keep the menu in the outgoing frame on a full navigation. Local anchors
+  // need to unlock scrolling immediately, before the anchor handler runs.
+  if (link.origin === location.origin && link.pathname !== location.pathname) return;
+  phone(false);
 }, true);
+window.addEventListener('pagehide', () => phone(false));
 document.addEventListener('pointerdown', e => {
   if (!nav.contains(e.target)) phone(false);
 });

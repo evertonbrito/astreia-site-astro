@@ -37,7 +37,7 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
     </section>
 
     <ReadingBody base={base} label="The story" intro={about.intro} sections={about.sections}>
-      <FounderSignature href={`${base}/vision`}>Read the manifest</FounderSignature>
+      <FounderSignature href={`${base}/vision/`}>Read the manifest</FounderSignature>
     </ReadingBody>
   </Fragment>
 )}
@@ -55,7 +55,7 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
       </div>
     </section>
     <ReadingBody base={base} label={vision.h} intro={vision.intro} sections={vision.sections}>
-      <FounderSignature href={`${base}/about-us`}>About Astreia</FounderSignature>
+      <FounderSignature href={`${base}/about-us/`}>About Astreia</FounderSignature>
     </ReadingBody>
   </Fragment>
 )}
@@ -93,8 +93,8 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
 {page === 'updates' && (
   <Fragment>
     <section class="k3sec k3top">
-      <div class="khead"><div><span class="brk ktag">Updates</span><h1 class="kl2 k3h1">Latest from Astreia<i>.</i></h1></div><div class="khr"><a class="kbtn dark" href={`${base}/contact`}>Join the mission <ButtonArrow /></a></div></div>
-      <a class="kpost" href={`${base}/updates/${article.slug}`} data-ip><div class="kpimg2"><img src={article.thumb} alt={article.alt}></div><div class="kptx2"><span class="brk k3meta"><span class="ktag">{article.tag}</span><span>{article.date}</span></span><h3>{article.title}</h3><span class="kbtn outline">Read the post <ButtonArrow /></span></div></a>
+      <div class="khead"><div><span class="brk ktag">Updates</span><h1 class="kl2 k3h1">Latest from Astreia<i>.</i></h1></div><div class="khr"><a class="kbtn dark" href={`${base}/contact/`}>Join the mission <ButtonArrow /></a></div></div>
+      <a class="kpost" href={`${base}/updates/${article.slug}/`} data-ip><div class="kpimg2"><img src={article.thumb} alt={article.alt}></div><div class="kptx2"><span class="brk k3meta"><span class="ktag">{article.tag}</span><span>{article.date}</span></span><h3>{article.title}</h3><span class="kbtn outline">Read the post <ButtonArrow /></span></div></a>
     </section>
   </Fragment>
 )}
@@ -106,14 +106,14 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
         <img class="khbg" src={article.img} alt={article.alt} fetchpriority="high">
         <div class="k3shade"></div>
         <div class="k3hin">
-          <a class="kbtn light k3back" href={`${base}/updates`}>All updates</a>
+          <a class="kbtn light k3back" href={`${base}/updates/`}>All updates</a>
           <div class="k3artt"><span class="brk light k3meta"><span class="ktag">{article.tag}</span><span>{article.date} · {article.updated}</span></span><h1 class="k3arth1">{article.title}</h1></div>
         </div>
       </div>
     </section>
     <ReadingBody base={base} label="Overview" intro={article.intro} sections={article.sections} />
     <section class="k3sec" data-ip>
-      <div class="kdark k3band"><div><span class="brk ktag">Join the mission</span><h2 class="kl2">Bring your research to orbit<i>.</i></h2></div><a class="kbtn light" href={`${base}/contact`}>Talk to the team <ButtonArrow /></a></div>
+      <div class="kdark k3band"><div><span class="brk ktag">Join the mission</span><h2 class="kl2">Bring your research to orbit<i>.</i></h2></div><a class="kbtn light" href={`${base}/contact/`}>Talk to the team <ButtonArrow /></a></div>
     </section>
   </article>
 )}
@@ -193,7 +193,7 @@ const aboutBar = about.sections.slice(0, 4).map(s => [s.h.replace(/\?$/, ''), '#
         <span class="brk ktag">{prod.code}</span>
         <h2 class="kcxl"><span>{prod.cta.h.replace(/\.$/, '')}<i>.</i></span></h2>
         <p class="kctap">{prod.cta.p}</p>
-        <div class="kbtns c"><a class="kbtn acc" href={checkoutUrl}>Book your mission <ButtonArrow /></a><a class="kbtn dark" href={`${base}/contact?booking=${prod.cta.q}#contactForm`}>{prod.cta.b} <ButtonArrow /></a></div>
+        <div class="kbtns c"><a class="kbtn acc" href={checkoutUrl}>Book your mission <ButtonArrow /></a><a class="kbtn dark" href={`${base}/contact/?booking=${prod.cta.q}#contactForm`}>{prod.cta.b} <ButtonArrow /></a></div>
       </div>
     </section>
   </Fragment>

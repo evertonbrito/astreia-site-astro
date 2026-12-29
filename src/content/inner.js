@@ -285,6 +285,7 @@ export const contact = {
 /* turn [text](url) into links; @tokens resolve per version */
 export const linkify = (s, base) => s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, t, u) => {
   const map = { '@article': `${base}/updates/building-the-infrastructure`, '@contact': `${base}/contact`, '@about': `${base}/about-us`, '@status': `${base}/about-us#development-status` };
-  const href = map[u] || u; const ext = /^https?:/.test(href);
+  const href = base === '/v3' && map[u] ? map[u].replace(/(?=#|$)/, '/') : map[u] || u;
+  const ext = /^https?:/.test(href);
   return `<a href="${href}"${ext ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`;
 });

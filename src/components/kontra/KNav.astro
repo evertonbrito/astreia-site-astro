@@ -5,15 +5,15 @@ import '../../styles/knav.css';
 
 interface Props { base?: string; home?: boolean; path?: string }
 const { base = '/v3', home = false, path = '' } = Astro.props;
-const anchor = (id: string) => `${home ? '' : base}#${id}`;
+const anchor = (id: string) => `${home ? '' : base + '/'}#${id}`;
 const link = (name: string, href: string, clip: string) => ({ name, href, clip });
 const menus = [
   {
     id: 'products', title: 'Products',
     columns: [
       { label: 'Vehicles', links: [
-        link('Thor', `${base}/thor`, 'thor'),
-        link('Tessera', `${base}/tessera`, 'tessera'),
+        link('Thor', `${base}/thor/`, 'thor'),
+        link('Tessera', `${base}/tessera/`, 'tessera'),
       ] },
       { label: 'Missions', links: [
         link('How it works', anchor('loop'), 'flight'),
@@ -26,20 +26,20 @@ const menus = [
     id: 'company', title: 'Company',
     columns: [
       { label: 'Astreia', links: [
-        link('About us', `${base}/about-us`, 'about'),
-        link('Team', `${base}/team`, 'team'),
-        link('Vision', `${base}/vision`, 'vision'),
+        link('About us', `${base}/about-us/`, 'about'),
+        link('Team', `${base}/team/`, 'team'),
+        link('Vision', `${base}/vision/`, 'vision'),
       ] },
       { label: 'Connect', links: [
-        link('Updates', `${base}/updates`, 'updates'),
-        link('Join the mission', `${base}/contact`, 'join'),
+        link('Updates', `${base}/updates/`, 'updates'),
+        link('Join the mission', `${base}/contact/`, 'join'),
       ] },
     ],
   },
 ];
 ---
 <header class="knav" id="knav">
-  <a class="kbrand" href={home ? '#top' : base} aria-label="Astreia, home"><img src="/assets/logo.svg" alt="Astreia" width="86" height="30"></a>
+  <a class="kbrand" href={home ? '#top' : base + '/'} aria-label="Astreia, home"><img src="/assets/logo.svg" alt="Astreia" width="86" height="30"></a>
   <nav class="klinks" id="kmenu" aria-label="Main">
     <div class="kchoices">
       {menus.map(({ id, title }) => (
@@ -56,7 +56,7 @@ const menus = [
             <div class="kcolumn">
               <span style={`--order:${column}`}>{label}</span>
               {links.map(({ name, href }, index) => (
-                <a href={href} aria-current={path && href === base + path ? 'page' : undefined} style={`--order:${index + column + 1}`}>{name}</a>
+                <a href={href} aria-current={path && href === base + path + '/' ? 'page' : undefined} style={`--order:${index + column + 1}`}>{name}</a>
               ))}
             </div>
           ))}
@@ -76,14 +76,14 @@ const menus = [
         </div>
       ))}
     </div>
-    <div class="kmf"><a class="kbtn dark" href={`${base}/contact`}>Join the mission <ButtonArrow /></a><a href="mailto:contact@astreia.space">contact@astreia.space</a></div>
+    <div class="kmf"><a class="kbtn dark" href={`${base}/contact/`}>Join the mission <ButtonArrow /></a><a href="mailto:contact@astreia.space">contact@astreia.space</a></div>
   </nav>
   <div class="kright">
     <a class="kbtn outline kbook" href={checkoutUrl} aria-label="Book your mission">
       <span class="kbl">Book your mission</span><span class="kbs">Book</span>
       <ButtonArrow />
     </a>
-    <a class="kbtn acc kjoin" href={`${base}/contact`} aria-label="Join the mission">
+    <a class="kbtn acc kjoin" href={`${base}/contact/`} aria-label="Join the mission">
       <span class="kbl">Join the mission</span><span class="kbs">Join</span>
       <ButtonArrow />
     </a>

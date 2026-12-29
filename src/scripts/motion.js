@@ -33,6 +33,9 @@ export const whenReady = fn => (window.__astreiaReady || !hasLoader()) ? fn() : 
 
 /* smooth scroll + anchors */
 const home = $('main.khome');
+// The page transition reveals the first screen. Starting a second entrance
+// after the module loads would hide text the browser has already painted.
+const pageEntry = document.documentElement.hasAttribute('data-page-entry');
 // Product pages (Thor, Tessera) stack their sections the same way as the home.
 const product = $('main.k3prod');
 const v3 = !!(home || $('main.k3, [data-bk]'));
@@ -220,6 +223,9 @@ function enterHomeHero(hero) {
 }
 
 function enterHero(hero) {
+  const bg = $('.khbg', hero);
+  if (bg && !home) gsap.to(bg, { yPercent: 12, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: .3 } });
+  if (pageEntry) return;
   const title = $('h1', hero);
   const delay = hasLoader() ? .48 : 0;
   const labels = $$('.k3hin>.brk, .k3hero .khside>*, .k3bar, .k3hrow>p, .k3hrow>div, .k3artt>.brk, .k3ctx>.brk', hero);
@@ -230,11 +236,7 @@ function enterHero(hero) {
     gsap.from(pieces, { opacity: 0, xPercent: 22, yPercent: 52, duration: 1.1, stagger: { amount: .21 }, delay: delay + .08, ease: 'power3.out' });
   }
   if (labels.length) gsap.from(labels, { opacity: 0, y: 18, filter: 'blur(8px)', duration: .8, stagger: .07, delay: delay + .24, ease: 'power3.out' });
-  const bg = $('.khbg', hero);
-  if (bg) {
-    gsap.from(bg, { scale: 1.12, duration: 1.65, ease: 'power3.out' });
-    if (!home) gsap.to(bg, { yPercent: 12, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: .3 } });
-  }
+  if (bg) gsap.from(bg, { scale: 1.12, duration: 1.65, ease: 'power3.out' });
 }
 
 // Each group has its own playhead. A long jump can land directly on a
@@ -330,7 +332,13 @@ function revealSections() {
     '.k3sec>.brk', '.k3storyin>*', '.k3read>*', '.k3prose>*', '.k3rh>*', '.k3sign', '.k3person',
     '.k3alumni>li', '.k3advc', '.kpost>*', '.k3band', '.bk-head', '.bk-step-s:not([hidden])>h2',
   ].join(','));
-  for (const el of targets) reveal(el);
+  // Measure before GSAP transforms any of the targets. Keep scroll reveals
+  // outside the initial viewport and the scroll-scrubbed Mission text.
+  const entrances = pageEntry ? targets.filter(el => {
+    const { top, bottom } = el.getBoundingClientRect();
+    return top >= innerHeight || bottom <= 0 || el.matches('#mission .kbig');
+  }) : targets;
+  for (const el of entrances) reveal(el);
 
   // Measure the stationary section, not the scaling diagram inside it.
   const diagram = $('#loop .kline');

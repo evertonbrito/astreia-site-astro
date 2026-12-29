@@ -18,7 +18,7 @@ import Kontra from '../layouts/Kontra.astro';
 import word from '../../public/assets/logo-word.svg?raw';
 
 const versions = [['V1', '/anterior'], ['V2', '/'], ['V3', '/v3']];
-const JOIN = '/v3/contact';
+const JOIN = '/v3/contact/';
 const firstFlight = missions[0];
 const timelineStart = '2026-01-01T00:00:00Z';
 const timelineEnd = missions[missions.length - 1].start;
@@ -125,7 +125,7 @@ const faqs = [
   <div class="kintro">
     <p class="kbig" data-k>For decades, space was a place to visit: a few crews, a few hours of lab time, months of waiting for samples. <em>We’re making space a place to work.</em></p>
     <p class="kmsub">Astreia is building the first AI-powered station for real manufacturing&nbsp;in&nbsp;space.</p>
-    <a class="kbtn acc" href="/v3/about-us">About Astreia <ButtonArrow /></a>
+    <a class="kbtn acc" href="/v3/about-us/">About Astreia <ButtonArrow /></a>
   </div>
   <dl class="kproof" data-k aria-label="Use cases">
     {proof.map(([field, description]) => (
@@ -194,7 +194,7 @@ const faqs = [
     <div class="kt2h">
       <span class="brk ktag">The team</span>
       <h2 class="kl2" data-k>Builders who’ve shipped hypersonic experiments, heavy-lift drones, robotics and AI<i>.</i></h2>
-      <a class="kbtn light" href="/v3/team">Meet the team <ButtonArrow /></a>
+      <a class="kbtn light" href="/v3/team/">Meet the team <ButtonArrow /></a>
     </div>
     <div class="kt2p">
       <figure class="kt2f" data-k><div class="kt2img"><img src="/inner/company/gabriel-leal-960.webp" alt="Gabriel Leal" loading="lazy"></div>

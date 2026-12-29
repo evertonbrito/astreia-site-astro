@@ -1,0 +1,23 @@
+/* Keep the outgoing frame fully opaque until the next page covers it.
+   Native navigation keeps each page's own scroll, media and animation lifecycle. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto }
+
+  ::view-transition { pointer-events: none }
+  ::view-transition-group(root) { animation: none }
+  ::view-transition-image-pair(root) { isolation: isolate }
+  ::view-transition-old(root) {
+    animation: none;
+    mix-blend-mode: normal;
+    opacity: 1;
+  }
+  ::view-transition-new(root) {
+    animation: page-arrive .4s ease-in-out both;
+    mix-blend-mode: normal;
+  }
+  @keyframes page-arrive { from { opacity: 0 } to { opacity: 1 } }
+
+  /* Browsers without a previous frame still get a soft content entrance. */
+  html[data-page-entry="fade"] body > main { animation: page-enter .4s ease-out }
+  @keyframes page-enter { from { opacity: .55 } to { opacity: 1 } }
+}
