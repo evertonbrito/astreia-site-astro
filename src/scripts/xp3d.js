@@ -5,30 +5,55 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { gsap, ScrollTrigger, $, $$, RM, lenis } from './motion.js';
+import { ScrollTrigger, $, $$, RM, lenis, restorePinnedScroll } from './motion.js';
 
-const root = $('[data-kx3]');
-if (root) init(root);
+// Mesh materials can be shared, cloned for highlighting, or replaced in line mode.
+function disposeModel(root) {
+  const resources = new Set();
+  root.traverse(node => {
+    if (node.geometry) resources.add(node.geometry);
+    for (const material of [node.material, node.userData.mat, node.userData.own].flat()) {
+      if (!material || resources.has(material)) continue;
+      resources.add(material);
+      for (const value of Object.values(material)) {
+        if (value?.isTexture) resources.add(value);
+      }
+    }
+  });
+  for (const resource of resources) resource.dispose();
+}
 
-function webgl() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } }
-
-function init(root) {
+export function initProductTour(root, pageSignal) {
+  const lifecycle = new AbortController();
+  const { signal } = lifecycle;
   const cfg = JSON.parse(root.dataset.kx3), N = cfg.parts.length;
   const panel = root.closest('.kpin'), fallback = $('[data-kxp]', panel);
-  if (!webgl()) { root.remove(); return; }
-  panel.classList.add('has3d'); fallback && (fallback.hidden = true);
 
   let on = false, raf = 0, last = performance.now();
-  function kick() { if (on && !raf) raf = requestAnimationFrame(frame); }
+  function kick() { if (!signal.aborted && on && !raf) raf = requestAnimationFrame(frame); }
   const canvas = $('.kx3-c', root), stage = $('.kx3-stage', root), load = $('.kx3-load', root);
   const ui = { list: $$('[data-x3]', root), n: $('[data-x3n]', root), t: $('[data-x3t]', root), d: $('[data-x3d]', root), p: $('[data-x3p]', root), modes: $$('[data-x3m]', root) };
   const intro = { t: ui.t.textContent, d: ui.d.textContent };
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  // Let Three create the context on the real canvas, without holding a spare test context.
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  } catch {
+    root.remove();
+    return;
+  }
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   const scene = new THREE.Scene();
-  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .75;
+  const room = new RoomEnvironment(), pm = new THREE.PMREMGenerator(renderer);
+  const environment = pm.fromScene(room, .04);
+  room.dispose();
+  pm.dispose();
+  scene.environment = environment.texture;
+  scene.environmentIntensity = .75;
+  panel.classList.add('has3d');
+  if (fallback) fallback.hidden = true;
   const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(4, 6, 5); scene.add(key);
   scene.add(new THREE.HemisphereLight(0xffffff, 0xdcdcd6, .6));
   const cam = new THREE.PerspectiveCamera(28, 1, .05, 200);
@@ -46,8 +71,18 @@ function init(root) {
     else { x.metalness = Math.min(x.metalness, .45); x.roughness = Math.max(x.roughness, .38); }
   });
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
-  loader.load(cfg.model, g => {
-    const sc = g.scene; model.add(sc); sc.updateMatrixWorld(true);
+  async function loadModel() {
+    // GLTFLoader.load does not expose the request for cancellation.
+    const response = await fetch(cfg.model, { signal });
+    if (!response.ok) throw new Error('Product model HTTP ' + response.status);
+    const data = await response.arrayBuffer();
+    if (signal.aborted) return;
+    const { scene: sc } = await loader.parseAsync(data, new URL('.', response.url).href);
+    if (signal.aborted) {
+      disposeModel(sc);
+      return;
+    }
+    model.add(sc); sc.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(sc), c = box.getCenter(new THREE.Vector3()); sc.position.sub(c);
     R = box.getBoundingSphere(new THREE.Sphere()).radius;
     sc.updateMatrixWorld(true);
@@ -58,7 +93,7 @@ function init(root) {
       o.traverse(m => { if (m.isMesh) { fix(m.material); m.userData.part = p; m.userData.mat = m.material; meshes.push(m); } });
     }));
     ready = true; load.hidden = true; root.classList.add('ready'); window.__kx3 = { parts: parts.map(p => p.objs.length), meshes: meshes.length }; resize(); measure(); kick();
-  }, undefined, err => { console.error('kx3 load', err); root.remove(); panel.classList.remove('has3d'); fallback && (fallback.hidden = false); });
+  }
 
   /* exploded centres and sizes, for the camera */
   const measure = () => parts.forEach((p, i) => {
@@ -90,7 +125,7 @@ function init(root) {
     lines && lines.forEach(l => { l.visible = md === 'line'; });
     root.classList.toggle('line', md === 'line'); kick();
   };
-  ui.modes.forEach(b => b.addEventListener('click', () => setMode(b.dataset.x3m)));
+  ui.modes.forEach(b => b.addEventListener('click', () => setMode(b.dataset.x3m), { signal }));
 
   /* ghosting: per-material opacity, set from each part's focus weight */
   const ghost = () => {
@@ -106,16 +141,16 @@ function init(root) {
 
   /* drag to rotate (mouse: both axes; touch: sideways only, so the page still scrolls) */
   let drag = null, idle = 0, moved = 0;
-  canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, t: e.pointerType }; moved = 0; idle = performance.now(); if (e.pointerType === 'mouse') canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, t: e.pointerType }; moved = 0; idle = performance.now(); if (e.pointerType === 'mouse') canvas.setPointerCapture(e.pointerId); }, { signal });
   addEventListener('pointermove', e => {
     if (!drag) { hover(e); return; }
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
     S.vy = dx * .006; S.yaw += S.vy;
     if (drag.t === 'mouse') { S.vp = dy * .004; S.pitch = Math.max(-1.1, Math.min(1.25, S.pitch + S.vp)); }
     idle = performance.now(); kick();
-  });
-  addEventListener('pointerup', e => { if (drag && moved < 6) pick(e); drag = null; });
-  addEventListener('pointercancel', () => { drag = null; });
+  }, { signal });
+  addEventListener('pointerup', e => { if (drag && moved < 6) pick(e); drag = null; }, { signal });
+  addEventListener('pointercancel', () => { drag = null; }, { signal });
 
   /* click a part: scroll to its step */
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
@@ -127,7 +162,7 @@ function init(root) {
   let st = null;
   const steps = N + 1, stepAt = pr => Math.min(steps - 1, Math.floor(pr * steps)) - 1;
   const goTo = k => { if (!st) { setStep(k); return; } const y = st.start + (st.end - st.start) * ((k + 1 + .5) / steps); lenis ? lenis.scrollTo(y, { duration: 1.1 }) : scrollTo({ top: y, behavior: 'smooth' }); };
-  ui.list.forEach(b => b.addEventListener('click', () => goTo(+b.dataset.x3)));
+  ui.list.forEach(b => b.addEventListener('click', () => goTo(+b.dataset.x3), { signal }));
   const top = () => { const n = $('.knav'), fr = parseFloat(getComputedStyle(n).top) || 14; return Math.round(n.getBoundingClientRect().height + fr * 2); };
   let cur = -2;
   const onProg = pr => {
@@ -144,12 +179,45 @@ function init(root) {
       onUpdate: x => onProg(x.progress) });
     ScrollTrigger.sort(); ScrollTrigger.refresh();
     setStep(-1);
+    restorePinnedScroll();
   } else { S.eT = 1; setStep(-1); }
 
   /* render loop, only while the panel is on screen */
   const resize = () => { const r = stage.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); cam.aspect = r.width / Math.max(1, r.height); cam.updateProjectionMatrix(); kick(); };
-  new ResizeObserver(resize).observe(stage);
-  new IntersectionObserver(es => es.forEach(x => { on = x.isIntersecting; on ? kick() : (cancelAnimationFrame(raf), raf = 0); }), { rootMargin: '100px' }).observe(stage);
+  const size = new ResizeObserver(resize);
+  const visibility = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      on = entry.isIntersecting;
+      if (on) kick();
+      else { cancelAnimationFrame(raf); raf = 0; }
+    }
+  }, { rootMargin: '100px' });
+  size.observe(stage);
+  visibility.observe(stage);
+  pageSignal.addEventListener('abort', () => lifecycle.abort(), { once: true });
+  signal.addEventListener('abort', () => {
+    visibility.disconnect();
+    size.disconnect();
+    cancelAnimationFrame(raf);
+    st?.kill();
+    meshes.forEach(mesh => { mesh.material = mesh.userData.mat; });
+    disposeModel(model);
+    white.dispose();
+    environment.dispose();
+    renderer.dispose();
+    renderer.forceContextLoss();
+    delete window.__kx3;
+  }, { once: true });
+
+  loadModel().catch(error => {
+    if (signal.aborted) return;
+    lifecycle.abort();
+    root.remove();
+    panel.classList.remove('has3d');
+    if (fallback) fallback.hidden = false;
+    ScrollTrigger.refresh();
+    console.warn('Using static product tour', error);
+  });
   const tmp = new THREE.Vector3();
   function frame(t) {
     raf = 0; const dt = Math.min(.05, (t - last) / 1000); last = t;

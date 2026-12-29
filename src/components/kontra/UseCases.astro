@@ -44,6 +44,10 @@ const rows = [sequence.slice(0, perRow), sequence.slice(perRow)]
 </section>
 
 <script>
+  import { onPage } from '../../scripts/page.js';
+
+  onPage((signal: AbortSignal) => {
+  if (!document.querySelector('main.khome')) return;
   const carousel = document.querySelector<HTMLElement>('#use-cases .carousel')!;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let inView = false;
@@ -118,11 +122,21 @@ const rows = [sequence.slice(0, perRow), sequence.slice(perRow)]
     updateMotion();
     tracks.forEach(track => track.align(event.key === 'ArrowLeft' ? -1 : 1));
   });
-  reduced.addEventListener('change', updateMotion);
-  new IntersectionObserver(([entry]) => {
+  reduced.addEventListener('change', updateMotion, { signal });
+  const observer = new IntersectionObserver(([entry]) => {
+    if (signal.aborted) return;
     inView = entry.isIntersecting;
     updateMotion();
-  }).observe(carousel);
+  });
+  observer.observe(carousel);
+  signal.addEventListener('abort', () => {
+    observer.disconnect();
+    for (const { motion, stop } of tracks) {
+      stop();
+      motion.cancel();
+    }
+  });
+  });
 </script>
 
 <style>

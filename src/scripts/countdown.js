@@ -104,7 +104,7 @@ function routes(from, to, size) {
   return { fixed, paths };
 }
 
-function particleDisplay(root, digits, reduce) {
+function particleDisplay(root, digits, reduce, signal) {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
@@ -115,7 +115,7 @@ function particleDisplay(root, digits, reduce) {
   const cache = new Map();
   let cells = [], font, scaleX, scaleY, size, frame = 0, entrance = 0;
   let visible = false, entered = false;
-  const canDraw = () => visible && !document.hidden && !reduce.matches && cells.length > 0;
+  const canDraw = () => !signal.aborted && visible && !document.hidden && !reduce.matches && cells.length > 0;
 
   function paint(cell, now) {
     const { width, height, move } = cell;
@@ -220,11 +220,20 @@ function particleDisplay(root, digits, reduce) {
     sync();
   }
 
-  new IntersectionObserver(([entry]) => {
+  const visibility = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     sync();
-  }).observe(root);
-  document.fonts.ready.then(() => new ResizeObserver(layout).observe(root));
+  });
+  const resize = new ResizeObserver(layout);
+  visibility.observe(root);
+  document.fonts.ready.then(() => {
+    if (!signal.aborted) resize.observe(root);
+  });
+  signal.addEventListener('abort', () => {
+    visibility.disconnect();
+    resize.disconnect();
+    cancelAnimationFrame(frame);
+  });
 
   function update(now) {
     if (!canDraw()) return;
@@ -243,7 +252,7 @@ function particleDisplay(root, digits, reduce) {
   return { update, sync };
 }
 
-export function initCountdown(root) {
+export function initCountdown(root, signal) {
   const target = Date.parse(root.dataset.target);
   const tag = root.closest('.knxs')?.querySelector('.knx-t');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -290,10 +299,11 @@ export function initCountdown(root) {
   }
 
   function resume() {
-    if (!reduce.matches) display ??= particleDisplay(root, digits, reduce);
+    if (!reduce.matches) display ??= particleDisplay(root, digits, reduce, signal);
     tick(true);
   }
-  reduce.addEventListener('change', resume);
-  document.addEventListener('visibilitychange', resume);
+  reduce.addEventListener('change', resume, { signal });
+  document.addEventListener('visibilitychange', resume, { signal });
+  signal.addEventListener('abort', () => clearTimeout(timer));
   resume();
 }

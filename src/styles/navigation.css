@@ -1,23 +1,31 @@
-/* Keep the outgoing frame fully opaque until the next page covers it.
-   Native navigation keeps each page's own scroll, media and animation lifecycle. */
+/* The header stays in place while the new page covers the previous frame. */
+main[tabindex="-1"]:focus, main h1[tabindex="-1"]:focus { outline: none }
+::view-transition { pointer-events: none }
+::view-transition-group(root) { animation: none }
+::view-transition-image-pair(root) { isolation: isolate }
+::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+  opacity: 1;
+}
+::view-transition-new(root) {
+  animation: page-arrive .4s ease-in-out both;
+  mix-blend-mode: normal;
+}
+@keyframes page-arrive { from { opacity: 0 } to { opacity: 1 } }
+
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto }
+  html[data-astro-transition] .knav { view-transition-name: site-navigation }
+  ::view-transition-group(site-navigation) { animation: none; z-index: 2 }
+  ::view-transition-old(site-navigation) { display: none }
+  ::view-transition-new(site-navigation) { animation: none; mix-blend-mode: normal }
 
-  ::view-transition { pointer-events: none }
-  ::view-transition-group(root) { animation: none }
-  ::view-transition-image-pair(root) { isolation: isolate }
-  ::view-transition-old(root) {
-    animation: none;
-    mix-blend-mode: normal;
-    opacity: 1;
-  }
-  ::view-transition-new(root) {
-    animation: page-arrive .4s ease-in-out both;
-    mix-blend-mode: normal;
-  }
-  @keyframes page-arrive { from { opacity: 0 } to { opacity: 1 } }
-
-  /* Browsers without a previous frame still get a soft content entrance. */
-  html[data-page-entry="fade"] body > main { animation: page-enter .4s ease-out }
+  /* ClientRouter still swaps the page in browsers without View Transitions. */
+  html[data-astro-transition-fallback="old"] main { animation: page-exit .1s ease-out both }
+  html[data-astro-transition-fallback="new"] main { animation: page-enter .4s ease-in-out both }
+  @keyframes page-exit { to { opacity: .55 } }
   @keyframes page-enter { from { opacity: .55 } to { opacity: 1 } }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important }
 }

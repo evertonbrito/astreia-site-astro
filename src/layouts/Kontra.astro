@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import Preloader from '../components/Preloader.astro';
 import '../styles/kontra.css';
 import '../styles/cut-buttons.css';
@@ -23,21 +24,8 @@ const { title, description, loader = true } = Astro.props;
       if (mp === 'novo') document.documentElement.classList.add('mprev');
     } catch (e) {}
   </script>
-  <script is:inline>
-    // Decide before the first paint, including when returning to the home page.
-    if (document.referrer.startsWith(location.origin + '/v3') ||
-        performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
-      const root = document.documentElement;
-      root.dataset.pageEntry = 'fade';
-      addEventListener('pagereveal', event => {
-        const transition = event.viewTransition;
-        if (!transition) return;
-        root.dataset.pageEntry = 'crossfade';
-        // A viewport change during navigation can invalidate the old snapshot.
-        transition.ready.catch(() => { root.dataset.pageEntry = 'fade'; });
-      }, { once: true });
-    }
-  </script>
+  <ClientRouter />
+  <script src="../scripts/navigation.js"></script>
   <slot name="head" />
   <title>{title}</title>
   <meta name="description" content={description} />
@@ -55,25 +43,5 @@ const { title, description, loader = true } = Astro.props;
   {loader && <Preloader />}
   <slot />
   <button class="mp-toggle" type="button" hidden aria-label="Trocar versão do celular"></button>
-  <script is:inline>
-    (() => {
-      const root = document.documentElement, mp = root.dataset.mp;
-      if (!mp) return;
-      const b = document.querySelector('.mp-toggle');
-      b.hidden = false;
-      b.innerHTML = mp === 'novo' ? 'Versão <b>nova</b> · ver atual' : 'Versão atual · ver <b>nova</b>';
-      b.addEventListener('click', () => {
-        const u = new URL(location.href);
-        u.searchParams.set('mobile', mp === 'novo' ? 'atual' : 'novo');
-        sessionStorage.setItem('mprev', u.searchParams.get('mobile'));
-        location.replace(u);
-      });
-      const near = () => b.classList.toggle('away', scrollY > 120);
-      near(); addEventListener('scroll', near, { passive: true });
-      if (mp !== 'novo' || !matchMedia('(max-width: 760px)').matches) return;
-      const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('mp-off', !e.isIntersecting)), { rootMargin: '100px 0px' });
-      document.querySelectorAll('main > section').forEach(s => io.observe(s));
-    })();
-  </script>
 </body>
 </html>

@@ -5,16 +5,17 @@ import { SplitText } from 'gsap/SplitText';
 export { gsap, ScrollTrigger };
 import Lenis from 'lenis';
 import './warm.js';
+import { onPage, restoreY } from './page.js';
 gsap.registerPlugin(ScrollTrigger, SplitText);
 ScrollTrigger.config({ ignoreMobileResize: true }); /* phones: the address bar showing or hiding does not re-measure the page mid-scroll */
 Object.assign(window, { gsap, ScrollTrigger }); /* loop3d.js uses the global gsap ticker */
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-export const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-export const PHONE = matchMedia('(max-width: 760px)').matches;
+export let RM;
+export let PHONE;
 // Prévia do sistema mobile (?mobile=novo).
-export const MPREV = PHONE && document.documentElement.classList.contains('mprev');
+export let MPREV;
 // Touch browsers resize the viewport while their address bar slides in and out. Layout
 // decisions use the small viewport (100svh), which stays put, so nothing re-pins mid-scroll.
 const TOUCH = matchMedia('(pointer: coarse)').matches;
@@ -34,27 +35,56 @@ const hasLoader = () => !!document.getElementById('apre');
 export const whenReady = fn => (window.__astreiaReady || !hasLoader()) ? fn() : addEventListener('astreia:ready', fn, { once: true });
 
 /* smooth scroll + anchors */
-const home = $('main.khome');
-// The page transition reveals the first screen. Starting a second entrance
-// after the module loads would hide text the browser has already painted.
-const pageEntry = document.documentElement.hasAttribute('data-page-entry');
-// Product pages (Thor, Tessera) stack their sections the same way as the home.
-const product = $('main.k3prod');
-const v3 = !!(home || $('main.k3, [data-bk]'));
-// A shared background scrolls straight through, without a hold or an expanding edge.
-const panels = (home || product) ? $$('[data-cover]', home || product).map(section => section.firstElementChild) : [];
-const backgrounds = panels.map(panel => getComputedStyle(panel).backgroundColor);
-export const homePanels = panels.map((panel, i) => ({
-  panel,
-  expand: backgrounds[i] !== backgrounds[i - 1],
-  hold: i + 1 < panels.length && backgrounds[i] !== backgrounds[i + 1],
-}));
+let home, product, v3, pageEntry, panels;
+export let homePanels = [];
 export let lenis = null;
-if (!RM) {
+
+function initScroll(signal) {
+  RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  PHONE = matchMedia('(max-width: 760px)').matches;
+  MPREV = PHONE && document.documentElement.classList.contains('mprev');
+  probe = null;
+  home = $('main.khome');
+  product = $('main.k3prod');
+  v3 = !!(home || $('main.k3, [data-bk]'));
+  pageEntry = document.documentElement.hasAttribute('data-page-entry');
+  panels = (home || product) ? $$('[data-cover]', home || product).map(section => section.firstElementChild) : [];
+  // A shared background scrolls straight through without expanding.
+  const backgrounds = panels.map(panel => getComputedStyle(panel).backgroundColor);
+  homePanels = panels.map((panel, i) => ({
+    panel,
+    expand: backgrounds[i] !== backgrounds[i - 1],
+    hold: i + 1 < panels.length && backgrounds[i] !== backgrounds[i + 1],
+  }));
+  if (RM) return;
   lenis = new Lenis({ lerp: v3 ? .10 : .075, smoothWheel: true, wheelMultiplier: v3 ? 1 : .85, touchMultiplier: 1.1 });
-  lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
+  const tick = t => lenis.raf(t * 1000);
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(tick);
+  gsap.ticker.lagSmoothing(0);
   window.lenis = lenis;
+  if (v3) {
+    // WebKit reports a scrollend on every programmatic step. Let Astro
+    // save the final position once, within its history write limit.
+    let pending = false;
+    window.addEventListener('scrollend', event => {
+      if (event.target !== document || !lenis.isSmooth) return;
+      event.stopImmediatePropagation();
+      pending = true;
+    }, { capture: true, signal });
+    lenis.on('scroll', () => {
+      if (pending && !lenis.isScrolling) {
+        pending = false;
+        window.dispatchEvent(new Event('scrollend'));
+      }
+    });
+  }
   if (!window.__astreiaReady && hasLoader()) { lenis.stop(); whenReady(() => lenis.start()); }
+  signal.addEventListener('abort', () => {
+    gsap.ticker.remove(tick);
+    lenis.destroy();
+    window.lenis = lenis = null;
+  });
 }
 /* Full-screen sections include the nav clearance inside their content. */
 export const homeNavTop = section => {
@@ -71,16 +101,17 @@ export const homeStart = el => {
 
 // V3 scrolls continuously. Preserve the position inside a pinned sequence
 // on rotation, unless a new gesture has already started.
-if (home && lenis) {
+function preserveHomeScroll(signal) {
   let y = scrollY, pins = [], position, resizing;
   lenis.on('scroll', () => { if (!resizing) y = scrollY; });
   lenis.on('virtual-scroll', () => { position = null; });
-  ScrollTrigger.addEventListener('refresh', () => {
+  const measurePins = () => {
     pins = $$('[data-snap]', home).map(el => {
       const [start, end] = el.dataset.snap.split(',').map(Number);
       return { el, start, end };
     });
-  });
+  };
+  ScrollTrigger.addEventListener('refresh', measurePins);
   // WebKit can refresh the pin bounds before dispatching the resize event.
   let width = innerWidth, height = innerHeight;
   function preservePin() {
@@ -107,12 +138,17 @@ if (home && lenis) {
       y = scrollY;
     }, 300);
   }
-  addEventListener('resize', preservePin);
+  addEventListener('resize', preservePin, { signal });
   ScrollTrigger.addEventListener('refreshInit', preservePin);
+  signal.addEventListener('abort', () => {
+    clearTimeout(resizing);
+    ScrollTrigger.removeEventListener('refreshInit', preservePin);
+    ScrollTrigger.removeEventListener('refresh', measurePins);
+  });
 }
 
 // Earlier versions have proximity snapping on their section boundaries.
-if (lenis && !v3) {
+function legacySnapping() {
   let pts = [], free = [], timer, gliding = false, down = false, focusAt = 0;
   const build = () => {
     const raw = [];
@@ -161,16 +197,29 @@ if (lenis && !v3) {
   addEventListener('load', () => setTimeout(build, 300));
   setTimeout(build, 1500);
 }
-$$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
-  const id = a.getAttribute('href'), el = id === '#top' ? document.body : (id.length > 1 ? $(id) : null); if (!el) return;
-  if ((home && el.matches('main.khome section, main.khome + footer')) || (product && el.matches('main.k3prod section[data-cover]'))) {
-    e.preventDefault();
-    const target = homeStart(el);
-    lenis ? lenis.scrollTo(target) : scrollTo(0, target);
-    return;
-  }
-  e.preventDefault(); lenis ? lenis.scrollTo(el, { offset: id === '#top' ? 0 : -80 }) : el.scrollIntoView({ behavior: RM ? 'instant' : 'smooth' });
-}));
+// Astro restores history before ScrollTrigger has added space for pinned
+// sections. Reapply the saved position once the full document height exists.
+export function restorePinnedScroll() {
+  if (restoreY == null) return;
+  lenis?.resize();
+  if (lenis) lenis.scrollTo(restoreY, { immediate: true, force: true });
+  else scrollTo(0, restoreY);
+}
+
+function bindAnchors() {
+  $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+    const id = a.getAttribute('href'), el = id === '#top' ? document.body : (id.length > 1 ? $(id) : null); if (!el) return;
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.defaultPrevented) return;
+    if (v3 && location.hash !== id) history.replaceState(history.state, '', id);
+    if ((home && el.matches('main.khome section, main.khome + footer')) || (product && el.matches('main.k3prod section[data-cover]'))) {
+      e.preventDefault();
+      const target = homeStart(el);
+      lenis ? lenis.scrollTo(target) : scrollTo(0, target);
+      return;
+    }
+    e.preventDefault(); lenis ? lenis.scrollTo(el, { offset: id === '#top' ? 0 : -80 }) : el.scrollIntoView({ behavior: RM ? 'instant' : 'smooth' });
+  }));
+}
 
 function words(el) {
   const lines = $$(':scope > .ln', el);
@@ -381,7 +430,7 @@ function revealSections() {
   }
 }
 
-whenReady(() => {
+function initEntrances() {
   if (RM) {
     if (v3) for (const video of $$('video[autoplay]')) {
       video.autoplay = false;
@@ -406,4 +455,20 @@ whenReady(() => {
   }
   ScrollTrigger.sort();
   ScrollTrigger.refresh();
+}
+
+onPage(signal => {
+  initScroll(signal);
+  if (home && lenis) preserveHomeScroll(signal);
+  if (lenis && !v3) legacySnapping();
+  bindAnchors();
+  whenReady(() => {
+    if (signal.aborted) return;
+    const animations = gsap.context(initEntrances);
+    signal.addEventListener('abort', () => {
+      animations.revert();
+      // Also release pins created asynchronously by the page and its 3D viewer.
+      ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+    });
+  });
 });

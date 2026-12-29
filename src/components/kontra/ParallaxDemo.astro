@@ -5,6 +5,10 @@
 </div>
 
 <script>
+  import { onPage } from '../../scripts/page.js';
+
+  onPage((signal: AbortSignal) => {
+  if (!document.querySelector('main.khome')) return;
   const pane = document.querySelector<HTMLElement>('.demo-slot .workspace')!;
   const frame = pane.querySelector('iframe')!;
   const desktop = matchMedia('(min-width: 761px) and (orientation: landscape) and (hover: hover) and (pointer: fine)');
@@ -20,8 +24,10 @@
     frame.style.transform = 'scale(' + scale + ')';
   }
   fit();
-  new ResizeObserver(fit).observe(pane);
-  desktop.addEventListener('change', fit);
+  const size = new ResizeObserver(fit);
+  size.observe(pane);
+  signal.addEventListener('abort', () => size.disconnect());
+  desktop.addEventListener('change', fit, { signal });
 
   // Scroll the site over the preview until the visitor clicks into Parallax.
   function connectScroll() {
@@ -29,17 +35,18 @@
     const win = frame.contentWindow;
     if (!doc || !win || doc.URL === 'about:blank') return;
     let interacting = false;
-    win.addEventListener('pointerdown', () => { interacting = true; });
-    doc.addEventListener('pointerleave', () => { interacting = false; });
+    win.addEventListener('pointerdown', () => { interacting = true; }, { signal });
+    doc.addEventListener('pointerleave', () => { interacting = false; }, { signal });
     win.addEventListener('wheel', event => {
       if (interacting || event.ctrlKey) return;
       event.preventDefault();
       event.stopPropagation();
       window.scrollBy(0, event.deltaY * (event.deltaMode === 1 ? 16 : 1));
-    }, {capture:true, passive:false});
+    }, { capture: true, passive: false, signal });
   }
-  frame.addEventListener('load', connectScroll);
+  frame.addEventListener('load', connectScroll, { signal });
   if (frame.contentDocument?.readyState === 'complete') connectScroll();
+  });
 </script>
 
 <style>

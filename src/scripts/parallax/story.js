@@ -34,15 +34,18 @@ function surface(canvas) {
 }
 
 // A readable, unpinned version with the same figures and data.
-function stills(card) {
+function stills(card, signal) {
   card.setAttribute('data-stills', '');
   $$('.story-still', card).forEach((canvas, i) => {
     const art = surface(canvas);
     const render = () => {
+      if (signal.aborted) return;
       art.resize();
       art.paint(i + 1, [0, 0.95, 1, 0.63, 1, 1, 1, 1][i]);
     };
-    new ResizeObserver(render).observe(canvas);
+    const observer = new ResizeObserver(render);
+    observer.observe(canvas);
+    signal.addEventListener('abort', () => observer.disconnect());
     canvas.addEventListener('contextrestored', render);
     document.fonts.ready.then(render);
   });
@@ -90,12 +93,12 @@ function rotateModel(canvas, view, update) {
   };
 }
 
-export function initParallaxStory(watchCard) {
+export function initParallaxStory(watchCard, signal) {
   const card = $('.parallax-story');
   if (!card) return;
   const canvas = $('.story-stage', card);
   if (!canvas.getContext('2d')) return;
-  if (RM) return stills(card);
+  if (RM) return stills(card, signal);
 
   const section = card.parentElement;
   const chapters = $$('.story-chapter', card);
@@ -112,7 +115,7 @@ export function initParallaxStory(watchCard) {
   let angle = 0;
 
   function request() {
-    if (!raf && visible) raf = requestAnimationFrame(paint);
+    if (!signal.aborted && !raf && visible) raf = requestAnimationFrame(paint);
   }
   function paint(now) {
     raf = null;
@@ -146,11 +149,12 @@ export function initParallaxStory(watchCard) {
     art.resize();
     request();
   }
-  new ResizeObserver(resize).observe(canvas);
+  const size = new ResizeObserver(resize);
+  size.observe(canvas);
   canvas.addEventListener('contextrestored', resize);
   // Canvas text needs a fresh paint if the first frame used a fallback font.
   document.fonts.ready.then(request);
-  new IntersectionObserver(
+  const visibility = new IntersectionObserver(
     (entries) => {
       const entry = entries.at(-1);
       visible = entry.isIntersecting;
@@ -159,7 +163,13 @@ export function initParallaxStory(watchCard) {
       if (visible) request();
     },
     { threshold: [0, 0.95] },
-  ).observe(card);
+  );
+  visibility.observe(card);
+  signal.addEventListener('abort', () => {
+    size.disconnect();
+    visibility.disconnect();
+    cancelAnimationFrame(raf);
+  });
 
   watchCard(card, (pin) => {
     if (!pin) return;

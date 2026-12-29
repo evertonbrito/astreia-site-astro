@@ -109,5 +109,7 @@
   .contact-intro h1,.contact-field:nth-child(2){animation-delay:.08s}
   .contact-intro p,.contact-field:nth-child(3){animation-delay:.14s}
   .contact-submit{animation-delay:.4s}
+  /* The shared page entrance handles the visible form. Keep reveals for follow-up fields. */
+  html[data-page-entry] :is(.contact-intro>*,.contact-fields[data-intent=""]>.contact-field,.contact-submit){animation:none}
   .dd-list li{animation:contact-enter .3s ease-out backwards}
 }

@@ -100,6 +100,10 @@ const fields = [
   </div>
 </section>
 <script>
+  import { onPage } from '../../scripts/page.js';
+
+  onPage((signal: AbortSignal) => {
+  if (!document.querySelector('main.khome')) return;
   const section = document.querySelector<HTMLElement>('#data')!;
   const steps = Array.from(section.querySelectorAll<HTMLElement>('[data-step]'));
   const fields = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-area]'));
@@ -213,9 +217,15 @@ const fields = [
   });
   select();
 
-  new IntersectionObserver(([entry]) => {
+  const observer = new IntersectionObserver(([entry]) => {
     section.style.setProperty('--play', entry.isIntersecting ? 'running' : 'paused');
-  }).observe(section);
+  });
+  observer.observe(section);
+  signal.addEventListener('abort', () => {
+    observer.disconnect();
+    clearTimeout(loadingTimer);
+  });
+  });
 </script>
 
 <style>

@@ -1053,9 +1053,6 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
 }
 .k3article .k3read>:first-child{margin-top:0!important}
 .k3article .k3read{margin-top:0!important;padding-top:0!important}
-@media(min-width:761px){
-  .knav:has(~ .khome){padding-right:var(--cin)}
-}
 
 /* V3 home. One screen below the fixed nav, with the same frame on all sides.
    Use minimums so taller content can always scroll on short screens. */

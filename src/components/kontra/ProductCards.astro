@@ -38,15 +38,19 @@ const products = [
 </section>
 
 <script>
-  // Touch browsers can defer :active until the finger lifts. Keep native taps and scrolling.
-  for (const card of document.querySelectorAll<HTMLElement>('#products .product')) {
-    card.addEventListener('pointerdown', event => {
-      if (event.pointerType === 'touch') card.setAttribute('data-pressed', '');
-    });
-    const release = () => card.removeAttribute('data-pressed');
-    card.addEventListener('pointerup', release);
-    card.addEventListener('pointercancel', release);
-  }
+  import { onPage } from '../../scripts/page.js';
+
+  onPage(() => {
+    // Touch browsers can defer :active until the finger lifts. Keep native taps and scrolling.
+    for (const card of document.querySelectorAll<HTMLElement>('main.khome #products .product')) {
+      card.addEventListener('pointerdown', event => {
+        if (event.pointerType === 'touch') card.setAttribute('data-pressed', '');
+      });
+      const release = () => card.removeAttribute('data-pressed');
+      card.addEventListener('pointerup', release);
+      card.addEventListener('pointercancel', release);
+    }
+  });
 </script>
 
 <style>

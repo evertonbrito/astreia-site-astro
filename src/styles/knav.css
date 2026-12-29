@@ -3,7 +3,7 @@
   --unfold:cubic-bezier(.215,.61,.355,1);
   position:fixed;z-index:100;top:var(--fr);inset-inline:var(--fr);
   display:grid;grid-template-columns:auto 1fr auto;align-items:center;
-  height:var(--nav-h);padding:0 8px 0 var(--cin);color:var(--ink);
+  height:var(--nav-h);padding:0 var(--cin);color:var(--ink);
   transition:transform .42s cubic-bezier(.22,1,.36,1),color .18s;
 }
 .knav.offscreen{
@@ -119,7 +119,7 @@
 }
 
 @media(max-width:760px){
-  .knav{grid-template-columns:1fr auto}
+  .knav{grid-template-columns:1fr auto;padding-right:8px}
   .kright{gap:8px}
   .kburg{display:grid;place-content:center;gap:5px;position:relative;width:var(--btn-height);height:var(--btn-height);border-radius:var(--r)}
   .kburg::before{content:"";position:absolute;inset:-3px}

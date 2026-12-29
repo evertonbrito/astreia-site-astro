@@ -1,6 +1,16 @@
-import { gsap, ScrollTrigger, $, $$, RM, PHONE, whenReady, lenis, homeNavTop, homeStart, homePanels, viewH } from './motion.js';
+import { gsap, ScrollTrigger, $, $$, RM, PHONE, whenReady, lenis, homeNavTop, homeStart, homePanels, viewH, restorePinnedScroll } from './motion.js';
 import { initCountdown } from './countdown.js';
 import { initParallaxStory } from './parallax/story.js';
+import { onPage, restoreY } from './page.js';
+
+onPage(signal => {
+if (!$('main.khome')) return;
+
+// Observers can outlive their elements when the router swaps the home page.
+function track(observer) {
+  signal.addEventListener('abort', () => observer.disconnect(), { once: true });
+  return observer;
+}
 
 // Start after the preloader, and only play while the hero is visible.
 const film = $('#hero-film');
@@ -14,11 +24,11 @@ if (film) {
   const staticHero = RM || navigator.connection?.saveData;
   if (staticHero) {
     film.preload = 'none';
-    portrait.addEventListener('change', setPoster);
+    portrait.addEventListener('change', setPoster, { signal });
   } else {
     let visible = false;
     const update = () => {
-      if (!visible || document.hidden) film.pause();
+      if (signal.aborted || !visible || document.hidden) film.pause();
       else film.play().catch(() => { /* Autoplay blocked. Leave the opening frame. */ });
     };
     // The comparison labels occupy frames 352–439 of both edits.
@@ -27,11 +37,14 @@ if (film) {
       card.classList.toggle('comparing', time >= 352 / 24 && time < 440 / 24);
     };
     if (film.requestVideoFrameCallback) {
+      let request;
       const frame = (_, { mediaTime }) => {
+        if (signal.aborted) return;
         fitLabels(mediaTime);
-        film.requestVideoFrameCallback(frame);
+        request = film.requestVideoFrameCallback(frame);
       };
-      film.requestVideoFrameCallback(frame);
+      request = film.requestVideoFrameCallback(frame);
+      signal.addEventListener('abort', () => film.cancelVideoFrameCallback(request));
     } else {
       film.addEventListener('timeupdate', () => fitLabels(film.currentTime));
     }
@@ -44,13 +57,15 @@ if (film) {
       film.load();
       film.currentTime = time;
       update();
-    });
+    }, { signal });
+    signal.addEventListener('abort', () => film.pause());
     whenReady(() => {
-      document.addEventListener('visibilitychange', update);
-      new IntersectionObserver(([entry]) => {
+      if (signal.aborted) return;
+      document.addEventListener('visibilitychange', update, { signal });
+      track(new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
         update();
-      }).observe(film);
+      })).observe(film);
     });
   }
 }
@@ -58,13 +73,14 @@ if (film) {
 // On narrow screens the second row reaches the viewport separately.
 // Only reset a drawing after it has gone completely out of view.
 if (!RM) whenReady(() => {
-  const observer = new IntersectionObserver(entries => {
+  if (signal.aborted) return;
+  const observer = track(new IntersectionObserver(entries => {
     for (const { target, isIntersecting, intersectionRatio } of entries) {
       if (isIntersecting && intersectionRatio < .25) continue;
       target.classList.toggle('waiting', !isIntersecting);
       target.classList.toggle('drawing', isIntersecting);
     }
-  }, { threshold: [0, .25] });
+  }, { threshold: [0, .25] }));
   $$('.proof-drawing').forEach(drawing => {
     drawing.classList.add('waiting');
     observer.observe(drawing);
@@ -105,7 +121,7 @@ function holdPanel(card, onEnter) {
 for (const { panel, hold } of homePanels) {
   if (hold && !PHONE && !panel.matches('.parallax-story') && panel.parentElement.id !== 'data') holdPanel(panel);
 }
-initParallaxStory(watchCard);
+initParallaxStory(watchCard, signal);
 // Meet Parallax: the page holds while the scroll walks through the three layers (Space Lab, Ground Lab, Parallax), both ways.
 {
   const card = $('#data > .ksec'), steps = $$('#data [data-step]');
@@ -152,7 +168,9 @@ initParallaxStory(watchCard);
       trigger: '#loop .klf', start: () => { const n = $('.knav'), fr = parseFloat(getComputedStyle(n).top) || 14; return 'top ' + Math.round(n.getBoundingClientRect().height + fr * 2) + 'px'; }, end: () => '+=' + innerHeight * 5, pin: loopEl, pinSpacing: true, scrub: .6, anticipatePin: 1,
       onUpdate: s => { const t = Math.min(6.999, s.progress * 7); window.__loopT = t; window.__loop3d && window.__loop3d.set(t); show(Math.floor(t)); bars.forEach((b, j) => gsap.set(b, { scaleX: Math.max(0, Math.min(1, t - j)) })); }
     });
-    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); import('./loop3d.js'); } }, { rootMargin: '150% 0px' });
+    const io = track(new IntersectionObserver(es => {
+      if (!signal.aborted && es.some(e => e.isIntersecting)) { io.disconnect(); import('./loop3d.js'); }
+    }, { rootMargin: '150% 0px' }));
     io.observe(loopEl);
   }
 }
@@ -165,8 +183,9 @@ $$('.kqi').forEach(d => d.addEventListener('toggle', () => { if (d.open) $$('.kq
 
 /* Observe the panels themselves. A taller tab also shifts later sections
    when the panel is too tall to pin. */
-const settled = new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true })).then(() => document.fonts.ready);
+const settled = new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true, signal })).then(() => document.fonts.ready);
 settled.then(() => {
+  if (signal.aborted) return;
   let width = document.documentElement.clientWidth, timer;
   const measure = () => {
     let changed = width !== document.documentElement.clientWidth;
@@ -180,23 +199,25 @@ settled.then(() => {
     }
   };
   const schedule = () => { clearTimeout(timer); timer = setTimeout(measure, 120); };
-  const observer = new ResizeObserver(schedule);
+  const observer = track(new ResizeObserver(schedule));
   observer.observe(document.documentElement);
   for (const { card } of cards) observer.observe(card);
-  addEventListener('resize', schedule);
+  signal.addEventListener('abort', () => clearTimeout(timer));
+  addEventListener('resize', schedule, { signal });
   measure();
 
   // Pin spacers change the positions of subsequent sections after the browser
   // has already followed the original fragment link.
   const alignSection = () => {
+    if (signal.aborted) return;
     const section = document.getElementById(location.hash.slice(1));
     if (!section?.matches('.khome section')) return;
     const target = homeStart(section);
     if (lenis) lenis.scrollTo(target, { immediate: true });
     else scrollTo(0, target);
   };
-  whenReady(alignSection);
-  addEventListener('hashchange', alignSection);
+  whenReady(restoreY == null ? alignSection : restorePinnedScroll);
+  addEventListener('hashchange', alignSection, { signal });
 });
 
 /* ?slots shows what each provisional image or figure is waiting for */
@@ -205,17 +226,26 @@ settled.then(() => {
   const st = $('[data-kvis]');
   if (st) {
     const imgs = $$('.kvimg', st), lis = $$('.kasr li', st), cnt = $('[data-count]', st), DUR = 6000;
-    let cur = 0, tid = 0, on = false;
+    let cur = 0, tid = 0, frame = 0, on = false;
+    const stop = () => { clearTimeout(tid); cancelAnimationFrame(frame); };
+    signal.addEventListener('abort', stop);
     const go = i => {
       cur = (i + lis.length) % lis.length;
       imgs.forEach((im, k) => im.classList.toggle('on', k === cur));
       lis.forEach((li, k) => { li.classList.toggle('on', k === cur); li.style.setProperty('--sp', '0'); });
       if (cnt) cnt.textContent = imgs[cur].dataset.n;
-      clearTimeout(tid);
-      if (on && !RM) { const li = lis[cur]; li.style.setProperty('--dur', DUR + 'ms'); requestAnimationFrame(() => requestAnimationFrame(() => li.style.setProperty('--sp', '1'))); tid = setTimeout(() => go(cur + 1), DUR); }
+      stop();
+      if (on && !RM && !signal.aborted) {
+        const li = lis[cur];
+        li.style.setProperty('--dur', DUR + 'ms');
+        frame = requestAnimationFrame(() => {
+          frame = requestAnimationFrame(() => li.style.setProperty('--sp', '1'));
+        });
+        tid = setTimeout(() => go(cur + 1), DUR);
+      }
     };
     lis.forEach((li, k) => $('button', li).addEventListener('click', () => go(k)));
-    new IntersectionObserver(es => es.forEach(e => { on = e.isIntersecting; if (on) { imgs.forEach(im => { im.loading = 'eager'; }); go(cur); } else clearTimeout(tid); }), { threshold: .35 }).observe(st);
+    track(new IntersectionObserver(es => es.forEach(e => { on = e.isIntersecting; if (on) { imgs.forEach(im => { im.loading = 'eager'; }); go(cur); } else stop(); }), { threshold: .35 })).observe(st);
   }
 }
 /* vision: the station assembles on the plate, module by module, as you scroll (desktop pins it in the centre) */
@@ -250,7 +280,9 @@ settled.then(() => {
     };
     render(RM ? 1 : 0);
     if (!RM) {
-      gsap.matchMedia().add('(min-width:1101px) and (min-height:700px)', () => {
+      const media = gsap.matchMedia();
+      signal.addEventListener('abort', () => media.revert());
+      media.add('(min-width:1101px) and (min-height:700px)', () => {
         const D = 100, HOLD = () => Math.round(innerHeight * 2);
         const top = () => { const nv = $('.knav'), fr = parseFloat(getComputedStyle(nv).top) || 14; return Math.round(nv.getBoundingClientRect().height + fr * 2); };
         const tl = gsap.timeline({ defaults: { ease: 'none' } }).fromTo(inner, { y: D }, { y: 0, ease: 'power1.out', duration: 2 * D }).to({}, { duration: HOLD() }).to(inner, { y: -D, ease: 'power1.in', duration: 2 * D });
@@ -261,7 +293,7 @@ settled.then(() => {
           onUpdate: x => render(cl((x.progress - hold[0]) / (hold[1] - hold[0]))) });
         return () => { tr.kill(); tl.kill(); gsap.set(inner, { y: 0 }); };
       });
-      gsap.matchMedia().add('(max-width:1100px), (max-height:699px)', () => {
+      media.add('(max-width:1100px), (max-height:699px)', () => {
         const tr = ScrollTrigger.create({ trigger: st, start: 'top 75%', end: 'bottom 35%', scrub: .6, onUpdate: x => render(x.progress) });
         return () => tr.kill();
       });
@@ -413,10 +445,10 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
     tip.addEventListener('pointerleave', leave);
     document.addEventListener('keydown', e => {
       if (open && e.key === 'Escape') dismiss();
-    });
+    }, { signal });
     document.addEventListener('click', e => {
       if (open && !e.target.closest('.kmk, .ktip, .kl4')) dismiss();
-    });
+    }, { signal });
     /* light: canvas with additive blending */
     const sprite = (c0, c1) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, c0); gr.addColorStop(.25, c1); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); return c; };
     const SO = sprite('rgba(255,190,140,1)', 'rgba(229,96,42,.45)'), SW = sprite('rgba(255,255,255,1)', 'rgba(255,220,190,.35)'), SM = sprite('rgba(229,96,42,.9)', 'rgba(185,68,110,.25)');
@@ -462,8 +494,13 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
       if (S.sp) { const s = LT + (SLAB - LT) * sm(S.sp); trail(LP, s, 120, 2.4, 1); const q = at(LP, s); blob(SO, q[0], q[1], 16, .7); blob(SW, q[0], q[1], 4, .8); if (S.sp > .9) blob(SO, LAB[0], LAB[1], 26, (S.sp - .9) * 8); }
       g.globalAlpha = 1;
     };
-    layout(); new ResizeObserver(layout).observe(wrap);
-    document.fonts.ready.then(() => { measureLabels(); placePins(); });
+    layout();
+    track(new ResizeObserver(layout)).observe(wrap);
+    document.fonts.ready.then(() => {
+      if (signal.aborted) return;
+      measureLabels();
+      placePins();
+    });
     // One clock in milliseconds drives the vehicle, cards and step connectors.
     const LIFT = 700, DOCK = 5400, RUN = 10200, HOME = 16000, END = 28500;
     const ALIGN = 6800, CONTACT = 8300, RELEASE = 17400;
@@ -634,7 +671,11 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
     });
     set(RM ? stills[2] : 0);
     // The drawing stays behind How it works after its section leaves.
-    if (!RM) new IntersectionObserver(([e]) => { e.isIntersecting ? start() : stop(); }, { threshold: .15 }).observe(card.parentElement);
+    signal.addEventListener('abort', () => { clearTimeout(leaveTimer); stop(); });
+    if (!RM) track(new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !signal.aborted) start();
+      else stop();
+    }, { threshold: .15 })).observe(card.parentElement);
     const restart = () => {
       if (!open || source === 'auto') { elapsed = 0; lastPhase = -1; seekStart = -Infinity; }
     };
@@ -646,7 +687,7 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
 {
   const root = document.querySelector('.kcd');
   if (root) {
-    initCountdown(root);
+    initCountdown(root, signal);
     const line = document.querySelector('.knx-line');
     if (line) {
       const A = Date.parse(line.dataset.from), B = Date.parse(line.dataset.to);
@@ -654,3 +695,4 @@ if (/[?&]slots\b/.test(location.search)) document.documentElement.classList.add(
     }
   }
 }
+});
