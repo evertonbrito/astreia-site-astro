@@ -10,7 +10,6 @@
 @media (max-width:760px){
   html.mprev{
     --btn-height:44px;
-    --nav-h:64px;
     --mut:rgba(11,13,12,.66);
   }
 
@@ -113,8 +112,6 @@
   html.mprev #mission .kproof dd{grid-column:2}
 
   /* ---------- Movimento ---------- */
-  /* Menu fixo no celular: não some ao rolar */
-  html.mprev .knav.offscreen{transform:none;pointer-events:auto}
   /* Use Cases: anda só com o dedo */
   html.mprev #use-cases .carousel{touch-action:pan-x pan-y pinch-zoom;user-select:auto;margin-inline:calc(-1 * var(--mp-bleed,24px));overflow:visible}
   html.mprev #use-cases .track{width:auto;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:24px;padding-inline:24px;scrollbar-width:none;transform:none!important;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch}
