@@ -1357,3 +1357,15 @@ html body section.kplat#explore{padding-top:var(--sec-top)!important;margin-top:
 .kpost:focus-visible{outline-offset:-3px}
 .kfoot .ftmeta .fsoc a{width:var(--btn-height);height:var(--btn-height);padding:0}
 .kfoot .ftmeta .fsoc svg{width:var(--btn-icon);height:var(--btn-icon);padding:5px}
+
+/* Touch screens: full-screen blocks use the small viewport (100svh). 100dvh follows the
+   address bar as it slides, so heights, pins and the page under the finger moved mid-scroll. */
+@media(pointer:coarse){
+  .khome #parallax [data-animated]{height:100svh}
+  .khome #loop .kline{height:100svh}
+  .khome [data-cover]>div{min-height:100svh}
+  .khome #data#data>.ksec{min-height:100svh}
+}
+@media(pointer:coarse) and (max-width:760px){
+  .khome [data-cover]>div:not(#data>.ksec){min-height:0}
+}

@@ -13,6 +13,19 @@ export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const PHONE = matchMedia('(max-width: 760px)').matches;
+// Touch browsers resize the viewport while their address bar slides in and out. Layout
+// decisions use the small viewport (100svh), which stays put, so nothing re-pins mid-scroll.
+const TOUCH = matchMedia('(pointer: coarse)').matches;
+let probe;
+export const viewH = () => {
+  if (!TOUCH) return innerHeight;
+  if (!probe) {
+    probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:100svh;visibility:hidden;pointer-events:none';
+    document.body.append(probe);
+  }
+  return probe.offsetHeight || innerHeight;
+};
 document.documentElement.classList.add('js');
 /* pages with the preloader wait for it; pages without one start at once */
 const hasLoader = () => !!document.getElementById('apre');
@@ -66,7 +79,8 @@ if (home && lenis) {
   // WebKit can refresh the pin bounds before dispatching the resize event.
   let width = innerWidth, height = innerHeight;
   function preservePin() {
-    if (width === innerWidth && height === innerHeight) return;
+    // On touch screens only a width change (rotation) moves the pins; the address bar does not.
+    if (width === innerWidth && (height === innerHeight || TOUCH)) return;
     width = innerWidth;
     height = innerHeight;
     if (!resizing) {

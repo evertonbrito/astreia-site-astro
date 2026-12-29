@@ -1,4 +1,4 @@
-import { gsap, ScrollTrigger, $, $$, RM, PHONE, whenReady, lenis, homeNavTop, homeStart, homePanels } from './motion.js';
+import { gsap, ScrollTrigger, $, $$, RM, PHONE, whenReady, lenis, homeNavTop, homeStart, homePanels, viewH } from './motion.js';
 import { initCountdown } from './countdown.js';
 import { initParallaxStory } from './parallax/story.js';
 
@@ -80,7 +80,7 @@ function watchCard(card, setup) {
   cards.push({ card, update() {
     const previousHeight = height;
     height = card.offsetHeight;
-    const fits = height <= innerHeight - homeNavTop(section) + 2;
+    const fits = height <= viewH() - homeNavTop(section) + 2;
     if (fits === pinned) return height !== previousHeight;
     pinned = fits;
     trigger?.kill();
