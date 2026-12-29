@@ -2,83 +2,80 @@
 interface Props { field: 'Pharma' | 'Biotech' | 'Electronics' | 'Optics' }
 const { field } = Astro.props;
 
-// All four plates use the same scale. Trace times are in milliseconds.
-const trace = (start: number, time: number) => ({
-  pathLength: 1, style: `--start:${start}ms;--time:${time}ms`,
+type Geometry = { d: string } | { cx: number; cy: number; rx: number; ry: number } | { cx: number; cy: number; r: number };
+// Times in milliseconds. Dotted strokes have a gap chosen to close each perimeter evenly.
+const line = (shape: Geometry, start: number, duration: number, gap?: number) => ({
+  shape, gap, style: `--start:${start}ms;--time:${duration}ms`,
 });
-const six = [0, 1, 2, 3, 4, 5];
-const hexagon = (radius: number) => {
-  const x = (radius * Math.sqrt(3) / 2).toFixed(2);
-  const y = radius / 2;
-  return `M0 -${radius} L${x} -${y} V${y} L0 ${radius} L-${x} ${y} V-${y} Z`;
-};
+
+const { point, strokes } = {
+  Pharma: {
+    point: { cx: 0, cy: -56 },
+    strokes: [
+      line({ cx: 0, cy: 49, rx: 44, ry: 10 }, 0, 761, 3.415),
+      line({ d: 'M0 29L0 49' }, 300, 394, 3.75),
+      line({ d: 'M0 -33L34 -9L0 29L-34 -9Z' }, 340, 757),
+      line({ d: 'M-34 -9L0 1L34 -9M0 1V29' }, 680, 568),
+      line({ d: 'M-34 -9L0 -19L34 -9' }, 750, 506, 3.4),
+      line({ d: 'M0 -42L0 -33' }, 960, 370, 4.25),
+    ],
+  },
+  Biotech: {
+    point: { cx: 0, cy: -23 },
+    strokes: [
+      line({ cx: 0, cy: 27, rx: 53, ry: 13 }, 0, 848),
+      line({ d: 'M-53 27L-53 43' }, 210, 385),
+      line({ d: 'M53 27L53 43' }, 210, 385),
+      line({ d: 'M-53 43A53 13 0 0 0 53 43' }, 370, 600),
+      line({ d: 'M0 7L0 24' }, 540, 387, 3.15),
+      line({ cx: 0, cy: -23, r: 30 }, 620, 764),
+    ],
+  },
+  Electronics: {
+    point: { cx: 0, cy: -54 },
+    strokes: [
+      line({ cx: 0, cy: -23, rx: 46, ry: 10 }, 0, 777),
+      line({ d: 'M-46 -23L-46 46' }, 270, 502),
+      line({ d: 'M46 -23L46 46' }, 270, 502),
+      line({ cx: 0, cy: 0, rx: 46, ry: 10 }, 500, 777, 3.422),
+      line({ cx: 0, cy: 23, rx: 46, ry: 10 }, 660, 777, 3.422),
+      line({ cx: 0, cy: 46, rx: 46, ry: 10 }, 800, 777),
+      line({ d: 'M0 -40L0 -23' }, 940, 387, 3.15),
+    ],
+  },
+  Optics: {
+    point: { cx: 65, cy: 0 },
+    strokes: [
+      line({ cx: -15, cy: 0, rx: 12, ry: 49 }, 0, 811),
+      line({ d: 'M-73 -49L-15 -49' }, 240, 478, 3.375),
+      line({ d: 'M-73 49L-15 49' }, 240, 478, 3.375),
+      line({ d: 'M-15 -49L56 -5' }, 580, 534),
+      line({ d: 'M-15 49L56 5' }, 580, 534),
+      line({ d: 'M-73 0L-23 0' }, 360, 460, 3.321),
+      line({ d: 'M-7 0L52 0' }, 610, 480, 3.438),
+      line({ d: 'M-19 0H-11M-15 -4V4' }, 260, 385),
+    ],
+  },
+}[field];
+
+const halo = line({ ...point, r: 10.5 }, 1110, 420, 3.415);
 ---
 <svg class="proof-drawing" viewBox="-90 -90 180 180" fill="none" stroke="var(--ink)"
-  stroke-linejoin="round" aria-hidden="true" focusable="false">
-  {field === 'Pharma' && (
-    <>
-      {[29, 54, 79].map((r, i) => (
-        <path d={hexagon(r)} {...trace(i * 245, 520 + i * 125)} />
-      ))}
-      {six.map(i => (
-        <g transform={`rotate(${i * 60})`}>
-          <path d="M0 -29V-79" {...trace(120 + i * 75, 470)} />
-          <circle class="mark" cy="-79" r="3.7" style={`--start:${760 + i * 100}ms`} />
-        </g>
-      ))}
-    </>
-  )}
-
-  {field === 'Biotech' && (
-    <>
-      <circle r="17.5" {...trace(0, 440)} />
-      {six.map(i => (
-        <g transform={`rotate(${i * 60})`}>
-          <circle cx="31" r="17.5" {...trace(95 + i * 50, 470)} />
-          <circle cx="31" r="4.2" {...trace(340 + i * 50, 240)} />
-        </g>
-      ))}
-      {Array.from({ length: 12 }, (_, i) => (
-        <circle transform={`rotate(${i * 30})`} cy="-62" r="12.5" {...trace(395 + i * 43, 370)} />
-      ))}
-      <!-- Reveal the perimeter without changing the spacing of its dashes. -->
-      <mask id="proof-perimeter" maskUnits="userSpaceOnUse" x="-90" y="-90" width="180" height="180">
-        <circle r="81" transform="rotate(-90)" stroke="white" stroke-width="4" {...trace(530, 860)} />
-      </mask>
-      <circle r="81" stroke-dasharray="2.5 4.98" mask="url(#proof-perimeter)" />
-      <circle class="mark" r="4.2" style="--start:1120ms" />
-    </>
-  )}
-
-  {field === 'Electronics' && (
-    <g transform="rotate(30)">
-      <circle r="81" transform="rotate(-120)" {...trace(0, 860)} />
-      {[0, 90].map((angle, pass) => (
-        <g transform={`rotate(${angle})`}>
-          {Array.from({ length: 11 }, (_, i) => {
-            // Leave a narrow uncut margin between the grid and the wafer rim.
-            const x = (i - 5) * 13.5;
-            const y = Math.sqrt(76 ** 2 - x ** 2).toFixed(2);
-            return <path d={`M${x} -${y}V${y}`} {...trace(190 + pass * 300 + i * 46, 410)} />;
-          })}
-        </g>
-      ))}
-      <path class="mark" d="M-13 73H13V79.95A81 81 0 0 1 -13 79.95Z" style="--start:1190ms" />
-    </g>
-  )}
-
-  {field === 'Optics' && (
-    <>
-      <path d="M-12 -77Q-40 0 -12 77" {...trace(0, 610)} />
-      <path d="M-12 -77Q30 0 -12 77" {...trace(85, 610)} />
-      {[-54, 54, -27, 27].map((y, i) => (
-        <path d={`M-80 ${y}H-13L78 0`} {...trace(235 + i * 90, 720)} />
-      ))}
-      <path stroke="var(--or)" d="M-80 0H78" {...trace(580, 680)} />
-      <path d="M80 0h3m3 0h3" {...trace(1240, 120)} />
-      <circle class="mark" cx="78" r="4.2" style="--start:1220ms" />
-    </>
-  )}
+  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  {[...strokes, halo].map(({ shape, style, gap }, i) => {
+    const Shape = 'd' in shape ? 'path' : 'r' in shape ? 'circle' : 'ellipse';
+    const id = `proof-${field}-${i}`;
+    // Trace a mask over each dotted guide so its dots stay fixed throughout the reveal.
+    return gap ? (
+      <>
+        <mask {id} maskUnits="userSpaceOnUse" x="-90" y="-90" width="180" height="180">
+          <Shape {...shape} stroke="white" stroke-width="4" pathLength="1" {style} />
+        </mask>
+        <Shape {...shape} stroke-dasharray={`.25 ${gap}`} mask={`url(#${id})`} />
+      </>
+    ) : <Shape {...shape} pathLength="1" {style} />;
+  })}
+  <circle class="mark" {...point} r="4.5" />
 </svg>
 
 <style>
@@ -88,7 +85,7 @@ const hexagon = (radius: number) => {
     max-width: 100%;
     height: auto;
     margin: clamp(6px, 1.1vw, 16px) auto clamp(16px, 1.9vw, 30px);
-    stroke-width: 1.25;
+    stroke-width: 1.16;
   }
   .mark { fill: var(--or); stroke: none }
   @media (max-width: 900px) {
@@ -96,20 +93,21 @@ const hexagon = (radius: number) => {
   }
   @media (prefers-reduced-motion: no-preference) {
     .proof-drawing.waiting { visibility: hidden }
-    .drawing { --draw-scale: 1.2 }
+    .drawing { --stagger: calc(var(--lead, 0ms) * 1.2) }
     .drawing [pathLength] {
       stroke-dasharray: 1.01;
-      animation: trace calc(var(--time) * var(--draw-scale)) cubic-bezier(.36, .05, .35, 1) backwards;
+      animation: trace var(--time) cubic-bezier(.36, .05, .35, 1) calc(var(--start) + var(--stagger)) backwards;
     }
     .drawing .mark {
       transform-box: fill-box;
       transform-origin: center;
-      animation: mark calc(300ms * var(--draw-scale)) var(--ease) backwards;
+      animation: mark 380ms cubic-bezier(.21, .74, .23, 1) calc(1430ms + var(--stagger)) backwards;
     }
-    .drawing :is([pathLength], .mark) {
-      animation-delay: calc((var(--start) + var(--lead, 0ms)) * var(--draw-scale));
+    @keyframes trace {
+      from { opacity: 0; stroke-dashoffset: 1.01 }
+      8% { opacity: 1 }
+      to { stroke-dashoffset: 0 }
     }
-    @keyframes trace { from { stroke-dashoffset: 1.01 } }
     @keyframes mark { from { opacity: 0; transform: scale(.25) } }
   }
 </style>
