@@ -109,18 +109,21 @@ onPage(signal => {
     clearTimeout(switchTimer);
     hoverOnly = hover;
     if (index === active) return;
+    // Keep only the outgoing panel visible (but inert) during a mouse exit.
+    const leaving = index === -1 && hover && !reduced.matches ? active : -1;
     active = index;
     nav.classList.toggle('expanded', index !== -1);
     choices.inert = mobile.matches && index !== -1;
-    sheet.scrollTop = 0;
-    sheet.toggleAttribute('data-lenis-prevent', mobile.matches || sheet.scrollHeight > sheet.clientHeight);
     triggers.forEach((button, i) => {
       button.setAttribute('aria-expanded', String(i === index));
       panels[i].inert = i !== index;
       panels[i].classList.toggle('active', i === index);
+      panels[i].classList.toggle('closing', i === leaving);
       if (i === index && !mobile.matches) syncPreviews[i] ??= preparePreviews(panels[i]);
       syncPreviews[i]?.();
     });
+    if (leaving === -1) sheet.scrollTop = 0;
+    sheet.toggleAttribute('data-lenis-prevent', mobile.matches || sheet.scrollHeight > sheet.clientHeight);
   }
 
   function phone(open) {
@@ -175,8 +178,13 @@ onPage(signal => {
   nav.addEventListener('pointerenter', () => clearTimeout(closeTimer), { signal });
   nav.addEventListener('pointerleave', e => {
     if (mobile.matches || e.pointerType !== 'mouse' || nav.contains(e.relatedTarget) || nav.querySelector(':focus-visible')) return;
-    closeTimer = setTimeout(() => select(-1), 75);
+    closeTimer = setTimeout(() => select(-1, true), 75);
   }, { signal });
+  function finishExit(e) {
+    if (e.target === sheet && e.propertyName === 'visibility') sheet.querySelector('.closing')?.classList.remove('closing');
+  }
+  sheet.addEventListener('transitionend', finishExit, { signal });
+  sheet.addEventListener('transitioncancel', finishExit, { signal });
   const closeMenu = () => phone(false);
   // Release the scroll lock before Lenis handles a local anchor. For page
   // changes close the sheet as soon as Astro starts preparing the new route.

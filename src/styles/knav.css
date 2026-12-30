@@ -1,6 +1,7 @@
 /* Keep the controls on the site grid and extend the surface to both edges. */
 .knav{
   --unfold:cubic-bezier(.215,.61,.355,1);
+  --sheet-time:380ms;--item-time:400ms;--item-start:65ms;--stagger:45ms;--last-order:4;
   position:fixed;z-index:100;top:var(--fr);inset-inline:var(--fr);
   display:grid;grid-template-columns:auto 1fr auto;align-items:center;
   height:var(--nav-h);padding:0 var(--cin);color:var(--ink);
@@ -47,7 +48,7 @@
 }
 .expanded .ksheet{
   visibility:visible;pointer-events:auto;opacity:1;clip-path:inset(0);
-  transition:clip-path .38s var(--unfold),opacity .12s,visibility 0s;
+  transition:clip-path var(--sheet-time) var(--unfold),opacity .12s,visibility 0s;
 }
 .kpanel{
   grid-area:1/1;display:grid;align-items:start;
@@ -55,7 +56,7 @@
   padding:clamp(30px,3.35vw,58px) 32px clamp(42px,4.7vw,76px) max(32px,calc(8.333vw + 20px));
   visibility:hidden;opacity:0;transition:opacity .18s ease-in,visibility 0s .2s;
 }
-.kpanel.active{z-index:1;visibility:visible;opacity:1;transition:opacity .24s,visibility 0s}
+.kpanel:is(.active,.closing){z-index:1;visibility:visible;opacity:1;transition:opacity .24s,visibility 0s}
 .kcolumn{display:flex;align-items:flex-start;flex-direction:column;gap:4px}
 .kcolumn>span{margin-bottom:8px;color:var(--mut);font:400 14px/1.45 var(--hero-font);letter-spacing:-.015em;text-transform:uppercase}
 .kcolumn a{
@@ -69,12 +70,14 @@
 }
 .active .kcolumn>*,.active .kpreview{
   opacity:1;transform:none;filter:none;
-  transition:opacity .4s var(--unfold),transform .4s var(--unfold),filter .4s var(--unfold),color .2s;
-  --delay:calc(65ms + var(--order) * 45ms);
-  transition-delay:var(--delay),var(--delay),var(--delay),0s;
+  --delay:calc(var(--item-start) + var(--order) * var(--stagger));
+}
+:is(.active,.closing) .kcolumn>*, :is(.active,.closing) .kpreview{
+  --motion:var(--item-time) var(--unfold) var(--delay);
+  transition:opacity var(--motion),transform var(--motion),filter var(--motion),color .2s;
 }
 .kpreview{
-  --order:4;position:relative;overflow:hidden;border-radius:12px;background:#080a0b;
+  --order:var(--last-order);position:relative;overflow:hidden;border-radius:12px;background:#080a0b;
   height:clamp(192px,min(22vw,36svh),356px);
 }
 .kpreview-stage,.kshot{position:absolute;inset:0}
@@ -111,6 +114,27 @@
 }
 .kshot span i{color:var(--or);font-style:normal}
 .kshot[data-clip=join] span{top:50%;transform:translateY(-50%);inset-inline:0;text-align:center}
+
+/* Mirror the desktop entrance. The preview and last links leave first,
+   then the sheet folds up behind the last label. */
+@media(min-width:761px){
+  /* Clear the old copy quickly if another category interrupts the exit. */
+  .expanded .kpanel:not(.active){transition:opacity .12s,visibility 0s .12s}
+  .knav:has(.kpanel.closing){
+    --unfold:cubic-bezier(.645,0,.785,.39);
+    --exit-time:calc(var(--item-start) + var(--last-order) * var(--stagger) + var(--item-time));
+    --bar-delay:calc(var(--exit-time) - .18s);
+    transition-delay:0s,var(--bar-delay);
+  }
+  .knav:has(.kpanel.closing)::before,.knav:has(.kpanel.closing) .kbrand img{transition-delay:var(--bar-delay)}
+  .closing .kcolumn>*,.closing .kpreview{--delay:calc((var(--last-order) - var(--order)) * var(--stagger))}
+  .closing .kpreview-stage{transition:transform var(--item-time) cubic-bezier(.56,0,.835,.16)}
+  .ksheet:has(.kpanel.closing){
+    transition:clip-path var(--sheet-time) var(--unfold) calc(var(--exit-time) - var(--sheet-time)),
+               opacity .12s calc(var(--exit-time) - .12s),visibility 0s var(--exit-time);
+  }
+  .knav.offscreen .ksheet:has(.kpanel.closing){transition:none}
+}
 
 @media(max-width:1000px){
   .klinks{justify-self:center;margin-right:0}
