@@ -59,6 +59,9 @@
   html.mprev .kcta .kbtns{flex-direction:column;align-items:center;gap:12px;margin-top:32px}
   html.mprev .kcta .kbtns .kbtn{width:248px;justify-content:space-between}
 
+  /* Meet Parallax: a ilustração some suave antes do título, em vez de invadir o texto */
+  html.mprev #data .data-stack{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 40px);mask-image:linear-gradient(to bottom,transparent 0,#000 40px);margin-top:8px}
+
   /* ---------- Contraste ---------- */
   /* Botão laranja: texto preto (5,6:1) no lugar do branco (3,5:1) */
   html.mprev .kbtn.acc{color:var(--ink)}
@@ -153,6 +156,10 @@
   html.mprev #parallax#parallax [data-animated]{height:100svh}
   html.mprev main section[style*="position: fixed"]::after{content:"";position:absolute;left:0;right:0;top:100%;height:calc(100lvh - 100svh + 2px);background:var(--mp-fill,var(--bone));pointer-events:none}
   html.mprev #loop,html.mprev #parallax{--mp-fill:#000}
+  /* Loop e story são pretos: a seção e toda a área da trava ficam pretas por trás,
+     então nenhuma faixa clara aparece, esteja a barra visível ou não. */
+  html.mprev .khome :is(#loop,#parallax){background:#000}
+  html.mprev .pin-spacer:has(> :is(#loop,#parallax)){background:#000}
 }
 @media (pointer:coarse) and (min-width:761px){
   html.mprev .k3prod [data-cover]>div{min-height:100lvh}
