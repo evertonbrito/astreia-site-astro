@@ -1,6 +1,7 @@
 /* Keep the controls on the site grid and extend the surface to both edges. */
 .knav{
   --unfold:cubic-bezier(.215,.61,.355,1);
+  --fold:cubic-bezier(.645,0,.785,.39);
   --sheet-time:380ms;--item-time:400ms;--item-start:65ms;--stagger:45ms;--last-order:4;
   position:fixed;z-index:100;top:var(--fr);inset-inline:var(--fr);
   display:grid;grid-template-columns:auto 1fr auto;align-items:center;
@@ -37,8 +38,7 @@
 .knav :focus-visible{outline:2px solid var(--or);outline-offset:3px}
 .knav.expanded .kdd>button[aria-expanded=false]{opacity:.32}
 
-/* Both panels occupy the same grid cell. Switching categories leaves the
-   sheet open while the copy and illustration crossfade. */
+/* Both panels occupy the same grid cell so the sheet stays open during a switch. */
 .ksheet{
   position:absolute;top:100%;inset-inline:calc(-1 * var(--fr));
   display:grid;color:var(--ink);background:var(--bone);
@@ -72,7 +72,7 @@
   opacity:1;transform:none;filter:none;
   --delay:calc(var(--item-start) + var(--order) * var(--stagger));
 }
-:is(.active,.closing) .kcolumn>*, :is(.active,.closing) .kpreview{
+:is(.active,.closing,.switch-out) .kcolumn>*, :is(.active,.closing,.switch-out) .kpreview{
   --motion:var(--item-time) var(--unfold) var(--delay);
   transition:opacity var(--motion),transform var(--motion),filter var(--motion),color .2s;
 }
@@ -120,15 +120,32 @@
 @media(min-width:761px){
   /* Clear the old copy quickly if another category interrupts the exit. */
   .expanded .kpanel:not(.active){transition:opacity .12s,visibility 0s .12s}
+  /* When switching categories, start the new label as the old one disappears. */
+  .ksheet:has(.switch-out){
+    --switch-item:240ms;
+    --switch-time:calc(var(--switch-item) + var(--last-order) * var(--stagger));
+  }
+  .expanded .kpanel.switch-out{
+    --item-time:var(--switch-item);--unfold:var(--fold);
+    transition:opacity 0s var(--switch-time),visibility 0s var(--switch-time);
+  }
+  .ksheet:has(.switch-out) .active{
+    --item-start:var(--switch-time);pointer-events:none;
+  }
+  .ksheet:has(.switch-out) .active .kpreview-stage{transition-delay:var(--item-start)}
+  /* Keyboard focus must be visible even if it arrives during the mouse transition. */
+  .ksheet:has(.switch-out):focus-within :is(.kpanel,.kcolumn>*,.kpreview){transition:none}
   .knav:has(.kpanel.closing){
-    --unfold:cubic-bezier(.645,0,.785,.39);
+    --unfold:var(--fold);
     --exit-time:calc(var(--item-start) + var(--last-order) * var(--stagger) + var(--item-time));
     --bar-delay:calc(var(--exit-time) - .18s);
     transition-delay:0s,var(--bar-delay);
   }
   .knav:has(.kpanel.closing)::before,.knav:has(.kpanel.closing) .kbrand img{transition-delay:var(--bar-delay)}
-  .closing .kcolumn>*,.closing .kpreview{--delay:calc((var(--last-order) - var(--order)) * var(--stagger))}
-  .closing .kpreview-stage{transition:transform var(--item-time) cubic-bezier(.56,0,.835,.16)}
+  :is(.closing,.switch-out) .kcolumn>*, :is(.closing,.switch-out) .kpreview{
+    --delay:calc((var(--last-order) - var(--order)) * var(--stagger));
+  }
+  :is(.closing,.switch-out) .kpreview-stage{transition:transform var(--item-time) cubic-bezier(.56,0,.835,.16)}
   .ksheet:has(.kpanel.closing){
     transition:clip-path var(--sheet-time) var(--unfold) calc(var(--exit-time) - var(--sheet-time)),
                opacity .12s calc(var(--exit-time) - .12s),visibility 0s var(--exit-time);

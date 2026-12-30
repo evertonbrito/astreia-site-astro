@@ -109,8 +109,12 @@ onPage(signal => {
     clearTimeout(switchTimer);
     hoverOnly = hover;
     if (index === active) return;
-    // Keep only the outgoing panel visible (but inert) during a mouse exit.
-    const leaving = index === -1 && hover && !reduced.matches ? active : -1;
+    const previous = hover && !reduced.matches ? active : -1;
+    const closing = previous !== -1 && index === -1;
+    // When the pointer doubles back before the first link appears, don't
+    // make it wait for a second exit from an empty panel.
+    const switching = previous !== -1 && index !== -1 &&
+      getComputedStyle(panels[previous].querySelector('.kcolumn a')).opacity !== '0';
     active = index;
     nav.classList.toggle('expanded', index !== -1);
     choices.inert = mobile.matches && index !== -1;
@@ -118,11 +122,12 @@ onPage(signal => {
       button.setAttribute('aria-expanded', String(i === index));
       panels[i].inert = i !== index;
       panels[i].classList.toggle('active', i === index);
-      panels[i].classList.toggle('closing', i === leaving);
+      panels[i].classList.toggle('closing', closing && i === previous);
+      panels[i].classList.toggle('switch-out', switching && i === previous);
       if (i === index && !mobile.matches) syncPreviews[i] ??= preparePreviews(panels[i]);
       syncPreviews[i]?.();
     });
-    if (leaving === -1) sheet.scrollTop = 0;
+    if (!closing) sheet.scrollTop = 0;
     sheet.toggleAttribute('data-lenis-prevent', mobile.matches || sheet.scrollHeight > sheet.clientHeight);
   }
 
@@ -181,7 +186,9 @@ onPage(signal => {
     closeTimer = setTimeout(() => select(-1, true), 75);
   }, { signal });
   function finishExit(e) {
-    if (e.target === sheet && e.propertyName === 'visibility') sheet.querySelector('.closing')?.classList.remove('closing');
+    if (e.propertyName !== 'visibility') return;
+    if (e.target === sheet) sheet.querySelector('.closing')?.classList.remove('closing');
+    else if (e.target.matches('.kpanel')) e.target.classList.remove('switch-out');
   }
   sheet.addEventListener('transitionend', finishExit, { signal });
   sheet.addEventListener('transitioncancel', finishExit, { signal });
